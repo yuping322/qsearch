@@ -1,0 +1,27 @@
+name: quantgpt_alpha_portfolio_v3
+description: QuantGPT 综合Alpha组合 v3 — 基于因子评估结果的最优组合
+universe: csi500
+horizon: 5
+engine_config:
+  factor_weights:
+    margin_price_convergence: 0.25
+    mpc_x_invvol: 0.2
+    mpc_x_value: 0.15
+    mpc_x_shortinterest: 0.1
+    value_pb_ind_neutral: 0.1
+    sell_short_interest: 0.1
+    north_trend_refined: 0.05
+    antibeta_x_value: 0.05
+  signal_blend: weighted_rank_sum
+  n_top: 50
+  cost_per_trade: 0.002
+risk_controls:
+  max_mpc_cluster_weight: 0.7
+  max_dd_stop: 0.15
+  industry_neutral: true
+  rebalance_freq: weekly
+notes:
+- MPC家族总权重=0.70, 因子相关性风险需监控
+- north_trend_refined回撤达75%, 仅占5%, 作为卫星
+- 实盘前建议做因子IC相关性矩阵剪枝
+- 定期监控margin_buy_amount数据覆盖率变化

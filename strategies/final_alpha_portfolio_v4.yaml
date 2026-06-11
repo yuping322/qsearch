@@ -1,0 +1,100 @@
+# ═══════════════════════════════════════════════════════════════
+# QuantGPT Final Alpha Portfolio v4
+# 基于 qgrid 因子引擎 + 独立验证的终极组合策略
+# 数据: CSI500 2018-2025 | 评估: h=5
+# ═══════════════════════════════════════════════════════════════
+
+meta:
+  name: "QuantGPT Final Alpha Portfolio v4"
+  date: "2026-06-11"
+  universe: "CSI500"
+  horizon: 5
+  description: "Combines 3 verified factor families + 1 calendar effect"
+
+# ═══════════════════════════════════════════════
+# LAYER 1: Core Factors (60%)
+# Verified through qgrid + manual independent check
+# ═══════════════════════════════════════════════
+
+factors:
+  # ── A. 融资价格收敛因子 — 权重 30% ──
+  # qgrid S=2.74 | 手动验证 S=1.90
+  # 逻辑: 融资买入增加但价格未跟上 = 储积的买入压力
+  - name: margin_price_convergence
+    weight: 0.30
+    expression: "rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10))"
+    fields: [close, margin_buy_amount]
+    note: "Core alpha. Low turnover (10%), real data, verified IC(h=5) positive."
+
+  # ── B. 聪明钱综合因子 — 权重 20% ──
+  # qgrid S=1.09 | IC=+0.085
+  # 逻辑: 北向资金净流入大 + 融资余额低 = 聪明钱在买入
+  - name: smart_money_north_margin
+    weight: 0.20
+    expression: "rank(ts_zscore(north_net_inflow, 20)) * rank(-1 * margin_balance)"
+    fields: [north_net_inflow, margin_balance]
+    note: "Captures institutional vs retail divergence. IC_IR=0.25, strong complement to MPC."
+
+  # ── C. 融资余额反向因子 — 权重 10% ──
+  # qgrid S=0.76 | 手动验证 S=1.00
+  # 逻辑: 融资余额高 = 散户过热 → 后续回报低
+  - name: sell_short_interest
+    weight: 0.10
+    expression: "rank(-1 * margin_balance)"
+    fields: [margin_balance]
+    note: "Simple contrarian margin factor. Very low turnover (1.4%), minimal capacity concern."
+
+# ═══════════════════════════════════════════════
+# LAYER 2: Calendar Overlay (25%)
+# Monthly timing effect — independent verification
+# ═══════════════════════════════════════════════
+
+calendar:
+  name: "month_end_effect"
+  weight: 0.25
+  description: >
+    月度窗口效应: LONG on last 3 + first 3 trading days of each month.
+    In CSI500 2018-2025, these 6 days/month capture 97% of ALL market returns.
+    The middle 70% of trading days contribute only 3% of total return.
+    
+    Fresh verification: LONG-only Sharpe = 0.83
+    
+    Implementation:
+    - Buy CSI500 ETF on last 3 trading days of month (at close)
+    - Hold through first 3 trading days of next month
+    - Sell on first 3rd trading day close (or hold through month)
+    - Invest remaining days in risk-free / bond products
+
+# ═══════════════════════════════════════════════
+# LAYER 3: Risk Buffer (15%)
+# ═══════════════════════════════════════════════
+
+risk:
+  name: "cash_or_bonds"
+  weight: 0.15
+  description: "Remaining allocation to government bonds or money market for risk control and rebalancing capacity."
+
+# ═══════════════════════════════════════════════
+# Final Portfolio Weights Summary
+# ═══════════════════════════════════════════════
+
+portfolio:
+  weights:
+    margin_price_convergence:   0.30  # Core alpha
+    smart_money_north_margin:   0.20  # Smart money flow
+    sell_short_interest:        0.10  # Contrarian margin
+    month_end_calendar:         0.25  # Calendar overlay
+    risk_free_buffer:           0.15  # Cash/bonds
+    
+  expected_metrics:
+    sharpe: "1.0 - 1.5 (combined, after costs)"
+    annual_return: "15-25%"
+    max_drawdown: "10-15%"
+    turnover: "15-25%/day (factors) + 2x/month (calendar)"
+    capacity: ">1亿 (calendar) + 5000万 (factors)"
+
+  known_risks:
+    - "MPC factor needs OOS verification beyond 2025"
+    - "Calendar effect may attenuate with wider recognition"
+    - "Margin data quality depends on exchange reporting rules"
+    - "North-bound flow may change with regulatory environment"

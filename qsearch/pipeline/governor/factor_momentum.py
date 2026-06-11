@@ -1,0 +1,469 @@
+"""
+factor_momentum.py — Phase 2: 因子动量选优 (Factor Momentum Selector)
+
+回答：在当前市场环境下，哪些因子表现在上升（IC momentum positive），哪些在衰减？
+
+核心模块：
+  - MomentumComputer: 计算全部动量指标
+  - BreakDetector: CUSUM 结构断点检测
+  - LifecycleClassifier: 因子生命周期状态机
+  - DailyRanker: 每日因子排名
+"""
+
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+
+import numpy as np
+import pandas as pd
+
+from qsearch.pipeline.governor.config import GovernorConfig
+
+logger = logging.getLogger(__name__)
+
+
+class LifecycleStage(str, Enum):
+    DISCOVERY = "discovery"
+    GROWTH = "growth"
+    PRIME = "prime"
+    DECAYING = "decaying"
+    RETIRED = "retired"
+    RESURRECT = "resurrect"
+
+
+@dataclass
+class FactorMomentumSnapshot:
+    factor_expression: str
+    pool: str
+    date: str
+    ic_20d: float = 0.0
+    ic_velocity: float = 0.0
+    ic_acceleration: float = 0.0
+    ic_sharpe_60d: float = 0.0
+    ic_win_trend: float = 0.0
+    regime_alignment: float = 0.0
+    cusum_stat: float = 0.0
+    decay_slope: float = 0.0
+    half_life_recent: float = 0.0
+    conviction_score: float = 0.0
+    status: str = "FLAT"
+
+
+@dataclass
+class FactorRanking:
+    rank: int
+    factor_expression: str
+    ic_20d: float
+    ic_velocity: float
+    regime_alignment: float
+    conviction_score: float
+    status: str
+
+
+@dataclass
+class DecayAlert:
+    factor_expression: str
+    pool: str
+    ic_velocity: float
+    decay_slope: float
+    cusum_stat: float
+    direction_flipped: bool = False
+    severity: str = "warning"
+
+
+@dataclass
+class LifecycleReport:
+    generated_at: str = ""
+    total_factors: int = 0
+    by_stage: dict = field(default_factory=dict)
+    retired_count: int = 0
+    resurrected_count: int = 0
+
+
+class MomentumComputer:
+    def __init__(self, db, atlas, config: GovernorConfig | None = None):
+        self.db = db
+        self.atlas = atlas
+        self.config = config or GovernorConfig()
+
+    def compute_momentum_indicators(
+        self, factor_expr: str, pool: str
+    ) -> FactorMomentumSnapshot | None:
+        ic_series = self._get_ic_series(factor_expr, pool)
+        if ic_series is None or len(ic_series) < self.config.rolling_window:
+            return None
+
+        latest_idx = len(ic_series) - 1
+        latest_date = ic_series.index[latest_idx]
+
+        ic_20d = float(ic_series.iloc[-20:].mean())
+        ic_20d_prev = float(ic_series.iloc[-40:-20].mean()) if len(ic_series) >= 40 else ic_20d
+
+        ic_velocity = (ic_20d - ic_20d_prev) / max(20, 1)
+        ic_velocity_prev = 0.0
+        if len(ic_series) >= 60:
+            ic_20d_lag20 = float(ic_series.iloc[-40:-20].mean())
+            ic_20d_lag40 = float(ic_series.iloc[-60:-40].mean())
+            ic_velocity_prev = (ic_20d_lag20 - ic_20d_lag40) / max(20, 1)
+        ic_acceleration = (ic_velocity - ic_velocity_prev) / max(20, 1)
+
+        ic_60d = ic_series.iloc[-60:]
+        ic_sharpe_60d = float(ic_60d.mean() / (ic_60d.std() + 1e-8))
+
+        ic_win_20d = float(ic_series.iloc[-20:].gt(0).mean())
+
+        regime_alignment = self._compute_regime_alignment(factor_expr, pool)
+
+        cusum_stat = self._compute_cusum(ic_series)
+
+        decay_slope = 0.0
+        if len(ic_series) >= self.config.long_window:
+            x = np.arange(min(self.config.long_window, len(ic_series)))
+            y = ic_series.iloc[-len(x) :].values
+            if len(y) > 1:
+                decay_slope = float(np.polyfit(x, y, 1)[0])
+
+        half_life_recent = self._estimate_half_life(ic_series)
+
+        conviction_score = self._compute_conviction(
+            ic_velocity, regime_alignment, ic_sharpe_60d, cusum_stat
+        )
+
+        status = self._compute_status(ic_velocity, cusum_stat)
+
+        return FactorMomentumSnapshot(
+            factor_expression=factor_expr,
+            pool=pool,
+            date=str(latest_date),
+            ic_20d=ic_20d,
+            ic_velocity=ic_velocity,
+            ic_acceleration=ic_acceleration,
+            ic_sharpe_60d=ic_sharpe_60d,
+            ic_win_trend=ic_win_20d,
+            regime_alignment=regime_alignment,
+            cusum_stat=cusum_stat,
+            decay_slope=decay_slope,
+            half_life_recent=half_life_recent,
+            conviction_score=conviction_score,
+            status=status,
+        )
+
+    def _get_ic_series(self, factor_expr: str, pool: str) -> pd.Series | None:
+        rows = self.db.get_atlas_for_factor(factor_expr, pool)
+        if not rows:
+            past_mom = self.db.get_momentum(factor_expr, pool, lookback=252)
+            if past_mom:
+                ic_vals = [m["ic_20d"] for m in past_mom if m.get("ic_20d") is not None]
+                if ic_vals:
+                    return pd.Series(ic_vals[::-1])
+
+        if rows:
+            ic_vals = [r["ic_mean"] for r in rows]
+            if ic_vals:
+                return pd.Series(ic_vals)
+
+        return None
+
+    def _compute_regime_alignment(self, factor_expr: str, pool: str) -> float:
+        rows = self.db.get_atlas_for_factor(factor_expr, pool)
+        if not rows:
+            return 0.5
+
+        # BUG-AUDIT (2026-06-08, BUG-R20-NONE-COALESCE): ``r.get(k, d)``
+        # does NOT coalesce a stored ``None`` to ``d``. A NULL ``ic_ir``
+        # column (e.g. an unfinished IC run) would propagate as ``None``,
+        # and ``max([None, 0.1, 0.2])`` raises ``TypeError``. Coalesce
+        # to 0.0 in the comprehension so a missing value is treated as
+        # "no signal" rather than crashing the whole frontier-miner call.
+        best_ic = max(r.get("ic_ir", 0.0) or 0.0 for r in rows)
+        current_regime_rows = self.db.get_atlas_for_regime(0, pool)
+        current_ic = 0.0
+        for r in current_regime_rows:
+            if r["factor_expression"] == factor_expr:
+                current_ic = r.get("ic_ir", 0.0) or 0.0
+                break
+
+        if best_ic > 0:
+            return float(np.clip(current_ic / best_ic, 0, 1))
+        return 0.5
+
+    def _compute_cusum(self, ic_series: pd.Series, window: int = 60) -> float:
+        if len(ic_series) < window:
+            return 0.0
+
+        recent = ic_series.iloc[-window:].values
+        target_mean = np.mean(recent)
+        target_std = np.std(recent) + 1e-8
+
+        cusum_pos = 0.0
+        cusum_neg = 0.0
+        max_stat = 0.0
+        k = 0.5
+
+        for x in recent:
+            cusum_pos = max(0, cusum_pos + (x - target_mean) / target_std - k)
+            cusum_neg = min(0, cusum_neg + (x - target_mean) / target_std + k)
+            max_stat = max(max_stat, abs(cusum_pos), abs(cusum_neg))
+
+        return float(max_stat)
+
+    def _estimate_half_life(self, ic_series: pd.Series) -> float:
+        if len(ic_series) < 30:
+            return 0.0
+        recent = ic_series.iloc[-60:].values
+        x = np.arange(len(recent))
+        y = recent.copy()
+        y = y - np.nanmean(y)
+
+        mask = ~np.isnan(y)
+        if mask.sum() < 5:
+            return 0.0
+
+        try:
+            slope = np.polyfit(x[mask], np.log(np.abs(y[mask]) + 1e-8), 1)[0]
+            if slope < 0:
+                return float(-np.log(2) / slope)
+        except Exception:
+            pass
+        return 0.0
+
+    def _compute_conviction(
+        self, ic_velocity, regime_alignment, ic_sharpe_60d, cusum_stat
+    ) -> float:
+        config = self.config
+        break_penalty = max(0, 1.0 - cusum_stat / 5.0) if cusum_stat > 2.0 else 1.0
+        score = (
+            config.ic_velocity_weight * np.tanh(ic_velocity * 50)
+            + config.regime_alignment_weight * regime_alignment
+            + config.ic_sharpe_weight * np.clip(ic_sharpe_60d / 2.0, 0, 1)
+            + config.break_penalty_weight * break_penalty
+        )
+        return float(np.clip(score, 0, 1))
+
+    def _compute_status(self, ic_velocity, cusum_stat) -> str:
+        if cusum_stat > 4.0:
+            return "BREAK"
+        if ic_velocity > 0.001:
+            return "UP"
+        if ic_velocity < -0.001:
+            return "DOWN"
+        return "FLAT"
+
+
+class BreakDetector:
+    def __init__(self, config: GovernorConfig | None = None):
+        self.config = config or GovernorConfig()
+
+    def detect_structural_break(
+        self, ic_series: np.ndarray, window: int = 60, alpha: float = 0.01
+    ) -> tuple[bool, float, int | None]:
+        if len(ic_series) < window:
+            return False, 0.0, None
+
+        cusum_stat = self._cusum_test(ic_series[-window:])
+        critical_value = 1.358 / np.sqrt(window) * 3.0
+
+        if cusum_stat > critical_value:
+            break_point = self._find_break_point(ic_series[-window:])
+            return True, cusum_stat, break_point
+
+        return False, cusum_stat, None
+
+    def _cusum_test(self, x: np.ndarray) -> float:
+        n = len(x)
+        mean = np.mean(x)
+        std = np.std(x)
+        if std < 1e-10:
+            return 0.0
+        std = std + 1e-8
+
+        cusum = np.cumsum(x - mean) / std
+        return float(np.max(np.abs(cusum))) / np.sqrt(n)
+
+    def _find_break_point(self, x: np.ndarray) -> int:
+        mean = np.mean(x)
+        cusum = np.cumsum(x - mean)
+        return int(np.argmax(np.abs(cusum)))
+
+
+class LifecycleClassifier:
+    def __init__(self, db, config: GovernorConfig | None = None):
+        self.db = db
+        self.config = config or GovernorConfig()
+
+    def classify(self, factor_expr: str, pool: str) -> LifecycleStage:
+        past_stage = LifecycleStage(self.db.get_current_lifecycle(factor_expr, pool))
+
+        momentum = self.db.get_momentum(factor_expr, pool, lookback=60)
+        if not momentum or len(momentum) < self.config.min_observation_days:
+            return past_stage if past_stage != LifecycleStage.DISCOVERY else LifecycleStage.DISCOVERY
+
+        recent = momentum[:20]
+        ic_velocities = [m.get("ic_velocity", 0) for m in recent]
+        cusum_stats = [m.get("cusum_stat", 0) for m in recent]
+        conv_scores = [m.get("conviction_score", 0) for m in recent]
+
+        avg_velocity = np.mean(ic_velocities) if ic_velocities else 0
+        avg_cusum = np.mean(cusum_stats) if cusum_stats else 0
+        avg_conv = np.mean(conv_scores) if conv_scores else 0
+
+        if past_stage == LifecycleStage.DISCOVERY:
+            if len(momentum) >= self.config.min_observation_days and avg_velocity > 0:
+                return LifecycleStage.GROWTH
+            return LifecycleStage.DISCOVERY
+
+        if past_stage == LifecycleStage.RETIRED:
+            if avg_conv > 0.5 and avg_velocity > 0.001:
+                self.db.insert_lifecycle(
+                    factor_expr, pool, "resurrect",
+                    started_at=datetime.now().isoformat(),
+                    ended_at=None,
+                )
+                return LifecycleStage.RESURRECT
+            return LifecycleStage.RETIRED
+
+        if past_stage == LifecycleStage.RESURRECT:
+            if avg_conv < 0.3:
+                return LifecycleStage.RETIRED
+            if avg_conv > 0.5 and avg_velocity > 0:
+                return LifecycleStage.GROWTH
+            return LifecycleStage.RESURRECT
+
+        if avg_cusum > 4.0:
+            if avg_velocity < -0.002:
+                self.db.insert_lifecycle(
+                    factor_expr, pool, "retired",
+                    started_at=datetime.now().isoformat(),
+                    ended_at=None,
+                )
+                return LifecycleStage.RETIRED
+            return LifecycleStage.DECAYING
+
+        if avg_velocity > 0.001:
+            return LifecycleStage.GROWTH
+        if avg_velocity < -0.001:
+            return LifecycleStage.DECAYING
+        if avg_conv > 0.5:
+            return LifecycleStage.PRIME
+        if avg_conv < 0.3:
+            return LifecycleStage.DECAYING
+        return LifecycleStage.PRIME
+
+    def get_lifecycle_report(self) -> LifecycleReport:
+
+        config = self.config
+        pools = config.pools
+        report = LifecycleReport(
+            generated_at=datetime.now().isoformat(),
+        )
+        stage_counts = {s.value: 0 for s in LifecycleStage}
+
+        for pool in pools:
+            for entry in self.db.get_all_latest_momentum(pool):
+                factor = entry["factor_expression"]
+                stage = self.db.get_current_lifecycle(factor, pool)
+                if stage:
+                    stage_counts[stage] = stage_counts.get(stage, 0) + 1
+
+        report.by_stage = stage_counts
+        report.total_factors = sum(stage_counts.values())
+        report.retired_count = stage_counts.get("retired", 0)
+        report.resurrected_count = stage_counts.get("resurrect", 0)
+        return report
+
+
+class DailyRanker:
+    def __init__(self, db, atlas, config: GovernorConfig | None = None):
+        self.db = db
+        self.atlas = atlas
+        self.config = config or GovernorConfig()
+        self.momentum_computer = MomentumComputer(db, atlas, config)
+        self.lifecycle_classifier = LifecycleClassifier(db, config)
+
+    def rank_factors_for_today(self, pool: str, top_k: int = 20) -> list[FactorRanking]:
+        all_mom = self.db.get_all_latest_momentum(pool)
+        if not all_mom:
+            return []
+
+        scored = []
+        for entry in all_mom:
+            factor = entry["factor_expression"]
+            ic_vel = entry.get("ic_velocity", 0)
+            cusum = entry.get("cusum_stat", 0)
+
+            if cusum > 4.0 and ic_vel < -0.002:
+                continue
+
+            scored.append({
+                "factor": factor,
+                "ic_20d": entry.get("ic_20d", 0),
+                "ic_velocity": ic_vel,
+                "regime_alignment": entry.get("regime_alignment", 0.5),
+                "conviction_score": entry.get("conviction_score", 0),
+                "status": entry.get("status", "FLAT"),
+            })
+
+        scored.sort(key=lambda x: x["conviction_score"], reverse=True)
+        scored = scored[:top_k]
+
+        rankings = []
+        for i, s in enumerate(scored):
+            rankings.append(FactorRanking(
+                rank=i + 1,
+                factor_expression=s["factor"],
+                ic_20d=s["ic_20d"],
+                ic_velocity=s["ic_velocity"],
+                regime_alignment=s["regime_alignment"],
+                conviction_score=s["conviction_score"],
+                status=s["status"],
+            ))
+        return rankings
+
+    def detect_decay_warning(self, pool: str) -> list[DecayAlert]:
+        all_mom = self.db.get_all_latest_momentum(pool)
+        alerts = []
+        for entry in all_mom:
+            ic_vel = entry.get("ic_velocity", 0)
+            cusum = entry.get("cusum_stat", 0)
+            decay = entry.get("decay_slope", 0)
+
+            if ic_vel < self.config.decay_threshold or cusum > 3.0:
+                severity = "critical" if cusum > 4.0 else "warning"
+                alerts.append(DecayAlert(
+                    factor_expression=entry["factor_expression"],
+                    pool=pool,
+                    ic_velocity=ic_vel,
+                    decay_slope=decay,
+                    cusum_stat=cusum,
+                    severity=severity,
+                ))
+        return alerts
+
+    def compute_and_store(
+        self, factor_expr: str, pool: str
+    ) -> FactorMomentumSnapshot | None:
+        snapshot = self.momentum_computer.compute_momentum_indicators(factor_expr, pool)
+        if snapshot is None:
+            return None
+
+        self.db.insert_momentum(
+            factor_expr=factor_expr,
+            pool=pool,
+            trade_date=snapshot.date,
+            ic_20d=snapshot.ic_20d,
+            ic_velocity=snapshot.ic_velocity,
+            ic_acceleration=snapshot.ic_acceleration,
+            ic_sharpe_60d=snapshot.ic_sharpe_60d,
+            ic_win_trend=snapshot.ic_win_trend,
+            regime_alignment=snapshot.regime_alignment,
+            cusum_stat=snapshot.cusum_stat,
+            decay_slope=snapshot.decay_slope,
+            half_life_recent=snapshot.half_life_recent,
+            conviction_score=snapshot.conviction_score,
+        )
+
+        stage = self.lifecycle_classifier.classify(factor_expr, pool)
+        self.db.insert_lifecycle(factor_expr, pool, stage.value)
+
+        return snapshot

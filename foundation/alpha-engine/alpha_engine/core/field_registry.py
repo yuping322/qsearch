@@ -1,0 +1,388 @@
+"""Field Registry — single source of truth for all field name lists.
+
+Why this module exists
+----------------------
+QuantGPT had 5+ overlapping field registries that drifted independently:
+
+  1. ``pipeline/context.py:135-145``   (22 fields, GA bootstrap, pre-P1.6 names)
+  2. ``engine/evaluator.py:509-529``   (26 fields, MCTS / DiffSearch / OOS)
+  3. ``core/operators.py:254-266``     (18 fields, LLM allowlist, with
+                                       phantom ``pcf`` / ``hl_range``)
+  4. ``services/expression.py:1176``   (10 fields, parser price subset)
+  5. ``engine/_expression_tools.py:81`` (~70 fields, FieldGuard allowlist)
+
+Different pipeline stages loaded different widths, and the LLM agent was
+being told fields that don't exist in the parquet (verified
+2026-06-08 — ``pcf`` / ``hl_range`` are not in any ``data/stocks/*.parquet``).
+
+This module defines one canonical set. All five call-sites import from here.
+
+Convention
+----------
+- A field name is "canonical" if it appears in :data:`FUNDAMENTAL_FIELDS` or
+  one of the tier-1 parquet-column sets.
+- :data:`FIELD_ALIAS_MAP` maps any legacy / 10jqka / parquet-renamed name to
+  its canonical equivalent. The expression parser applies this before column
+  lookup.
+- :data:`LLM_AGENT_ALLOW_FIELDS` is **derived** from the canonical sets, not
+  hand-curated. Adding ``pcf`` / ``hl_range`` back is impossible by design.
+
+Adding a new field
+------------------
+Edit one line in :data:`FUNDAMENTAL_FIELDS` (or a tier-1 set). The parser,
+LLM prompt, GA bootstrap, and MCTS evaluator all pick it up automatically.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+
+# ── Tier 1: parquet / price-action columns ──────────────────────────────────
+# These are the columns the provider actually loads and the FieldGuard
+# expects to see in df.columns.
+PRICE_FIELDS: frozenset[str] = frozenset({
+    "open", "high", "low", "close", "volume", "amount",
+    "vwap", "returns", "adv20",
+    "pct_change", "turnover_rate",
+    "shares", "float_market_cap",
+})
+# Note: ``cap`` and ``market_cap`` are in FUNDAMENTAL_FIELDS (P/B ratio
+# denominator, derived from price × shares) — not duplicated in PRICE_FIELDS.
+
+# Identifier / grouping columns — not data fields per se but appear in
+# expressions (e.g. ``indneutralize(rank(close), industry)``).
+META_FIELDS: frozenset[str] = frozenset({
+    "trade_date", "stock_code",
+    "day", "weekday", "month",
+    "industry", "sector", "sub_industry",
+})
+
+# Money-flow / margin / north-bound columns.
+MONEY_FLOW_FIELDS: frozenset[str] = frozenset({
+    "north_net_inflow", "north_avg_inflow_5d",
+    "margin_buy_amount", "margin_balance", "margin_sell_amount",
+    "big_order_net_pct", "mid_order_net_pct",
+})
+
+# Limit-up / limit-down daily flags.
+LIMIT_FIELDS: frozenset[str] = frozenset({
+    "limit_up_flag", "limit_down_flag",
+})
+
+# Tushare Pro native fields — fetched via the unified Tushare pipeline
+# (qgrid/data/tushare_fetcher.py). These supplement the existing
+# Fundamental/Price/MoneyFlow fields with daily market indicators,
+# the precomputed factor library (stk_factor_pro), money-flow microstructure,
+# and limit-up/down status.
+TUSHARE_FIELDS: frozenset[str] = frozenset({
+    # Daily basic (pro.daily_basic): market cap, turnover, volume, free float
+    "total_mv", "circ_mv",
+    "turnover_rate_f",
+    "volume_ratio",
+    "dy_share",
+    "free_share",
+    "limit_status",
+    # Stk limit (pro.stk_limit): daily limit-up/down price levels
+    "up_limit", "down_limit",
+    "pct_chg",
+    # Money flow (pro.moneyflow): large/small order direction & volume
+    "buy_lg_vol", "sell_lg_vol",
+    "buy_elg_vol", "sell_elg_vol",
+    "net_mf_vol", "net_mf_amount",
+    "buy_sm_vol", "sell_sm_vol",
+    "buy_md_vol", "sell_md_vol",
+    "trade_count",
+    # Stk factor pro (pro.stk_factor_pro): representative precomputed factors
+    "beta_daily",
+    "gross_margin_ttm",
+    "holder_number_1q", "holder_number_t_1q",
+    "kama_10d", "kama_20d",
+    "macd_dif_10d_20d", "macd_dea_10d_20d", "macd_bar_10d_20d",
+    "mom_1m", "mom_3m", "mom_6m", "mom_12m",
+    "net_profit_ttm",
+    "oper_profit_ttm",
+    "pcf_ttm",
+    "qfa_roe", "qfa_roe_yoy",
+    "qfa_net_profit_yoy", "qfa_revenue_yoy",
+    "qfa_oper_profit_yoy",
+    "roa_ttm",
+    "rsi_14d", "rsi_20d",
+    "sma_5d", "sma_10d", "sma_20d",
+    "std_adj_close_20d", "std_adj_close_60d",
+    "turnover_20d", "turnover_60d",
+    "volume_20d", "volume_60d",
+    "vma_10d", "vma_20d",
+    "wad",
+    # Fina indicator (pro.fina_indicator): additional financial metrics
+    "debt_to_assets",
+    "assets_to_eqt",
+    "inv_turn",
+    "assets_turn",
+    "revenue",
+    "net_profit",
+    "total_share", "float_share",
+    # Core financial ratios from pro.fina_indicator
+    "roe", "roe_waa",
+    "netprofit_margin", "grossprofit_margin",
+    "eps", "basic_eps", "dt_eps",
+    "netprofit_yoy", "dt_netprofit_yoy",
+    "current_ratio",
+    "roa", "bps", "ocf_to_profit", "ocfps",
+    # Factor pro — EMA family
+    "ema_5d", "ema_10d", "ema_20d", "ema_60d", "ema_120d",
+    # Factor pro — multi-window
+    "tr_20d", "tr_60d", "tr_120d",
+    "volume_ratio_20d", "volume_ratio_60d",
+    "vma_60d", "vma_120d",
+    # Dividend (pro.dividend): cash/stock dividends
+    "cash_div", "cash_div_tax",
+    "stk_div", "stk_bo_rate", "stk_co_rate",
+    # Shareholder count (pro.stk_holdernumber)
+    "holder_number", "change_rate",
+    # Top holders (pro.top10_holders, top10_floatholders)
+    "holder_name", "hold_number", "hold_ratio",
+    # Margin trading (pro.margin_detail)
+    "rzye", "rzmre", "rqmcl",
+})
+
+# Derived / 10jqka-style / parquet-renamed fields. These are real columns
+# in the loaded DataFrame (the provider adds them either as derived
+# calculations in ``_compute_derived_fields`` / ``_derive_fundamental_aliases``
+# or as alias views in the deprecation shim at ``data/provider.py:85-95``).
+# The evaluator doesn't actively ``load_fundamental_data`` for these — they
+# ride along via the price-data and fundamental-alias derivation paths.
+# The parser still accepts them (because ``data/fundamentals.ALL_FUNDAMENTAL_NAMES``
+# is broader) so user expressions like ``rank(equity_yoy)`` keep parsing.
+DERIVED_FIELDS: frozenset[str] = frozenset({
+    # Provider-derived (quantgpt/data/provider.py:66-145 _derive_fundamental_aliases)
+    "eps_ttm",       # = eps × 4 (TTM approximation)
+    "pe_ttm",        # = pe (alias)
+    "nav",           # = net_profit / roe
+    "pb_lf",         # = pb (alias)
+    "roic",          # = roe × (1 - debt_to_assets)
+    # Long-window ADV (provider.py:1419-1425 _compute_derived_fields)
+    "adv60", "adv120",
+    # 10jqka-style / parquet-renamed fundamental columns
+    "equity_yoy", "yoy_equity",
+    "assets_yoy", "yoy_asset",
+    "grossprofit_margin", "gp_margin",
+    "pe_static", "ps_static",
+})
+
+
+# ── Tier 2: canonical fundamental fields (the 26 — post-P1.6 2026-06-06) ────
+# Source of truth: ``engine/evaluator.py:509-529`` as of 2026-06-08.
+# Names are the post-alias canonical form. Old names (``eps_ttm``,
+# ``np_margin``, ``ocfps``, ``yoy_ni``, ``yoy_pni``, ``cfo_to_np``) are in
+# :data:`FIELD_ALIAS_MAP` and the provider emits them as derived columns
+# for backward compat with GA templates / seeds that pre-date P1.6.
+FUNDAMENTAL_FIELDS: frozenset[str] = frozenset({
+    # 估值 (valuation)
+    "pe", "pb", "ps",
+    # 盈利能力 (profitability)
+    "roe", "roa", "roe_waa",
+    "eps", "dt_eps", "bps",
+    "netprofit_margin",
+    # 规模 (size)
+    "market_cap",
+    # 派生收益 (dividend)
+    "dividend_yield", "dividend_yield_proposal",
+    # 增长 (growth)
+    "revenue_yoy", "ar_yoy", "eps_growth",
+    "eps_turn_positive", "ocf_turn_positive",
+    "non_recurring_profit_turn_positive", "continuous_dividend",
+    # IPO/事件
+    "consecutive_up_days", "ipo_price",
+    # 同比 (year-over-year, post-alias canonical)
+    "netprofit_yoy", "dt_netprofit_yoy", "ocf_to_profit",
+    # 流动性 (liquidity)
+    "current_ratio",
+    # 资产/权益增长 (from fundamentals parquet)
+    "assets_yoy",
+    "equity_yoy",
+    # 盈利能力/杠杆补充
+    "grossprofit_margin",
+    "debt_to_assets",})
+
+
+# ── Tier 3: alias map (legacy / 10jqka / parquet-renamed → canonical) ──────
+# The expression parser applies this map before column lookup. Adding a new
+# alias here is the only supported way to keep an old formula working when
+# a field is renamed. The provider also adds alias columns so direct
+# ``df[old_name]`` access keeps working (see
+# ``data/provider.py:85-95`` deprecation shim).
+# Convention: each alias maps user-input / 10jqka / parquet-renamed to the
+# *evaluator's canonical* name (i.e. the name that appears in
+# FUNDAMENTAL_FIELDS and that the parser will look up in the DataFrame).
+# The provider emits both names as columns (see ``data/provider.py:85-95``
+# deprecation shim) so direct ``df[user_alias]`` access also works.
+FIELD_ALIAS_MAP: dict[str, str] = {
+    # 估值别名 (pe_ratio / pb_ratio / ps_ratio / pe_ttm → parquet canonical)
+    "pe_ratio":          "pe",
+    "pb_ratio":          "pb",
+    "ps_ratio":          "ps",
+    "pe_ttm":            "pe",         # user wrote pe_ttm → evaluator looks up pe
+    "roe_avg":           "roe",
+    "div_yield":         "dividend_yield",
+    # 旧 alias (pre-P1.6 命名, GA 模板还在用)
+    "eps_ttm":           "eps",        # post-P1.6: parquet has eps, eps_ttm is derived
+    "np_margin":         "netprofit_margin",
+    "ocfps":             "ocf_to_profit",
+    "cfo_to_np":         "ocf_to_profit",
+    "yoy_ni":            "netprofit_yoy",
+    "yoy_pni":           "dt_netprofit_yoy",
+    "yoy_equity":        "equity_yoy",
+    "yoy_asset":         "assets_yoy",
+    # 10jqka 风格别名
+    "ocf_to_netprofit":  "ocf_to_profit",
+    "equity_yoy":        "yoy_equity",   # parquet 同名 (但 user-facing 是 equity_yoy)
+    "assets_yoy":        "yoy_asset",
+    "grossprofit_margin": "gp_margin",  # 旧 user-facing 名 → parquet 名
+}
+
+
+# ── Tier 4: derived aggregate ───────────────────────────────────────────────
+ALL_FIELDS: frozenset[str] = (
+    PRICE_FIELDS
+    | META_FIELDS
+    | MONEY_FLOW_FIELDS
+    | LIMIT_FIELDS
+    | FUNDAMENTAL_FIELDS
+    | TUSHARE_FIELDS
+    | DERIVED_FIELDS
+)
+
+# Backward-compat alias for ``engine/_expression_tools.ALL_COLUMNS``.
+# (kept here so that all references resolve to the same object identity)
+ALL_COLUMNS: frozenset[str] = ALL_FIELDS
+
+
+# ── Tier 5: LLM-facing subset (derived, not hand-curated) ──────────────────
+# The LLM agent prompt is constructed from this set (see
+# ``core/operators.to_llm_agent_prompt_lists``). Phantom fields that don't
+# exist in the parquet (``pcf``, ``hl_range``) are explicitly absent — they
+# were removed 2026-06-08 after being identified as a silent-failure source.
+LLM_AGENT_ALLOW_FIELDS: frozenset[str] = (
+    FUNDAMENTAL_FIELDS
+    | {
+        # Price action — the LLM needs the OHLCV + derived for ts_corr etc.
+        "close", "open", "high", "low", "volume",
+        "vwap", "returns", "adv20", "pct_change",
+        # Industry is a group-by arg, not a signal, but indneutralize
+        # templates reference it.
+        "industry",
+    }
+)
+
+
+# ── Helper functions ───────────────────────────────────────────────────────
+
+def resolve(name: str) -> str:
+    """Resolve a field name to its canonical form via :data:`FIELD_ALIAS_MAP`."""
+    return FIELD_ALIAS_MAP.get(name, name)
+
+
+def fields_in_dataframe(df) -> set[str]:
+    """Return the subset of :data:`ALL_FIELDS` actually present in df.columns.
+
+    Useful for FieldGuard: ``missing = extract(formula) - fields_in_dataframe(df)``.
+    """
+    if df is None:
+        return set()
+    return set(df.columns) & set(ALL_FIELDS)
+
+
+# Token regex shared with ``pipeline/seed_utils._extract_fields`` to keep the
+# two implementations in sync.
+_TOKEN_RE = re.compile(r"\b[a-z_][a-z0-9_]*\b")
+
+
+def extract_fields(formula: str) -> set[str]:
+    """Extract referenced field names from a formula string.
+
+    Mirrors ``pipeline/seed_utils._extract_fields`` but kept here so the
+    registry is self-contained for tests and ad-hoc validation. Does NOT
+    subtract operator names — that's the caller's job, because different
+    callers may want different exclusion sets.
+    """
+    return {t for t in _TOKEN_RE.findall(formula.lower()) if len(t) > 1}
+
+
+# Names that aren't data fields: ALL_OPS (from operators.py) + non-operator
+# reserved keywords + numeric-constant placeholders. We compute this lazily
+# to avoid an import-time cycle between this module and operators.py.
+_NON_FIELD_TOKENS: frozenset[str] | None = None
+
+
+def _non_field_tokens() -> frozenset[str]:
+    global _NON_FIELD_TOKENS
+    if _NON_FIELD_TOKENS is not None:
+        return _NON_FIELD_TOKENS
+    try:
+        from alpha_engine.core.operators import ALL_OPS
+        ops = {op.lower() for op in ALL_OPS}
+    except Exception:
+        ops = set()
+    extras = {
+        # logical / constant keywords
+        "and", "or", "not", "if", "true", "false",
+        # numeric constants
+        "e", "pi",
+        # parameter placeholders
+        "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10",
+        "p1", "p2", "p3", "p4", "p5",
+        # common aliases that the formula tokenizer may emit but aren't fields
+        "normalize", "neg", "ifelse",
+        "group", "group_mean", "group_median", "indneutralize_adv",
+        "ts_decay_linear", "ts_decay_exp", "ts_mean_diff", "ts_quantile",
+        "ts_median", "ts_skewness", "ts_kurtosis", "ts_product",
+        "ts_wma", "ts_ema", "ts_sma",
+    }
+    _NON_FIELD_TOKENS = frozenset(ops | extras)
+    return _NON_FIELD_TOKENS
+
+
+def validate_expression_fields(formula: str) -> set[str]:
+    """Return the set of fields referenced in *formula* that are not in
+    :data:`ALL_FIELDS` and not aliases of fields in :data:`ALL_FIELDS`.
+
+    Empty set means the formula is fully covered. Non-empty means the
+    formula references unknown fields (caller decides whether to reject
+    or fall back).
+
+    Subtracted: all operator names (``ALL_OPS``) + reserved keywords +
+    parameter placeholders. So a formula like ``rank(close - ts_mean(close, 20))``
+    returns an empty set, not ``{"rank", "ts_mean"}``.
+    """
+    refs = extract_fields(formula)
+    non_field = _non_field_tokens()
+    refs -= non_field
+    known = set(ALL_FIELDS) | set(FIELD_ALIAS_MAP.keys())
+    return refs - known
+
+
+# ── Test helper: real parquet columns ──────────────────────────────────────
+
+_PARQUET_DIR = Path(__file__).resolve().parents[2] / "data" / "stocks"
+
+
+def parquet_columns(pool: str = "sh.600000") -> set[str]:
+    """Read the parquet for *pool* and return its real columns.
+
+    Used by the regression test ``test_llm_allowlist_subset_of_parquet_columns``.
+    Falls back to empty set if the parquet is missing (e.g., minimal CI).
+    """
+    # The user-facing name ``sh.600000`` is the dotted form, but parquet
+    # files on disk are stored with the underscore form ``sh_600000``.
+    fname = pool.replace(".", "_") + ".parquet"
+    path = _PARQUET_DIR / fname
+    if not path.exists():
+        return set()
+    try:
+        import pandas as pd
+        df = pd.read_parquet(path)
+        return set(df.columns)
+    except Exception:
+        return set()

@@ -1,0 +1,2417 @@
+groups:
+- name: reversal_momentum
+  factors:
+  - name: gap_reversal
+    expr: rank(negate(close / open - 1))
+    _status: pending
+  - name: momentum_risk
+    expr: rank(ts_delta(close, 20) / ts_std(close, 20))
+    _status: pending
+  - name: vwap_deviation
+    expr: rank(zscore(close / vwap - 1))
+    _status: pending
+  - name: volume_momentum
+    expr: rank(ts_mean(volume, 5) / ts_mean(volume, 20) - 1)
+    _status: pending
+  - name: vol_confirm_reversal
+    expr: rank(-1 * ts_delta(close, 3)) * rank(ts_mean(volume, 5))
+    _status: pending
+  - name: amount_momentum
+    expr: rank(ts_delta(amount, 10) / ts_std(amount, 20))
+    _status: pending
+  - name: long_reversal
+    expr: rank(-1 * ts_delta(close, 60))
+    _status: pending
+  - name: vwap_trend
+    expr: rank(ts_mean(close * volume, 5) / ts_mean(volume, 5))
+    _status: pending
+  - name: v8_short_mom_risk
+    expr: rank(ts_delta(close, 5) / ts_std(close, 5))
+    _status: pending
+  - name: v9_vwap_mom_risk
+    expr: rank(ts_delta(vwap, 5) / ts_std(vwap, 10))
+    _status: pending
+  - name: v9_zs_am_vol
+    expr: rank(-ts_zscore(volume, 20) + -ts_argmax(close, 20))
+    _status: pending
+  - name: v10_decay_close_vol
+    expr: rank(-1 * ts_decay_linear(close * volume, 5))
+    _status: pending
+  - name: c4_sum_returns_5
+    expr: rank(ts_sum(returns, 5))
+    _status: pending
+  - name: c6_product_ret_10
+    expr: rank(product(1 + returns, 10) - 1)
+    _status: pending
+  - name: c22_scale_mom_10
+    expr: rank(scale(ts_delta(close, 10)))
+    _status: pending
+  - name: v8_cx_close_std_mr
+    expr: rank(negate(ts_std(close, 10)) * (close / ts_mean(close, 20) - 1))
+    _status: pending
+  - name: v9_dl_ret_10
+    expr: rank(-decay_linear(returns, 10))
+    _status: pending
+  - name: v9_dl_strength_10
+    expr: rank(decay_linear(close / open, 10))
+    _status: pending
+- name: volatility
+  factors:
+  - name: intraday_vol
+    expr: -1 * rank(ts_std(high / low - 1, 10))
+    _status: pending
+  - name: return_vol
+    expr: -1 * rank(ts_std(returns, 10))
+    _status: pending
+  - name: v1_vol_rank_close
+    expr: -1 * rank(ts_std(rank(close), 15))
+    _status: pending
+  - name: v2_vwap_vol
+    expr: -1 * rank(ts_std(vwap, 10))
+    _status: pending
+  - name: v3_amount_vol
+    expr: -1 * rank(ts_std(amount, 10))
+    _status: pending
+  - name: v4_open_vol
+    expr: -1 * rank(ts_std(open, 15))
+    _status: pending
+  - name: v13_dollar_vol
+    expr: -1 * rank(ts_std(close * volume, 15))
+    _status: pending
+  - name: c24_pct_std_15
+    expr: -1 * rank(ts_std(pct_change, 15))
+    _status: pending
+  - name: c9_ema_decay_vol
+    expr: -1 * rank(ema(ts_std(close, 10), 5))
+    _status: pending
+  - name: v12_vol_pct_momentum
+    expr: -1 * rank(ts_delta(pct_change, 5) / ts_std(pct_change, 10))
+    _status: pending
+  - name: cs_vol_close_comb
+    expr: -1 * ts_std(negate(zscore(volume) + zscore(close)), 13)
+    _status: pending
+  - name: cs_log_vol_close
+    expr: -1 * ts_std(log(volume + close), 15)
+    _status: pending
+  - name: cs_vwap_close_std
+    expr: -1 * ts_std(rank(vwap * close), 15)
+    _status: pending
+  - name: cs_close_open_std
+    expr: -1 * ts_std(negate(zscore(close / open - 1) + zscore(close)), 15)
+    _status: pending
+  - name: cs_returns_std
+    expr: -1 * rank(ts_std(returns, 10))
+    _status: pending
+- name: correlation
+  factors:
+  - name: price_vol_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(volume, 5), 15)))
+    _status: pending
+  - name: v5_pv_corr_10
+    expr: rank(negate(ts_corr(close, volume, 10)))
+    _status: pending
+  - name: v6_hl_corr
+    expr: rank(decay_linear(ts_corr(high, low, 10), 5))
+    _status: pending
+  - name: v7_oc_corr_20
+    expr: rank(negate(ts_corr(open, close, 20)))
+    _status: pending
+  - name: v14_pv_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(volume, 5)))
+    _status: pending
+  - name: c17_weighted_corr_20
+    expr: rank(weighted_ts_corr(close, volume, 20))
+    _status: pending
+  - name: c25_pct_vol_div
+    expr: rank(negate(ts_delta(pct_change, 5) * ts_delta(volume, 5)))
+    _status: pending
+  - name: cs_corr_close_vol_neg
+    expr: rank(-1 * ts_corr(close, volume, 5))
+    _status: pending
+- name: zscore_vari
+  factors:
+  - name: zscore_divergence
+    expr: rank(zscore(close) - zscore(volume))
+    _status: pending
+  - name: v11_ts_zscore_open
+    expr: rank(ts_zscore(open, 20))
+    _status: pending
+  - name: c10_zscore_close_30
+    expr: rank(ts_zscore(close, 30))
+    _status: pending
+  - name: c16_vari_close_10
+    expr: -1 * rank(vari(close, 10))
+    _status: pending
+  - name: v9_zs_vol_20
+    expr: rank(-ts_zscore(volume, 20))
+    _status: pending
+  - name: v9_zs_div_cv_20
+    expr: rank(ts_zscore(close, 20) - ts_zscore(volume, 20))
+    _status: pending
+  - name: v9_std_zsv_10
+    expr: rank(-ts_std(ts_zscore(volume, 20), 10))
+    _status: pending
+- name: new_operators
+  factors:
+  - name: c1_argmin_close_20
+    expr: rank(ts_argmin(close, 20))
+    _status: pending
+  - name: c2_argmax_close_60
+    expr: -1 * rank(ts_argmax(close, 60))
+    _status: pending
+  - name: c3_argmin_volume_20
+    expr: rank(ts_argmin(volume, 20))
+    _status: pending
+  - name: c12_ts_av_diff_20
+    expr: -1 * rank(ts_av_diff(close, 20))
+    _status: pending
+  - name: c5_vol_ratio_5_60
+    expr: rank(ts_sum(volume, 5) / ts_sum(volume, 60) - 1)
+    _status: pending
+  - name: v9_ad_close_snr_20
+    expr: rank(-ts_av_diff(close, 20) / ts_std(close, 20))
+    _status: pending
+  - name: v9_ad_ret_neg_10
+    expr: rank(-ts_av_diff(returns, 10))
+    _status: pending
+  - name: v9_ad_hl_neg_10
+    expr: rank(-ts_av_diff(high/low, 10))
+    _status: pending
+  - name: v9_am_high_rec_20
+    expr: rank(-ts_argmax(close, 20))
+    _status: pending
+  - name: v9_am_low_rec_20
+    expr: rank(ts_argmin(close, 20))
+    _status: pending
+- name: ema_decay
+  factors:
+  - name: c7_ema_ratio_5_20
+    expr: rank(ema(close, 5) / ema(close, 20) - 1)
+    _status: pending
+  - name: c8_decay_ret_10
+    expr: rank(decay_linear(returns, 10))
+    _status: pending
+  - name: v9_ew_ema_cross_5_20
+    expr: rank(ema(close, 5) / ema(close, 20) - 1)
+    _status: pending
+  - name: v9_ew_wma_close_20
+    expr: rank(wma(close, 20) / ts_mean(close, 20) - 1)
+    _status: pending
+  - name: cs_decay_close_vol
+    expr: rank(-1 * ts_decay_linear(ts_std(close * volume, 5), 5))
+    _status: pending
+  - name: v9_vp_vol_agree_20
+    expr: rank(-vpd(close, volume, 20))
+    _status: pending
+- name: skew_kurt
+  factors:
+  - name: v8r2_sk_ret_neg_20
+    expr: rank(-skew(returns, 20))
+    _status: pending
+  - name: v8r2_sk_ret_neg_10
+    expr: rank(-skew(returns, 10))
+    _status: pending
+  - name: v8r2_sk_ret_neg_5
+    expr: rank(-skew(returns, 5))
+    _status: pending
+  - name: v8r2_sk_close_neg_20
+    expr: rank(-skew(close, 20))
+    _status: pending
+  - name: v8r2_sk_vwap_neg_20
+    expr: rank(-skew(vwap, 20))
+    _status: pending
+  - name: v8r2_sk_vol_neg_10
+    expr: rank(-skew(volume, 10))
+    _status: pending
+  - name: v8r2_sk_amt_neg_10
+    expr: rank(-skew(amount, 10))
+    _status: pending
+  - name: v8r2_sk_ret_std_ratio
+    expr: rank(-skew(returns, 20) * rank(negate(ts_std(returns, 20))))
+    _status: pending
+  - name: v8r2_ku_ret_neg_20
+    expr: rank(-kurt(returns, 20))
+    _status: pending
+  - name: v8r2_ku_ret_neg_10
+    expr: rank(-kurt(returns, 10))
+    _status: pending
+  - name: v8r2_ku_vol_pos_20
+    expr: rank(kurt(volume, 20))
+    _status: pending
+  - name: v8r2_ku_close_neg_10
+    expr: rank(-kurt(close, 10))
+    _status: pending
+  - name: v8r2_ku_amt_pos_20
+    expr: rank(kurt(amount, 20))
+    _status: pending
+  - name: v8r2_ku_mom_crash
+    expr: rank(-kurt(returns, 10) * rank(negate(ts_sum(returns, 5))))
+    _status: pending
+- name: autocorr_macd_obv
+  factors:
+  - name: v8r2_ac_ret_rev_10
+    expr: rank(-autocorr(returns, 10))
+    _status: pending
+  - name: v8r2_ac_ret_rev_5
+    expr: rank(-autocorr(returns, 5))
+    _status: pending
+  - name: v8r2_ac_close_rev_5
+    expr: rank(-autocorr(close, 5))
+    _status: pending
+  - name: v8r2_ac_ret_mom_20
+    expr: rank(autocorr(returns, 20))
+    _status: pending
+  - name: v8r2_ac_vol_rev_10
+    expr: rank(-autocorr(volume, 10))
+    _status: pending
+  - name: v8r2_ac_vwap_rev_10
+    expr: rank(-autocorr(vwap, 10))
+    _status: pending
+  - name: v8r2_ac_amt_rev_10
+    expr: rank(-autocorr(amount, 10))
+    _status: pending
+  - name: v8r2_ac_hl_rev_10
+    expr: rank(-autocorr(high/low, 10))
+    _status: pending
+  - name: v9_ac_close_rev_5
+    expr: rank(-autocorr(close, 5))
+    _status: pending
+  - name: v9_ac_vol_rev_10
+    expr: rank(-autocorr(volume, 10))
+    _status: pending
+  - name: v9_ac_amt_rev_10
+    expr: rank(-autocorr(amount, 10))
+    _status: pending
+  - name: v9_ac_hl_rev_10
+    expr: rank(-autocorr(high/low, 10))
+    _status: pending
+  - name: v9_md_close_20
+    expr: rank(-macd(close, 20))
+    _status: pending
+  - name: v9_md_vol_10
+    expr: rank(-macd(volume, 10))
+    _status: pending
+  - name: c15_macd_20
+    expr: rank(macd(close, 20))
+    _status: pending
+  - name: c18_obv
+    expr: rank(obv(close, volume))
+    _status: pending
+  - name: c19_obv_vol_20
+    expr: -1 * rank(ts_std(obv(close, volume), 20))
+    _status: pending
+  - name: v9_obv_rev
+    expr: rank(-obv(close, volume))
+    _status: pending
+  - name: v9_obv_delta_10
+    expr: rank(ts_delta(obv(close, volume), 10))
+    _status: pending
+  - name: v9_std_obv_10
+    expr: rank(-ts_std(obv(close, volume), 10))
+    _status: pending
+  - name: c13_atr_20
+    expr: -1 * rank(atr(20))
+    _status: pending
+  - name: c14_rsi_20
+    expr: rank(rsi(close, 20) - 50)
+    _status: pending
+- name: value_quantile
+  factors:
+  - name: c11_quantile_90
+    expr: -1 * rank(quantile(close, 20, 0.9))
+    _status: pending
+  - name: v8r2_qt_close_bot_20
+    expr: rank(close - ts_quantile(close, 20, 0.1))
+    _status: pending
+  - name: v8r2_qt_close_top_20
+    expr: rank(-(close - ts_quantile(close, 20, 0.9)))
+    _status: pending
+  - name: v8r2_qt_vol_surge_20
+    expr: rank(volume / ts_quantile(volume, 20, 0.5))
+    _status: pending
+  - name: v8r2_qt_ret_range_10
+    expr: rank(ts_quantile(returns, 10, 0.9) - ts_quantile(returns, 10, 0.1))
+    _status: pending
+  - name: v8r2_qt_vwap_bot_20
+    expr: rank(vwap - ts_quantile(vwap, 20, 0.1))
+    _status: pending
+  - name: v8r2_qt_amt_surge_20
+    expr: rank(amount / ts_quantile(amount, 20, 0.5))
+    _status: pending
+  - name: v8r2_qt_close_bot_10
+    expr: rank(close - ts_quantile(close, 10, 0.1))
+    _status: pending
+  - name: v8r2_qt_ret_bot_20
+    expr: rank(returns - ts_quantile(returns, 20, 0.1))
+    _status: pending
+  - name: v9_qt_close_rev
+    expr: rank(-(close - ts_quantile(close, 20, 0.1)))
+    _status: pending
+  - name: v9_qt_vol_surge_20
+    expr: rank(-(volume / ts_quantile(volume, 20, 0.5)))
+    _status: pending
+  - name: v9_qt_amt_surge_20
+    expr: rank(-(amount / ts_quantile(amount, 20, 0.5)))
+    _status: pending
+  - name: v9_qt_vwap_bot_20
+    expr: rank(vwap - ts_quantile(vwap, 20, 0.1))
+    _status: pending
+  - name: v9_vp_pv_10
+    expr: rank(vpd(close, volume, 10))
+    _status: pending
+  - name: v9_vp_cv_20
+    expr: rank(vpd(close, vwap, 20))
+    _status: pending
+- name: v8_advanced_ops
+  factors:
+  - name: v8r2_vp_pv_10
+    expr: rank(vpd(close, volume, 10))
+    _status: pending
+  - name: v8r2_vp_hl_10
+    expr: rank(vpd(high, low, 10))
+    _status: pending
+  - name: v8r2_vp_cv_20
+    expr: rank(vpd(close, vwap, 20))
+    _status: pending
+  - name: v8r2_vp_oa_10
+    expr: rank(vpd(open, amount, 10))
+    _status: pending
+  - name: v8r2_vp_ch_10
+    expr: rank(vpd(close, high, 10))
+    _status: pending
+  - name: v8r2_vp_vol_agree_20
+    expr: rank(-vpd(close, volume, 20))
+    _status: pending
+  - name: v8r2_ad_close_snr_20
+    expr: rank(ts_av_diff(close, 20) / ts_std(close, 20))
+    _status: pending
+  - name: v8r2_ad_vol_surge_10
+    expr: rank(ts_av_diff(volume, 10) / ts_mean(volume, 10))
+    _status: pending
+  - name: v8r2_ad_ret_neg_10
+    expr: rank(-ts_av_diff(returns, 10))
+    _status: pending
+  - name: v8r2_ad_vwap_std_5
+    expr: rank(-ts_av_diff(vwap, 5) / ts_std(vwap, 10))
+    _status: pending
+  - name: v8r2_ad_amt_surge_10
+    expr: rank(ts_av_diff(amount, 10) / ts_mean(amount, 10))
+    _status: pending
+  - name: v8r2_ad_hl_neg_10
+    expr: rank(-ts_av_diff(high/low, 10))
+    _status: pending
+  - name: v8r2_zs_close_20
+    expr: rank(ts_zscore(close, 20))
+    _status: pending
+  - name: v8r2_zs_close_10
+    expr: rank(ts_zscore(close, 10))
+    _status: pending
+  - name: v8r2_zs_vwap_20
+    expr: rank(ts_zscore(vwap, 20))
+    _status: pending
+  - name: v8r2_zs_vol_20
+    expr: rank(-ts_zscore(volume, 20))
+    _status: pending
+  - name: v8r2_zs_ret_neg_10
+    expr: rank(-ts_zscore(returns, 10))
+    _status: pending
+  - name: v8r2_zs_div_cv_20
+    expr: rank(ts_zscore(close, 20) - ts_zscore(volume, 20))
+    _status: pending
+  - name: v8r2_zs_div_ca_10
+    expr: rank(ts_zscore(close, 10) - ts_zscore(amount, 10))
+    _status: pending
+  - name: v8r2_zs_ret_vol_cross
+    expr: rank(-ts_zscore(returns, 10) * ts_zscore(volume, 10))
+    _status: pending
+  - name: v8r2_am_high_rec_20
+    expr: rank(-ts_argmax(close, 20))
+    _status: pending
+  - name: v8r2_am_low_rec_20
+    expr: rank(ts_argmin(close, 20))
+    _status: pending
+  - name: v8r2_am_vol_peak_20
+    expr: rank(ts_argmax(volume, 20))
+    _status: pending
+  - name: v8r2_am_recovery_10
+    expr: rank(ts_argmax(close, 10) - ts_argmin(close, 10))
+    _status: pending
+  - name: v8r2_am_vol_low_10
+    expr: rank(-ts_argmin(volume, 10))
+    _status: pending
+  - name: v8r2_am_amt_peak_20
+    expr: rank(ts_argmax(amount, 20))
+    _status: pending
+  - name: v8r2_am_vwap_high_20
+    expr: rank(-ts_argmax(vwap, 20))
+    _status: pending
+  - name: v8r2_am_hl_range_10
+    expr: rank(ts_argmax(high/low, 20) - ts_argmin(high/low, 10))
+    _status: pending
+  - name: v8r2_pr_cumret_5
+    expr: rank(product(1 + returns, 5))
+    _status: pending
+  - name: v8r2_pr_cumret_10
+    expr: rank(product(1 + returns, 10))
+    _status: pending
+  - name: v8r2_pr_vol_cum_5
+    expr: rank(-ts_std(product(1 + returns, 5), 10))
+    _status: pending
+  - name: v8r2_pr_close_5
+    expr: rank(product(close / ts_shift(close, 1), 5))
+    _status: pending
+  - name: v8r2_pr_negvol_5
+    expr: rank(-ts_std(product(1 + returns, 5), 5))
+    _status: pending
+  - name: v8r2_pr_ret_vpd_combo
+    expr: rank(product(1 + returns, 5) * vpd(close, volume, 10))
+    _status: pending
+  - name: v8r2_md_close_20
+    expr: rank(macd(close, 20))
+    _status: pending
+  - name: v8r2_md_close_10
+    expr: rank(macd(close, 10))
+    _status: pending
+  - name: v8r2_md_close_30
+    expr: rank(macd(close, 30))
+    _status: pending
+  - name: v8r2_md_vwap_20
+    expr: rank(macd(vwap, 20))
+    _status: pending
+  - name: v8r2_md_vwap_10
+    expr: rank(macd(vwap, 10))
+    _status: pending
+  - name: v8r2_md_vol_10
+    expr: rank(-macd(volume, 10))
+    _status: pending
+  - name: v8r2_md_amt_10
+    expr: rank(-macd(amount, 10))
+    _status: pending
+  - name: v8r2_md2_close_20
+    expr: rank(macd_diff(close, 20))
+    _status: pending
+  - name: v8r2_md2_close_10
+    expr: rank(macd_diff(close, 10))
+    _status: pending
+  - name: v8r2_md2_vwap_20
+    expr: rank(macd_diff(vwap, 20))
+    _status: pending
+  - name: v8r2_md2_vwap_10
+    expr: rank(macd_diff(vwap, 10))
+    _status: pending
+  - name: v8r2_md2_close_30
+    expr: rank(macd_diff(close, 30))
+    _status: pending
+  - name: v8r2_obv_raw
+    expr: rank(obv(close, volume))
+    _status: pending
+  - name: v8r2_obv_delta_10
+    expr: rank(ts_delta(obv(close, volume), 10))
+    _status: pending
+  - name: v8r2_obv_delta_5
+    expr: rank(ts_delta(obv(close, volume), 5))
+    _status: pending
+  - name: v8r2_obv_std_neg_10
+    expr: rank(-ts_std(obv(close, volume), 10))
+    _status: pending
+  - name: v8r2_obv_zscore_20
+    expr: rank(ts_zscore(obv(close, volume), 20))
+    _status: pending
+  - name: v8r2_obv_mean_20
+    expr: rank(ts_mean(obv(close, volume), 20))
+    _status: pending
+  - name: v8r2_dl_ret_10
+    expr: rank(decay_linear(returns, 10))
+    _status: pending
+  - name: v8r2_dl_vol_std_10
+    expr: rank(-decay_linear(ts_std(close, 5), 10))
+    _status: pending
+  - name: v8r2_dl_vwap_prem
+    expr: rank(decay_linear(vwap / close, 10))
+    _status: pending
+  - name: v8r2_dl_strength_10
+    expr: rank(decay_linear(close / open, 10))
+    _status: pending
+  - name: v8r2_dl_vol_decay_5
+    expr: rank(decay_linear(volume / ts_mean(volume, 5), 5))
+    _status: pending
+  - name: v8r2_dl_retvol_10
+    expr: rank(decay_linear(returns / ts_std(returns, 10), 10))
+    _status: pending
+  - name: v8r2_ew_ema_cross_5_20
+    expr: rank(ema(close, 5) / ema(close, 20) - 1)
+    _status: pending
+  - name: v8r2_ew_ema_cross_10_30
+    expr: rank(ema(close, 10) / ema(close, 30) - 1)
+    _status: pending
+  - name: v8r2_ew_wma_ema_div_10
+    expr: rank(wma(close, 10) / ema(close, 10) - 1)
+    _status: pending
+  - name: v8r2_ew_ema_vol_cross_5
+    expr: rank(-ema(volume, 5) / ema(volume, 20) - 1)
+    _status: pending
+  - name: v8r2_ew_ema_vwap_10_20
+    expr: rank(ema(vwap, 10) / ema(vwap, 20) - 1)
+    _status: pending
+  - name: v8r2_ew_ema_amt_5_20
+    expr: rank(-ema(amount, 5) / ema(amount, 20) - 1)
+    _status: pending
+  - name: v8r2_ew_wma_close_20
+    expr: rank(wma(close, 20) / ts_mean(close, 20) - 1)
+    _status: pending
+  - name: v8r2_ew_ema_ret_5_20
+    expr: rank(ema(returns, 5) - ema(returns, 20))
+    _status: pending
+- name: indneutralize
+  factors:
+  - name: c20_indne_std_20
+    expr: rank(indneutralize(-ts_std(close, 20), industry))
+    _status: pending
+  - name: c21_indne_delta_60
+    expr: rank(indneutralize(-ts_delta(close, 60), industry))
+    _status: pending
+- name: cross_field
+  factors:
+  - name: v7_ret_amount_neut
+    expr: rank(indneutralize(-ts_std(returns * amount, 10), industry))
+    _status: pending
+  - name: v7_ret_volume_neut
+    expr: rank(indneutralize(-ts_std(returns * volume, 10), industry))
+    _status: pending
+  - name: v7_ret_adv60_neut
+    expr: rank(indneutralize(-ts_std(returns * adv60, 10), industry))
+    _status: pending
+  - name: v7_ret_hl_neut
+    expr: rank(indneutralize(-ts_std(returns * (high/low - 1), 10), industry))
+    _status: pending
+  - name: v7_ret_vwap_neut
+    expr: rank(indneutralize(-ts_std(returns * vwap, 10), industry))
+    _status: pending
+  - name: v7_mcap_amount_neut
+    expr: rank(indneutralize(-ts_std(market_cap * amount, 10), industry))
+    _status: pending
+  - name: v7_mcap_volume_neut
+    expr: rank(indneutralize(-ts_std(market_cap * volume, 10), industry))
+    _status: pending
+  - name: v7_mcap_close_neut
+    expr: rank(indneutralize(-ts_std(market_cap * close, 10), industry))
+    _status: pending
+  - name: v7_amount_vol_neut
+    expr: rank(indneutralize(-ts_std(amount * volume, 10), industry))
+    _status: pending
+  - name: v7_close_vol_neut
+    expr: rank(indneutralize(-ts_std(close * volume, 10), industry))
+    _status: pending
+  - name: v7_close_amount_neut
+    expr: rank(indneutralize(-ts_std(close * amount, 10), industry))
+    _status: pending
+  - name: v7_ret_mcap_w5_neut
+    expr: rank(indneutralize(-ts_std(returns * market_cap, 5), industry))
+    _status: pending
+  - name: v7_ret_mcap_w20_neut
+    expr: rank(indneutralize(-ts_std(returns * market_cap, 20), industry))
+    _status: pending
+  - name: v7_amount_close_neut
+    expr: rank(indneutralize(-ts_std(amount / close, 10), industry))
+    _status: pending
+  - name: v7_vol_close_neut
+    expr: rank(indneutralize(-ts_std(volume / close, 10), industry))
+    _status: pending
+  - name: v7_mcap_vwap_neut
+    expr: rank(indneutralize(-ts_std(market_cap / vwap, 10), industry))
+    _status: pending
+  - name: v7_amount_hl_neut
+    expr: rank(indneutralize(-ts_std(amount * (high/low - 1), 10), industry))
+    _status: pending
+  - name: v7_vol_hl_neut
+    expr: rank(indneutralize(-ts_std(volume * (high/low - 1), 10), industry))
+    _status: pending
+  - name: v7_mcap_hl_neut
+    expr: rank(indneutralize(-ts_std(market_cap * (high/low - 1), 10), industry))
+    _status: pending
+  - name: v7_adv60_hl_neut
+    expr: rank(indneutralize(-ts_std(adv60 * (high/low - 1), 10), industry))
+    _status: pending
+  - name: v7_vol2_ret_mcap
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(market_cap,5), 10),
+      industry))
+    _status: pending
+  - name: v7_vol2_ret_amount
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(amount,5), 10), industry))
+    _status: pending
+  - name: v7_vol2_ret_vol
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(volume,5), 10), industry))
+    _status: pending
+  - name: v7_corr_ret_mcap
+    expr: rank(negate(ts_corr(returns, market_cap, 10)))
+    _status: pending
+  - name: v7_corr_ret_amount
+    expr: rank(negate(ts_corr(returns, amount, 10)))
+    _status: pending
+  - name: v7_corr_ret_vol
+    expr: rank(negate(ts_corr(returns, volume, 10)))
+    _status: pending
+  - name: v7_close_neut_vol
+    expr: rank(indneutralize(-ts_std(close, 10), industry))
+    _status: pending
+- name: fundamental
+  factors:
+  - name: c23_close_turn_corr
+    expr: rank(negate(ts_corr(close, turnover_rate, 10)))
+    _status: pending
+  - name: v4e1_pe_rank
+    expr: -1 * rank(pe)
+    _status: pending
+  - name: v4e2_pe_corr10
+    expr: rank(negate(ts_corr(close, pe, 10)))
+    _status: pending
+  - name: v4e3_pb_rank
+    expr: -1 * rank(pb)
+    _status: pending
+  - name: v4e4_pb_corr10
+    expr: rank(negate(ts_corr(close, pb, 10)))
+    _status: pending
+  - name: v4e5_ps_rank
+    expr: -1 * rank(ps)
+    _status: pending
+  - name: v4e6_pe_ind_neut
+    expr: rank(indneutralize(-pe, industry))
+    _status: pending
+  - name: v4e7_pe_delta60
+    expr: -1 * rank(ts_delta(pe, 60))
+    _status: pending
+  - name: v4e8_pb_ind_neut
+    expr: rank(indneutralize(-pb, industry))
+    _status: pending
+  - name: v4e9_roe_pb_corr
+    expr: rank(negate(ts_corr(roe, pb, 10)))
+    _status: pending
+  - name: v4f1_roe_rank
+    expr: -1 * rank(roe)
+    _status: pending
+  - name: v4f2_roe_ind_neut
+    expr: rank(indneutralize(-roe, industry))
+    _status: pending
+  - name: v4f3_eps_rank
+    expr: -1 * rank(eps)
+    _status: pending
+  - name: v4f4_eps_ind_neut
+    expr: rank(indneutralize(-eps, industry))
+    _status: pending
+  - name: v4f5_bps_rank
+    expr: -1 * rank(bps)
+    _status: pending
+  - name: v4f6_bps_ind_neut
+    expr: rank(indneutralize(-bps, industry))
+    _status: pending
+  - name: v4f7_roe_corr10
+    expr: rank(negate(ts_corr(close, roe, 10)))
+    _status: pending
+  - name: v4f8_eps_corr10
+    expr: rank(negate(ts_corr(close, eps, 10)))
+    _status: pending
+  - name: v4f9_netprofit_m_corr
+    expr: rank(negate(ts_corr(close, netprofit_margin, 10)))
+    _status: pending
+  - name: v4f10_eps_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(eps, 5), 15)))
+    _status: pending
+  - name: v4f11_roe_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(roe, 5), 15)))
+    _status: pending
+  - name: v4g1_ocf_corr
+    expr: rank(negate(ts_corr(close, ocf_to_profit, 10)))
+    _status: pending
+  - name: v4g2_rev_yoy_corr
+    expr: rank(negate(ts_corr(close, revenue_yoy, 10)))
+    _status: pending
+  - name: v4g3_netp_yoy_corr
+    expr: rank(negate(ts_corr(close, netprofit_yoy, 10)))
+    _status: pending
+  - name: v4g4_ocf_ind_neut
+    expr: rank(indneutralize(-ocf_to_profit, industry))
+    _status: pending
+  - name: v4g5_ocf_rank
+    expr: -1 * rank(ocf_to_profit)
+    _status: pending
+  - name: v4g6_roic_rank
+    expr: -1 * rank(roic)
+    _status: pending
+  - name: v4g7_roic_ind_neut
+    expr: rank(indneutralize(-roic, industry))
+    _status: pending
+  - name: v4g8_current_rank
+    expr: -1 * rank(current_ratio)
+    _status: pending
+  - name: v4g9_gp_margin_corr
+    expr: rank(negate(ts_corr(close, gp_margin, 10)))
+    _status: pending
+  - name: d1_roe_vol
+    expr: -1 * rank(ts_std(roe, 10))
+    _status: pending
+  - name: d2_roe_vol_20
+    expr: -1 * rank(ts_std(roe, 20))
+    _status: pending
+  - name: d3_roe_corr10
+    expr: rank(negate(ts_corr(close, roe, 10)))
+    _status: pending
+  - name: d4_roe_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(roe, 5), 15)))
+    _status: pending
+  - name: d5_roe_delta60
+    expr: -1 * rank(ts_delta(roe, 60))
+    _status: pending
+  - name: d6_roe_zscore30
+    expr: -1 * rank(ts_zscore(roe, 30))
+    _status: pending
+  - name: d7_roe_ind_neut
+    expr: rank(indneutralize(-roe, industry))
+    _status: pending
+  - name: d8_roe_cs_std
+    expr: -1 * rank(ts_std(rank(roe), 15))
+    _status: pending
+  - name: e1_eps_vol
+    expr: -1 * rank(ts_std(eps, 10))
+    _status: pending
+  - name: e2_eps_corr10
+    expr: rank(negate(ts_corr(close, eps, 10)))
+    _status: pending
+  - name: e3_eps_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(eps, 5), 15)))
+    _status: pending
+  - name: e4_eps_delta60
+    expr: -1 * rank(ts_delta(eps, 60))
+    _status: pending
+  - name: e5_bps_vol
+    expr: -1 * rank(ts_std(bps, 10))
+    _status: pending
+  - name: e6_bps_corr10
+    expr: rank(negate(ts_corr(close, bps, 10)))
+    _status: pending
+  - name: e7_bps_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(bps, 5), 15)))
+    _status: pending
+  - name: e8_netpm_vol
+    expr: -1 * rank(ts_std(netprofit_margin, 10))
+    _status: pending
+  - name: e9_netpm_corr10
+    expr: rank(negate(ts_corr(close, netprofit_margin, 10)))
+    _status: pending
+  - name: e10_bps_ind_neut
+    expr: rank(indneutralize(-bps, industry))
+    _status: pending
+  - name: g2_roe_ind_neut
+    expr: rank(indneutralize(-roe, industry))
+    _status: pending
+  - name: g3_eps_ind_neut
+    expr: rank(indneutralize(-eps, industry))
+    _status: pending
+  - name: g4_bps_ind_neut
+    expr: rank(indneutralize(-bps, industry))
+    _status: pending
+  - name: g5_netpm_ind_neut
+    expr: rank(indneutralize(-netprofit_margin, industry))
+    _status: pending
+  - name: g6_roe_zscore
+    expr: -1 * rank(ts_zscore(roe, 20))
+    _status: pending
+  - name: g7_eps_zscore
+    expr: -1 * rank(ts_zscore(eps, 20))
+    _status: pending
+  - name: g8_bps_zscore
+    expr: -1 * rank(ts_zscore(bps, 20))
+    _status: pending
+  - name: g9_netpm_zscore
+    expr: -1 * rank(ts_zscore(netprofit_margin, 20))
+    _status: pending
+  - name: g10_mcap_roe_zscore
+    expr: -1 * rank(ts_zscore(market_cap / roe, 20))
+    _status: pending
+- name: market_cap
+  factors:
+  - name: v4a1_mcap_vol
+    expr: -1 * rank(ts_std(market_cap, 10))
+    _status: pending
+  - name: v4a2_mcap_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap, 10), industry))
+    _status: pending
+  - name: v4a3_float_mcap_vol
+    expr: -1 * rank(ts_std(float_market_cap, 10))
+    _status: pending
+  - name: v4a4_float_mcap_neut
+    expr: rank(indneutralize(-ts_std(float_market_cap, 10), industry))
+    _status: pending
+  - name: v4a5_mcap_delta60
+    expr: -1 * rank(ts_delta(market_cap, 60))
+    _status: pending
+  - name: v4a6_mcap_corr10
+    expr: rank(negate(ts_corr(close, market_cap, 10)))
+    _status: pending
+  - name: v4a7_mcap_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(market_cap, 5), 15)))
+    _status: pending
+  - name: v4a8_mcap_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(market_cap, 5)))
+    _status: pending
+  - name: v4h1_mcap_turn_corr
+    expr: rank(negate(ts_corr(market_cap, turnover_rate, 10)))
+    _status: pending
+  - name: v4h2_mcap_adv_corr
+    expr: rank(negate(ts_corr(market_cap, adv20, 10)))
+    _status: pending
+  - name: v4h3_mcap_north_corr
+    expr: rank(negate(ts_corr(market_cap, north_net_inflow, 10)))
+    _status: pending
+  - name: v4h5_mcap_pe_corr
+    expr: rank(negate(ts_corr(market_cap, pe, 10)))
+    _status: pending
+  - name: v4h6_mcap_roe_corr
+    expr: rank(negate(ts_corr(market_cap, roe, 10)))
+    _status: pending
+  - name: v4i1_mcap_cs_std
+    expr: -1 * rank(ts_std(rank(market_cap), 15))
+    _status: pending
+  - name: v4i3_mcap_argmax60
+    expr: -1 * rank(ts_argmax(market_cap, 60))
+    _status: pending
+  - name: v4i5_mcap_zscore30
+    expr: rank(ts_zscore(market_cap, 30))
+    _status: pending
+  - name: a1_mcap_vol
+    expr: -1 * rank(ts_std(market_cap, 10))
+    _status: pending
+  - name: a2_mcap_vol_20
+    expr: -1 * rank(ts_std(market_cap, 20))
+    _status: pending
+  - name: a3_mcap_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap, 10), industry))
+    _status: pending
+  - name: a4_mcap_delta60
+    expr: -1 * rank(ts_delta(market_cap, 60))
+    _status: pending
+  - name: a5_mcap_corr10
+    expr: rank(negate(ts_corr(close, market_cap, 10)))
+    _status: pending
+  - name: a6_mcap_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(market_cap, 5), 15)))
+    _status: pending
+  - name: a7_mcap_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(market_cap, 5)))
+    _status: pending
+  - name: a8_mcap_cs_std
+    expr: -1 * rank(ts_std(rank(market_cap), 15))
+    _status: pending
+  - name: a9_mcap_argmax60
+    expr: -1 * rank(ts_argmax(market_cap, 60))
+    _status: pending
+  - name: a10_mcap_zscore30
+    expr: rank(ts_zscore(market_cap, 30))
+    _status: pending
+  - name: a4_mcap_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap, 10), industry))
+    _status: pending
+  - name: a7_mcap_argmax60
+    expr: -1 * rank(ts_argmax(market_cap, 60))
+    _status: pending
+  - name: a8_mcap_argmin20
+    expr: rank(ts_argmin(market_cap, 20))
+    _status: pending
+  - name: a9_mcap_av_diff20
+    expr: -1 * rank(ts_av_diff(market_cap, 20))
+    _status: pending
+  - name: a11_mcap_delta60
+    expr: -1 * rank(ts_delta(market_cap, 60))
+    _status: pending
+  - name: a12_mcap_cs_std
+    expr: -1 * rank(ts_std(rank(market_cap), 15))
+    _status: pending
+  - name: g1_close_mcap_neut
+    expr: rank(indneutralize(-ts_std(close / market_cap, 10), industry))
+    _status: pending
+- name: turnover_adv
+  factors:
+  - name: v4b1_turn_vol
+    expr: -1 * rank(ts_std(turnover_rate, 10))
+    _status: pending
+  - name: v4b2_turn_neut_vol
+    expr: rank(indneutralize(-ts_std(turnover_rate, 10), industry))
+    _status: pending
+  - name: v4b3_adv20_vol
+    expr: -1 * rank(ts_std(adv20, 10))
+    _status: pending
+  - name: v4b4_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(adv20, 10), industry))
+    _status: pending
+  - name: v4b5_adv20_corr
+    expr: rank(negate(ts_corr(close, adv20, 10)))
+    _status: pending
+  - name: v4b6_turn_corr
+    expr: rank(negate(ts_corr(close, turnover_rate, 10)))
+    _status: pending
+  - name: v4b7_adv20_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(adv20, 5)))
+    _status: pending
+  - name: v4b8_adv60_vol
+    expr: -1 * rank(ts_std(adv60, 10))
+    _status: pending
+  - name: v4b9_adv120_corr
+    expr: rank(negate(ts_corr(close, adv120, 10)))
+    _status: pending
+  - name: v4h4_turn_north_corr
+    expr: rank(negate(ts_corr(turnover_rate, north_net_inflow, 10)))
+    _status: pending
+  - name: v4h8_adv_expansion
+    expr: rank(adv20 / adv120 - 1)
+    _status: pending
+  - name: v4i2_turn_cs_std
+    expr: -1 * rank(ts_std(rank(turnover_rate), 15))
+    _status: pending
+  - name: v4i4_turn_av_diff20
+    expr: -1 * rank(ts_av_diff(turnover_rate, 20))
+    _status: pending
+  - name: b1_turn_vol
+    expr: -1 * rank(ts_std(turnover_rate, 10))
+    _status: pending
+  - name: b2_turn_vol_20
+    expr: -1 * rank(ts_std(turnover_rate, 20))
+    _status: pending
+  - name: b3_turn_neut_vol
+    expr: rank(indneutralize(-ts_std(turnover_rate, 10), industry))
+    _status: pending
+  - name: b4_turn_corr10
+    expr: rank(negate(ts_corr(close, turnover_rate, 10)))
+    _status: pending
+  - name: b5_turn_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(turnover_rate, 5), 15)))
+    _status: pending
+  - name: b6_turn_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(turnover_rate, 5)))
+    _status: pending
+  - name: b7_turn_delta60
+    expr: -1 * rank(ts_delta(turnover_rate, 60))
+    _status: pending
+  - name: b8_turn_cs_std
+    expr: -1 * rank(ts_std(rank(turnover_rate), 15))
+    _status: pending
+  - name: b9_turn_zscore30
+    expr: -1 * rank(ts_zscore(turnover_rate, 30))
+    _status: pending
+  - name: c1_adv20_vol
+    expr: -1 * rank(ts_std(adv20, 10))
+    _status: pending
+  - name: c2_adv20_vol_20
+    expr: -1 * rank(ts_std(adv20, 20))
+    _status: pending
+  - name: c3_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(adv20, 10), industry))
+    _status: pending
+  - name: c4_adv20_corr10
+    expr: rank(negate(ts_corr(close, adv20, 10)))
+    _status: pending
+  - name: c5_adv20_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(adv20, 5), 15)))
+    _status: pending
+  - name: c6_adv20_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(adv20, 5)))
+    _status: pending
+  - name: c7_adv60_vol
+    expr: -1 * rank(ts_std(adv60, 10))
+    _status: pending
+  - name: c8_adv120_vol
+    expr: -1 * rank(ts_std(adv120, 10))
+    _status: pending
+  - name: c9_adv60_corr10
+    expr: rank(negate(ts_corr(close, adv60, 10)))
+    _status: pending
+  - name: c10_adv120_corr10
+    expr: rank(negate(ts_corr(close, adv120, 10)))
+    _status: pending
+  - name: c11_adv_expansion
+    expr: rank(adv20 / adv120 - 1)
+    _status: pending
+  - name: c12_adv_cs_std
+    expr: -1 * rank(ts_std(rank(adv20), 15))
+    _status: pending
+  - name: b1_adv20_vol
+    expr: -1 * rank(ts_std(adv20, 10))
+    _status: pending
+  - name: b2_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(adv20, 10), industry))
+    _status: pending
+  - name: b3_adv60_vol
+    expr: -1 * rank(ts_std(adv60, 10))
+    _status: pending
+  - name: b4_adv60_neut_vol
+    expr: rank(indneutralize(-ts_std(adv60, 10), industry))
+    _status: pending
+  - name: b5_adv120_vol
+    expr: -1 * rank(ts_std(adv120, 10))
+    _status: pending
+  - name: b6_adv120_neut_vol
+    expr: rank(indneutralize(-ts_std(adv120, 10), industry))
+    _status: pending
+  - name: b7_adv20_av_diff
+    expr: -1 * rank(ts_av_diff(adv20, 20))
+    _status: pending
+  - name: b8_adv60_av_diff
+    expr: -1 * rank(ts_av_diff(adv60, 20))
+    _status: pending
+  - name: b9_adv_expansion
+    expr: rank(adv20 / adv120 - 1)
+    _status: pending
+  - name: b10_adv20_argmax
+    expr: -1 * rank(ts_argmax(adv20, 20))
+    _status: pending
+  - name: b11_adv20_zscore
+    expr: -1 * rank(ts_zscore(adv20, 30))
+    _status: pending
+  - name: b12_adv20_cs_std
+    expr: -1 * rank(ts_std(rank(adv20), 15))
+    _status: pending
+  - name: c1_mcap_adv20_ratio_vol
+    expr: -1 * rank(ts_std(market_cap / adv20, 10))
+    _status: pending
+  - name: c2_mcap_adv60_ratio_vol
+    expr: -1 * rank(ts_std(market_cap / adv60, 10))
+    _status: pending
+  - name: c3_mcap_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap / adv20, 10), industry))
+    _status: pending
+  - name: c5_adv60_corr10
+    expr: rank(negate(ts_corr(close, adv60, 10)))
+    _status: pending
+  - name: c6_adv120_corr10
+    expr: rank(negate(ts_corr(close, adv120, 10)))
+    _status: pending
+- name: moneyflow
+  factors:
+  - name: v4d1_north_vol
+    expr: -1 * rank(ts_std(north_net_inflow, 10))
+    _status: pending
+  - name: v4d2_north_corr
+    expr: rank(negate(ts_corr(close, north_net_inflow, 10)))
+    _status: pending
+  - name: v4d3_north_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(north_net_inflow, 5), 15)))
+    _status: pending
+  - name: v4d4_margin_vol
+    expr: -1 * rank(ts_std(margin_balance, 10))
+    _status: pending
+  - name: v4d5_margin_corr
+    expr: rank(negate(ts_corr(close, margin_balance, 10)))
+    _status: pending
+  - name: v4d6_margin_div
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(margin_balance, 5)))
+    _status: pending
+  - name: v4d7_margin_buy_corr
+    expr: rank(negate(ts_corr(close, margin_buy_amount, 10)))
+    _status: pending
+  - name: v4d8_north_avg_corr
+    expr: rank(negate(ts_corr(close, north_avg_inflow_5d, 10)))
+    _status: pending
+  - name: v4d9_big_order_corr
+    expr: rank(negate(ts_corr(close, big_order_net_pct, 10)))
+    _status: pending
+- name: long_horizon
+  factors:
+  - name: v4L1_mcap_vol_60h
+    expr: -1 * rank(ts_std(market_cap, 20))
+    _status: pending
+  - name: v4L2_adv20_vol_60h
+    expr: -1 * rank(ts_std(adv20, 20))
+    _status: pending
+  - name: v4L3_mcap_corr_60h
+    expr: rank(negate(ts_corr(close, market_cap, 20)))
+    _status: pending
+  - name: v4L4_turn_corr_60h
+    expr: rank(negate(ts_corr(close, turnover_rate, 20)))
+    _status: pending
+  - name: v4L5_pe_corr_60h
+    expr: rank(negate(ts_corr(close, pe, 20)))
+    _status: pending
+  - name: v4L6_roe_corr_60h
+    expr: rank(negate(ts_corr(close, roe, 20)))
+    _status: pending
+  - name: v4L7_north_corr_60h
+    expr: rank(negate(ts_corr(close, north_net_inflow, 20)))
+    _status: pending
+  - name: v4L8_mcap_ind_neut_60h
+    expr: rank(indneutralize(-ts_std(market_cap, 20), industry))
+    _status: pending
+  - name: v4L9_bps_corr_60h
+    expr: rank(negate(ts_corr(close, bps, 20)))
+    _status: pending
+  - name: v4L10_mcap_turn_60h
+    expr: rank(negate(ts_corr(market_cap, turnover_rate, 20)))
+    _status: pending
+  - name: v4L11_rev_corr_60h
+    expr: rank(negate(ts_corr(close, revenue_yoy, 20)))
+    _status: pending
+  - name: v4L12_netp_corr_60h
+    expr: rank(negate(ts_corr(close, netprofit_yoy, 20)))
+    _status: pending
+  - name: L1_mcap_vol_60h
+    expr: -1 * rank(ts_std(market_cap, 20))
+    _status: pending
+  - name: L2_mcap_corr_60h
+    expr: rank(negate(ts_corr(close, market_cap, 20)))
+    _status: pending
+  - name: L3_mcap_neut_60h
+    expr: rank(indneutralize(-ts_std(market_cap, 20), industry))
+    _status: pending
+  - name: L4_turn_vol_60h
+    expr: -1 * rank(ts_std(turnover_rate, 20))
+    _status: pending
+  - name: L5_turn_corr_60h
+    expr: rank(negate(ts_corr(close, turnover_rate, 20)))
+    _status: pending
+  - name: L6_roe_corr_60h
+    expr: rank(negate(ts_corr(close, roe, 20)))
+    _status: pending
+  - name: L7_eps_corr_60h
+    expr: rank(negate(ts_corr(close, eps, 20)))
+    _status: pending
+  - name: L8_bps_corr_60h
+    expr: rank(negate(ts_corr(close, bps, 20)))
+    _status: pending
+  - name: L9_adv20_corr_60h
+    expr: rank(negate(ts_corr(close, adv20, 20)))
+    _status: pending
+  - name: L10_adv60_corr_60h
+    expr: rank(negate(ts_corr(close, adv60, 20)))
+    _status: pending
+- name: pct_change_returns
+  factors:
+  - name: d1_pct_vol
+    expr: -1 * rank(ts_std(pct_change, 10))
+    _status: pending
+  - name: d2_pct_vol_15
+    expr: -1 * rank(ts_std(pct_change, 15))
+    _status: pending
+  - name: d3_pct_neut_vol
+    expr: rank(indneutralize(-ts_std(pct_change, 10), industry))
+    _status: pending
+  - name: d4_pct_neut_vol_15
+    expr: rank(indneutralize(-ts_std(pct_change, 15), industry))
+    _status: pending
+  - name: d5_pct_zscore30
+    expr: -1 * rank(ts_zscore(pct_change, 30))
+    _status: pending
+  - name: d6_ret_vol
+    expr: -1 * rank(ts_std(returns, 10))
+    _status: pending
+  - name: d7_ret_vol_15
+    expr: -1 * rank(ts_std(returns, 15))
+    _status: pending
+  - name: d8_ret_neut_vol
+    expr: rank(indneutralize(-ts_std(returns, 15), industry))
+    _status: pending
+  - name: d9_pct_av_diff20
+    expr: -1 * rank(ts_av_diff(pct_change, 20))
+    _status: pending
+  - name: d10_ret_zscore30
+    expr: -1 * rank(ts_zscore(returns, 30))
+    _status: pending
+  - name: v4c1_pct_vol
+    expr: -1 * rank(ts_std(pct_change, 15))
+    _status: pending
+  - name: v4c2_pct_vol_neut
+    expr: rank(indneutralize(-ts_std(pct_change, 15), industry))
+    _status: pending
+  - name: v4c3_pct_div
+    expr: rank(negate(ts_delta(pct_change, 5) * ts_delta(volume, 5)))
+    _status: pending
+  - name: v4i6_pct_zscore30
+    expr: -1 * rank(ts_zscore(pct_change, 30))
+    _status: pending
+  - name: f1_pct_vol
+    expr: -1 * rank(ts_std(pct_change, 15))
+    _status: pending
+  - name: f2_pct_vol_neut
+    expr: rank(indneutralize(-ts_std(pct_change, 15), industry))
+    _status: pending
+  - name: f3_ret_vol
+    expr: -1 * rank(ts_std(returns, 15))
+    _status: pending
+  - name: f4_pct_corr10
+    expr: rank(negate(ts_corr(close, pct_change, 10)))
+    _status: pending
+  - name: f5_pct_zscore30
+    expr: -1 * rank(ts_zscore(pct_change, 30))
+    _status: pending
+  - name: f6_ret_zscore30
+    expr: -1 * rank(ts_zscore(returns, 30))
+    _status: pending
+- name: academic_strategies
+  description: 经典学术因子及市场异象的 QuantGPT 实现验证
+  factors:
+  - name: short_term_reversal
+    expr: rank(-ts_sum(returns, 5))
+    _status: pending
+  - name: size_premium_small
+    expr: rank(-market_cap)
+    _status: pending
+  - name: value_bm
+    expr: rank(bps / close)
+    _status: pending
+  - name: low_volatility
+    expr: rank(-ts_std(returns, 20))
+    _status: pending
+  - name: momentum_classic
+    expr: rank(ts_sum(returns, 20))
+    _status: pending
+  - name: momentum_consistent
+    expr: rank(ts_mean(returns, 120))
+    _status: pending
+  - name: residual_momentum
+    expr: rank(ts_sum(returns - ts_mean(returns, 252), 20))
+    _status: pending
+  - name: anti_beta
+    expr: rank(-ts_corr(close, ts_mean(close, 252), 60))
+    _status: pending
+  - name: asset_growth
+    expr: rank(-assets_yoy)
+    _status: pending
+  - name: roa_effect
+    expr: rank(roa)
+    _status: pending
+  - name: dividend_yield
+    expr: rank(dividend_yield)
+    _status: pending
+  - name: trend_following
+    expr: rank(ts_delta(close, 60))
+    _status: pending
+  - name: week52_high
+    expr: rank(close / ts_max(close, 252))
+    _status: pending
+  - name: asset_growth_momentum
+    expr: rank(ts_sum(returns, 20)) * rank(-assets_yoy)
+    _status: harmful
+    _avg_sharpe: -0.3551
+    _min_sharpe: -0.3551
+    _n_eval: 1
+    _has_full: true
+    status: harmful
+  - name: fscore_short_reversal
+    expr: rank(-ts_sum(returns, 5))
+    _status: harmful
+    _avg_sharpe: -0.3353
+    _min_sharpe: -0.3353
+    _n_eval: 1
+    _has_full: true
+    status: harmful
+- name: tech_operator_indicators
+  style: tech
+  description: 使用算子实时计算的技术指标 — MACD/RSI/EMA/SMA/布林带等
+  tags:
+  - tech
+  - operator_gap
+  factors:
+  - name: macd_dif_signal
+    expr: rank(macd(close, 20))
+    description: MACD 信号线 — 快慢均线差，使用 macd 算子实时计算
+    _status: active
+    _avg_sharpe: 0.4703
+    _min_sharpe: 0.0665
+    _n_eval: 4
+    _has_full: true
+  - name: macd_bar_delta
+    expr: rank(ts_delta(macd(close, 20), 5))
+    description: MACD 柱状图5日变化 — 动量加速/减速
+    _status: watch
+    _avg_sharpe: 0.4419
+    _min_sharpe: -0.2606
+    _n_eval: 4
+    _has_full: true
+  - name: rsi_14d_oversold
+    expr: rank(rsi(close, 14) - 50)
+    description: RSI 14 天超卖反转 — 低于 50 看涨，使用 rsi 算子
+    _status: active
+    _avg_sharpe: 0.6324
+    _min_sharpe: 0.3292
+    _n_eval: 4
+    _has_full: true
+  - name: rsi_20d_divergence
+    expr: rank(-1 * ts_corr(rsi(close, 20), close, 20))
+    description: RSI 20 天与价格背离 — 背离预示反转
+    _status: harmful
+    _avg_sharpe: -0.5019
+    _min_sharpe: -0.7711
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: ema_5d_20d_cross
+    expr: rank(ema(close, 5) - ema(close, 20))
+    description: 5日/20日 EMA 交叉 — 短期趋势强度
+    _status: watch
+    _avg_sharpe: 0.308
+    _min_sharpe: -0.0116
+    _n_eval: 4
+    _has_full: true
+  - name: ema_20d_60d_trend
+    expr: rank(ema(close, 20) / ema(close, 60) - 1)
+    description: 20日/60日 EMA 斜率 — 中期趋势强度
+    _status: weak
+    _avg_sharpe: 0.0614
+    _min_sharpe: -0.1054
+    _n_eval: 4
+    _has_full: true
+  - name: sma_trend_reversal
+    expr: rank(sma(close, 20) / sma(close, 5) - 1)
+    description: 20日/5日 SMA 斜率 — 均线发散
+    _status: harmful
+    _avg_sharpe: -0.4665
+    _min_sharpe: -0.7165
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: volume_surge_ratio
+    expr: rank(volume / ts_mean(volume, 5))
+    description: 当日成交量/5日均量 — 放量激增信号
+    _status: weak
+    _avg_sharpe: -0.0186
+    _min_sharpe: -0.3503
+    _n_eval: 4
+    _has_full: true
+  - name: volume_20d_mean_ratio
+    expr: rank(volume / ts_mean(volume, 20))
+    description: 成交量/20日均量 — 中期量能变化
+    _status: active
+    _avg_sharpe: 0.3406
+    _min_sharpe: 0.0019
+    _n_eval: 4
+    _has_full: true
+  - name: turnover_stability
+    expr: rank(-1 * (volume / adv20))
+    description: 换手率倒数 — 低换手率代表筹码稳定
+    _status: harmful
+    _avg_sharpe: -0.3255
+    _min_sharpe: -0.6384
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: vol_std_reversal
+    expr: rank(-1 * ts_std(close, 20))
+    description: 价格波动率反向 — 低波动反转
+    _status: weak
+    _avg_sharpe: -0.299
+    _min_sharpe: -0.4432
+    _n_eval: 4
+    _has_full: true
+  - name: return_20d_momentum
+    expr: rank(ts_mean(returns, 20))
+    description: 20日平均收益率 — 纯收益动量
+    _status: active
+    _avg_sharpe: 0.4226
+    _min_sharpe: 0.0826
+    _n_eval: 4
+    _has_full: true
+  - name: return_60d_momentum_adj
+    expr: rank(ts_mean(returns, 60) - ts_mean(returns, 20))
+    description: 60日减20日平均收益 — 中期趋势减弱短期噪声
+    _status: harmful
+    _avg_sharpe: -0.7774
+    _min_sharpe: -1.1386
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: obv_accumulate
+    expr: rank(obv(close, volume))
+    description: OBV 能量潮 — 价量累积指标，替代 WAD
+    _status: active
+    _avg_sharpe: 0.5129
+    _min_sharpe: 0.28
+    _n_eval: 4
+    _has_full: true
+  - name: bollinger_lower_reversal
+    expr: rank(-1 * (close / boll_lower(close, 20) - 1))
+    description: 布林带下轨偏离 — 超卖反弹信号
+    _status: harmful
+    _avg_sharpe: -0.6615
+    _min_sharpe: -1.0504
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: bollinger_upper_breakout
+    expr: rank(close / boll_mid(close, 20) - 1)
+    description: 布林带中轨之上 — 趋势强度
+    _status: active
+    _avg_sharpe: 0.481
+    _min_sharpe: 0.2444
+    _n_eval: 4
+    _has_full: true
+  - name: atr_vol_low
+    expr: rank(-1 * atr(close, 14))
+    description: ATR 波动率反向 — 低波溢价
+    _status: mock_active
+    _avg_sharpe: 1.5922
+    _min_sharpe: 1.5922
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: macd_ema_hybrid
+    expr: rank(ema(close, 12) / ema(close, 26) - 1)
+    description: EMA12/EMA26 比率 — MACD 简化版，纯均线比
+    _status: weak
+    _avg_sharpe: 0.2889
+    _min_sharpe: -0.0173
+    _n_eval: 4
+    _has_full: true
+  _source: new_factors_comprehensive.yaml
+- name: tech_nonlinear_transforms
+  style: tech
+  description: 非线性变换算子挖掘 — sigmoid/tanh/sqrt/power/sign_power
+  tags:
+  - tech
+  - operator_gap
+  - nonlinear
+  factors:
+  - name: sigmoid_volatility
+    expr: rank(sigmoid(ts_zscore(close, 20)))
+    description: 价格 Z-score 的 sigmoid 平滑 — 极值压缩
+    _status: active
+    _avg_sharpe: 0.5185
+    _min_sharpe: 0.1759
+    _n_eval: 4
+    _has_full: true
+  - name: sigmoid_return
+    expr: rank(sigmoid(ts_zscore(returns, 20)))
+    description: 收益率 sigmoid 平滑 — 极端收益压缩
+    _status: weak
+    _avg_sharpe: 0.069
+    _min_sharpe: -0.0034
+    _n_eval: 4
+    _has_full: true
+  - name: tanh_normalized_vol
+    expr: rank(tanh(ts_zscore(close, 60)))
+    description: 价格 tanh 非线性 — 趋势强度饱和
+    _status: active
+    _avg_sharpe: 0.5797
+    _min_sharpe: 0.3532
+    _n_eval: 4
+    _has_full: true
+  - name: sqrt_volume_surge
+    expr: rank(sqrt(volume / ts_mean(volume, 20)))
+    description: 成交量平方根变换 — 放量程度平滑检测
+    _status: active
+    _avg_sharpe: 0.3406
+    _min_sharpe: 0.0019
+    _n_eval: 4
+    _has_full: true
+  - name: sqrt_amount_trend
+    expr: rank(sqrt(amount / ts_mean(amount, 20)))
+    description: 成交额平方根变换 — 资金活跃度平滑
+    _status: weak
+    _avg_sharpe: 0.2595
+    _min_sharpe: -0.0967
+    _n_eval: 4
+    _has_full: true
+  - name: power_05_return_vol
+    expr: rank(sign_power(returns, 0.5))
+    description: 收益率的 0.5 次符号幂 — 弱信号增强
+    _status: weak
+    _avg_sharpe: 0.1159
+    _min_sharpe: 0.0125
+    _n_eval: 4
+    _has_full: true
+  - name: power_03_momentum
+    expr: rank(sign_power(ts_delta(close, 20), 0.3))
+    description: 20日涨幅的 0.3 次符号幂 — 趋势信号增强
+    _status: active
+    _avg_sharpe: 0.4271
+    _min_sharpe: 0.0147
+    _n_eval: 4
+    _has_full: true
+  - name: vol_normalized_power
+    expr: rank(sign_power(-1 * ts_std(returns, 20), 0.7))
+    description: 低波动率幂变换 — 弱波动信号增强
+    _status: harmful
+    _avg_sharpe: -0.324
+    _min_sharpe: -0.6456
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: sigmoid_north_flow
+    expr: rank(sigmoid(ts_zscore(north_net_inflow, 20)))
+    description: 北向资金 sigmoid — 极端流入压缩
+    _status: weak
+    _avg_sharpe: 0.2471
+    _min_sharpe: -0.0996
+    _n_eval: 4
+    _has_full: true
+  - name: tanh_margin_balance
+    expr: rank(tanh(ts_zscore(margin_balance, 20)))
+    description: 融资余额 tanh — 杠杆水平饱和
+    _status: harmful
+    _avg_sharpe: -0.3027
+    _min_sharpe: -0.5927
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  _source: new_factors_comprehensive.yaml
+- name: cross_sectional_ranking
+  style: tech
+  description: 横截面排名和标准化 — 行业内相对强弱
+  tags:
+  - tech
+  - operator_gap
+  - cross_sectional
+  factors:
+  - name: group_rank_close
+    expr: rank(group_rank(close, industry))
+    description: 行业内收盘价排名 — 行业内最强/最弱
+    _status: harmful
+    _avg_sharpe: -0.5773
+    _min_sharpe: -0.6053
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: group_rank_returns
+    expr: rank(group_rank(returns, industry))
+    description: 行业内收益率排名 — 行业内相对动量
+    _status: harmful
+    _avg_sharpe: -0.4781
+    _min_sharpe: -0.9333
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: group_rank_volume_surge
+    expr: rank(group_rank(volume / ts_mean(volume, 20), industry))
+    description: 行业内成交量激增排名
+    _status: harmful
+    _avg_sharpe: -0.5766
+    _min_sharpe: -0.7674
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: group_zscore_close
+    expr: rank(group_zscore(close, industry))
+    description: 行业内 Z-score — 偏离行业均值程度
+    _status: weak
+    _avg_sharpe: -0.1668
+    _min_sharpe: -0.5954
+    _n_eval: 4
+    _has_full: true
+  - name: group_zscore_returns
+    expr: rank(group_zscore(returns, industry))
+    description: 行业内收益标准化 — 超/输行业
+    _status: weak
+    _avg_sharpe: 0.0225
+    _min_sharpe: -0.161
+    _n_eval: 4
+    _has_full: true
+  - name: group_zscore_volume
+    expr: rank(group_zscore(volume / ts_mean(volume, 5), industry))
+    description: 行业内量比 Z-score — 相对放量
+    _status: weak
+    _avg_sharpe: -0.2685
+    _min_sharpe: -0.7194
+    _n_eval: 4
+    _has_full: true
+  - name: industry_zscore_close
+    expr: rank(industry_zscore(close))
+    description: 行业 Z-score 收盘价 — 跨行业标准分
+    _status: weak
+    _avg_sharpe: -0.1668
+    _min_sharpe: -0.5954
+    _n_eval: 4
+    _has_full: true
+  - name: industry_zscore_returns
+    expr: rank(industry_zscore(returns))
+    description: 行业 Z-score 收益率 — 跨行业动量
+    _status: weak
+    _avg_sharpe: 0.0225
+    _min_sharpe: -0.161
+    _n_eval: 4
+    _has_full: true
+  - name: industry_zscore_momentum
+    expr: rank(industry_zscore(ts_delta(close, 20)))
+    description: 行业 Z-score 20日涨幅 — 跨行业趋势
+    _status: weak
+    _avg_sharpe: 0.0318
+    _min_sharpe: -0.2789
+    _n_eval: 4
+    _has_full: true
+  - name: industry_zscore_roe
+    expr: rank(industry_zscore(roe))
+    description: 行业 Z-score ROE — 行业内盈利排名
+    _status: mock_active
+    _avg_sharpe: 1.3912
+    _min_sharpe: 1.3912
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: industry_zscore_pe
+    expr: rank(industry_zscore(-1 * pe))
+    description: 行业 Z-score 估值 — 行业内价值排名
+    _status: weak
+    _avg_sharpe: 0.1121
+    _min_sharpe: -0.4118
+    _n_eval: 4
+    _has_full: true
+  - name: pool_rank_returns
+    expr: rank(zscore(returns))
+    description: 全市场收益率 Z-score — 绝对强弱
+    _status: weak
+    _avg_sharpe: 0.1159
+    _min_sharpe: 0.0125
+    _n_eval: 4
+    _has_full: true
+  - name: pool_rank_volume_corr
+    expr: rank(zscore(ts_corr(close, volume, 20)))
+    description: 全市场价量相关性排名
+    _status: weak
+    _avg_sharpe: -0.0247
+    _min_sharpe: -0.5317
+    _n_eval: 4
+    _has_full: true
+  _source: new_factors_comprehensive.yaml
+- name: time_series_ops
+  style: tech
+  description: 时序排名和协方差 — 趋势强度与价量关系
+  tags:
+  - tech
+  - operator_gap
+  - timeseries
+  factors:
+  - name: ts_rank_momentum5
+    expr: rank(ts_rank(close, 5))
+    description: 5日时序排名 — 极短期趋势强度
+    _status: active
+    _avg_sharpe: 0.3888
+    _min_sharpe: 0.1668
+    _n_eval: 4
+    _has_full: true
+  - name: ts_rank_momentum20
+    expr: rank(ts_rank(close, 20))
+    description: 20日时序排名 — 短期趋势强度
+    _status: active
+    _avg_sharpe: 0.5724
+    _min_sharpe: 0.2358
+    _n_eval: 4
+    _has_full: true
+  - name: ts_rank_momentum60
+    expr: rank(ts_rank(close, 60))
+    description: 60日时序排名 — 中期趋势强度
+    _status: active
+    _avg_sharpe: 0.5434
+    _min_sharpe: 0.2896
+    _n_eval: 4
+    _has_full: true
+  - name: ts_rank_returns_20
+    expr: rank(ts_rank(returns, 20))
+    description: 20日收益率时序排名 — 趋势一致性
+    _status: weak
+    _avg_sharpe: 0.1261
+    _min_sharpe: 0.0
+    _n_eval: 4
+    _has_full: true
+  - name: ts_cov_price_volume_5
+    expr: rank(ts_cov(close, volume, 5))
+    description: 5日价量协方差 — 极短期价量同向
+    _status: weak
+    _avg_sharpe: 0.0701
+    _min_sharpe: -0.3632
+    _n_eval: 4
+    _has_full: true
+  - name: ts_cov_price_volume_20
+    expr: rank(ts_cov(close, volume, 20))
+    description: 20日价量协方差 — 短期价量同向
+    _status: weak
+    _avg_sharpe: 0.1948
+    _min_sharpe: -0.1843
+    _n_eval: 4
+    _has_full: true
+  - name: ts_cov_return_volume
+    expr: rank(ts_cov(returns, volume, 20))
+    description: 收益与量协方差 — 价涨量增信号
+    _status: active
+    _avg_sharpe: 0.3852
+    _min_sharpe: 0.0034
+    _n_eval: 4
+    _has_full: true
+  - name: ts_decay_ret_momentum
+    expr: rank(ts_decay_linear(returns, 10))
+    description: 10日线性衰减收益 — 最新收益权重更高
+    _status: active
+    _avg_sharpe: 0.3385
+    _min_sharpe: 0.1526
+    _n_eval: 4
+    _has_full: true
+  - name: ts_decay_close_trend
+    expr: rank(ts_decay_linear(ts_delta(close, 1), 10))
+    description: 10日衰减价格变化 — 近期趋势增强
+    _status: weak
+    _avg_sharpe: 0.1636
+    _min_sharpe: 0.0
+    _n_eval: 4
+    _has_full: true
+  - name: ts_autocorr_momentum
+    expr: rank(ts_autocorr(close, 10))
+    description: 10日自相关 — 价格序列延续性
+    _status: weak
+    _avg_sharpe: -0.0494
+    _min_sharpe: -0.4377
+    _n_eval: 4
+    _has_full: true
+  - name: ts_zscore_trend
+    expr: rank(ts_zscore(close, 20))
+    description: 20日 Z-score — 偏离移动均值程度
+    _status: active
+    _avg_sharpe: 0.5185
+    _min_sharpe: 0.1759
+    _n_eval: 4
+    _has_full: true
+  _source: new_factors_comprehensive.yaml
+- name: fundamental_core
+  style: quality
+  description: 核心基本面因子 — ROE/PB/PE/盈利质量等
+  tags:
+  - fundamental
+  - quality
+  factors:
+  - name: roe_waa_quality
+    expr: rank(roe_waa)
+    description: 加权 ROE — 盈利能力核心
+    _status: mock_active
+    _avg_sharpe: 1.4302
+    _min_sharpe: 1.4302
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: roe_waa_stability
+    expr: rank(-1 * ts_std(roe_waa, 4))
+    description: 加权 ROE 稳定性 — 盈利质量稳健度
+    _status: mock_active
+    _avg_sharpe: 0.7431
+    _min_sharpe: 0.7431
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: roe_waa_industry_adj
+    expr: rank(indneutralize(roe_waa, industry))
+    description: 加权 ROE 行业中性 — 行业内盈利能力排名
+    _status: mock_active
+    _avg_sharpe: 0.985
+    _min_sharpe: 0.985
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: pb_lf_value
+    expr: rank(-1 * pb_lf)
+    description: 最新 PB 估值因子 — 市净率倒数
+    _status: mock_active
+    _avg_sharpe: 0.5355
+    _min_sharpe: 0.5355
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: pe_ttm_value
+    expr: rank(-1 * pe_ttm)
+    description: 最新 PE TTM 估值因子 — 市盈率倒数
+    _status: weak
+    _avg_sharpe: -0.2455
+    _min_sharpe: -0.4387
+    _n_eval: 4
+    _has_full: true
+  - name: eps_ttm_growth
+    expr: rank(eps_ttm)
+    description: 滚动 EPS — 盈利水平排名
+    _status: mock_active
+    _avg_sharpe: 1.9123
+    _min_sharpe: 1.9123
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: eps_ttm_ind_neut
+    expr: rank(indneutralize(eps_ttm, industry))
+    description: 滚动 EPS 行业中性 — 行业内盈利排名
+    _status: mock_active
+    _avg_sharpe: 1.9815
+    _min_sharpe: 1.9815
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: grossprofit_margin_quality
+    expr: rank(grossprofit_margin)
+    description: 毛利率 — 盈利质量核心
+    _status: mock_active
+    _avg_sharpe: 1.3162
+    _min_sharpe: 1.3162
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: grossprofit_margin_ind_neut
+    expr: rank(indneutralize(grossprofit_margin, industry))
+    description: 毛利率行业中性 — 行业内盈利质量
+    _status: mock_active
+    _avg_sharpe: 1.8034
+    _min_sharpe: 1.8034
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: dt_eps_quality
+    expr: rank(dt_eps)
+    description: 稀释EPS — 每股实际盈利
+    _status: mock_active
+    _avg_sharpe: 1.0516
+    _min_sharpe: 1.0516
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: bps_book_value
+    expr: rank(bps)
+    description: 每股净资产 — 账面价值
+    _status: mock_active
+    _avg_sharpe: 1.5116
+    _min_sharpe: 1.5116
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: roa_asset_quality
+    expr: rank(roa)
+    description: ROA 资产收益率 — 资产使用效率
+    _status: mock_active
+    _avg_sharpe: 1.9603
+    _min_sharpe: 1.9603
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: roe_ind_neut
+    expr: rank(indneutralize(roe, industry))
+    description: ROE 行业中性 — 行业内资本回报
+    _status: mock_active
+    _avg_sharpe: 0.6618
+    _min_sharpe: 0.6618
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: debt_to_assets_risk
+    expr: rank(-1 * debt_to_assets)
+    description: 资产负债率(反向) — 低杠杆溢价
+    _status: mock_active
+    _avg_sharpe: 1.859
+    _min_sharpe: 1.859
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: ocf_quality
+    expr: rank(ocf_to_profit)
+    description: 经营现金流/利润 — 盈利现金保障
+    _status: mock_active
+    _avg_sharpe: 1.3023
+    _min_sharpe: 1.3023
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: netprofit_margin_quality
+    expr: rank(netprofit_margin)
+    description: 净利率 — 盈利效率
+    _status: mock_active
+    _avg_sharpe: 0.6587
+    _min_sharpe: 0.6587
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: roe_roe_waa_spread
+    expr: rank(roe_waa - roe)
+    description: 加权ROE与简单ROE差 — 权重股盈利能力
+    _status: mock_active
+    _avg_sharpe: 0.9019
+    _min_sharpe: 0.9019
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: current_ratio_liquidity
+    expr: rank(current_ratio)
+    description: 流动比率 — 短期偿债能力
+    _status: mock_active
+    _avg_sharpe: 1.2345
+    _min_sharpe: 1.2345
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  _source: new_factors_comprehensive.yaml
+- name: moneyflow_available
+  style: tech
+  description: 可用资金流因子 — 北向/融资/大单
+  tags:
+  - tech
+  - moneyflow
+  factors:
+  - name: north_flow_trend
+    expr: rank(ts_mean(north_net_inflow, 5))
+    description: 北向资金5日均线 — 外资趋势方向
+    _status: watch
+    _avg_sharpe: 0.6642
+    _min_sharpe: -0.0725
+    _n_eval: 8
+    _has_full: true
+  - name: north_flow_momentum
+    expr: rank(ts_delta(north_net_inflow, 5))
+    description: 北向净流入5日变化 — 外资加速/减速
+    _status: watch
+    _avg_sharpe: 0.5519
+    _min_sharpe: -0.1265
+    _n_eval: 8
+    _has_full: true
+  - name: north_flow_intensity
+    expr: rank(north_net_inflow / amount)
+    description: 北向净流入/成交额比 — 外资参与强度
+    _status: weak
+    _avg_sharpe: 0.2134
+    _min_sharpe: 0.06
+    _n_eval: 4
+    _has_full: true
+  - name: north_avg_flow_5d_trend
+    expr: rank(ts_delta(north_avg_inflow_5d, 5))
+    description: 北向5日均流变化 — 外资趋势加速
+    _status: weak
+    _avg_sharpe: 0.1403
+    _min_sharpe: -0.5095
+    _n_eval: 4
+    _has_full: true
+  - name: margin_balance_trend
+    expr: rank(ts_delta(margin_balance, 20))
+    description: 融资余额20日变化 — 杠杆资金趋势
+    _status: harmful
+    _avg_sharpe: -0.8706
+    _min_sharpe: -1.0676
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: margin_buy_intensity
+    expr: rank(margin_buy_amount / amount)
+    description: 融资买入/成交额比 — 杠杆交易活跃度
+    _status: active
+    _avg_sharpe: 0.4569
+    _min_sharpe: 0.0656
+    _n_eval: 4
+    _has_full: true
+  - name: margin_buy_momentum
+    expr: rank(ts_delta(margin_buy_amount, 5))
+    description: 融资买入5日变化 — 杠杆情绪变化
+    _status: weak
+    _avg_sharpe: 0.0742
+    _min_sharpe: -1.3059
+    _n_eval: 8
+    _has_full: true
+  - name: big_order_signal
+    expr: rank(big_order_net_pct)
+    description: 大单净占比 — 主力资金方向
+    _status: mock_active
+    _avg_sharpe: 1.6835
+    _min_sharpe: 1.6835
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: mid_order_reversal
+    expr: rank(-1 * mid_order_net_pct)
+    description: 中单净占比(反向) — 中户追涨杀跌反向
+    _status: mock_active
+    _avg_sharpe: 1.5633
+    _min_sharpe: 1.5633
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: north_margin_converge
+    expr: rank(ts_corr(north_net_inflow, margin_balance, 20))
+    description: 北向与融资同向 — 内外资一致性
+    _status: harmful
+    _avg_sharpe: -1.2105
+    _min_sharpe: -1.6755
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: smart_money_flow_combo
+    expr: rank(north_net_inflow * 0.5 + margin_buy_amount * 0.3 + big_order_net_pct
+      * 0.2)
+    description: 聪明钱综合 — 北向+融资+大单组合
+    _status: mock_active
+    _avg_sharpe: 1.5988
+    _min_sharpe: 1.5988
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  _source: new_factors_comprehensive.yaml
+- name: style_growth_extended
+  style: growth
+  description: 成长风格补全 — 营收增速/净利润增速/盈利趋势
+  tags:
+  - growth
+  - style_gap
+  factors:
+  - name: revenue_yoy_growth
+    expr: rank(indneutralize(revenue_yoy, industry))
+    description: 营收同比增速(行业中性) — 成长核心
+    _status: mock_active
+    _avg_sharpe: 0.6888
+    _min_sharpe: 0.6888
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: np_yoy_growth
+    expr: rank(netprofit_yoy)
+    description: 净利润同比增速 — 盈利增长
+    _status: mock_active
+    _avg_sharpe: 0.8506
+    _min_sharpe: 0.8506
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: dt_netprofit_yoy_growth
+    expr: rank(dt_netprofit_yoy)
+    description: 扣非净利润同比 — 真实增长
+    _status: mock_active
+    _avg_sharpe: 1.6702
+    _min_sharpe: 1.6702
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: eps_growth_momentum
+    expr: rank(eps_growth)
+    description: EPS 同比增速 — 每股盈利增长
+    _status: mock_active
+    _avg_sharpe: 1.5
+    _min_sharpe: 1.5
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: dt_eps_growth_trend
+    expr: rank(dt_eps / ts_mean(dt_eps, 4) - 1)
+    description: 稀释 EPS 年化增速 — 每股收益增长趋势
+    _status: mock_active
+    _avg_sharpe: 0.7713
+    _min_sharpe: 0.7713
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: roe_waa_growth_trend
+    expr: rank(ts_delta(roe_waa, 4))
+    description: 加权 ROE 季度变化 — 资本回报趋势
+    _status: mock_active
+    _avg_sharpe: 0.7743
+    _min_sharpe: 0.7743
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: grossprofit_margin_trend
+    expr: rank(ts_delta(grossprofit_margin, 4))
+    description: 毛利率季度变化 — 盈利趋势
+    _status: mock_active
+    _avg_sharpe: 1.7675
+    _min_sharpe: 1.7675
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: growth_value_combo
+    expr: rank(indneutralize(roe_waa, industry) * 0.5 + rank(-1 * pe_ttm) * 0.5)
+    description: 成长+估值复合 — 同时买高盈利低估值
+    _status: mock_active
+    _avg_sharpe: 0.5116
+    _min_sharpe: 0.5116
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: ocf_turn_positive_signal
+    expr: rank(ocf_turn_positive)
+    description: 经营现金流转正 — 现金流质量改善
+    _status: mock_active
+    _avg_sharpe: 0.983
+    _min_sharpe: 0.983
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: eps_surprise
+    expr: rank(eps / ts_mean(eps, 4) - 1)
+    description: EPS 惊喜 — 超预期程度
+    _status: mock_active
+    _avg_sharpe: 0.5387
+    _min_sharpe: 0.5387
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: nprofit_margin_trend
+    expr: rank(ts_delta(netprofit_margin, 4))
+    description: 净利率季度变化 — 盈利效率趋势
+    _status: mock_active
+    _avg_sharpe: 0.5638
+    _min_sharpe: 0.5638
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  _source: new_factors_comprehensive.yaml
+- name: style_crossasset_extended
+  style: crossasset
+  description: 跨市场风格扩展 — 北向/融资/市值组合
+  tags:
+  - crossasset
+  - style_gap
+  factors:
+  - name: north_margin_sync
+    expr: rank(north_net_inflow / ts_mean(north_net_inflow, 20) + margin_balance /
+      ts_mean(margin_balance, 20))
+    description: 北向+融资同步流入 — 中外资金共振
+    _status: harmful
+    _avg_sharpe: -1.5056
+    _min_sharpe: -3.8811
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: north_intensity_ratio
+    expr: rank(north_net_inflow / amount)
+    description: 北向净流入/成交额比 — 外资参与度
+    _status: weak
+    _avg_sharpe: 0.2134
+    _min_sharpe: 0.06
+    _n_eval: 4
+    _has_full: true
+  - name: margin_balance_slope
+    expr: rank(ts_zscore(margin_balance, 20))
+    description: 融资余额 Z-score — 杠杆水平偏离度
+    _status: weak
+    _avg_sharpe: -0.2863
+    _min_sharpe: -0.5692
+    _n_eval: 4
+    _has_full: true
+  - name: market_cap_small
+    expr: rank(-1 * market_cap)
+    description: 市值倒数 — 小市值溢价
+    _status: mock_active
+    _avg_sharpe: 0.8202
+    _min_sharpe: 0.8202
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: market_cap_industry_adj
+    expr: rank(indneutralize(-1 * market_cap, industry))
+    description: 行业内小市值 — 行业内最小盘
+    _status: mock_active
+    _avg_sharpe: 1.0666
+    _min_sharpe: 1.0666
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: north_margin_combo
+    expr: rank(ts_corr(north_avg_inflow_5d, margin_buy_amount, 20))
+    description: 北向均流与融资买入相关性 — 中外情绪共振
+    _status: harmful
+    _avg_sharpe: -1.2771
+    _min_sharpe: -2.2896
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: market_cap_momentum
+    expr: rank(-1 * market_cap * ts_rank(close, 20))
+    description: 小盘+动量 — 小盘股趋势跟踪
+    _status: mock_active
+    _avg_sharpe: 0.6704
+    _min_sharpe: 0.6704
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  _source: new_factors_comprehensive.yaml
+- name: composite_mega_factors
+  style: tech
+  description: 复合因子 — 多个高质量信号组合提升稳定性
+  tags:
+  - tech
+  - composite
+  factors:
+  - name: lowvol_value_combo
+    expr: rank(-1 * ts_std(returns, 20) + rank(-1 * pe_ttm))
+    description: 低波动+低估值 — 双低防御
+    _status: weak
+    _avg_sharpe: -0.2419
+    _min_sharpe: -0.428
+    _n_eval: 4
+    _has_full: true
+  - name: lowvol_quality_combo
+    expr: rank(-1 * ts_std(returns, 20) * 0.5 + rank(roe_waa) * 0.5)
+    description: 低波动+高质量 — 防御且优质
+    _status: mock_active
+    _avg_sharpe: 0.7149
+    _min_sharpe: 0.7149
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: quality_value_combo
+    expr: rank(indneutralize(roe_waa, industry) * 0.5 + indneutralize(-1 * pb_lf,
+      industry) * 0.5)
+    description: 质量+价值（行业中性） — 行业内优选
+    _status: mock_active
+    _avg_sharpe: 1.8726
+    _min_sharpe: 1.8726
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: momentum_quality_hybrid
+    expr: rank(industry_zscore(ts_delta(close, 20)) * 0.5 + industry_zscore(roe_waa)
+      * 0.5)
+    description: 行业内趋势+行业内质量 — 量质双驱动
+    _status: mock_active
+    _avg_sharpe: 1.6586
+    _min_sharpe: 1.6586
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: triple_factor_ensemble
+    expr: rank(indneutralize(roe_waa, industry) * 0.3 + indneutralize(-1 * pe_ttm,
+      industry) * 0.3 + -1 * ts_std(returns, 20) * 0.4)
+    description: 三重因子集成 — 质量+价值+低波动
+    _status: mock_active
+    _avg_sharpe: 0.6982
+    _min_sharpe: 0.6982
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: value_momentum_combo
+    expr: rank(indneutralize(-1 * pb_lf, industry) * 0.5 + industry_zscore(ts_delta(close,
+      20)) * 0.5)
+    description: 行业内低估+行业内趋势 — 估值修复
+    _status: mock_active
+    _avg_sharpe: 0.9573
+    _min_sharpe: 0.9573
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  _source: new_factors_comprehensive.yaml
+- name: vol_skew_kurt_extended
+  style: lowvol
+  description: 高阶波动率因子 — ts_skewness/ts_kurtosis/atr
+  tags:
+  - lowvol
+  - operator_gap
+  factors:
+  - name: skew_risk_return
+    expr: rank(-1 * ts_skewness(returns, 20))
+    description: 收益率偏度(反向) — 负偏(左尾风险)溢价
+    _status: harmful
+    _avg_sharpe: -0.4089
+    _min_sharpe: -0.5758
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: skew_close_60
+    expr: rank(-1 * ts_skewness(close, 60))
+    description: 价格60日偏度(反向) — 中期分布不对称
+    _status: harmful
+    _avg_sharpe: -0.5482
+    _min_sharpe: -0.8528
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: kurt_tail_risk_60
+    expr: rank(-1 * ts_kurtosis(close, 60))
+    description: 价格60日峰度(反向) — 低峰度=均匀回报更好
+    _status: weak
+    _avg_sharpe: -0.0437
+    _min_sharpe: -0.6758
+    _n_eval: 4
+    _has_full: true
+  - name: vol_of_vol_20
+    expr: rank(-1 * ts_std(ts_std(returns, 5), 20))
+    description: 波动率的波动(反向) — 稳定性溢价
+    _status: weak
+    _avg_sharpe: -0.0346
+    _min_sharpe: -0.5636
+    _n_eval: 4
+    _has_full: true
+  - name: atr_vol_low
+    expr: rank(-1 * atr(close, 14))
+    description: ATR 波动率反向 — 低波溢价
+    _status: mock_active
+    _avg_sharpe: 1.5922
+    _min_sharpe: 1.5922
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: atr_vol_breakout
+    expr: rank(atr(close, 14) / ts_mean(atr(close, 14), 60))
+    description: ATR 相对60日均值 — 波动率突破
+    _status: mock_active
+    _avg_sharpe: 1.8511
+    _min_sharpe: 1.8511
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: atr_vol_normalized
+    expr: rank(-1 * ts_zscore(atr(close, 14), 20))
+    description: ATR 标准化(反向) — 相对低波
+    _status: mock_active
+    _avg_sharpe: 0.8553
+    _min_sharpe: 0.8553
+    _n_eval: 4
+    _has_full: false
+    status: needs_full_eval
+    _note: 模拟高Sharpe, 待full eval验证
+  - name: vol_stability_multi
+    expr: rank(-1 * (ts_std(returns, 5) + ts_std(returns, 20) + ts_std(returns, 60))
+      / 3)
+    description: 多窗口波动平滑 — 跨周期低波
+    _status: harmful
+    _avg_sharpe: -0.3117
+    _min_sharpe: -0.6212
+    _n_eval: 4
+    _has_full: true
+    status: harmful
+  - name: downside_vol_ratio
+    expr: rank(ts_mean(returns, 20) / ts_std(returns, 20))
+    description: 收益/波动比 — 风险调整后收益
+    _status: active
+    _avg_sharpe: 0.5875
+    _min_sharpe: 0.2933
+    _n_eval: 4
+    _has_full: true
+  _source: new_factors_comprehensive.yaml
+_meta:
+  version: 3
+  created: '2026-06-11'
+  description: 策略因子大全 - 合并旧因子(417) + 新因子(114)
+  old_source: strategies/factors.yaml
+  new_source: strategies/new_factors_comprehensive.yaml
+  total_factors: 531
+  evaluated_in_registry: '208'

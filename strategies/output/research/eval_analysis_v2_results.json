@@ -1,0 +1,430 @@
+[
+  {
+    "name": "efficiency_ratio_20",
+    "expression": "rank(abs(ts_delta(close, 20)) / ts_sum(abs(ts_delta(close, 1)), 20))",
+    "grade": "C (low)",
+    "rank_ic": 0.004885,
+    "ic_ir": 0.099,
+    "sharpe": 0.771,
+    "turnover": 0.1283,
+    "annual_return": 0.0883,
+    "max_drawdown": 0.4912,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "abs",
+      "rank",
+      "ts_delta",
+      "ts_sum"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "close_position_20",
+    "expression": "rank((close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20) + 0.001))",
+    "grade": "C (low)",
+    "rank_ic": -0.009517,
+    "ic_ir": 0.0739,
+    "sharpe": 0.5029,
+    "turnover": 0.1136,
+    "annual_return": 0.0774,
+    "max_drawdown": 0.497,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_max",
+      "ts_min"
+    ],
+    "fields": [
+      "close",
+      "high",
+      "low"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "log_return_20",
+    "expression": "rank(ts_sum(log(close / ts_shift(close, 1)), 20))",
+    "grade": "C",
+    "rank_ic": -0.021925,
+    "ic_ir": 0.0264,
+    "sharpe": 0.3764,
+    "turnover": 0.0703,
+    "annual_return": 0.0683,
+    "max_drawdown": 0.7213,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "log",
+      "rank",
+      "ts_shift",
+      "ts_sum"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "cmf_20",
+    "expression": "rank(ts_sum(((close - low) - (high - close)) / (high - low + 0.001) * volume, 20) / ts_sum(volume, 20))",
+    "grade": "C (low)",
+    "rank_ic": 0.000333,
+    "ic_ir": 0.0465,
+    "sharpe": 0.2918,
+    "turnover": 0.0711,
+    "annual_return": 0.0429,
+    "max_drawdown": 0.6602,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_sum"
+    ],
+    "fields": [
+      "close",
+      "high",
+      "low",
+      "volume"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "max_drawdown_20",
+    "expression": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+    "grade": "C (low)",
+    "rank_ic": 0.008557,
+    "ic_ir": 0.0676,
+    "sharpe": 0.2732,
+    "turnover": 0.0929,
+    "annual_return": 0.0458,
+    "max_drawdown": 0.5218,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_max"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "breakout_strength_20",
+    "expression": "rank(close / ts_max(ts_shift(close, 1), 19))",
+    "grade": "C (low)",
+    "rank_ic": 0.006574,
+    "ic_ir": 0.0607,
+    "sharpe": 0.1929,
+    "turnover": 0.0938,
+    "annual_return": 0.0328,
+    "max_drawdown": 0.6149,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_max",
+      "ts_shift"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "bias_20",
+    "expression": "rank((close / ema(close, 20) - 1))",
+    "grade": "C",
+    "rank_ic": -0.025212,
+    "ic_ir": 0.0165,
+    "sharpe": 0.182,
+    "turnover": 0.0936,
+    "annual_return": 0.0325,
+    "max_drawdown": 0.6992,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "ema",
+      "rank"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "volatility_regime_20",
+    "expression": "rank(ts_stddev(close, 20) / ts_mean(close, 20))",
+    "grade": "C",
+    "rank_ic": -0.044739,
+    "ic_ir": -0.039,
+    "sharpe": 0.1316,
+    "turnover": 0.0332,
+    "annual_return": 0.0248,
+    "max_drawdown": 0.8376,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_mean"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "force_index_13",
+    "expression": "rank(ema(ts_delta(close, 1) * volume, 13))",
+    "grade": "C",
+    "rank_ic": -0.03543,
+    "ic_ir": -0.0229,
+    "sharpe": 0.0968,
+    "turnover": 0.085,
+    "annual_return": 0.0157,
+    "max_drawdown": 0.5992,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "ema",
+      "rank",
+      "ts_delta"
+    ],
+    "fields": [
+      "close",
+      "volume"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "volume_ma_ratio_20",
+    "expression": "rank(volume / ts_mean(volume, 20))",
+    "grade": "C (low)",
+    "rank_ic": -0.018416,
+    "ic_ir": -0.0314,
+    "sharpe": 0.0019,
+    "turnover": 0.2007,
+    "annual_return": 0.0002,
+    "max_drawdown": 0.5255,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_mean"
+    ],
+    "fields": [
+      "volume"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "close_open_ratio",
+    "expression": "rank(close / open)",
+    "grade": "C (low)",
+    "rank_ic": -0.008106,
+    "ic_ir": -0.0061,
+    "sharpe": -0.0036,
+    "turnover": 0.3281,
+    "annual_return": -0.0006,
+    "max_drawdown": 0.616,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank"
+    ],
+    "fields": [
+      "close",
+      "open"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "parkinson_vol_20",
+    "expression": "rank(sqrt(ts_mean(power(log(high / low), 2), 20) / (4 * log(2))))",
+    "grade": "C",
+    "rank_ic": -0.06892,
+    "ic_ir": -0.0788,
+    "sharpe": -0.1163,
+    "turnover": 0.0196,
+    "annual_return": -0.0255,
+    "max_drawdown": 0.9147,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "log",
+      "power",
+      "rank",
+      "sqrt",
+      "ts_mean"
+    ],
+    "fields": [
+      "high",
+      "low"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "clv_20",
+    "expression": "rank((close - low) / (high - low + 0.001))",
+    "grade": "C (low)",
+    "rank_ic": -0.007197,
+    "ic_ir": -0.0151,
+    "sharpe": -0.1264,
+    "turnover": 0.3292,
+    "annual_return": -0.0173,
+    "max_drawdown": 0.6002,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank"
+    ],
+    "fields": [
+      "close",
+      "high",
+      "low"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "reversal_10",
+    "expression": "rank(-(close / ts_shift(close, 10) - 1))",
+    "grade": "C",
+    "rank_ic": 0.02299,
+    "ic_ir": -0.014,
+    "sharpe": -0.2162,
+    "turnover": 0.0988,
+    "annual_return": -0.0361,
+    "max_drawdown": 0.6645,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_shift"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "volume_zscore_20",
+    "expression": "rank((volume - ts_mean(volume, 20)) / (ts_stddev(volume, 20) + 0.001))",
+    "grade": "C",
+    "rank_ic": -0.020675,
+    "ic_ir": -0.0476,
+    "sharpe": -0.2172,
+    "turnover": 0.2153,
+    "annual_return": -0.024,
+    "max_drawdown": 0.5873,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_mean"
+    ],
+    "fields": [
+      "volume"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "price_volume_corr_20",
+    "expression": "rank(ts_corr(close, volume, 20))",
+    "grade": "C",
+    "rank_ic": -0.038793,
+    "ic_ir": -0.1244,
+    "sharpe": -0.5317,
+    "turnover": 0.0555,
+    "annual_return": -0.0709,
+    "max_drawdown": 0.7902,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_corr"
+    ],
+    "fields": [
+      "close",
+      "volume"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  },
+  {
+    "name": "momentum_accel",
+    "expression": "rank(ts_delta(close / ts_shift(close, 10), 5))",
+    "grade": "C",
+    "rank_ic": -0.02558,
+    "ic_ir": -0.0884,
+    "sharpe": -0.5659,
+    "turnover": 0.1397,
+    "annual_return": -0.0879,
+    "max_drawdown": 0.8407,
+    "ic_half_life": 0,
+    "ic_stability": 0,
+    "metric_path": "full",
+    "operators": [
+      "rank",
+      "ts_delta",
+      "ts_shift"
+    ],
+    "fields": [
+      "close"
+    ],
+    "family": "cross_sectional",
+    "eval_time": 0.0,
+    "source": "eval_analysis_v2"
+  }
+]

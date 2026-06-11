@@ -1,0 +1,882 @@
+groups:
+- name: reversal_momentum
+  factors:
+  - name: gap_reversal
+    expr: rank(negate(close / open - 1))
+  - name: momentum_risk
+    expr: rank(ts_delta(close, 20) / ts_std(close, 20))
+  - name: vwap_deviation
+    expr: rank(zscore(close / vwap - 1))
+  - name: volume_momentum
+    expr: rank(ts_mean(volume, 5) / ts_mean(volume, 20) - 1)
+  - name: vol_confirm_reversal
+    expr: rank(-1 * ts_delta(close, 3)) * rank(ts_mean(volume, 5))
+  - name: amount_momentum
+    expr: rank(ts_delta(amount, 10) / ts_std(amount, 20))
+  - name: long_reversal
+    expr: rank(-1 * ts_delta(close, 60))
+  - name: vwap_trend
+    expr: rank(ts_mean(close * volume, 5) / ts_mean(volume, 5))
+  - name: v8_short_mom_risk
+    expr: rank(ts_delta(close, 5) / ts_std(close, 5))
+  - name: v9_vwap_mom_risk
+    expr: rank(ts_delta(vwap, 5) / ts_std(vwap, 10))
+  - name: v9_zs_am_vol
+    expr: rank(-ts_zscore(volume, 20) + -ts_argmax(close, 20))
+  - name: v10_decay_close_vol
+    expr: rank(-1 * ts_decay_linear(close * volume, 5))
+  - name: c4_sum_returns_5
+    expr: rank(ts_sum(returns, 5))
+  - name: c6_product_ret_10
+    expr: rank(product(1 + returns, 10) - 1)
+  - name: c22_scale_mom_10
+    expr: rank(scale(ts_delta(close, 10)))
+  - name: v8_cx_close_std_mr
+    expr: rank(negate(ts_std(close, 10)) * (close / ts_mean(close, 20) - 1))
+  - name: v9_dl_ret_10
+    expr: rank(-decay_linear(returns, 10))
+  - name: v9_dl_strength_10
+    expr: rank(decay_linear(close / open, 10))
+- name: volatility
+  factors:
+  - name: intraday_vol
+    expr: -1 * rank(ts_std(high / low - 1, 10))
+  - name: return_vol
+    expr: -1 * rank(ts_std(returns, 10))
+  - name: v1_vol_rank_close
+    expr: -1 * rank(ts_std(rank(close), 15))
+  - name: v2_vwap_vol
+    expr: -1 * rank(ts_std(vwap, 10))
+  - name: v3_amount_vol
+    expr: -1 * rank(ts_std(amount, 10))
+  - name: v4_open_vol
+    expr: -1 * rank(ts_std(open, 15))
+  - name: v13_dollar_vol
+    expr: -1 * rank(ts_std(close * volume, 15))
+  - name: c24_pct_std_15
+    expr: -1 * rank(ts_std(pct_change, 15))
+  - name: c9_ema_decay_vol
+    expr: -1 * rank(ema(ts_std(close, 10), 5))
+  - name: v12_vol_pct_momentum
+    expr: -1 * rank(ts_delta(pct_change, 5) / ts_std(pct_change, 10))
+  - name: cs_vol_close_comb
+    expr: -1 * ts_std(negate(zscore(volume) + zscore(close)), 13)
+  - name: cs_log_vol_close
+    expr: -1 * ts_std(log(volume + close), 15)
+  - name: cs_vwap_close_std
+    expr: -1 * ts_std(rank(vwap * close), 15)
+  - name: cs_close_open_std
+    expr: -1 * ts_std(negate(zscore(close / open - 1) + zscore(close)), 15)
+  - name: cs_returns_std
+    expr: -1 * rank(ts_std(returns, 10))
+- name: correlation
+  factors:
+  - name: price_vol_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(volume, 5), 15)))
+  - name: v5_pv_corr_10
+    expr: rank(negate(ts_corr(close, volume, 10)))
+  - name: v6_hl_corr
+    expr: rank(decay_linear(ts_corr(high, low, 10), 5))
+  - name: v7_oc_corr_20
+    expr: rank(negate(ts_corr(open, close, 20)))
+  - name: v14_pv_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(volume, 5)))
+  - name: c17_weighted_corr_20
+    expr: rank(weighted_ts_corr(close, volume, 20))
+  - name: c25_pct_vol_div
+    expr: rank(negate(ts_delta(pct_change, 5) * ts_delta(volume, 5)))
+  - name: cs_corr_close_vol_neg
+    expr: rank(-1 * ts_corr(close, volume, 5))
+- name: zscore_vari
+  factors:
+  - name: zscore_divergence
+    expr: rank(zscore(close) - zscore(volume))
+  - name: v11_ts_zscore_open
+    expr: rank(ts_zscore(open, 20))
+  - name: c10_zscore_close_30
+    expr: rank(ts_zscore(close, 30))
+  - name: c16_vari_close_10
+    expr: -1 * rank(vari(close, 10))
+  - name: v9_zs_vol_20
+    expr: rank(-ts_zscore(volume, 20))
+  - name: v9_zs_div_cv_20
+    expr: rank(ts_zscore(close, 20) - ts_zscore(volume, 20))
+  - name: v9_std_zsv_10
+    expr: rank(-ts_std(ts_zscore(volume, 20), 10))
+- name: new_operators
+  factors:
+  - name: c1_argmin_close_20
+    expr: rank(ts_argmin(close, 20))
+  - name: c2_argmax_close_60
+    expr: -1 * rank(ts_argmax(close, 60))
+  - name: c3_argmin_volume_20
+    expr: rank(ts_argmin(volume, 20))
+  - name: c12_ts_av_diff_20
+    expr: -1 * rank(ts_av_diff(close, 20))
+  - name: c5_vol_ratio_5_60
+    expr: rank(ts_sum(volume, 5) / ts_sum(volume, 60) - 1)
+  - name: v9_ad_close_snr_20
+    expr: rank(-ts_av_diff(close, 20) / ts_std(close, 20))
+  - name: v9_ad_ret_neg_10
+    expr: rank(-ts_av_diff(returns, 10))
+  - name: v9_ad_hl_neg_10
+    expr: rank(-ts_av_diff(high/low, 10))
+  - name: v9_am_high_rec_20
+    expr: rank(-ts_argmax(close, 20))
+  - name: v9_am_low_rec_20
+    expr: rank(ts_argmin(close, 20))
+- name: ema_decay
+  factors:
+  - name: c7_ema_ratio_5_20
+    expr: rank(ema(close, 5) / ema(close, 20) - 1)
+  - name: c8_decay_ret_10
+    expr: rank(decay_linear(returns, 10))
+  - name: v9_ew_ema_cross_5_20
+    expr: rank(ema(close, 5) / ema(close, 20) - 1)
+  - name: v9_ew_wma_close_20
+    expr: rank(wma(close, 20) / ts_mean(close, 20) - 1)
+  - name: cs_decay_close_vol
+    expr: rank(-1 * ts_decay_linear(ts_std(close * volume, 5), 5))
+  - name: v9_vp_vol_agree_20
+    expr: rank(-vpd(close, volume, 20))
+- name: skew_kurt
+  factors:
+  - name: v8r2_sk_ret_neg_20
+    expr: rank(-skew(returns, 20))
+  - name: v8r2_sk_ret_neg_10
+    expr: rank(-skew(returns, 10))
+  - name: v8r2_sk_ret_neg_5
+    expr: rank(-skew(returns, 5))
+  - name: v8r2_sk_close_neg_20
+    expr: rank(-skew(close, 20))
+  - name: v8r2_sk_vwap_neg_20
+    expr: rank(-skew(vwap, 20))
+  - name: v8r2_sk_vol_neg_10
+    expr: rank(-skew(volume, 10))
+  - name: v8r2_sk_amt_neg_10
+    expr: rank(-skew(amount, 10))
+  - name: v8r2_sk_ret_std_ratio
+    expr: rank(-skew(returns, 20) * rank(negate(ts_std(returns, 20))))
+  - name: v8r2_ku_ret_neg_20
+    expr: rank(-kurt(returns, 20))
+  - name: v8r2_ku_ret_neg_10
+    expr: rank(-kurt(returns, 10))
+  - name: v8r2_ku_vol_pos_20
+    expr: rank(kurt(volume, 20))
+  - name: v8r2_ku_close_neg_10
+    expr: rank(-kurt(close, 10))
+  - name: v8r2_ku_amt_pos_20
+    expr: rank(kurt(amount, 20))
+  - name: v8r2_ku_mom_crash
+    expr: rank(-kurt(returns, 10) * rank(negate(ts_sum(returns, 5))))
+- name: autocorr_macd_obv
+  factors:
+  - name: v8r2_ac_ret_rev_10
+    expr: rank(-autocorr(returns, 10))
+  - name: v8r2_ac_ret_rev_5
+    expr: rank(-autocorr(returns, 5))
+  - name: v8r2_ac_close_rev_5
+    expr: rank(-autocorr(close, 5))
+  - name: v8r2_ac_ret_mom_20
+    expr: rank(autocorr(returns, 20))
+  - name: v8r2_ac_vol_rev_10
+    expr: rank(-autocorr(volume, 10))
+  - name: v8r2_ac_vwap_rev_10
+    expr: rank(-autocorr(vwap, 10))
+  - name: v8r2_ac_amt_rev_10
+    expr: rank(-autocorr(amount, 10))
+  - name: v8r2_ac_hl_rev_10
+    expr: rank(-autocorr(high/low, 10))
+  - name: v9_ac_close_rev_5
+    expr: rank(-autocorr(close, 5))
+  - name: v9_ac_vol_rev_10
+    expr: rank(-autocorr(volume, 10))
+  - name: v9_ac_amt_rev_10
+    expr: rank(-autocorr(amount, 10))
+  - name: v9_ac_hl_rev_10
+    expr: rank(-autocorr(high/low, 10))
+  - name: v9_md_close_20
+    expr: rank(-macd(close, 20))
+  - name: v9_md_vol_10
+    expr: rank(-macd(volume, 10))
+  - name: c15_macd_20
+    expr: rank(macd(close, 20))
+  - name: c18_obv
+    expr: rank(obv(close, volume))
+  - name: c19_obv_vol_20
+    expr: -1 * rank(ts_std(obv(close, volume), 20))
+  - name: v9_obv_rev
+    expr: rank(-obv(close, volume))
+  - name: v9_obv_delta_10
+    expr: rank(ts_delta(obv(close, volume), 10))
+  - name: v9_std_obv_10
+    expr: rank(-ts_std(obv(close, volume), 10))
+  - name: c13_atr_20
+    expr: -1 * rank(atr(20))
+  - name: c14_rsi_20
+    expr: rank(rsi(close, 20) - 50)
+- name: value_quantile
+  factors:
+  - name: c11_quantile_90
+    expr: -1 * rank(quantile(close, 20, 0.9))
+  - name: v8r2_qt_close_bot_20
+    expr: rank(close - ts_quantile(close, 20, 0.1))
+  - name: v8r2_qt_close_top_20
+    expr: rank(-(close - ts_quantile(close, 20, 0.9)))
+  - name: v8r2_qt_vol_surge_20
+    expr: rank(volume / ts_quantile(volume, 20, 0.5))
+  - name: v8r2_qt_ret_range_10
+    expr: rank(ts_quantile(returns, 10, 0.9) - ts_quantile(returns, 10, 0.1))
+  - name: v8r2_qt_vwap_bot_20
+    expr: rank(vwap - ts_quantile(vwap, 20, 0.1))
+  - name: v8r2_qt_amt_surge_20
+    expr: rank(amount / ts_quantile(amount, 20, 0.5))
+  - name: v8r2_qt_close_bot_10
+    expr: rank(close - ts_quantile(close, 10, 0.1))
+  - name: v8r2_qt_ret_bot_20
+    expr: rank(returns - ts_quantile(returns, 20, 0.1))
+  - name: v9_qt_close_rev
+    expr: rank(-(close - ts_quantile(close, 20, 0.1)))
+  - name: v9_qt_vol_surge_20
+    expr: rank(-(volume / ts_quantile(volume, 20, 0.5)))
+  - name: v9_qt_amt_surge_20
+    expr: rank(-(amount / ts_quantile(amount, 20, 0.5)))
+  - name: v9_qt_vwap_bot_20
+    expr: rank(vwap - ts_quantile(vwap, 20, 0.1))
+  - name: v9_vp_pv_10
+    expr: rank(vpd(close, volume, 10))
+  - name: v9_vp_cv_20
+    expr: rank(vpd(close, vwap, 20))
+- name: v8_advanced_ops
+  factors:
+  - name: v8r2_vp_pv_10
+    expr: rank(vpd(close, volume, 10))
+  - name: v8r2_vp_hl_10
+    expr: rank(vpd(high, low, 10))
+  - name: v8r2_vp_cv_20
+    expr: rank(vpd(close, vwap, 20))
+  - name: v8r2_vp_oa_10
+    expr: rank(vpd(open, amount, 10))
+  - name: v8r2_vp_ch_10
+    expr: rank(vpd(close, high, 10))
+  - name: v8r2_vp_vol_agree_20
+    expr: rank(-vpd(close, volume, 20))
+  - name: v8r2_ad_close_snr_20
+    expr: rank(ts_av_diff(close, 20) / ts_std(close, 20))
+  - name: v8r2_ad_vol_surge_10
+    expr: rank(ts_av_diff(volume, 10) / ts_mean(volume, 10))
+  - name: v8r2_ad_ret_neg_10
+    expr: rank(-ts_av_diff(returns, 10))
+  - name: v8r2_ad_vwap_std_5
+    expr: rank(-ts_av_diff(vwap, 5) / ts_std(vwap, 10))
+  - name: v8r2_ad_amt_surge_10
+    expr: rank(ts_av_diff(amount, 10) / ts_mean(amount, 10))
+  - name: v8r2_ad_hl_neg_10
+    expr: rank(-ts_av_diff(high/low, 10))
+  - name: v8r2_zs_close_20
+    expr: rank(ts_zscore(close, 20))
+  - name: v8r2_zs_close_10
+    expr: rank(ts_zscore(close, 10))
+  - name: v8r2_zs_vwap_20
+    expr: rank(ts_zscore(vwap, 20))
+  - name: v8r2_zs_vol_20
+    expr: rank(-ts_zscore(volume, 20))
+  - name: v8r2_zs_ret_neg_10
+    expr: rank(-ts_zscore(returns, 10))
+  - name: v8r2_zs_div_cv_20
+    expr: rank(ts_zscore(close, 20) - ts_zscore(volume, 20))
+  - name: v8r2_zs_div_ca_10
+    expr: rank(ts_zscore(close, 10) - ts_zscore(amount, 10))
+  - name: v8r2_zs_ret_vol_cross
+    expr: rank(-ts_zscore(returns, 10) * ts_zscore(volume, 10))
+  - name: v8r2_am_high_rec_20
+    expr: rank(-ts_argmax(close, 20))
+  - name: v8r2_am_low_rec_20
+    expr: rank(ts_argmin(close, 20))
+  - name: v8r2_am_vol_peak_20
+    expr: rank(ts_argmax(volume, 20))
+  - name: v8r2_am_recovery_10
+    expr: rank(ts_argmax(close, 10) - ts_argmin(close, 10))
+  - name: v8r2_am_vol_low_10
+    expr: rank(-ts_argmin(volume, 10))
+  - name: v8r2_am_amt_peak_20
+    expr: rank(ts_argmax(amount, 20))
+  - name: v8r2_am_vwap_high_20
+    expr: rank(-ts_argmax(vwap, 20))
+  - name: v8r2_am_hl_range_10
+    expr: rank(ts_argmax(high/low, 20) - ts_argmin(high/low, 10))
+  - name: v8r2_pr_cumret_5
+    expr: rank(product(1 + returns, 5))
+  - name: v8r2_pr_cumret_10
+    expr: rank(product(1 + returns, 10))
+  - name: v8r2_pr_vol_cum_5
+    expr: rank(-ts_std(product(1 + returns, 5), 10))
+  - name: v8r2_pr_close_5
+    expr: rank(product(close / ts_shift(close, 1), 5))
+  - name: v8r2_pr_negvol_5
+    expr: rank(-ts_std(product(1 + returns, 5), 5))
+  - name: v8r2_pr_ret_vpd_combo
+    expr: rank(product(1 + returns, 5) * vpd(close, volume, 10))
+  - name: v8r2_md_close_20
+    expr: rank(macd(close, 20))
+  - name: v8r2_md_close_10
+    expr: rank(macd(close, 10))
+  - name: v8r2_md_close_30
+    expr: rank(macd(close, 30))
+  - name: v8r2_md_vwap_20
+    expr: rank(macd(vwap, 20))
+  - name: v8r2_md_vwap_10
+    expr: rank(macd(vwap, 10))
+  - name: v8r2_md_vol_10
+    expr: rank(-macd(volume, 10))
+  - name: v8r2_md_amt_10
+    expr: rank(-macd(amount, 10))
+  - name: v8r2_md2_close_20
+    expr: rank(macd_diff(close, 20))
+  - name: v8r2_md2_close_10
+    expr: rank(macd_diff(close, 10))
+  - name: v8r2_md2_vwap_20
+    expr: rank(macd_diff(vwap, 20))
+  - name: v8r2_md2_vwap_10
+    expr: rank(macd_diff(vwap, 10))
+  - name: v8r2_md2_close_30
+    expr: rank(macd_diff(close, 30))
+  - name: v8r2_obv_raw
+    expr: rank(obv(close, volume))
+  - name: v8r2_obv_delta_10
+    expr: rank(ts_delta(obv(close, volume), 10))
+  - name: v8r2_obv_delta_5
+    expr: rank(ts_delta(obv(close, volume), 5))
+  - name: v8r2_obv_std_neg_10
+    expr: rank(-ts_std(obv(close, volume), 10))
+  - name: v8r2_obv_zscore_20
+    expr: rank(ts_zscore(obv(close, volume), 20))
+  - name: v8r2_obv_mean_20
+    expr: rank(ts_mean(obv(close, volume), 20))
+  - name: v8r2_dl_ret_10
+    expr: rank(decay_linear(returns, 10))
+  - name: v8r2_dl_vol_std_10
+    expr: rank(-decay_linear(ts_std(close, 5), 10))
+  - name: v8r2_dl_vwap_prem
+    expr: rank(decay_linear(vwap / close, 10))
+  - name: v8r2_dl_strength_10
+    expr: rank(decay_linear(close / open, 10))
+  - name: v8r2_dl_vol_decay_5
+    expr: rank(decay_linear(volume / ts_mean(volume, 5), 5))
+  - name: v8r2_dl_retvol_10
+    expr: rank(decay_linear(returns / ts_std(returns, 10), 10))
+  - name: v8r2_ew_ema_cross_5_20
+    expr: rank(ema(close, 5) / ema(close, 20) - 1)
+  - name: v8r2_ew_ema_cross_10_30
+    expr: rank(ema(close, 10) / ema(close, 30) - 1)
+  - name: v8r2_ew_wma_ema_div_10
+    expr: rank(wma(close, 10) / ema(close, 10) - 1)
+  - name: v8r2_ew_ema_vol_cross_5
+    expr: rank(-ema(volume, 5) / ema(volume, 20) - 1)
+  - name: v8r2_ew_ema_vwap_10_20
+    expr: rank(ema(vwap, 10) / ema(vwap, 20) - 1)
+  - name: v8r2_ew_ema_amt_5_20
+    expr: rank(-ema(amount, 5) / ema(amount, 20) - 1)
+  - name: v8r2_ew_wma_close_20
+    expr: rank(wma(close, 20) / ts_mean(close, 20) - 1)
+  - name: v8r2_ew_ema_ret_5_20
+    expr: rank(ema(returns, 5) - ema(returns, 20))
+- name: indneutralize
+  factors:
+  - name: c20_indne_std_20
+    expr: rank(indneutralize(-ts_std(close, 20), industry))
+  - name: c21_indne_delta_60
+    expr: rank(indneutralize(-ts_delta(close, 60), industry))
+- name: cross_field
+  factors:
+  - name: v7_ret_amount_neut
+    expr: rank(indneutralize(-ts_std(returns * amount, 10), industry))
+  - name: v7_ret_volume_neut
+    expr: rank(indneutralize(-ts_std(returns * volume, 10), industry))
+  - name: v7_ret_adv60_neut
+    expr: rank(indneutralize(-ts_std(returns * adv60, 10), industry))
+  - name: v7_ret_hl_neut
+    expr: rank(indneutralize(-ts_std(returns * (high/low - 1), 10), industry))
+  - name: v7_ret_vwap_neut
+    expr: rank(indneutralize(-ts_std(returns * vwap, 10), industry))
+  - name: v7_mcap_amount_neut
+    expr: rank(indneutralize(-ts_std(market_cap * amount, 10), industry))
+  - name: v7_mcap_volume_neut
+    expr: rank(indneutralize(-ts_std(market_cap * volume, 10), industry))
+  - name: v7_mcap_close_neut
+    expr: rank(indneutralize(-ts_std(market_cap * close, 10), industry))
+  - name: v7_amount_vol_neut
+    expr: rank(indneutralize(-ts_std(amount * volume, 10), industry))
+  - name: v7_close_vol_neut
+    expr: rank(indneutralize(-ts_std(close * volume, 10), industry))
+  - name: v7_close_amount_neut
+    expr: rank(indneutralize(-ts_std(close * amount, 10), industry))
+  - name: v7_ret_mcap_w5_neut
+    expr: rank(indneutralize(-ts_std(returns * market_cap, 5), industry))
+  - name: v7_ret_mcap_w20_neut
+    expr: rank(indneutralize(-ts_std(returns * market_cap, 20), industry))
+  - name: v7_amount_close_neut
+    expr: rank(indneutralize(-ts_std(amount / close, 10), industry))
+  - name: v7_vol_close_neut
+    expr: rank(indneutralize(-ts_std(volume / close, 10), industry))
+  - name: v7_mcap_vwap_neut
+    expr: rank(indneutralize(-ts_std(market_cap / vwap, 10), industry))
+  - name: v7_amount_hl_neut
+    expr: rank(indneutralize(-ts_std(amount * (high/low - 1), 10), industry))
+  - name: v7_vol_hl_neut
+    expr: rank(indneutralize(-ts_std(volume * (high/low - 1), 10), industry))
+  - name: v7_mcap_hl_neut
+    expr: rank(indneutralize(-ts_std(market_cap * (high/low - 1), 10), industry))
+  - name: v7_adv60_hl_neut
+    expr: rank(indneutralize(-ts_std(adv60 * (high/low - 1), 10), industry))
+  - name: v7_vol2_ret_mcap
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(market_cap,5), 10),
+      industry))
+  - name: v7_vol2_ret_amount
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(amount,5), 10), industry))
+  - name: v7_vol2_ret_vol
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(volume,5), 10), industry))
+  - name: v7_corr_ret_mcap
+    expr: rank(negate(ts_corr(returns, market_cap, 10)))
+  - name: v7_corr_ret_amount
+    expr: rank(negate(ts_corr(returns, amount, 10)))
+  - name: v7_corr_ret_vol
+    expr: rank(negate(ts_corr(returns, volume, 10)))
+  - name: v7_close_neut_vol
+    expr: rank(indneutralize(-ts_std(close, 10), industry))
+- name: fundamental
+  factors:
+  - name: c23_close_turn_corr
+    expr: rank(negate(ts_corr(close, turnover_rate, 10)))
+  - name: v4e1_pe_rank
+    expr: -1 * rank(pe)
+  - name: v4e2_pe_corr10
+    expr: rank(negate(ts_corr(close, pe, 10)))
+  - name: v4e3_pb_rank
+    expr: -1 * rank(pb)
+  - name: v4e4_pb_corr10
+    expr: rank(negate(ts_corr(close, pb, 10)))
+  - name: v4e5_ps_rank
+    expr: -1 * rank(ps)
+  - name: v4e6_pe_ind_neut
+    expr: rank(indneutralize(-pe, industry))
+  - name: v4e7_pe_delta60
+    expr: -1 * rank(ts_delta(pe, 60))
+  - name: v4e8_pb_ind_neut
+    expr: rank(indneutralize(-pb, industry))
+  - name: v4e9_roe_pb_corr
+    expr: rank(negate(ts_corr(roe, pb, 10)))
+  - name: v4f1_roe_rank
+    expr: -1 * rank(roe)
+  - name: v4f2_roe_ind_neut
+    expr: rank(indneutralize(-roe, industry))
+  - name: v4f3_eps_rank
+    expr: -1 * rank(eps)
+  - name: v4f4_eps_ind_neut
+    expr: rank(indneutralize(-eps, industry))
+  - name: v4f5_bps_rank
+    expr: -1 * rank(bps)
+  - name: v4f6_bps_ind_neut
+    expr: rank(indneutralize(-bps, industry))
+  - name: v4f7_roe_corr10
+    expr: rank(negate(ts_corr(close, roe, 10)))
+  - name: v4f8_eps_corr10
+    expr: rank(negate(ts_corr(close, eps, 10)))
+  - name: v4f9_netprofit_m_corr
+    expr: rank(negate(ts_corr(close, netprofit_margin, 10)))
+  - name: v4f10_eps_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(eps, 5), 15)))
+  - name: v4f11_roe_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(roe, 5), 15)))
+  - name: v4g1_ocf_corr
+    expr: rank(negate(ts_corr(close, ocf_to_profit, 10)))
+  - name: v4g2_rev_yoy_corr
+    expr: rank(negate(ts_corr(close, revenue_yoy, 10)))
+  - name: v4g3_netp_yoy_corr
+    expr: rank(negate(ts_corr(close, netprofit_yoy, 10)))
+  - name: v4g4_ocf_ind_neut
+    expr: rank(indneutralize(-ocf_to_profit, industry))
+  - name: v4g5_ocf_rank
+    expr: -1 * rank(ocf_to_profit)
+  - name: v4g6_roic_rank
+    expr: -1 * rank(roic)
+  - name: v4g7_roic_ind_neut
+    expr: rank(indneutralize(-roic, industry))
+  - name: v4g8_current_rank
+    expr: -1 * rank(current_ratio)
+  - name: v4g9_gp_margin_corr
+    expr: rank(negate(ts_corr(close, gp_margin, 10)))
+  - name: d1_roe_vol
+    expr: -1 * rank(ts_std(roe, 10))
+  - name: d2_roe_vol_20
+    expr: -1 * rank(ts_std(roe, 20))
+  - name: d3_roe_corr10
+    expr: rank(negate(ts_corr(close, roe, 10)))
+  - name: d4_roe_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(roe, 5), 15)))
+  - name: d5_roe_delta60
+    expr: -1 * rank(ts_delta(roe, 60))
+  - name: d6_roe_zscore30
+    expr: -1 * rank(ts_zscore(roe, 30))
+  - name: d7_roe_ind_neut
+    expr: rank(indneutralize(-roe, industry))
+  - name: d8_roe_cs_std
+    expr: -1 * rank(ts_std(rank(roe), 15))
+  - name: e1_eps_vol
+    expr: -1 * rank(ts_std(eps, 10))
+  - name: e2_eps_corr10
+    expr: rank(negate(ts_corr(close, eps, 10)))
+  - name: e3_eps_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(eps, 5), 15)))
+  - name: e4_eps_delta60
+    expr: -1 * rank(ts_delta(eps, 60))
+  - name: e5_bps_vol
+    expr: -1 * rank(ts_std(bps, 10))
+  - name: e6_bps_corr10
+    expr: rank(negate(ts_corr(close, bps, 10)))
+  - name: e7_bps_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(bps, 5), 15)))
+  - name: e8_netpm_vol
+    expr: -1 * rank(ts_std(netprofit_margin, 10))
+  - name: e9_netpm_corr10
+    expr: rank(negate(ts_corr(close, netprofit_margin, 10)))
+  - name: e10_bps_ind_neut
+    expr: rank(indneutralize(-bps, industry))
+  - name: g2_roe_ind_neut
+    expr: rank(indneutralize(-roe, industry))
+  - name: g3_eps_ind_neut
+    expr: rank(indneutralize(-eps, industry))
+  - name: g4_bps_ind_neut
+    expr: rank(indneutralize(-bps, industry))
+  - name: g5_netpm_ind_neut
+    expr: rank(indneutralize(-netprofit_margin, industry))
+  - name: g6_roe_zscore
+    expr: -1 * rank(ts_zscore(roe, 20))
+  - name: g7_eps_zscore
+    expr: -1 * rank(ts_zscore(eps, 20))
+  - name: g8_bps_zscore
+    expr: -1 * rank(ts_zscore(bps, 20))
+  - name: g9_netpm_zscore
+    expr: -1 * rank(ts_zscore(netprofit_margin, 20))
+  - name: g10_mcap_roe_zscore
+    expr: -1 * rank(ts_zscore(market_cap / roe, 20))
+- name: market_cap
+  factors:
+  - name: v4a1_mcap_vol
+    expr: -1 * rank(ts_std(market_cap, 10))
+  - name: v4a2_mcap_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap, 10), industry))
+  - name: v4a3_float_mcap_vol
+    expr: -1 * rank(ts_std(float_market_cap, 10))
+  - name: v4a4_float_mcap_neut
+    expr: rank(indneutralize(-ts_std(float_market_cap, 10), industry))
+  - name: v4a5_mcap_delta60
+    expr: -1 * rank(ts_delta(market_cap, 60))
+  - name: v4a6_mcap_corr10
+    expr: rank(negate(ts_corr(close, market_cap, 10)))
+  - name: v4a7_mcap_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(market_cap, 5), 15)))
+  - name: v4a8_mcap_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(market_cap, 5)))
+  - name: v4h1_mcap_turn_corr
+    expr: rank(negate(ts_corr(market_cap, turnover_rate, 10)))
+  - name: v4h2_mcap_adv_corr
+    expr: rank(negate(ts_corr(market_cap, adv20, 10)))
+  - name: v4h3_mcap_north_corr
+    expr: rank(negate(ts_corr(market_cap, north_net_inflow, 10)))
+  - name: v4h5_mcap_pe_corr
+    expr: rank(negate(ts_corr(market_cap, pe, 10)))
+  - name: v4h6_mcap_roe_corr
+    expr: rank(negate(ts_corr(market_cap, roe, 10)))
+  - name: v4i1_mcap_cs_std
+    expr: -1 * rank(ts_std(rank(market_cap), 15))
+  - name: v4i3_mcap_argmax60
+    expr: -1 * rank(ts_argmax(market_cap, 60))
+  - name: v4i5_mcap_zscore30
+    expr: rank(ts_zscore(market_cap, 30))
+  - name: a1_mcap_vol
+    expr: -1 * rank(ts_std(market_cap, 10))
+  - name: a2_mcap_vol_20
+    expr: -1 * rank(ts_std(market_cap, 20))
+  - name: a3_mcap_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap, 10), industry))
+  - name: a4_mcap_delta60
+    expr: -1 * rank(ts_delta(market_cap, 60))
+  - name: a5_mcap_corr10
+    expr: rank(negate(ts_corr(close, market_cap, 10)))
+  - name: a6_mcap_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(market_cap, 5), 15)))
+  - name: a7_mcap_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(market_cap, 5)))
+  - name: a8_mcap_cs_std
+    expr: -1 * rank(ts_std(rank(market_cap), 15))
+  - name: a9_mcap_argmax60
+    expr: -1 * rank(ts_argmax(market_cap, 60))
+  - name: a10_mcap_zscore30
+    expr: rank(ts_zscore(market_cap, 30))
+  - name: a4_mcap_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap, 10), industry))
+  - name: a7_mcap_argmax60
+    expr: -1 * rank(ts_argmax(market_cap, 60))
+  - name: a8_mcap_argmin20
+    expr: rank(ts_argmin(market_cap, 20))
+  - name: a9_mcap_av_diff20
+    expr: -1 * rank(ts_av_diff(market_cap, 20))
+  - name: a11_mcap_delta60
+    expr: -1 * rank(ts_delta(market_cap, 60))
+  - name: a12_mcap_cs_std
+    expr: -1 * rank(ts_std(rank(market_cap), 15))
+  - name: g1_close_mcap_neut
+    expr: rank(indneutralize(-ts_std(close / market_cap, 10), industry))
+- name: turnover_adv
+  factors:
+  - name: v4b1_turn_vol
+    expr: -1 * rank(ts_std(turnover_rate, 10))
+  - name: v4b2_turn_neut_vol
+    expr: rank(indneutralize(-ts_std(turnover_rate, 10), industry))
+  - name: v4b3_adv20_vol
+    expr: -1 * rank(ts_std(adv20, 10))
+  - name: v4b4_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(adv20, 10), industry))
+  - name: v4b5_adv20_corr
+    expr: rank(negate(ts_corr(close, adv20, 10)))
+  - name: v4b6_turn_corr
+    expr: rank(negate(ts_corr(close, turnover_rate, 10)))
+  - name: v4b7_adv20_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(adv20, 5)))
+  - name: v4b8_adv60_vol
+    expr: -1 * rank(ts_std(adv60, 10))
+  - name: v4b9_adv120_corr
+    expr: rank(negate(ts_corr(close, adv120, 10)))
+  - name: v4h4_turn_north_corr
+    expr: rank(negate(ts_corr(turnover_rate, north_net_inflow, 10)))
+  - name: v4h8_adv_expansion
+    expr: rank(adv20 / adv120 - 1)
+  - name: v4i2_turn_cs_std
+    expr: -1 * rank(ts_std(rank(turnover_rate), 15))
+  - name: v4i4_turn_av_diff20
+    expr: -1 * rank(ts_av_diff(turnover_rate, 20))
+  - name: b1_turn_vol
+    expr: -1 * rank(ts_std(turnover_rate, 10))
+  - name: b2_turn_vol_20
+    expr: -1 * rank(ts_std(turnover_rate, 20))
+  - name: b3_turn_neut_vol
+    expr: rank(indneutralize(-ts_std(turnover_rate, 10), industry))
+  - name: b4_turn_corr10
+    expr: rank(negate(ts_corr(close, turnover_rate, 10)))
+  - name: b5_turn_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(turnover_rate, 5), 15)))
+  - name: b6_turn_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(turnover_rate, 5)))
+  - name: b7_turn_delta60
+    expr: -1 * rank(ts_delta(turnover_rate, 60))
+  - name: b8_turn_cs_std
+    expr: -1 * rank(ts_std(rank(turnover_rate), 15))
+  - name: b9_turn_zscore30
+    expr: -1 * rank(ts_zscore(turnover_rate, 30))
+  - name: c1_adv20_vol
+    expr: -1 * rank(ts_std(adv20, 10))
+  - name: c2_adv20_vol_20
+    expr: -1 * rank(ts_std(adv20, 20))
+  - name: c3_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(adv20, 10), industry))
+  - name: c4_adv20_corr10
+    expr: rank(negate(ts_corr(close, adv20, 10)))
+  - name: c5_adv20_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(adv20, 5), 15)))
+  - name: c6_adv20_divergence
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(adv20, 5)))
+  - name: c7_adv60_vol
+    expr: -1 * rank(ts_std(adv60, 10))
+  - name: c8_adv120_vol
+    expr: -1 * rank(ts_std(adv120, 10))
+  - name: c9_adv60_corr10
+    expr: rank(negate(ts_corr(close, adv60, 10)))
+  - name: c10_adv120_corr10
+    expr: rank(negate(ts_corr(close, adv120, 10)))
+  - name: c11_adv_expansion
+    expr: rank(adv20 / adv120 - 1)
+  - name: c12_adv_cs_std
+    expr: -1 * rank(ts_std(rank(adv20), 15))
+  - name: b1_adv20_vol
+    expr: -1 * rank(ts_std(adv20, 10))
+  - name: b2_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(adv20, 10), industry))
+  - name: b3_adv60_vol
+    expr: -1 * rank(ts_std(adv60, 10))
+  - name: b4_adv60_neut_vol
+    expr: rank(indneutralize(-ts_std(adv60, 10), industry))
+  - name: b5_adv120_vol
+    expr: -1 * rank(ts_std(adv120, 10))
+  - name: b6_adv120_neut_vol
+    expr: rank(indneutralize(-ts_std(adv120, 10), industry))
+  - name: b7_adv20_av_diff
+    expr: -1 * rank(ts_av_diff(adv20, 20))
+  - name: b8_adv60_av_diff
+    expr: -1 * rank(ts_av_diff(adv60, 20))
+  - name: b9_adv_expansion
+    expr: rank(adv20 / adv120 - 1)
+  - name: b10_adv20_argmax
+    expr: -1 * rank(ts_argmax(adv20, 20))
+  - name: b11_adv20_zscore
+    expr: -1 * rank(ts_zscore(adv20, 30))
+  - name: b12_adv20_cs_std
+    expr: -1 * rank(ts_std(rank(adv20), 15))
+  - name: c1_mcap_adv20_ratio_vol
+    expr: -1 * rank(ts_std(market_cap / adv20, 10))
+  - name: c2_mcap_adv60_ratio_vol
+    expr: -1 * rank(ts_std(market_cap / adv60, 10))
+  - name: c3_mcap_adv20_neut_vol
+    expr: rank(indneutralize(-ts_std(market_cap / adv20, 10), industry))
+  - name: c5_adv60_corr10
+    expr: rank(negate(ts_corr(close, adv60, 10)))
+  - name: c6_adv120_corr10
+    expr: rank(negate(ts_corr(close, adv120, 10)))
+- name: moneyflow
+  factors:
+  - name: v4d1_north_vol
+    expr: -1 * rank(ts_std(north_net_inflow, 10))
+  - name: v4d2_north_corr
+    expr: rank(negate(ts_corr(close, north_net_inflow, 10)))
+  - name: v4d3_north_delta_corr
+    expr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(north_net_inflow, 5), 15)))
+  - name: v4d4_margin_vol
+    expr: -1 * rank(ts_std(margin_balance, 10))
+  - name: v4d5_margin_corr
+    expr: rank(negate(ts_corr(close, margin_balance, 10)))
+  - name: v4d6_margin_div
+    expr: rank(negate(ts_delta(close, 5) * ts_delta(margin_balance, 5)))
+  - name: v4d7_margin_buy_corr
+    expr: rank(negate(ts_corr(close, margin_buy_amount, 10)))
+  - name: v4d8_north_avg_corr
+    expr: rank(negate(ts_corr(close, north_avg_inflow_5d, 10)))
+  - name: v4d9_big_order_corr
+    expr: rank(negate(ts_corr(close, big_order_net_pct, 10)))
+- name: long_horizon
+  factors:
+  - name: v4L1_mcap_vol_60h
+    expr: -1 * rank(ts_std(market_cap, 20))
+  - name: v4L2_adv20_vol_60h
+    expr: -1 * rank(ts_std(adv20, 20))
+  - name: v4L3_mcap_corr_60h
+    expr: rank(negate(ts_corr(close, market_cap, 20)))
+  - name: v4L4_turn_corr_60h
+    expr: rank(negate(ts_corr(close, turnover_rate, 20)))
+  - name: v4L5_pe_corr_60h
+    expr: rank(negate(ts_corr(close, pe, 20)))
+  - name: v4L6_roe_corr_60h
+    expr: rank(negate(ts_corr(close, roe, 20)))
+  - name: v4L7_north_corr_60h
+    expr: rank(negate(ts_corr(close, north_net_inflow, 20)))
+  - name: v4L8_mcap_ind_neut_60h
+    expr: rank(indneutralize(-ts_std(market_cap, 20), industry))
+  - name: v4L9_bps_corr_60h
+    expr: rank(negate(ts_corr(close, bps, 20)))
+  - name: v4L10_mcap_turn_60h
+    expr: rank(negate(ts_corr(market_cap, turnover_rate, 20)))
+  - name: v4L11_rev_corr_60h
+    expr: rank(negate(ts_corr(close, revenue_yoy, 20)))
+  - name: v4L12_netp_corr_60h
+    expr: rank(negate(ts_corr(close, netprofit_yoy, 20)))
+  - name: L1_mcap_vol_60h
+    expr: -1 * rank(ts_std(market_cap, 20))
+  - name: L2_mcap_corr_60h
+    expr: rank(negate(ts_corr(close, market_cap, 20)))
+  - name: L3_mcap_neut_60h
+    expr: rank(indneutralize(-ts_std(market_cap, 20), industry))
+  - name: L4_turn_vol_60h
+    expr: -1 * rank(ts_std(turnover_rate, 20))
+  - name: L5_turn_corr_60h
+    expr: rank(negate(ts_corr(close, turnover_rate, 20)))
+  - name: L6_roe_corr_60h
+    expr: rank(negate(ts_corr(close, roe, 20)))
+  - name: L7_eps_corr_60h
+    expr: rank(negate(ts_corr(close, eps, 20)))
+  - name: L8_bps_corr_60h
+    expr: rank(negate(ts_corr(close, bps, 20)))
+  - name: L9_adv20_corr_60h
+    expr: rank(negate(ts_corr(close, adv20, 20)))
+  - name: L10_adv60_corr_60h
+    expr: rank(negate(ts_corr(close, adv60, 20)))
+- name: pct_change_returns
+  factors:
+  - name: d1_pct_vol
+    expr: -1 * rank(ts_std(pct_change, 10))
+  - name: d2_pct_vol_15
+    expr: -1 * rank(ts_std(pct_change, 15))
+  - name: d3_pct_neut_vol
+    expr: rank(indneutralize(-ts_std(pct_change, 10), industry))
+  - name: d4_pct_neut_vol_15
+    expr: rank(indneutralize(-ts_std(pct_change, 15), industry))
+  - name: d5_pct_zscore30
+    expr: -1 * rank(ts_zscore(pct_change, 30))
+  - name: d6_ret_vol
+    expr: -1 * rank(ts_std(returns, 10))
+  - name: d7_ret_vol_15
+    expr: -1 * rank(ts_std(returns, 15))
+  - name: d8_ret_neut_vol
+    expr: rank(indneutralize(-ts_std(returns, 15), industry))
+  - name: d9_pct_av_diff20
+    expr: -1 * rank(ts_av_diff(pct_change, 20))
+  - name: d10_ret_zscore30
+    expr: -1 * rank(ts_zscore(returns, 30))
+  - name: v4c1_pct_vol
+    expr: -1 * rank(ts_std(pct_change, 15))
+  - name: v4c2_pct_vol_neut
+    expr: rank(indneutralize(-ts_std(pct_change, 15), industry))
+  - name: v4c3_pct_div
+    expr: rank(negate(ts_delta(pct_change, 5) * ts_delta(volume, 5)))
+  - name: v4i6_pct_zscore30
+    expr: -1 * rank(ts_zscore(pct_change, 30))
+  - name: f1_pct_vol
+    expr: -1 * rank(ts_std(pct_change, 15))
+  - name: f2_pct_vol_neut
+    expr: rank(indneutralize(-ts_std(pct_change, 15), industry))
+  - name: f3_ret_vol
+    expr: -1 * rank(ts_std(returns, 15))
+  - name: f4_pct_corr10
+    expr: rank(negate(ts_corr(close, pct_change, 10)))
+  - name: f5_pct_zscore30
+    expr: -1 * rank(ts_zscore(pct_change, 30))
+  - name: f6_ret_zscore30
+    expr: -1 * rank(ts_zscore(returns, 30))
+
+# ── 学术因子/经典策略验证 ──────────────────────────────────
+- name: academic_strategies
+  description: 经典学术因子及市场异象的 QuantGPT 实现验证
+  factors:
+    # 类别一：市场异象类
+    - name: short_term_reversal
+      expr: "rank(-ts_sum(returns, 5))"
+    # 类别二：因子投资类
+    - name: size_premium_small
+      expr: "rank(-market_cap)"
+    - name: value_bm
+      expr: "rank(bps / close)"
+    - name: low_volatility
+      expr: "rank(-ts_std(returns, 20))"
+    - name: momentum_classic
+      expr: "rank(ts_sum(returns, 20))"
+    - name: momentum_consistent
+      expr: "rank(ts_mean(returns, 120))"
+    - name: residual_momentum
+      expr: "rank(ts_sum(returns - ts_mean(returns, 252), 20))"
+    - name: anti_beta
+      expr: "rank(-ts_corr(close, ts_mean(close, 252), 60))"
+    # 类别三：基本面量化类
+    - name: asset_growth
+      expr: "rank(-assets_yoy)"
+    - name: roa_effect
+      expr: "rank(roa)"
+    - name: dividend_yield
+      expr: "rank(dividend_yield)"
+    # 类别七：特殊情境类
+    - name: trend_following
+      expr: "rank(ts_delta(close, 60))"
+    - name: week52_high
+      expr: "rank(close / ts_max(close, 252))"
+    - name: asset_growth_momentum
+      expr: "rank(ts_sum(returns, 20)) * rank(-assets_yoy)"
+    # 跨类别组合
+    - name: fscore_short_reversal
+      expr: "rank(-ts_sum(returns, 5))"

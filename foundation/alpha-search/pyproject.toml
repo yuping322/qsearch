@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alpha-search"
+version = "0.1.0"
+description = "Alpha factor search strategies — MCTS, GA, Diff, LLM"
+requires-python = ">=3.10"
+dependencies = [
+    "alpha-engine>=0.1.0",
+    "pandas>=2.0.0",
+    "numpy>=1.23.0",
+    "scipy>=1.9.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["alpha_search*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
