@@ -153,8 +153,8 @@ _OPERATOR_DEFS = [
     ("group_zscore",    "special", 2, False, True,  False, (), ("mcts","diff")),
     ("pool_rank",       "special", 2, False, True,  False, (), ("mcts","ga","diff")),
     ("industry_zscore", "special", 1, False, True,  False, (), ("mcts","ga","diff")),
-    ("obv",             "ts_dual", 2, False, False, False, (), ("mcts","ga","diff")),
-    ("vpd",             "ts_dual", 2, False, False, False, (), ("mcts","ga","diff")),
+    ("obv",             "binary",  2, False, False, False, (), ("mcts","ga","diff")),
+    ("vpd",             "ts_dual", 3, True,  False, False, (), ("mcts","ga","diff")),
     ("indneutralize",   "special", 2, False, True,  False, ("IndNeutralize",), ("mcts","diff")),
     # Technical
     ("atr",             "tech", 1, True,  False, False, (), ("mcts","ga","diff")),

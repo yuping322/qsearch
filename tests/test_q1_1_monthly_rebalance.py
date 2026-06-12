@@ -100,19 +100,19 @@ def _make_synthetic_wide(
 
 
 def test_rebalance_config_rejects_invalid_rebalance_freq():
-    from qgrid.engine import RebalanceConfig
+    from qsearch.engine import RebalanceConfig
     with pytest.raises(ValueError, match="rebalance_freq"):
         RebalanceConfig(rebalance_freq=0)
 
 
 def test_rebalance_config_rejects_invalid_n_groups():
-    from qgrid.engine import RebalanceConfig
+    from qsearch.engine import RebalanceConfig
     with pytest.raises(ValueError, match="n_groups"):
         RebalanceConfig(n_groups=1)
 
 
 def test_rebalance_config_rejects_invalid_cost_rate():
-    from qgrid.engine import RebalanceConfig
+    from qsearch.engine import RebalanceConfig
     with pytest.raises(ValueError, match="cost_rate"):
         RebalanceConfig(cost_rate=1.5)
     with pytest.raises(ValueError, match="cost_rate"):
@@ -120,19 +120,19 @@ def test_rebalance_config_rejects_invalid_cost_rate():
 
 
 def test_rebalance_config_rejects_invalid_min_stocks():
-    from qgrid.engine import RebalanceConfig
+    from qsearch.engine import RebalanceConfig
     with pytest.raises(ValueError, match="min_stocks"):
         RebalanceConfig(min_stocks=0)
 
 
 def test_rebalance_config_rejects_invalid_min_rebalance_periods():
-    from qgrid.engine import RebalanceConfig
+    from qsearch.engine import RebalanceConfig
     with pytest.raises(ValueError, match="min_rebalance_periods"):
         RebalanceConfig(min_rebalance_periods=0)
 
 
 def test_rebalance_config_accepts_valid_values():
-    from qgrid.engine import RebalanceConfig
+    from qsearch.engine import RebalanceConfig
     cfg = RebalanceConfig(rebalance_freq=20, n_groups=5, long_only=False, cost_rate=0.003)
     assert cfg.rebalance_freq == 20
     assert cfg.n_groups == 5
@@ -146,7 +146,7 @@ def test_rebalance_config_accepts_valid_values():
 
 
 def test_to_wide_accepts_wide_dataframe():
-    from qgrid.engine._monthly_rebalance import _to_wide
+    from qsearch.engine._monthly_rebalance import _to_wide
     df = pd.DataFrame(
         np.random.randn(20, 5),
         index=pd.bdate_range("2024-01-01", periods=20),
@@ -159,7 +159,7 @@ def test_to_wide_accepts_wide_dataframe():
 
 
 def test_to_wide_unstacks_multiindex_series():
-    from qgrid.engine._monthly_rebalance import _to_wide
+    from qsearch.engine._monthly_rebalance import _to_wide
     dates = pd.bdate_range("2024-01-01", periods=10)
     stocks = [f"s{i}" for i in range(5)]
     idx = pd.MultiIndex.from_product([dates, stocks], names=["trade_date", "stock_code"])
@@ -171,7 +171,7 @@ def test_to_wide_unstacks_multiindex_series():
 
 
 def test_to_wide_pivots_long_format():
-    from qgrid.engine._monthly_rebalance import _to_wide
+    from qsearch.engine._monthly_rebalance import _to_wide
     dates = pd.bdate_range("2024-01-01", periods=5)
     stocks = [f"s{i}" for i in range(3)]
     long_df = pd.DataFrame({
@@ -186,7 +186,7 @@ def test_to_wide_pivots_long_format():
 
 
 def test_to_wide_rejects_invalid_input():
-    from qgrid.engine._monthly_rebalance import _to_wide
+    from qsearch.engine._monthly_rebalance import _to_wide
     with pytest.raises(TypeError, match="DataFrame or Series"):
         _to_wide("not a dataframe", "x")
 
@@ -197,7 +197,7 @@ def test_to_wide_rejects_invalid_input():
 
 
 def test_select_groups_long_short_returns_top_and_bottom_quantile():
-    from qgrid.engine._monthly_rebalance import _select_groups
+    from qsearch.engine._monthly_rebalance import _select_groups
     cs = pd.Series(np.arange(100, 200), index=[f"s{i:03d}" for i in range(100)])
     long, short = _select_groups(cs, n_groups=5, long_only=False)
     assert len(long) == 20
@@ -209,7 +209,7 @@ def test_select_groups_long_short_returns_top_and_bottom_quantile():
 
 
 def test_select_groups_long_only_skips_short_leg():
-    from qgrid.engine._monthly_rebalance import _select_groups
+    from qsearch.engine._monthly_rebalance import _select_groups
     cs = pd.Series(np.arange(100, 200), index=[f"s{i:03d}" for i in range(100)])
     long, short = _select_groups(cs, n_groups=5, long_only=True)
     assert len(long) == 20
@@ -217,7 +217,7 @@ def test_select_groups_long_only_skips_short_leg():
 
 
 def test_select_groups_too_few_stocks_returns_empty():
-    from qgrid.engine._monthly_rebalance import _select_groups
+    from qsearch.engine._monthly_rebalance import _select_groups
     cs = pd.Series([1.0, 2.0, 3.0], index=["a", "b", "c"])
     long, short = _select_groups(cs, n_groups=5, long_only=False)
     assert long == []
@@ -225,7 +225,7 @@ def test_select_groups_too_few_stocks_returns_empty():
 
 
 def test_select_groups_drops_nans():
-    from qgrid.engine._monthly_rebalance import _select_groups
+    from qsearch.engine._monthly_rebalance import _select_groups
     cs = pd.Series(
         [np.nan, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0],
         index=[f"s{i:02d}" for i in range(12)],
@@ -247,7 +247,7 @@ def test_basic_long_short_produces_positive_sharpe_when_factor_predicts_returns(
     factor_strength=2.0), the long-short backtest should produce a
     positive annualized Sharpe — sanity check that the wiring works.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=504, n_stocks=50, seed=42, factor_strength=2.0)
     cfg = RebalanceConfig(rebalance_freq=20, n_groups=5, long_only=False, cost_rate=0.0)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -259,7 +259,7 @@ def test_zero_factor_strength_produces_near_zero_sharpe():
     """When the factor has no predictive power, the long-short
     backtest should produce ~0 Sharpe (within noise).
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.0)
     cfg = RebalanceConfig(rebalance_freq=20, n_groups=5, cost_rate=0.0)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -272,7 +272,7 @@ def test_long_only_mode_skips_short_leg():
     The benchmark is still the cross-section mean. The excess
     return may be positive or negative depending on factor strength.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg = RebalanceConfig(rebalance_freq=20, n_groups=5, long_only=True, cost_rate=0.0)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -286,7 +286,7 @@ def test_high_cost_rate_drags_excess_returns():
     materially lower than the gross excess return (i.e. cost
     drag is being applied).
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
 
     cfg_low = RebalanceConfig(rebalance_freq=20, cost_rate=0.0)
@@ -306,7 +306,7 @@ def test_first_rebalance_has_full_turnover():
     """The first rebalance should have turnover = 1.0 (no prior
     portfolio, all entries are new).
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=100, n_stocks=50, seed=42, factor_strength=0.5)
     cfg = RebalanceConfig(rebalance_freq=20, cost_rate=0.0)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -315,7 +315,7 @@ def test_first_rebalance_has_full_turnover():
 
 def test_max_drawdown_is_non_positive():
     """max_drawdown should always be ≤ 0 (or 0 if no drawdown occurred)."""
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg = RebalanceConfig(rebalance_freq=20)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -323,7 +323,7 @@ def test_max_drawdown_is_non_positive():
 
 
 def test_win_rate_in_unit_interval():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg = RebalanceConfig(rebalance_freq=20)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -331,7 +331,7 @@ def test_win_rate_in_unit_interval():
 
 
 def test_avg_turnover_in_unit_interval():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg = RebalanceConfig(rebalance_freq=20)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -344,7 +344,7 @@ def test_avg_turnover_in_unit_interval():
 
 
 def test_too_few_dates_raises():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=20, n_stocks=50, seed=42)  # < 2*20
     cfg = RebalanceConfig(rebalance_freq=20)
     with pytest.raises(ValueError, match="aligned dates"):
@@ -352,7 +352,7 @@ def test_too_few_dates_raises():
 
 
 def test_too_few_stocks_raises():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=100, n_stocks=3, seed=42)  # < 10
     cfg = RebalanceConfig(rebalance_freq=20, min_stocks=10)
     with pytest.raises(ValueError, match="aligned stocks"):
@@ -363,7 +363,7 @@ def test_mismatched_dates_uses_intersection():
     """If factor and returns have different date ranges, the
     intersection should be used (not union).
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, _ = _make_synthetic_wide(n_dates=100, n_stocks=50, seed=42)
     _, fwd_ret = _make_synthetic_wide(n_dates=100, n_stocks=50, seed=99)
     # Trim the factor to a subset
@@ -380,7 +380,7 @@ def test_multiindex_series_input_is_accepted():
     """Long format (MultiIndex Series) should produce the same
     result as wide format input.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor_wide, fwd_wide = _make_synthetic_wide(n_dates=504, n_stocks=30, seed=42, factor_strength=2.0)
     # Convert to MultiIndex Series
     factor_long = factor_wide.stack().rename("factor")
@@ -404,7 +404,7 @@ def test_weekly_rebalance_produces_more_periods_than_monthly():
     """5d rebalance should produce ~4x as many rebalance periods
     as 20d rebalance on the same date range.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg_weekly = RebalanceConfig(rebalance_freq=5, cost_rate=0.0, min_rebalance_periods=1)
     cfg_monthly = RebalanceConfig(rebalance_freq=20, cost_rate=0.0, min_rebalance_periods=1)
@@ -415,7 +415,7 @@ def test_weekly_rebalance_produces_more_periods_than_monthly():
 
 
 def test_quarterly_rebalance_produces_few_periods():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg_q = RebalanceConfig(rebalance_freq=60, cost_rate=0.0, min_rebalance_periods=1)
     res = monthly_rebalance_backtest(factor, fwd_ret, cfg_q)
@@ -433,7 +433,7 @@ def test_few_rebalances_returns_nan_summaries():
     summary metrics should be NaN but per_rebalance is still
     populated.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=80, n_stocks=50, seed=42, factor_strength=0.5)
     # 80 days / 60 day rebalance = 1 rebalance, less than min 5
     cfg = RebalanceConfig(rebalance_freq=60, min_rebalance_periods=5)
@@ -449,7 +449,7 @@ def test_few_rebalances_returns_nan_summaries():
 
 
 def test_all_nan_factor_per_rebalance_is_empty():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=100, n_stocks=30, seed=42, factor_strength=0.5)
     factor[:] = np.nan
     cfg = RebalanceConfig(rebalance_freq=20, cost_rate=0.0, min_rebalance_periods=1)
@@ -465,7 +465,7 @@ def test_all_nan_factor_per_rebalance_is_empty():
 
 
 def test_summary_dict_contains_expected_keys():
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
     factor, fwd_ret = _make_synthetic_wide(n_dates=252, n_stocks=50, seed=42, factor_strength=0.5)
     cfg = RebalanceConfig(rebalance_freq=20)
     result = monthly_rebalance_backtest(factor, fwd_ret, cfg)
@@ -491,7 +491,7 @@ def test_real_data_small_scale_backtest_runs():
     factor (rank of close), and run a 20d monthly rebalance. Pins
     the data shape contract from test_p11_e2e_data_driven.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
 
     # Load 10 stocks (small-scale to keep the test fast)
     stock_files = sorted(STOCKS_DIR.glob("sh_*.parquet"))[:10]
@@ -551,7 +551,7 @@ def test_real_data_backtest_matches_real_data_layout():
     verifies our function accepts MultiIndex Series input as
     produced by a real data pipeline.
     """
-    from qgrid.engine import monthly_rebalance_backtest, RebalanceConfig
+    from qsearch.engine import monthly_rebalance_backtest, RebalanceConfig
 
     df = pd.read_parquet(STOCKS_DIR / "sh_600000.parquet")
     assert "close" in df.columns

@@ -8,7 +8,7 @@
   5. 输出统一的 `factors_master.yaml`
 
 用法:
-    from qgrid.strategy._master import FactorCatalog
+    from qsearch.strategy._master import FactorCatalog
 
     catalog = FactorCatalog()
     catalog.discover()                    # 从 YAML + 注册表发现所有因子
@@ -206,7 +206,7 @@ class FactorCatalog:
         except (json.JSONDecodeError, FileNotFoundError):
             return
 
-        from qgrid.strategy._registry import RegistryEntry
+        from qsearch.strategy._registry import RegistryEntry
         for k, entries in data.items():
             for e_data in entries:
                 try:
@@ -249,7 +249,7 @@ class FactorCatalog:
 
     def _extract_ops_fields(self) -> None:
         try:
-            from qgrid.engine._expression_tools import ExpressionTools
+            from qsearch.engine._expression_tools import ExpressionTools
             for fd in self.factors.values():
                 try:
                     fd.operators = ExpressionTools.extract_operators(fd.expr)

@@ -296,7 +296,7 @@ def phase3_complex(df):
 
     if 'industry' not in df.columns:
         try:
-            from qgrid.data.provider import DataProvider
+            from qsearch.data.provider import DataProvider
             prov = DataProvider()
             ind = prov.load_industry_map()
             df = df.merge(ind, on='stock_code', how='left')
@@ -627,7 +627,7 @@ def main():
 
     # ── 加载数据 ──
     print(f"\n  加载数据 ({args.pool})...")
-    from qgrid.data.provider import DataProvider
+    from qsearch.data.provider import DataProvider
     prov = DataProvider()
     df = prov.load_price_data(universe=args.pool, start_date=args.start, end_date=args.end)
     df = df.sort_values(['stock_code', 'trade_date'])
@@ -719,7 +719,7 @@ def main():
         print(f"  Phase 1: 共享 Evaluator 评估 {len(yaml_factors)} 个因子")
         print(f"{'='*65}")
 
-        from qgrid.engine.evaluator import Evaluator as EvalClass
+        from qsearch.engine.evaluator import Evaluator as EvalClass
         ev = EvalClass(
             data_provider=prov,
             universe=args.pool,

@@ -50,7 +50,7 @@ print("  OOS 验证 v3: 日历+截面因子在2025-2026的真实表现")
 print("=" * 80)
 
 t0 = time.time()
-from qgrid.data.provider import DataProvider
+from qsearch.data.provider import DataProvider
 dp = DataProvider()
 
 df = dp.load_price_data(universe="csi500", start_date="2010-01-01", end_date="2026-06-30")

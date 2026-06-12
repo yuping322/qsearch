@@ -53,6 +53,7 @@ class PipelineContext:
 
     def __init__(self, config: PipelineConfig):
         self.cfg = config
+        self._search_bias: dict | None = None  # injected by DailyOrchestrator feedback loop
         self._data_cache: dict[str, pd.DataFrame] = {}
         self._cache_order: list[str] = []  # LRU tracking
         self._zoo = None
@@ -114,6 +115,20 @@ class PipelineContext:
     def mcts_exploration_ratio(self, value: float):
         """Clamp to [0.1, 0.9] to keep search stable."""
         self._mcts_exploration_ratio = max(0.1, min(0.9, float(value)))
+
+    @property
+    def search_bias(self) -> dict | None:
+        """Search bias injected by the feedback loop.
+
+        Structure matches ``SearchBias`` dataclass fields:
+          preferred_operators, avoid_operators, preferred_fields, avoid_fields,
+          preferred_families, avoid_families, global_bias, run_bias
+        """
+        return self._search_bias
+
+    @search_bias.setter
+    def search_bias(self, value: dict | None):
+        self._search_bias = value
 
     # ── Data loading (with cache) ──
 

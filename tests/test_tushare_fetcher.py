@@ -26,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from qgrid.data.tushare_fetcher import (
+from qsearch.data.tushare_fetcher import (
     TushareFetcher,
     DailyBasicFetcher,
     StkLimitFetcher,
@@ -40,8 +40,8 @@ from qgrid.data.tushare_fetcher import (
     list_available_apis,
     get_fetcher,
 )
-from qgrid.data.provider import DataProvider
-from qgrid.core.field_registry import (
+from qsearch.data.provider import DataProvider
+from qsearch.core.field_registry import (
     ALL_FIELDS,
     TUSHARE_FIELDS,
     validate_expression_fields,
@@ -506,7 +506,7 @@ class TestDataProviderIntegration:
 class TestCLIIntegration:
     def _cli(self, args: str):
         return subprocess.run(
-            [sys.executable, "-m", "qgrid.cli"] + args.split(),
+            [sys.executable, "-m", "qsearch.cli"] + args.split(),
             capture_output=True, text=True, cwd=PROJECT_ROOT, timeout=15,
         )
 
@@ -525,7 +525,7 @@ class TestCLIIntegration:
     def test_fetch_no_token_gives_clear_error(self, monkeypatch):
         """Verify TushareFetcher gives clear error when TUSHARE_TOKEN is missing."""
         monkeypatch.delenv("TUSHARE_TOKEN", raising=False)
-        from qgrid.data.tushare_fetcher import DailyBasicFetcher
+        from qsearch.data.tushare_fetcher import DailyBasicFetcher
         pytest.importorskip("tushare")
         with pytest.raises((ValueError, RuntimeError)) as excinfo:
             _ = DailyBasicFetcher().pro

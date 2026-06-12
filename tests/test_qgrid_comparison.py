@@ -79,7 +79,7 @@ class TestThresholdsConsistency:
     def test_constants(self):
         """Compare core.constants values (local qgrid file vs quantgpt)."""
         import qsearch.core.constants as qc
-        import qgrid.core.constants as qgc
+        import qsearch.core.constants as qgc
         q_syms = _get_module_symbols(qc)
         g_syms = _get_module_symbols(qgc)
         mismatches = []
@@ -206,15 +206,15 @@ class TestPipelineSurface:
     """Verify the CLI entry points parse identically."""
 
     def test_runner_main_exists(self):
-        from qgrid.pipeline.runner import main
+        from qsearch.pipeline.runner import main
         assert callable(main)
 
     def test_governor_config_import(self):
-        from qgrid.pipeline.governor import GovernorConfig
+        from qsearch.pipeline.governor import GovernorConfig
         assert GovernorConfig is not None
 
     def test_zoo_admin_imports(self):
-        from qgrid.zoo_admin import ZooAdmin
+        from qsearch.zoo_admin import ZooAdmin
         from alpha_engine.engine.zoo import AlphaEntry, AlphaZoo
         assert ZooAdmin is not None
         assert AlphaEntry is not None

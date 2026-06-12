@@ -23,19 +23,19 @@ def _make_candidate(expression: str, fields: set[str], families: set[str], sharp
 
 
 def test_jaccard_config_rejects_invalid_max_n():
-    from qgrid.engine import JaccardConfig
+    from qsearch.engine import JaccardConfig
     with pytest.raises(ValueError, match="max_n"):
         JaccardConfig(max_n=0)
 
 
 def test_jaccard_config_rejects_invalid_threshold():
-    from qgrid.engine import JaccardConfig
+    from qsearch.engine import JaccardConfig
     with pytest.raises(ValueError, match="jaccard_threshold"):
         JaccardConfig(jaccard_threshold=1.5)
 
 
 def test_family_cap_config_rejects_invalid_max_per_family():
-    from qgrid.engine import FamilyCapConfig
+    from qsearch.engine import FamilyCapConfig
     with pytest.raises(ValueError, match="max_per_family"):
         FamilyCapConfig(max_per_family=0)
 
@@ -46,13 +46,13 @@ def test_family_cap_config_rejects_invalid_max_per_family():
 
 
 def test_jaccard_empty_candidates_returns_empty():
-    from qgrid.engine import select_diverse_jaccard
+    from qsearch.engine import select_diverse_jaccard
     assert select_diverse_jaccard([]) == []
 
 
 def test_jaccard_selects_all_when_no_overlap():
     """When all candidates have disjoint field sets, all are selected."""
-    from qgrid.engine import select_diverse_jaccard
+    from qsearch.engine import select_diverse_jaccard
     cands = [
         _make_candidate("a", {"close"}, {"price"}, 1.5),
         _make_candidate("b", {"volume"}, {"volume"}, 1.4),
@@ -66,7 +66,7 @@ def test_jaccard_rejects_high_overlap():
     """When two candidates share > threshold fields, only the higher-
     scoring one is selected.
     """
-    from qgrid.engine import select_diverse_jaccard, JaccardConfig
+    from qsearch.engine import select_diverse_jaccard, JaccardConfig
     cands = [
         _make_candidate("a", {"close", "volume", "high"}, {"price"}, 1.5),
         _make_candidate("b", {"close", "volume", "low"}, {"price"}, 1.4),
@@ -80,7 +80,7 @@ def test_jaccard_rejects_high_overlap():
 
 def test_jaccard_accepts_low_overlap():
     """When Jaccard similarity is below threshold, both are kept."""
-    from qgrid.engine import select_diverse_jaccard, JaccardConfig
+    from qsearch.engine import select_diverse_jaccard, JaccardConfig
     cands = [
         _make_candidate("a", {"close", "volume", "high", "low"}, {"price"}, 1.5),
         _make_candidate("b", {"close", "roe", "eps"}, {"fundamental"}, 1.4),
@@ -95,7 +95,7 @@ def test_jaccard_max_per_fieldset_limits_group():
     """With max_per_fieldset=1, only the top-scoring candidate from
     each identical field set is kept.
     """
-    from qgrid.engine import select_diverse_jaccard, JaccardConfig
+    from qsearch.engine import select_diverse_jaccard, JaccardConfig
     cands = [
         _make_candidate("a1", {"close", "volume"}, {"price"}, 1.5),
         _make_candidate("a2", {"close", "volume"}, {"price"}, 1.4),
@@ -109,7 +109,7 @@ def test_jaccard_max_per_fieldset_limits_group():
 
 def test_jaccard_respects_max_n():
     """Even with no overlap, selection stops at max_n."""
-    from qgrid.engine import select_diverse_jaccard, JaccardConfig
+    from qsearch.engine import select_diverse_jaccard, JaccardConfig
     cands = [
         _make_candidate(f"c{i}", {f"f{i}"}, {"fam"}, float(i))
         for i in range(20)
@@ -121,7 +121,7 @@ def test_jaccard_respects_max_n():
 
 def test_jaccard_returns_shallow_copies():
     """Returned dicts should be independent copies."""
-    from qgrid.engine import select_diverse_jaccard
+    from qsearch.engine import select_diverse_jaccard
     cands = [_make_candidate("a", {"close"}, {"price"}, 1.5)]
     result = select_diverse_jaccard(cands)
     result[0]["sharpe"] = 999.0
@@ -134,13 +134,13 @@ def test_jaccard_returns_shallow_copies():
 
 
 def test_family_cap_empty_candidates_returns_empty():
-    from qgrid.engine import select_diverse_by_family
+    from qsearch.engine import select_diverse_by_family
     assert select_diverse_by_family([]) == []
 
 
 def test_family_cap_selects_all_when_families_diverse():
     """When each candidate is from a different family, all are selected."""
-    from qgrid.engine import select_diverse_by_family
+    from qsearch.engine import select_diverse_by_family
     cands = [
         _make_candidate("a", {"close"}, {"price"}, 1.5),
         _make_candidate("b", {"volume"}, {"volume"}, 1.4),
@@ -154,7 +154,7 @@ def test_family_cap_limits_same_family():
     """When max_per_family=2, only 2 candidates from the same family
     are kept.
     """
-    from qgrid.engine import select_diverse_by_family, FamilyCapConfig
+    from qsearch.engine import select_diverse_by_family, FamilyCapConfig
     cands = [
         _make_candidate("a1", {"close"}, {"price"}, 1.5),
         _make_candidate("a2", {"high"}, {"price"}, 1.4),
@@ -170,7 +170,7 @@ def test_family_cap_limits_same_family():
 
 def test_family_cap_keeps_highest_score_within_family():
     """When capping, the highest-scoring candidates per family are kept."""
-    from qgrid.engine import select_diverse_by_family, FamilyCapConfig
+    from qsearch.engine import select_diverse_by_family, FamilyCapConfig
     cands = [
         _make_candidate("low", {"close"}, {"price"}, 1.0),
         _make_candidate("high", {"high"}, {"price"}, 2.0),
@@ -188,7 +188,7 @@ def test_family_cap_multi_family_candidate_counts_all():
     """A candidate belonging to multiple families increments the count
     for *all* of its families.
     """
-    from qgrid.engine import select_diverse_by_family, FamilyCapConfig
+    from qsearch.engine import select_diverse_by_family, FamilyCapConfig
     cands = [
         _make_candidate("a", {"close", "volume"}, {"price", "volume"}, 1.5),
         _make_candidate("b", {"close", "roe"}, {"price", "fundamental"}, 1.4),
@@ -206,7 +206,7 @@ def test_family_cap_multi_family_candidate_counts_all():
 
 def test_family_cap_respects_max_n():
     """Even with diverse families, selection stops at max_n."""
-    from qgrid.engine import select_diverse_by_family, FamilyCapConfig
+    from qsearch.engine import select_diverse_by_family, FamilyCapConfig
     cands = [
         _make_candidate(f"c{i}", {f"f{i}"}, {f"fam{i}"}, float(i))
         for i in range(20)
@@ -218,7 +218,7 @@ def test_family_cap_respects_max_n():
 
 def test_family_cap_single_family_string():
     """A string family value should be treated as a single family."""
-    from qgrid.engine import select_diverse_by_family, FamilyCapConfig
+    from qsearch.engine import select_diverse_by_family, FamilyCapConfig
     cands = [
         {"expression": "a", "families": "price", "sharpe": 1.5},
         {"expression": "b", "families": "price", "sharpe": 1.4},
@@ -231,7 +231,7 @@ def test_family_cap_single_family_string():
 
 def test_family_cap_returns_shallow_copies():
     """Returned dicts should be independent copies."""
-    from qgrid.engine import select_diverse_by_family
+    from qsearch.engine import select_diverse_by_family
     cands = [_make_candidate("a", {"close"}, {"price"}, 1.5)]
     result = select_diverse_by_family(cands)
     result[0]["sharpe"] = 999.0

@@ -7,7 +7,7 @@ unfixed code and passes on the fixed code. Pattern matches
 Bugs identified in the 2026-06-08 round-22 audit pass
 (file:line — severity):
 
-  BUG-R22-01 quantgpt/engine/__init__.py:1-11              [MEDIUM]
+  BUG-R22-01 qsearch/engine/__init__.py:1-11              [MEDIUM]
             ``create_evaluator``, ``create_llm``, and
             ``ContinuousSearch`` (and the lower-priority
             ``DiffSearchConfig``) were guarded by
@@ -293,7 +293,7 @@ class TestBugR22_01_SourceLevelInvariants:
         branch_src = m.group(0)
 
         # Build a stub module that responds to importlib.import_module(<stub>).
-        stub_mod_name = "quantgpt_fake_R22_stub"
+        stub_mod_name = "qsearch_fake_R22_stub"
         stub_value_name = "create_llm"
         sentinel = lambda *a, **kw: "ok"  # noqa: E731
 
@@ -362,7 +362,7 @@ class TestBugR22_01_SourceLevelInvariants:
         # loader will call importlib.import_module(<unimportable>)
         # which raises ImportError, and we expect the loader to
         # re-raise a clearer error.
-        unimportable_mod = "quantgpt_definitely_not_a_real_module_R22"
+        unimportable_mod = "qsearch_definitely_not_a_real_module_R22"
         patched_table = table_src.replace(
             '"create_llm":       "qsearch.engine._batch_run"',
             f'"create_llm":       "{unimportable_mod}"',

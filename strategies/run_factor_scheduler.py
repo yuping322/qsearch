@@ -85,7 +85,7 @@ def run_daily():
     logger.info("=" * 50)
 
     sys.path.insert(0, str(REPO_ROOT))
-    from qgrid.strategy._monitor import FactorMonitor
+    from qsearch.strategy._monitor import FactorMonitor
 
     monitor = FactorMonitor(
         registry_path=str(OUTPUT_DIR / "factor_registry.json"),
@@ -115,7 +115,7 @@ def run_weekly():
 
     # Correlation analysis
     sys.path.insert(0, str(REPO_ROOT))
-    from qgrid.strategy._correlation import FactorCorrelation
+    from qsearch.strategy._correlation import FactorCorrelation
 
     fc = FactorCorrelation(
         registry_path=str(OUTPUT_DIR / "factor_registry.json"),
@@ -136,7 +136,7 @@ def run_monthly():
     run_weekly()
 
     sys.path.insert(0, str(REPO_ROOT))
-    from qgrid.strategy._universe import FactorUniverse
+    from qsearch.strategy._universe import FactorUniverse
 
     u = FactorUniverse(
         registry_path=str(OUTPUT_DIR / "factor_registry.json"),
@@ -160,8 +160,8 @@ def run_quarterly():
 
     # Run the dashboard pipeline
     sys.path.insert(0, str(REPO_ROOT))
-    from qgrid.strategy._pipeline import MultiPoolPipeline
-    from qgrid.strategy._pipeline import EvalConfig
+    from qsearch.strategy._pipeline import MultiPoolPipeline
+    from qsearch.strategy._pipeline import EvalConfig
 
     pipeline = MultiPoolPipeline()
     remaining_configs = [

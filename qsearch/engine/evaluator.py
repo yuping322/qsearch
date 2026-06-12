@@ -1811,8 +1811,8 @@ class Evaluator:
         """模拟指标 (降级模式) — v3.0: 公式哈希决定性非零值，让 MCTS 门控可过"""
         import hashlib
         # BUG-AUDIT (2026-06-10, BUG-MOCK-HASH): the previous code used
-        # ``hash(formula)`` (Python's built-in hash, randomized per-process
-        # by PYTHONHASHSEED) and then fed ``str(hash)`` into md5. The
+        # Python built-in ``hash()`` (randomized per-process
+        # by PYTHONHASHSEED) and then fed the result into md5. The
         # same formula produced different mock metrics on each interpreter
         # invocation, violating the "deterministic" contract in the docstring.
         # Hash the formula string directly via md5 so mock metrics are
@@ -1947,7 +1947,7 @@ class Evaluator:
         # already-sorted close.
         df = self._price_df
         if df is None or "close" not in df.columns:
-            return {"ic_by_period": {}, "half_life": 0.0}
+            return {"ic_by_period": {}, "half_life": None}
 
         # Validate via the pure function (no side effects, no cache mutation).
         # This catches data shape issues before the vectorized path runs.
@@ -2148,6 +2148,8 @@ class Evaluator:
         """Compute a statistical fingerprint (128-sample md5) of factor values.
         Used as value-level IC-decay cache key.
         """
+        if factor_values is None:
+            return ""
         import numpy as np
         fv = factor_values.dropna().values
         if len(fv) == 0:

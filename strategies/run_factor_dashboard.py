@@ -29,7 +29,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
 
 def cmd_summary():
-    from qgrid.strategy._universe import FactorUniverse
+    from qsearch.strategy._universe import FactorUniverse
     u = FactorUniverse()
     u.build()
     u.summary()
@@ -38,7 +38,7 @@ def cmd_summary():
 
 def cmd_html(u=None, output="output/factor_universe.html"):
     if u is None:
-        from qgrid.strategy._universe import FactorUniverse
+        from qsearch.strategy._universe import FactorUniverse
         u = FactorUniverse()
         u.build()
     u.export_html(output)
@@ -48,7 +48,7 @@ def cmd_html(u=None, output="output/factor_universe.html"):
 
 def cmd_json(u=None, output="output/factor_universe.json"):
     if u is None:
-        from qgrid.strategy._universe import FactorUniverse
+        from qsearch.strategy._universe import FactorUniverse
         u = FactorUniverse()
         u.build()
     u.export_json(output)
@@ -57,8 +57,8 @@ def cmd_json(u=None, output="output/factor_universe.json"):
 
 def cmd_watch():
     """关注列表 + 衰减预警。"""
-    from qgrid.strategy._monitor import FactorMonitor
-    from qgrid.strategy._universe import FactorUniverse
+    from qsearch.strategy._monitor import FactorMonitor
+    from qsearch.strategy._universe import FactorUniverse
 
     u = FactorUniverse()
     u.build()
@@ -97,11 +97,11 @@ def cmd_pipeline():
     print(f"  管线评估启动 @ {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     print(f"{'='*70}")
 
-    from qgrid.strategy._registry import FactorRegistry
-    from qgrid.strategy._pipeline import MultiPoolPipeline
+    from qsearch.strategy._registry import FactorRegistry
+    from qsearch.strategy._pipeline import MultiPoolPipeline
 
     # 只跑 csi1000 + sz50
-    from qgrid.strategy._pipeline import EvalConfig
+    from qsearch.strategy._pipeline import EvalConfig
     remaining_configs = [
         EvalConfig("csi1000", 5, "短期"),
         EvalConfig("csi1000", 20, "中期"),

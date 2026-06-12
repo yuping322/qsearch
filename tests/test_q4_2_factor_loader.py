@@ -63,7 +63,7 @@ def tmp_db(tmp_path: Path) -> str:
 
 
 def test_query_factors_basic(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500")
     assert len(recs) == 2  # csi500 has close (full) + volume (final), mock excluded
@@ -72,7 +72,7 @@ def test_query_factors_basic(tmp_db: str):
 
 
 def test_query_factors_min_rank_ic(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500", min_rank_ic=0.04)
     assert len(recs) == 1
@@ -81,7 +81,7 @@ def test_query_factors_min_rank_ic(tmp_db: str):
 
 
 def test_query_factors_min_sharpe(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500", min_sharpe=1.3)
     assert len(recs) == 1
@@ -90,7 +90,7 @@ def test_query_factors_min_sharpe(tmp_db: str):
 
 
 def test_query_factors_sort_by_sharpe(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500", sort_by="sharpe")
     assert len(recs) == 2
@@ -98,7 +98,7 @@ def test_query_factors_sort_by_sharpe(tmp_db: str):
 
 
 def test_query_factors_metric_paths(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500", metric_paths=("mock",))
     assert len(recs) == 1
@@ -106,7 +106,7 @@ def test_query_factors_metric_paths(tmp_db: str):
 
 
 def test_query_factors_operator_family(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, operator_family="quality")
     assert len(recs) == 1
@@ -114,7 +114,7 @@ def test_query_factors_operator_family(tmp_db: str):
 
 
 def test_query_factors_max_results(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, max_results=1)
     assert len(recs) == 1
@@ -122,7 +122,7 @@ def test_query_factors_max_results(tmp_db: str):
 
 def test_query_factors_dedup_normalized_expr(tmp_db: str):
     """Duplicate normalized_expr should be deduped (keep first)."""
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500")
     norm_exprs = [r.normalized_expr for r in recs]
@@ -130,7 +130,7 @@ def test_query_factors_dedup_normalized_expr(tmp_db: str):
 
 
 def test_query_factors_fields_parsing(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500")
     assert all(isinstance(r.fields, set) for r in recs)
@@ -138,21 +138,21 @@ def test_query_factors_fields_parsing(tmp_db: str):
 
 
 def test_query_factors_families_classified(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, operator_family="quality")
     assert recs[0].families == {"quality"}
 
 
 def test_query_factors_missing_db_raises():
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     with pytest.raises(FileNotFoundError):
         query_factors(db_path="/nonexistent/alpha_zoo.db")
 
 
 def test_query_factors_optional_fields_none(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, stock_pool="csi500")
     rec = next(r for r in recs if r.expression == "close")
@@ -161,7 +161,7 @@ def test_query_factors_optional_fields_none(tmp_db: str):
 
 
 def test_query_factors_to_dict(tmp_db: str):
-    from qgrid.engine import query_factors
+    from qsearch.engine import query_factors
 
     recs = query_factors(db_path=tmp_db, max_results=1)
     d = recs[0].to_dict()
@@ -175,7 +175,7 @@ def test_query_factors_to_dict(tmp_db: str):
 
 
 def test_load_pool_factors_basic(tmp_db: str):
-    from qgrid.engine import load_pool_factors
+    from qsearch.engine import load_pool_factors
 
     recs = load_pool_factors("csi500", db_path=tmp_db)
     assert len(recs) <= 20  # default max_count
@@ -187,28 +187,28 @@ def test_load_pool_factors_basic(tmp_db: str):
 
 
 def test_load_pool_factors_max_count(tmp_db: str):
-    from qgrid.engine import load_pool_factors
+    from qsearch.engine import load_pool_factors
 
     recs = load_pool_factors("csi500", db_path=tmp_db, max_count=1)
     assert len(recs) <= 1
 
 
 def test_load_pool_factors_turnover_filter(tmp_db: str):
-    from qgrid.engine import load_pool_factors
+    from qsearch.engine import load_pool_factors
 
     recs = load_pool_factors("csi500", db_path=tmp_db, max_turnover=0.25)
     assert all(r.turnover <= 0.25 for r in recs)
 
 
 def test_load_pool_factors_no_match(tmp_db: str):
-    from qgrid.engine import load_pool_factors
+    from qsearch.engine import load_pool_factors
 
     recs = load_pool_factors("sz50", db_path=tmp_db)
     assert recs == []
 
 
 def test_load_pool_factors_require_fields_false(tmp_db: str):
-    from qgrid.engine import load_pool_factors
+    from qsearch.engine import load_pool_factors
 
     # Insert a row with empty fields
     conn = sqlite3.connect(tmp_db)
@@ -224,7 +224,7 @@ def test_load_pool_factors_require_fields_false(tmp_db: str):
 
 
 def test_load_pool_factors_require_fields_true_skips_empty(tmp_db: str):
-    from qgrid.engine import load_pool_factors
+    from qsearch.engine import load_pool_factors
 
     conn = sqlite3.connect(tmp_db)
     conn.execute(

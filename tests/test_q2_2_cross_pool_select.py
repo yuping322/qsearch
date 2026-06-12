@@ -30,25 +30,25 @@ def _make_factor(expression: str, family: str, sharpe: float) -> dict:
 
 
 def test_cross_pool_config_rejects_invalid_min_factors():
-    from qgrid.portfolio import CrossPoolSelectConfig
+    from qsearch.portfolio import CrossPoolSelectConfig
     with pytest.raises(ValueError, match="min_factors"):
         CrossPoolSelectConfig(min_factors=0)
 
 
 def test_cross_pool_config_rejects_invalid_max_per_family():
-    from qgrid.portfolio import CrossPoolSelectConfig
+    from qsearch.portfolio import CrossPoolSelectConfig
     with pytest.raises(ValueError, match="max_per_family"):
         CrossPoolSelectConfig(max_per_family=0)
 
 
 def test_cross_pool_config_rejects_empty_donor_pools():
-    from qgrid.portfolio import CrossPoolSelectConfig
+    from qsearch.portfolio import CrossPoolSelectConfig
     with pytest.raises(ValueError, match="donor_pools"):
         CrossPoolSelectConfig(donor_pools=[])
 
 
 def test_cross_pool_config_accepts_valid_values():
-    from qgrid.portfolio import CrossPoolSelectConfig
+    from qsearch.portfolio import CrossPoolSelectConfig
     cfg = CrossPoolSelectConfig(min_factors=5, max_per_family=2)
     assert cfg.min_factors == 5
     assert cfg.max_per_family == 2
@@ -61,7 +61,7 @@ def test_cross_pool_config_accepts_valid_values():
 
 def test_cross_pool_own_pool_sufficient_no_borrow():
     """When the target pool has enough factors, no borrowing occurs."""
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "csi500": [_make_factor(f"f{i}", f"family_{i % 4}", 1.5 + i * 0.1) for i in range(10)],
         "csi1000": [_make_factor(f"g{i}", "volume", 2.0) for i in range(5)],
@@ -77,7 +77,7 @@ def test_cross_pool_borrows_when_own_pool_insufficient():
     """When the target pool has fewer than min_factors, borrow
     from donor pools.
     """
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "sz50": [_make_factor("f1", "price", 1.5)],
         "csi1000": [
@@ -96,7 +96,7 @@ def test_cross_pool_borrows_when_own_pool_insufficient():
 
 def test_cross_pool_does_not_borrow_when_sufficient():
     """When own pool meets min_factors, donor pools are ignored."""
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "csi500": [_make_factor(f"f{i}", f"family_{i % 4}", 1.5) for i in range(10)],
         "csi1000": [_make_factor(f"g{i}", "volume", 2.0) for i in range(10)],
@@ -116,7 +116,7 @@ def test_cross_pool_deduplicates_by_expression():
     """If a factor expression appears in both target and donor pools,
     only the target pool's copy is kept.
     """
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "sz50": [_make_factor("shared_expr", "price", 1.5)],
         "csi1000": [
@@ -143,7 +143,7 @@ def test_cross_pool_per_family_cap():
     """With max_per_family=2, no family should contribute more than
     2 factors to the final selection.
     """
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "csi500": [
             _make_factor("f1", "price", 1.5),
@@ -165,7 +165,7 @@ def test_cross_pool_per_family_cap_keeps_highest_score():
     """When capping a family, the highest-scoring factors should be
     retained.
     """
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "csi500": [
             _make_factor("f1", "price", 1.5),
@@ -188,7 +188,7 @@ def test_cross_pool_per_family_cap_keeps_highest_score():
 
 def test_cross_pool_final_list_sorted_by_score_descending():
     """The final selected list should be sorted by score descending."""
-    from qgrid.portfolio import cross_pool_select
+    from qsearch.portfolio import cross_pool_select
     pool_factors = {
         "csi500": [
             _make_factor("low", "price", 1.0),
@@ -207,14 +207,14 @@ def test_cross_pool_final_list_sorted_by_score_descending():
 
 
 def test_cross_pool_missing_target_raises():
-    from qgrid.portfolio import cross_pool_select
+    from qsearch.portfolio import cross_pool_select
     with pytest.raises(ValueError, match="target_pool"):
         cross_pool_select({}, target_pool="csi500")
 
 
 def test_cross_pool_empty_target_borrows_all():
     """If target pool has 0 factors, all selected factors are borrowed."""
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "sz50": [],
         "csi1000": [
@@ -231,7 +231,7 @@ def test_cross_pool_empty_target_borrows_all():
 
 def test_cross_pool_donor_pool_missing_skips_gracefully():
     """If a donor pool is not in pool_factors, it is silently skipped."""
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "sz50": [_make_factor("f1", "price", 1.5)],
         "csi1000": [_make_factor("g1", "volume", 2.0)],
@@ -249,7 +249,7 @@ def test_cross_pool_donor_pool_missing_skips_gracefully():
 
 
 def test_cross_pool_summary_dict_contains_expected_keys():
-    from qgrid.portfolio import cross_pool_select
+    from qsearch.portfolio import cross_pool_select
     pool_factors = {
         "csi500": [_make_factor("f1", "price", 1.5)],
     }
@@ -266,7 +266,7 @@ def test_cross_pool_summary_dict_contains_expected_keys():
 
 def test_cross_pool_custom_dedup_key():
     """Use a custom key for deduplication."""
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "csi500": [{"id": "a", "family": "price", "score": 1.5}],
         "csi1000": [{"id": "a", "family": "volume", "score": 2.0}],
@@ -279,7 +279,7 @@ def test_cross_pool_custom_dedup_key():
 
 def test_cross_pool_custom_score_key_ascending():
     """Use a custom score key with ascending order (lower is better)."""
-    from qgrid.portfolio import cross_pool_select, CrossPoolSelectConfig
+    from qsearch.portfolio import cross_pool_select, CrossPoolSelectConfig
     pool_factors = {
         "csi500": [
             {"expression": "high", "family": "price", "turnover": 0.5},

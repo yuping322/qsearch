@@ -24,6 +24,20 @@ except ImportError:
 from qsearch.engine._cross_pool_validator import CrossPoolResult, CrossPoolValidator
 from qsearch.engine._expression_tools import ExpressionTools, ExpressionValidationError
 from qsearch.engine._family_balancer import FamilyBalancer
+from qsearch.engine._factor_family import FIELD_FAMILIES, classify_expression, classify_fields
+from qsearch.engine._factor_loader import FactorRecord, load_pool_factors, query_factors
+from qsearch.engine._factor_selector import (
+    FamilyCapConfig,
+    JaccardConfig,
+    select_diverse_by_family,
+    select_diverse_jaccard,
+)
+from qsearch.engine._forward_ic import ForwardICConfig, ForwardICResult, forward_ic
+from qsearch.engine._long_only_backtest import LongOnlyConfig, LongOnlyResult, long_only_backtest
+from qsearch.engine._monthly_rebalance import RebalanceConfig, RebalanceResult, monthly_rebalance_backtest
+from qsearch.engine._neutralize import (
+    cap_neutralize, industry_neutralize, neutralize,
+)
 from qsearch.engine._formula_mcts import FormulaMCTS, MCTSConfig, MCTSNode
 from qsearch.engine._oos_validator import OOSResult, OOSValidator
 from qsearch.engine._parallel_search import ParallelContinuousSearch

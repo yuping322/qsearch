@@ -21,7 +21,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
 
 def cmd_report():
-    from qgrid.strategy._master import FactorCatalog
+    from qsearch.strategy._master import FactorCatalog
     catalog = FactorCatalog()
     catalog.discover().classify_all()
     catalog.print_report()
@@ -84,7 +84,7 @@ def cmd_export(catalog=None, output: str = "strategies/factors_master.yaml"):
 
 
 def cmd_pipeline():
-    from qgrid.strategy._pipeline import MultiPoolPipeline, EvalConfig
+    from qsearch.strategy._pipeline import MultiPoolPipeline, EvalConfig
     pipeline = MultiPoolPipeline()
     pipeline.configure()
     pipeline.discover()
@@ -116,7 +116,7 @@ def cmd_pipeline():
 
 
 def cmd_monitor():
-    from qgrid.strategy._monitor import FactorMonitor
+    from qsearch.strategy._monitor import FactorMonitor
     monitor = FactorMonitor()
     report = monitor.check_all()
     FactorMonitor.report(report)

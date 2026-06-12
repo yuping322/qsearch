@@ -61,4 +61,4 @@ class TestComputeMetricsRust:
     def test_returns_empty_dict_without_rust(self):
         rets = pd.Series([0.01, -0.02, 0.015, -0.005, 0.008])
         result = compute_metrics_rust(rets)
-        assert result == {}
+        assert result is None  # None means Rust not available (vs {} for computation success)

@@ -7,7 +7,7 @@ unfixed code and passes on the fixed code. Pattern matches
 Bugs identified in the 2026-06-08 round-21 audit pass
 (file:line — severity):
 
-  BUG-R21-01 quantgpt/core/hypothesis.py:171          [HIGH]
+  BUG-R21-01 qsearch/core/hypothesis.py:171          [HIGH]
             ``HypothesisZoo.__init__`` opened a sqlite3
             connection without a lock. The class is documented as
             long-term memory for the hypothesis-driven research
@@ -18,7 +18,7 @@ Bugs identified in the 2026-06-08 round-21 audit pass
             ``ProgrammingError: SQLite objects created in a thread
             can only be used in that same thread``.
 
-  BUG-R21-02 quantgpt/core/hypothesis.py:171          [MEDIUM]
+  BUG-R21-02 qsearch/core/hypothesis.py:171          [MEDIUM]
             ``HypothesisZoo.__init__`` did not set a
             ``_closed`` flag. Public methods therefore
             accepted calls after ``close()`` and produced a
@@ -26,7 +26,7 @@ Bugs identified in the 2026-06-08 round-21 audit pass
             connection. Mirrors the pattern in
             ``KnowledgeGraph`` (knowledge_graph.py:65).
 
-  BUG-R21-03 quantgpt/core/hypothesis.py:573-576     [MEDIUM]
+  BUG-R21-03 qsearch/core/hypothesis.py:573-576     [MEDIUM]
             ``_text_ngrams`` returned ``{""}`` for an empty
             string. Jaccard similarity ``|∅| / |∅| = 0/0`` is
             undefined; the caller in ``find_similar`` already
@@ -35,7 +35,7 @@ Bugs identified in the 2026-06-08 round-21 audit pass
             makes the math well-defined and lets the existing
             short-circuit kick in cleanly.
 
-  BUG-R21-04 quantgpt/core/hypothesis.py:613-619     [LOW]
+  BUG-R21-04 qsearch/core/hypothesis.py:613-619     [LOW]
             ``HypothesisZoo.close()`` was not idempotent —
             calling it twice raised
             ``sqlite3.ProgrammingError: Cannot operate on a
@@ -45,7 +45,7 @@ Bugs identified in the 2026-06-08 round-21 audit pass
             new ``_closed`` flag.
 
 The fixes are minimal and live in
-``quantgpt/core/hypothesis.py``. No public protocol or
+``qsearch/core/hypothesis.py``. No public protocol or
 serialized-on-disk format changes — a fresh in-memory
 ``HypothesisZoo(:memory:)`` is sufficient to exercise all
 four regressions.
@@ -59,7 +59,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-HYPOTHESIS = ROOT / "qgrid" / "core" / "hypothesis.py"
+HYPOTHESIS = ROOT / "qsearch" / "core" / "hypothesis.py"
 
 # Sanity guard: make sure we are running against the file we think we are.
 # This catches "the test passed but the source is wrong" footguns.

@@ -405,7 +405,7 @@ class TestSingleInstanceLock:
 
     def test_stale_lock_cleaned(self, tmp_path):
         """A lock file with a dead pid must be removed."""
-        from qgrid.pipeline._single_instance import _clean_stale_lock
+        from qsearch.pipeline._single_instance import _clean_stale_lock
 
         lock_path = tmp_path / "test.lock"
         # Use a high but valid pid value that won't overflow os.kill
@@ -420,7 +420,7 @@ class TestSingleInstanceLock:
 
     def test_garbage_lock_cleaned(self, tmp_path):
         """A lock file with garbage content must be removed."""
-        from qgrid.pipeline._single_instance import _clean_stale_lock
+        from qsearch.pipeline._single_instance import _clean_stale_lock
         from pathlib import Path
 
         lock_path = tmp_path / "garbage.lock"
@@ -454,7 +454,7 @@ class TestAdminPromotionGuard:
     def test_admin_password_empty_rejected(self):
         """Empty admin password config must be rejected."""
         try:
-            from qgrid.api.routes.admin import _admin_password_is_valid
+            from qsearch.api.routes.admin import _admin_password_is_valid
         except ImportError:
             raise unittest.SkipTest("qgrid/fastapi dependencies not installed")
 
@@ -542,7 +542,7 @@ sys.path.insert(0, {alpha_engine!r})
 os.environ['QUANTGPT_ENV'] = 'production'
 os.environ['QUANTGPT_DEV_AUTH'] = '1'
 try:
-    from qgrid.infra import auth
+    from qsearch.infra import auth
     print('NO ERROR')
 except RuntimeError as e:
     print(f'RUNTIME_ERROR: {{e}}')
@@ -578,7 +578,7 @@ sys.path.insert(0, {alpha_engine!r})
 os.environ['QUANTGPT_DEV_AUTH'] = '1'
 os.environ['QUANTGPT_ENV'] = 'development'
 try:
-    from qgrid.infra import auth
+    from qsearch.infra import auth
     print(f'DEV_AUTH={{auth.DEV_AUTH_ENABLED}}')
 except Exception as e:
     print(f'ERROR: {{type(e).__name__}}: {{e}}')

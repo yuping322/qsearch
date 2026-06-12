@@ -27,10 +27,10 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-from qgrid.strategy._master import FactorCatalog
-from qgrid.strategy._pipeline import MultiPoolPipeline, EvalConfig
-from qgrid.strategy._registry import FactorRegistry
-from qgrid.strategy._runner import run_mining, MiningConfig
+from qsearch.strategy._master import FactorCatalog
+from qsearch.strategy._pipeline import MultiPoolPipeline, EvalConfig
+from qsearch.strategy._registry import FactorRegistry
+from qsearch.strategy._runner import run_mining, MiningConfig
 
 
 # ── 配置 ──

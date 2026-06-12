@@ -21,10 +21,10 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 warnings.filterwarnings("ignore")
 
-from qgrid.data.provider import DataProvider
-from qgrid.strategy import MiningConfig
-from qgrid.strategy._runner import run_from_yaml
-from qgrid.strategy._reporting import save_json
+from qsearch.data.provider import DataProvider
+from qsearch.strategy import MiningConfig
+from qsearch.strategy._runner import run_from_yaml
+from qsearch.strategy._reporting import save_json
 
 RESEARCH_YAML = os.path.join(os.path.dirname(__file__), "research_factors.yaml")
 OUTPUT_DIR = "output/research"

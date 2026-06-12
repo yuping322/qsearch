@@ -215,6 +215,9 @@ class SmartPipeline:
         # 避免清理过程中的异常被自定义 SIGINT 处理器吞掉。
         self._migrate_and_prune_checkpoints()
 
+        # Load search bias from governor.db (persisted by DailyOrchestrator feedback loop)
+        self._load_search_bias()
+
         self._interrupted = False
         self._active_phase = None
 
@@ -417,6 +420,30 @@ class SmartPipeline:
             pass
 
 
+
+    def _load_search_bias(self):
+        """Load search bias from governor.db and inject into PipelineContext.
+
+        The bias is persisted by DailyOrchestrator.run_daily_close() after
+        FeedbackLoop.process_performance() generates operator/field preferences.
+        SmartPipeline applies these preferences in P1 (theme generation),
+        P3 (MCTS), and P4 (GA) via SearchBiasAdjuster.
+        """
+        try:
+            from qsearch.pipeline.governor.governor_db import GovernorDB
+            gov_db = GovernorDB()
+            gov_db.init_schema()
+            bias = gov_db.load_latest_search_bias()
+            gov_db.close()
+            if bias:
+                self.ctx.search_bias = bias
+                logger.info("[SearchBias] Loaded feedback bias: %d preferred_ops, %d avoid_ops",
+                            len(bias.get("preferred_operators", [])),
+                            len(bias.get("avoid_operators", [])))
+            else:
+                logger.debug("[SearchBias] No persisted bias found")
+        except Exception as e:
+            logger.debug("[SearchBias] Failed to load bias: %s", e)
 
     def _phase0_knowledge_loading(self):
         t0 = time.time()
@@ -842,6 +869,26 @@ class SmartPipeline:
             logger.warning("Phase 1: no valid SearchTheme objects, using fallback defaults")
             self.themes = ThemeGenerator._fallback_themes(knowledge=self.knowledge)[:self.cfg.smart_n_themes]
 
+        # Apply search bias from feedback loop: boost themes using preferred operators,
+        # demote themes using avoid operators. Bias is persisted by DailyOrchestrator
+        # and loaded at pipeline startup via _load_search_bias().
+        bias = self.ctx.search_bias
+        if bias:
+            preferred_ops = set(bias.get("preferred_operators", []))
+            avoid_ops = set(bias.get("avoid_operators", []))
+            if preferred_ops or avoid_ops:
+                scored_themes = []
+                for t in self.themes:
+                    theme_ops = set(t.target_operators)
+                    pref_overlap = len(theme_ops & preferred_ops)
+                    avoid_overlap = len(theme_ops & avoid_ops)
+                    score = pref_overlap * 2.0 - avoid_overlap * 3.0
+                    scored_themes.append((score, t))
+                scored_themes.sort(key=lambda x: x[0], reverse=True)
+                self.themes = [t for _, t in scored_themes]
+                logger.info("[SearchBias] Re-ranked %d themes: preferred_ops=%s, avoid_ops=%s",
+                            len(self.themes), list(preferred_ops)[:5], list(avoid_ops)[:5])
+
         logger.info(f"Generated {len(self.themes)} themes:")
         for i, t in enumerate(self.themes):
             logger.info(f"{i+1}. {t.name}")
@@ -1241,6 +1288,32 @@ class SmartPipeline:
         zero_yield_threshold = max(1, int(getattr(self.cfg, 'smart_mcts_zero_yield_abort_threshold', 2)))
         consecutive_zero = 0
         aborted_at = None
+
+        # Apply search bias from feedback loop: inject preferred/avoid operators
+        # into each theme's target_operators before MCTS search.
+        bias = self.ctx.search_bias
+        if bias:
+            preferred_ops = bias.get("preferred_operators", [])
+            avoid_ops = bias.get("avoid_operators", [])
+            if preferred_ops or avoid_ops:
+                for theme in passing_themes:
+                    if preferred_ops:
+                        # Prepend preferred operators so MCTS prioritizes them
+                        theme.target_operators = list(dict.fromkeys(
+                            preferred_ops + theme.target_operators
+                        ))
+                    if avoid_ops:
+                        # Remove avoid operators from the search space
+                        theme.target_operators = [
+                            op for op in theme.target_operators
+                            if op not in avoid_ops
+                        ]
+                    theme.forbidden_patterns = list(set(
+                        theme.forbidden_patterns + avoid_ops
+                    ))
+                logger.info("[SearchBias] Injected bias into %d themes: +%d preferred, -%d avoid operators",
+                            len(passing_themes), len(preferred_ops), len(avoid_ops))
+
         for i, theme in enumerate(passing_themes):
             t_theme = time.time()
             tname = _safe_theme_name(theme)
@@ -1974,6 +2047,35 @@ class SmartPipeline:
         t0 = time.time()
         logger.info("[%s] Phase 4: Theme-Aware GA (diversifying search)...", self._elapsed())
         from qsearch.pipeline.ga_adapter import run_ga_stage
+        # Apply search bias from feedback loop: inject preferred/avoid operators
+        # into self.themes before passing to GA. P3 applies bias to passing_themes
+        # (a different list derived from validated_themes), so self.themes needs
+        # its own bias injection for P4.
+        bias = self.ctx.search_bias
+        if bias and self.themes:
+            preferred_ops = bias.get("preferred_operators", [])
+            avoid_ops = bias.get("avoid_operators", [])
+            if preferred_ops or avoid_ops:
+                for theme in self.themes:
+                    if preferred_ops:
+                        # Prepend preferred operators so GA prioritizes them
+                        theme.target_operators = list(dict.fromkeys(
+                            preferred_ops + theme.target_operators
+                        ))
+                    if avoid_ops:
+                        # Remove avoid operators from the search space
+                        theme.target_operators = [
+                            op for op in theme.target_operators
+                            if op not in avoid_ops
+                        ]
+                    theme.forbidden_patterns = list(set(
+                        theme.forbidden_patterns + avoid_ops
+                    ))
+                logger.info(
+                    "[SearchBias] Injected bias into %d GA themes: +%d preferred, -%d avoid operators",
+                    len(self.themes), len(preferred_ops), len(avoid_ops),
+                )
+
 
         # Inject top MCTS expressions as GA seeds — cap at half the GA population to leave room
         # for evolved offspring, hard-limited to 20 to avoid biasing initial diversity.

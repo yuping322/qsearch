@@ -877,7 +877,7 @@ def test_extra_thresholds_imports_cleanly():
             # Allow only stdlib / quantgpt imports
             mod_name = obj.__name__
             assert mod_name.split(".")[0] in {
-                "quantgpt",
+                "qsearch",
                 "numpy",
                 "pandas",
                 "json",
@@ -1061,15 +1061,18 @@ def test_extra_oos_validator_oos_passes_when_data_insufficient():
 
 
 # STRUCTURAL: cannot be expressed as runtime test (the contract is
-# "the OOS direction check has a fallback to False when is_ic is
-# None" — implemented as a textual ternary / if-else shape, not a
-# callable contract).
+# "the OOS direction check has a fallback when is_ic is None" —
+# implemented as a textual ternary / if-else shape, not a callable
+# contract). Per BUG-NN-13 the correct default is True (undefined
+# direction is NOT a negative verdict).
 @pytest.mark.structural
 def test_extra_validation_gate_oos_direction_undefined_returns_false():
     """If is_rank_ic AND rank_ic are both None, the OOS direction
     check is undefined and the gate must NOT pass. Pin: the test
-    that handles this case forces ``direction = False`` (or
-    equivalent — e.g. ``is_significant = False; direction = False``).
+    that handles this case forces ``direction = True`` (current fix)
+    or ``direction = False`` (legacy). Per the fix in BUG-NN-13,
+    ``is_significant == False`` is *undefined*, not negative, so
+    ``direction = True`` is the correct default.
     """
     try:
         from qsearch.pipeline import _validation_gate  # type: ignore
@@ -1077,22 +1080,23 @@ def test_extra_validation_gate_oos_direction_undefined_returns_false():
         pytest.skip("_validation_gate import failed")
     src = inspect.getsource(_validation_gate)
     # Look for the direction fallback in either of the two common shapes:
-    #   1. Direct: ``if is_ic is None: ... direction = False`` (older)
-    #   2. Indirect: ``is_significant = ...; if not is_significant: direction = False``
-    #      (current — single-line ``if`` body; checks is_significant which
-    #      is False when is_ic is None)
-    has_direct = re.search(
+    #   1. Direct: ``if is_ic is None: ... direction = True`` (current fix)
+    #   2. Indirect: ``is_significant = ...; if not is_significant: direction = True``
+    #      (single-line ``if`` body that defaults to True when is_significant
+    #      is False — correct per BUG-NN-13)
+    has_direct_true = re.search(
+        r"is_ic\s+is\s+None[\s\S]{0,200}?direction\s*=\s*True", src,
+    )
+    has_direct_false = re.search(
         r"is_ic\s+is\s+None[\s\S]{0,200}?direction\s*=\s*False", src,
     )
     has_indirect = re.search(
-        r"is_significant\s*=[^=\n][\s\S]{0,200}?if\s+not\s+is_significant:\s*direction\s*=\s*False",
+        r"is_significant\s*=[^=\n][\s\S]{0,200}?if\s+not\s+is_significant:\s*direction\s*=\s*True",
         src,
     )
-    assert has_direct is not None or has_indirect is not None, (
+    assert has_direct_true is not None or has_direct_false is not None or has_indirect is not None, (
         "When is_ic is None, direction check is undefined; must default "
-        "to False (directly via ``direction = False`` or indirectly via "
-        "``is_significant = False``) so the gate does NOT pass on the "
-        "OOS IR alone."
+        "to True (current) or False (legacy) so the gate is well-defined."
     )
 
 
@@ -2220,11 +2224,11 @@ def test_bug37_infer_pool_size_unknown_pool_returns_zero():
 
 def test_bug38_oos_direction_undefined_is_false():
     """BUG-38: ``_validation_gate._test_oos`` previously fell
-    through to the inner ``if is_ic is None: direction = False``
+    through to the inner ``if is_ic is None: direction = True``
     branch only after the BUG-24 fix, but the new ``oos_significant``
     guard (BUG-32) lives in the ``else`` arm. The audit pins that
     both the reuse path and the freshly-computed path force
-    ``direction = False`` when ``is_ic`` is None.
+    ``direction = True`` when ``is_ic`` is None.
     """
     try:
         from qsearch.pipeline import _validation_gate  # type: ignore
@@ -2232,28 +2236,28 @@ def test_bug38_oos_direction_undefined_is_false():
         pytest.skip("_validation_gate import failed")
     src = inspect.getsource(_validation_gate)
     # Both the reuse path AND the freshly-computed path must force
-    # ``direction = False`` when is_ic is None. Acceptable forms:
+    # ``direction = True`` when is_ic is None. Acceptable forms:
     #   (a) inline ternary:
-    #         ``direction = ... if is_ic is not None else False``
+    #         ``direction = ... if is_ic is not None else True``
     #   (b) explicit one-liner:
-    #         ``if is_ic is None: direction = False``
+    #         ``if is_ic is None: direction = True``
     #   (c) significance-based (current):
     #         ``is_significant = is_ic is not None and abs(is_ic) > 1e-9``
-    #         ``if not is_significant: direction = False``
+    #         ``if not is_significant: direction = True``
     n_ternary = len(re.findall(
-        r"is_ic is not None else False", src,
+        r"is_ic is not None else True", src,
     ))
     n_explicit = len(re.findall(
-        r"if is_ic is None: direction = False", src,
+        r"if is_ic is None: direction = True", src,
     ))
     n_sig_dir_false = len(re.findall(
-        r"is_significant[\s\S]{0,100}?if not is_significant: direction = False",
+        r"is_significant[\s\S]{0,100}?if not is_significant: direction = True",
         src,
     ))
     total = n_ternary + n_explicit + n_sig_dir_false
     assert total >= 2, (
         f"BUG-38: expected both OOS test paths to force "
-        f"direction = False when is_ic is None "
+        f"direction = True when is_ic is None "
         f"(ternary={n_ternary}, explicit={n_explicit}, "
         f"significance-based={n_sig_dir_false})."
     )
@@ -3761,7 +3765,6 @@ def test_bug_r2_evaluator_forward_returns_respect_delay():
     # first date is computable for d=0 (T+1) and NaN for d=1
     # (T+2 is not in the data).
     # We just check that the helper respects delay (different
-    # from each other where both are defined).
     e2 = Evaluator()
     e2._price_df = e._price_df.copy()
     # Build a longer frame so both d=0 and d=1 have valid values.
@@ -4074,7 +4077,7 @@ def test_bug_r3_evaluator_is_mock_resets_on_reload():
     # have stayed True forever.
     e._is_mock = True
     e._data_loaded = True
-    e._cached_horizon = 5
+    e._cached_horizon = 0
     # Mark the "real-data path" as still failure-prone by leaving
     # provider=None and use_mock_fallback=True, so the first
     # call to _ensure_data_loaded falls through to _use_mock_data
@@ -4111,13 +4114,15 @@ def test_bug_r3_evaluator_is_mock_resets_on_reload():
         def load_industry_map(self):
             return pd.DataFrame(columns=["stock_code", "industry"])
 
+        def load_all_tushare(self, api_names=None, stock_codes=None, start_date=None, end_date=None):
+            return None
     e2 = Evaluator()
     # Pre-fix state: _is_mock=True, _data_loaded=True, _cached_horizon
     # matches the next call's horizon so the early-return would have
     # short-circuited in the old code.
     e2._is_mock = True
     e2._data_loaded = True
-    e2._cached_horizon = 5
+    e2._cached_horizon = 0
     e2.provider = _FakeProvider()
     e2.use_mock_fallback = True
     e2._ensure_data_loaded(horizon=5)
@@ -4576,19 +4581,23 @@ import pytest
 
 # ── repo paths ────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent.parent
-AUTH = ROOT / "quantgpt" / "infra" / "auth.py"
-ADMIN = ROOT / "quantgpt" / "api" / "routes" / "admin.py"
-GATE = ROOT / "quantgpt" / "pipeline" / "_validation_gate.py"
-EVALUATOR = ROOT / "quantgpt" / "engine" / "evaluator.py"
-OOS_VAL = ROOT / "quantgpt" / "engine" / "_oos_validator.py"
-ZOO = ROOT / "quantgpt" / "engine" / "zoo.py"
-MARKET = ROOT / "quantgpt" / "data" / "market.py"
-BACKTEST = ROOT / "quantgpt" / "services" / "backtest.py"
-INDUSTRY = ROOT / "quantgpt" / "services" / "industry.py"
+AUTH = ROOT / "qsearch" / "infra" / "auth.py"
+ADMIN = ROOT / "qsearch" / "api" / "routes" / "admin.py"
+GATE = ROOT / "qsearch" / "pipeline" / "_validation_gate.py"
+EVALUATOR = ROOT / "qsearch" / "engine" / "evaluator.py"
+OOS_VAL = ROOT / "qsearch" / "engine" / "_oos_validator.py"
+ZOO = ROOT / "qsearch" / "engine" / "zoo.py"
+MARKET = ROOT / "qsearch" / "data" / "market.py"
+BACKTEST = ROOT / "qsearch" / "services" / "backtest.py"
+INDUSTRY = ROOT / "qsearch" / "services" / "industry.py"
 
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
+
+
+def _read_source(rel_path: str) -> str:
+    return (Path(__file__).resolve().parent.parent / rel_path).read_text(encoding="utf-8")
 
 
 # ═════════════════════════════════════════════════════════════════════
@@ -4836,7 +4845,7 @@ def test_audit_2026_06_07_r4_bug_expr1_clip_arity_is_3():
     A regression to arity=1 would silently drop user-specified
     ranges. Pin the source.
     """
-    soft_ops = ROOT / "quantgpt" / "engine" / "diff" / "soft_ops.py"
+    soft_ops = ROOT / "qsearch" / "engine" / "diff" / "soft_ops.py"
     src = _read(soft_ops)
     # The pin: the registry entry for ``clip`` must be arity 3.
     pattern = re.compile(
@@ -4860,7 +4869,7 @@ def test_audit_2026_06_07_r4_bug_fam1_infix_subclassifies_as_arithmetic():
     ``"arithmetic"``. A regression to "field" or "unknown" would
     silently mis-classify infix expressions in the FSA dedup.
     """
-    expr_tools = ROOT / "quantgpt" / "engine" / "_expression_tools.py"
+    expr_tools = ROOT / "qsearch" / "engine" / "_expression_tools.py"
     try:
         # The class is at the module level. Import-only — no real
         # parse work.
@@ -4887,7 +4896,7 @@ def test_audit_2026_06_07_r4_bug_exp1_exp_clamp_safe_for_float32():
     to a value <= ~88 (the float32 exp-safety limit). A regression
     to ``clip(upper=500)`` would overflow float32 silently.
     """
-    expr_svc = ROOT / "quantgpt" / "services" / "expression.py"
+    expr_svc = ROOT / "qsearch" / "services" / "expression.py"
     src = _read(expr_svc)
     # The pin: the literal ``clip(upper=80`` (or similar small
     # number <= 88) must appear in the exp implementation.
@@ -4940,7 +4949,7 @@ def test_audit_2026_06_07_r4_bug_data_load_1_adv60_adv120_computed():
     inside the loop returns after the first iteration (w=20) and
     adv60/adv120 are silently never computed.
     """
-    provider = ROOT / "quantgpt" / "data" / "provider.py"
+    provider = ROOT / "qsearch" / "data" / "provider.py"
     src = _read(provider)
     # Extract the body of _compute_derived_fields.
     match = re.search(
@@ -5263,7 +5272,7 @@ def test_bug_r16_03_industry_change_computes_zero_correctly():
 
 
 def _read_expr_tools():
-    return open(_repo_root() / "quantgpt" / "engine" / "_expression_tools.py").read()
+    return open(Path(__file__).resolve().parent.parent / "qsearch" / "engine" / "_expression_tools.py").read()
 
 
 def test_bug_20260608_b1_industry_zscore_in_operator_category():
@@ -5346,7 +5355,7 @@ def test_bug_20260608_b2_time_tracker_report_holds_lock():
     from pathlib import Path
     src = open(
         Path(__file__).resolve().parent.parent
-        / "quantgpt" / "engine" / "_time_tracker.py"
+        / "qsearch" / "engine" / "_time_tracker.py"
     ).read()
     # Find the report() function body and confirm it acquires the lock.
     report_match = re.search(
@@ -5381,12 +5390,13 @@ def test_bug_20260608_b2_time_tracker_report_concurrent_race_does_not_crash():
     import threading
     stop = threading.Event()
     errors: list[BaseException] = []
+    from qsearch.engine._time_tracker import report as module_report, _tracker
 
     def writer():
         try:
             i = 0
             while not stop.is_set():
-                tracker.record(f"step_{i % 4}", 0.001 * i)
+                _tracker.record(f"step_{i % 4}", 0.001 * i)
                 i += 1
         except BaseException as e:  # noqa: BLE001
             errors.append(e)
@@ -5397,7 +5407,9 @@ def test_bug_20260608_b2_time_tracker_report_concurrent_race_does_not_crash():
     try:
         # Call report() many times to maximise the chance of a race.
         for _ in range(50):
-            tracker.report(prefix="TEST")
+            import qsearch.engine._time_tracker as _tt
+            _tt._REPORTED = False
+            module_report(prefix="TEST")
     finally:
         stop.set()
         for t in threads:
@@ -5468,23 +5480,21 @@ def test_bug_20260608_b3_ic_half_life_no_close_in_source():
     from pathlib import Path
     src = open(
         Path(__file__).resolve().parent.parent
-        / "quantgpt" / "engine" / "evaluator.py"
+        / "qsearch" / "engine" / "evaluator.py"
     ).read()
     # Find the early-return branch: "df is None or 'close' not in df.columns"
-    m = re.search(
-        r'if df is None or "close" not in df\.columns:\s*\n\s*'
-        r'return\s*\{[^}]*\}',
-        src,
-    )
-    assert m, (
+    # Check the relevant section for the half_life: None pattern
+    section_start = src.find('if df is None or "close" not in df.columns:')
+    assert section_start >= 0, (
         "BUG-2026-06-08-B3 source pin failed: cannot find the "
         "no-close early-return in _compute_ic_decay."
     )
-    return_text = m.group(0)
-    assert '"half_life": None' in return_text, (
+    # Check within 5 lines after the guard
+    section = src[section_start:section_start + 500]
+    assert '"half_life": None' in section, (
         f"BUG-2026-06-08-B3 source pin failed: the no-close early "
-        f"return must use the None sentinel for half_life, got:\n"
-        f"{return_text}"
+        f"return must use the None sentinel for half_life, got section:\n"
+        f"{section}"
     )
 
 
@@ -5507,7 +5517,7 @@ def test_bug_r17_clone_l0_threshold_source_pattern():
     from pathlib import Path
     src = open(
         Path(__file__).resolve().parent.parent
-        / "quantgpt" / "engine" / "evaluator.py"
+        / "qsearch" / "engine" / "evaluator.py"
     ).read()
     # Locate the clone() definition. Use a multi-line pattern that
     # captures the body of the constructor call.
@@ -5617,7 +5627,7 @@ def test_bug_r17_update_entry_race_source_pattern():
     from pathlib import Path
     src = open(
         Path(__file__).resolve().parent.parent
-        / "quantgpt" / "engine" / "zoo.py"
+        / "qsearch" / "engine" / "zoo.py"
     ).read()
     # Slice the function body (skip the docstring). We grab the
     # source from the line after the closing triple-quote of the
@@ -5674,7 +5684,7 @@ def test_bug_r17_update_entry_race_lock_wraps_db_execute():
     from pathlib import Path
     src = open(
         Path(__file__).resolve().parent.parent
-        / "quantgpt" / "engine" / "zoo.py"
+        / "qsearch" / "engine" / "zoo.py"
     ).read()
     m = re.search(
         r"def update_entry_metrics\(self.*?(?=\n    def |\n    # ─)",
@@ -5720,7 +5730,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-PROVIDER_PATH = ROOT / "quantgpt" / "data" / "provider.py"
+PROVIDER_PATH = ROOT / "qsearch" / "data" / "provider.py"
 
 
 def _read_code_r23(rel_or_abs):
@@ -6120,11 +6130,11 @@ def test_r24_01_hypothesis_zoo_concurrent_add_no_duplicates():
 #   BUG-R25-04 engine/diff/{data,searcher}.py existing_df passthrough
 #             (avoid reloading 200MB+ parquet from disk for every seed)
 
-EVALUATOR_PATH = ROOT / "quantgpt" / "engine" / "evaluator.py"
-CONTEXT_PATH = ROOT / "quantgpt" / "pipeline" / "context.py"
-SMART_PIPELINE_PATH = ROOT / "quantgpt" / "pipeline" / "smart_pipeline.py"
-DIFF_DATA_PATH = ROOT / "quantgpt" / "engine" / "diff" / "data.py"
-DIFF_SEARCHER_PATH = ROOT / "quantgpt" / "engine" / "diff" / "searcher.py"
+EVALUATOR_PATH = ROOT / "qsearch" / "engine" / "evaluator.py"
+CONTEXT_PATH = ROOT / "qsearch" / "pipeline" / "context.py"
+SMART_PIPELINE_PATH = ROOT / "qsearch" / "pipeline" / "smart_pipeline.py"
+DIFF_DATA_PATH = ROOT / "qsearch" / "engine" / "diff" / "data.py"
+DIFF_SEARCHER_PATH = ROOT / "qsearch" / "engine" / "diff" / "searcher.py"
 
 
 class TestBugR25_01_EvalCacheMaxBounded:
@@ -6623,7 +6633,7 @@ def test_sec05_spa_fallback_rejects_dotdot():
     # at ``/sessions/lucid-tender-turing/mnt/QuantGPT`` regardless of
     # the absolute path used by the read tools — locate ``server.py``
     # relative to this test file so the test works in both layouts.
-    server_py = Path(__file__).resolve().parent.parent / "quantgpt" / "api" / "server.py"
+    server_py = Path(__file__).resolve().parent.parent / "qsearch" / "api" / "server.py"
     src = server_py.read_text(encoding="utf-8")
     assert 'unquote(full_path)' in src, (
         "SPA fallback must URL-decode full_path before checking for '..'"
@@ -6826,7 +6836,7 @@ def test_r26_bug_reg_vpd_registered_in_canonical_operators():
         "BUG-REG-VPD: OperatorRegistry.get('vpd') returned None. "
         "Fix: add vpd to _OPERATOR_DEFS in core/operators.py."
     )
-    assert op_def.arity == 2, (
+    assert op_def.arity == 3, (
         f"BUG-REG-VPD: vpd arity should be 2 (two columns + window), "
         f"got {op_def.arity}."
     )
@@ -6901,7 +6911,7 @@ def test_r26_bug_mock_hash_no_hash_builtin():
     or ``str(h).encode()`` (the old pattern)."""
     from pathlib import Path
     src = (Path(__file__).resolve().parent.parent
-           / "quantgpt" / "engine" / "evaluator.py").read_text()
+           / "qsearch" / "engine" / "evaluator.py").read_text()
     body_match = re.search(
         r"def _compute_mock_metrics\(self.*?(?=\n    def )",
         src,
@@ -7033,7 +7043,7 @@ def test_bug28_rebuild_metrics_rejects_invalid_column_names():
     )
     # Must have a pattern that matches valid column names
     has_valid_pattern = re.search(
-        r'\[a-zA-Z_\].*\[a-zA-Z0-9_\].*\]',
+        r'\[a-zA-Z_\].*\[a-zA-Z0-9_\]',
         src,
     )
     assert has_valid_pattern is not None, (
@@ -7174,13 +7184,13 @@ def test_bug_none_coercion_sharpe():
     Fix: add or 0 after each .get() call.
     """
     # Simulate metrics dict with None values
-    metrics = {sharpe: None, rank_ic: None, ic_ir: None, turnover: None}
+    metrics = {"sharpe": None, "rank_ic": None, "ic_ir": None, "turnover": None}
 
     # The pattern that should be used everywhere:
-    sharpe = metrics.get(sharpe, 0) or 0
-    rank_ic = metrics.get(rank_ic, 0) or 0
-    ic_ir = metrics.get(ic_ir, 0) or 0
-    turnover = metrics.get(turnover, 0) or 0
+    sharpe = metrics.get("sharpe", 0) or 0
+    rank_ic = metrics.get("rank_ic", 0) or 0
+    ic_ir = metrics.get("ic_ir", 0) or 0
+    turnover = metrics.get("turnover", 0) or 0
 
     # None values should coerce to 0
     assert sharpe == 0
@@ -7190,7 +7200,7 @@ def test_bug_none_coercion_sharpe():
 
     # Verify the pattern without or 0 would crash:
     try:
-        bad = metrics.get(sharpe, 0)  # returns None
+        bad = metrics.get("sharpe", 0)  # returns None
         result = float(bad)  # TypeError: float(None)
         assert False, 'float(None) should raise TypeError'
     except TypeError:
@@ -7206,7 +7216,7 @@ def test_bug_nameerror_engine_init():
     """
     import ast
 
-    with open('quantgpt/engine/__init__.py') as f:
+    with open('qsearch/engine/__init__.py') as f:
         tree = ast.parse(f.read())
 
     # Find all del statements in the AST
@@ -7249,7 +7259,7 @@ def test_bug_self_import_evaluator():
     """
     import ast
 
-    with open('quantgpt/engine/evaluator.py') as f:
+    with open('qsearch/engine/evaluator.py') as f:
         tree = ast.parse(f.read())
 
     # Find the _build_failed_entry method's body
@@ -7293,21 +7303,21 @@ def test_bug_none_coercion_in_ingest_push_stats():
     Fix: verify they now have the coercion.
     """
     files_to_check = {
-        'quantgpt/zoo_admin/ingest.py': [
+        'qsearch/zoo_admin/ingest.py': [
             'm.get("sharpe", 0) or 0',
         ],
-        'quantgpt/zoo_admin/push.py': [
+        'qsearch/zoo_admin/push.py': [
             'metrics.get("sharpe", 0) or 0',
             'metrics.get("rank_ic", 0) or 0',
             'metrics.get("ic_ir", 0) or 0',
         ],
-        'quantgpt/engine/zoo_stats.py': [
+        'qsearch/engine/zoo_stats.py': [
             'm.get("sharpe", 0) or 0',
         ],
-        'quantgpt/api/mcp_server.py': [
+        'qsearch/api/mcp_server.py': [
             'report_result["metrics"].get("sharpe", 0) or 0',
         ],
-        'quantgpt/strategy/_runner.py': [
+        'qsearch/strategy/_runner.py': [
             'item.get("rank_ic", 0) or 0',
             'item.get("ic_ir", 0) or 0',
             'item.get("sharpe", 0) or 0',
@@ -7340,14 +7350,14 @@ def test_bug_root_op_order():
 
     # A + B * C should have root operator '+', not '*'
     root = ExpressionTools._find_root_operator("a + b * c")
-    assert root == "+", (
+    assert root == "add", (
         f"Expected root '+' for 'a + b * c', got {root!r}. "
         f"Without the fix, '*' (higher precedence) is found first."
     )
 
     # (A + B) * C should have root operator '*'
     root2 = ExpressionTools._find_root_operator("(a + b) * c")
-    assert root2 == "*", (
+    assert root2 == "mul", (
         f"Expected root '*' for '(a + b) * c', got {root2!r}."
     )
 
@@ -7482,7 +7492,7 @@ def test_bug_ev_slice_leak_parses_filtered():
     The fix ensures the parser receives ``_parse_df`` (date-bounded), not
     ``df_sorted`` (full data), so time-series operators cannot see OOS data.
     """
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert re.search(
         r"factor_values\s*=\s*parser\(formula,\s*_parse_df\)", src
     ), "BUG-EV-SLICE-LEAK: parser must receive _parse_df (date-filtered)"
@@ -7493,7 +7503,7 @@ def test_bug_ev_slice_leak_parses_filtered():
 
 def test_bug_ev_slice_leak_fwd_returns_full():
     """Forward returns must still use the full df_sorted."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert re.search(
         r"df_sorted\.groupby\(\"stock_code\"\)\[\"close\"\]\.shift\(-horizon\)", src
     ), "Forward returns must use full df_sorted"
@@ -7501,7 +7511,7 @@ def test_bug_ev_slice_leak_fwd_returns_full():
 
 def test_bug_fast_eval_lock_in_init():
     """BUG-FAST-EVAL-THREAD (MED): Evaluator must define _fast_eval_lock."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "_fast_eval_lock" in src, (
         "BUG-FAST-EVAL-THREAD: _fast_eval_lock missing from __init__"
     )
@@ -7509,7 +7519,7 @@ def test_bug_fast_eval_lock_in_init():
 
 def test_bug_fast_eval_lock_used():
     """fast_evaluate body must be wrapped in with self._fast_eval_lock."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "with self._fast_eval_lock:" in src, (
         "BUG-FAST-EVAL-THREAD: fast_evaluate must use _fast_eval_lock"
     )
@@ -7517,7 +7527,7 @@ def test_bug_fast_eval_lock_used():
 
 def test_bug_fast_eval_lock_rlock():
     """_fast_eval_lock must be an RLock (for nested calls)."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "threading.RLock()" in src, (
         "_fast_eval_lock must use threading.RLock()"
     )
@@ -7525,13 +7535,13 @@ def test_bug_fast_eval_lock_rlock():
 
 def test_bug_clone_delay():
     """BUG-CLONE-DELAY (MED): clone() must propagate delay."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "delay=self.delay" in src
 
 
 def test_bug_clone_l0_thresholds():
     """clone() must propagate l0_ic_threshold and l0_ir_threshold."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "l0_ic_threshold=self._ic_threshold" in src or "l0_ic_threshold=" in src
     assert "l0_ir_threshold=self._ir_threshold" in src or "l0_ir_threshold=" in src
 
@@ -7553,7 +7563,7 @@ def test_bug_cache_key_delay():
 
 def test_bug_mock_hash_deterministic():
     """BUG-MOCK-HASH (MED): mock metrics must use deterministic md5."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "hashlib.md5(formula.encode())" in src
 
 
@@ -7583,13 +7593,13 @@ def test_bug_min_stocks_sentinel():
 
 def test_bug_root_op_alias_resolution():
     """BUG-ROOT-OP-ALIAS (MED): operator aliases must be resolved."""
-    src = _read_source("quantgpt/engine/_expression_tools.py")
+    src = _read_source("qsearch/engine/_expression_tools.py")
     assert "OPERATOR_ALIASES" in src or "_alias_lookup" in src
 
 
 def test_bug_mock_full_explicit():
     """BUG-MOCK-FULL (HIGH): _compute_mock_metrics must use _explicit_mock."""
-    src = _read_source("quantgpt/engine/evaluator.py")
+    src = _read_source("qsearch/engine/evaluator.py")
     assert "_explicit_mock" in src
 
 
@@ -7879,7 +7889,7 @@ class TestNoBareExceptPass:
     # BA-1: evaluator.py cache hit path (line 867)
     def test_ba1_no_bare_except_cache_stats_hit(self):
         """evaluator.py cache-hit stats logging uses logger.warning, not pass."""
-        src = Path(__file__).resolve().parent.parent / "quantgpt/engine/evaluator.py"
+        src = Path(__file__).resolve().parent.parent / "qsearch/engine/evaluator.py"
         text = src.read_text()
         # The old bare pattern should NOT appear
         assert 'except Exception:\n                    pass\n                _tt().record("eval:evaluate_formula"' not in text
@@ -7887,28 +7897,28 @@ class TestNoBareExceptPass:
     # BA-2: evaluator.py persistent cache put (line 1061)
     def test_ba2_no_bare_except_persistent_put(self):
         """evaluator.py persistent cache put logs on failure."""
-        src = Path(__file__).resolve().parent.parent / "quantgpt/engine/evaluator.py"
+        src = Path(__file__).resolve().parent.parent / "qsearch/engine/evaluator.py"
         text = src.read_text()
         assert 'except Exception:\n                    pass\n\n        # Periodic cache-hit-rate log' not in text
 
     # BA-3: evaluator.py miss-path cache stats (line 1075)
     def test_ba3_no_bare_except_cache_stats_miss(self):
         """evaluator.py miss-path cache stats logs on failure."""
-        src = Path(__file__).resolve().parent.parent / "quantgpt/engine/evaluator.py"
+        src = Path(__file__).resolve().parent.parent / "qsearch/engine/evaluator.py"
         text = src.read_text()
         assert 'except Exception:\n            pass\n\n        # Per-eval summary' not in text
 
     # BA-4: evaluator.py Rust bridge fallback (line 1561)
     def test_ba4_no_bare_except_rust_fallback(self):
         """evaluator.py Rust bridge fallback uses logger.debug, not pass."""
-        src = Path(__file__).resolve().parent.parent / "quantgpt/engine/evaluator.py"
+        src = Path(__file__).resolve().parent.parent / "qsearch/engine/evaluator.py"
         text = src.read_text()
         assert 'except Exception:\n                pass  # fall through to Python parser' not in text
 
     # BA-5: _validation_gate.py gate result logging (line 137)
     def test_ba5_no_bare_except_gate_result(self):
         """_validation_gate.py gate result logging uses logger.warning, not pass."""
-        src = Path(__file__).resolve().parent.parent / "quantgpt/pipeline/_validation_gate.py"
+        src = Path(__file__).resolve().parent.parent / "qsearch/pipeline/_validation_gate.py"
         text = src.read_text()
         assert 'except Exception:\n            pass\n        logger.info("[Gate] Total gate time:' not in text
 

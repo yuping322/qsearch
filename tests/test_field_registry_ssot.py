@@ -18,6 +18,7 @@ from qsearch.core.field_registry import (
     FUNDAMENTAL_FIELDS,
     LLM_AGENT_ALLOW_FIELDS,
     LIMIT_FIELDS,
+    TUSHARE_FIELDS,
     META_FIELDS,
     MONEY_FLOW_FIELDS,
     PRICE_FIELDS,
@@ -143,6 +144,7 @@ def test_no_duplicate_field_across_registries():
         "LIMIT_FIELDS":      LIMIT_FIELDS,
         "FUNDAMENTAL_FIELDS": FUNDAMENTAL_FIELDS,
         "DERIVED_FIELDS":    fr.DERIVED_FIELDS,
+        "TUSHARE_FIELDS":    TUSHARE_FIELDS,
     }
 
     # Disjointness check

@@ -2774,3 +2774,20 @@ class AlphaZoo:
                     if not isinstance(exc, _sqlite3.OperationalError):
                         raise
                     pass  # column already exists — expected path
+
+    def _ensure_columns_exist(self, name: str, decl: str) -> None:
+        """幂等地添加列（OperationalError 静默，其他异常传播）
+
+        BUG-bare-except: 先前代码用 ``except Exception: pass`` 静默吞噬了所有
+        异常（包括真正的错误）。现在只吞噬 OperationalError（重复列），
+        其他异常向上传播。
+        """
+        with self._lock:
+            try:
+                self._conn.execute(f"ALTER TABLE alpha_zoo ADD COLUMN {name} {decl}")
+                self._conn.commit()
+            except Exception as exc:
+                import sqlite3 as _sqlite3
+                if not isinstance(exc, _sqlite3.OperationalError):
+                    raise
+                pass  # column already exists — expected path

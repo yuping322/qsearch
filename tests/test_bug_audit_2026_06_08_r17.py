@@ -15,7 +15,7 @@ Audit angles covered (6):
 
 Bugs identified in the R17 audit (file:line — severity):
 
-  BUG-SESSION-AUDIT-COUNT  quantgpt/api/routes/sessions.py:151
+  BUG-SESSION-AUDIT-COUNT  qsearch/api/routes/sessions.py:151
                                                   [LOW]   The
                                                        ``delete_session``
                                                        audit log line
@@ -92,8 +92,8 @@ class TestBugSessionAuditCount(unittest.TestCase):
         must reference counted variables (n_reports, n_factors) and
         must NOT use the literal 0,0 placeholder.
         """
-        src = _read_code("quantgpt/api/routes/sessions.py")
-        assert src, "quantgpt/api/routes/sessions.py missing"
+        src = _read_code("qsearch/api/routes/sessions.py")
+        assert src, "qsearch/api/routes/sessions.py missing"
         # Find the function body
         start = src.find("async def delete_session(")
         assert start > 0, "delete_session not found"
@@ -128,7 +128,7 @@ class TestBugSessionAuditCount(unittest.TestCase):
         they will all be 0. Pin that the source uses a SELECT
         COUNT(*) before the DELETE statement.
         """
-        src = _read_code("quantgpt/api/routes/sessions.py")
+        src = _read_code("qsearch/api/routes/sessions.py")
         assert src
         start = src.find("async def delete_session(")
         end = src.find("\n    return\n", start)
@@ -155,7 +155,7 @@ class TestBugSessionAuditCount(unittest.TestCase):
         """The sessions.py module must import ``func`` from
         sqlalchemy so ``func.count(...)`` is resolvable.
         """
-        src = _read_code("quantgpt/api/routes/sessions.py")
+        src = _read_code("qsearch/api/routes/sessions.py")
         assert src
         assert re.search(r"from sqlalchemy import .*func", src), (
             "BUG-SESSION-AUDIT-COUNT: ``func`` is not imported "
@@ -180,7 +180,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R14 fix: ``_run_backtest_safe`` must mutate the crash
         counter / RUST_ENABLED flag under ``_RUST_BRIDGE_LOCK``.
         """
-        src = _read_code("quantgpt/infra/rust_bridge.py")
+        src = _read_code("qsearch/infra/rust_bridge.py")
         assert src
         assert "_RUST_BRIDGE_LOCK" in src, (
             "R14 regression: _RUST_BRIDGE_LOCK removed. The "
@@ -196,7 +196,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R16 fix: validate_sse_ticket must run the same
         opportunistic cleanup as create_sse_ticket.
         """
-        src = _read_code("quantgpt/infra/task_store.py")
+        src = _read_code("qsearch/infra/task_store.py")
         assert src
         start = src.find("def validate_sse_ticket(")
         assert start > 0
@@ -215,7 +215,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R16 fix: ``check_rate_limit`` must bound the size of
         ``_rate_buckets`` via ``_MAX_RATE_BUCKETS``.
         """
-        src = _read_code("quantgpt/infra/task_store.py")
+        src = _read_code("qsearch/infra/task_store.py")
         assert src
         assert "_MAX_RATE_BUCKETS" in src, (
             "R16 regression: _MAX_RATE_BUCKETS cap removed. "
@@ -227,7 +227,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         penalty when ``train_ic == 0`` (not just when the
         product is strictly negative).
         """
-        src = _read_code("quantgpt/engine/_oos_validator.py")
+        src = _read_code("qsearch/engine/_oos_validator.py")
         assert src
         assert "abs(train_ic) < 1e-9" in src, (
             "R16 regression: _compute_composite no longer treats "
@@ -241,7 +241,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         constant ``OOS_SHARPE_FULL_SCORE`` from
         ``qsearch.core.thresholds``.
         """
-        src = _read_code("quantgpt/engine/_oos_validator.py")
+        src = _read_code("qsearch/engine/_oos_validator.py")
         assert src
         assert "OOS_SHARPE_FULL_SCORE" in src, (
             "R16 regression: OOS composite no longer uses the "
@@ -253,7 +253,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R15 fix: ``_compute_ic_decay`` must use
         ``adjusted_hl_max`` for the cap, not a hardcoded 365.
         """
-        src = _read_code("quantgpt/engine/evaluator.py")
+        src = _read_code("qsearch/engine/evaluator.py")
         assert src
         assert "adjusted_hl_max(" in src, (
             "R15 regression: _compute_ic_decay no longer uses "
@@ -267,7 +267,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         cap value. The validation gate treats None distinctly
         from a borderline pass.
         """
-        src = _read_code("quantgpt/engine/evaluator.py")
+        src = _read_code("qsearch/engine/evaluator.py")
         assert src
         # The fix adds ``half_life = None`` for the saturated branch.
         assert "half_life = None" in src, (
@@ -281,7 +281,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R13 fix: ``decode_token`` must guard against
         ``None`` / non-string tokens.
         """
-        src = _read_code("quantgpt/infra/auth.py")
+        src = _read_code("qsearch/infra/auth.py")
         assert src
         assert "Token must be a non-empty string" in src, (
             "R13 regression: decode_token no longer rejects "
@@ -293,7 +293,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R13 fix: ``require_admin`` must verify admin status
         against the database (not just JWT claims).
         """
-        src = _read_code("quantgpt/infra/auth.py")
+        src = _read_code("qsearch/infra/auth.py")
         assert src
         assert "user.is_admin" in src, (
             "R13 regression: require_admin no longer checks "
@@ -307,7 +307,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         database check. Without the log, a misconfigured
         production deployment is invisible.
         """
-        src = _read_code("quantgpt/infra/auth.py")
+        src = _read_code("qsearch/infra/auth.py")
         assert src
         # ``require_admin`` warning
         start = src.find("def require_admin(")
@@ -337,7 +337,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R5 fix: the screenshot endpoint must require
         authentication AND verify ownership.
         """
-        src = _read_code("quantgpt/api/routes/feedback.py")
+        src = _read_code("qsearch/api/routes/feedback.py")
         assert src
         assert "str(fb_row.user_id) != str(user.id)" in src, (
             "R5 regression: feedback screenshot endpoint no "
@@ -349,7 +349,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         """R5 fix: admin login must reject the placeholder
         password shipped in .env.example.
         """
-        src = _read_code("quantgpt/api/routes/admin.py")
+        src = _read_code("qsearch/api/routes/admin.py")
         assert src
         assert "_INSECURE_DEFAULT_ADMIN_PASSWORD" in src, (
             "R5 regression: admin password placeholder check "
@@ -361,7 +361,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
     def test_decorator_signflip_default(self):
         """R5 fix: backtest must NOT auto-flip direction.
         """
-        src = _read_code("quantgpt/services/backtest.py")
+        src = _read_code("qsearch/services/backtest.py")
         assert src
         # The flip must be gated by ``flip_direction`` argument
         # and must not be the default behaviour.
@@ -382,7 +382,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         ``metric_path == 'full'`` path. Other paths (mock,
         ic_approx, l0_only) must not log ``L0✗``.
         """
-        src = _read_code("quantgpt/engine/evaluator.py")
+        src = _read_code("qsearch/engine/evaluator.py")
         assert src
         # The L0 log block must check metric_path == 'full' before
         # printing the L0 tag.
@@ -400,7 +400,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         a warning so an operator notices instead of accepting
         it as a borderline pass.
         """
-        src = _read_code("quantgpt/pipeline/_validation_gate.py")
+        src = _read_code("qsearch/pipeline/_validation_gate.py")
         assert src
         assert "OOS IR=0.0" in src, (
             "R11 regression: validation gate no longer warns on "
@@ -413,7 +413,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         ``is_ic`` is None or zero (direction undefined), not
         pass on OOS IR alone.
         """
-        src = _read_code("quantgpt/pipeline/_validation_gate.py")
+        src = _read_code("qsearch/pipeline/_validation_gate.py")
         assert src
         assert "is_significant" in src, (
             "R11 regression: OOS gate no longer uses "
@@ -427,7 +427,7 @@ class TestRegressionPinsR1R16(unittest.TestCase):
         ``self.min_stocks_per_date`` instead of the hardcoded
         ``n < 10``. Pool-aware relaxation must apply.
         """
-        src = _read_code("quantgpt/engine/evaluator.py")
+        src = _read_code("qsearch/engine/evaluator.py")
         assert src
         assert "self.min_stocks_per_date" in src, (
             "R15 regression: evaluator no longer uses "

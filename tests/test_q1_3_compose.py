@@ -49,19 +49,19 @@ def _make_synthetic_factor(
 
 
 def test_compose_config_rejects_invalid_method():
-    from qgrid.portfolio import ComposeConfig
+    from qsearch.portfolio import ComposeConfig
     with pytest.raises(ValueError, match="method"):
         ComposeConfig(method="invalid")
 
 
 def test_compose_config_rejects_invalid_min_stocks():
-    from qgrid.portfolio import ComposeConfig
+    from qsearch.portfolio import ComposeConfig
     with pytest.raises(ValueError, match="min_stocks_per_date"):
         ComposeConfig(min_stocks_per_date=0)
 
 
 def test_compose_config_rejects_invalid_smoothing():
-    from qgrid.portfolio import ComposeConfig
+    from qsearch.portfolio import ComposeConfig
     with pytest.raises(ValueError, match="smoothing"):
         ComposeConfig(smoothing=1.0)
     with pytest.raises(ValueError, match="smoothing"):
@@ -69,7 +69,7 @@ def test_compose_config_rejects_invalid_smoothing():
 
 
 def test_compose_config_accepts_valid_values():
-    from qgrid.portfolio import ComposeConfig
+    from qsearch.portfolio import ComposeConfig
     cfg = ComposeConfig(method="equal_weight", smoothing=0.3)
     assert cfg.method == "equal_weight"
     assert cfg.smoothing == 0.3
@@ -81,7 +81,7 @@ def test_compose_config_accepts_valid_values():
 
 
 def test_cross_sectional_percentile_handles_nans():
-    from qgrid.portfolio._compose import _cross_sectional_percentile
+    from qsearch.portfolio._compose import _cross_sectional_percentile
     cs = pd.Series([1.0, 2.0, np.nan, 4.0, 5.0], index=["a", "b", "c", "d", "e"])
     out = _cross_sectional_percentile(cs, nan_fill=0.5)
     # NaN is replaced with 0.5
@@ -92,7 +92,7 @@ def test_cross_sectional_percentile_handles_nans():
 
 
 def test_cross_sectional_zscore_normalizes_mean_std():
-    from qgrid.portfolio._compose import _cross_sectional_zscore
+    from qsearch.portfolio._compose import _cross_sectional_zscore
     cs = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0], index=["a", "b", "c", "d", "e"])
     out = _cross_sectional_zscore(cs)
     # Z-score mean ≈ 0, std ≈ 1
@@ -102,7 +102,7 @@ def test_cross_sectional_zscore_normalizes_mean_std():
 
 def test_cross_sectional_zscore_handles_constant():
     """When std is 0, return the nan_fill value (default 0.0)."""
-    from qgrid.portfolio._compose import _cross_sectional_zscore
+    from qsearch.portfolio._compose import _cross_sectional_zscore
     cs = pd.Series([1.0, 1.0, 1.0], index=["a", "b", "c"])
     out = _cross_sectional_zscore(cs)
     # All values are 0.0 (the nan_fill default)
@@ -110,32 +110,32 @@ def test_cross_sectional_zscore_handles_constant():
 
 
 def test_validate_weights_normalizes_to_sum_one():
-    from qgrid.portfolio._compose import _validate_weights
+    from qsearch.portfolio._compose import _validate_weights
     out = _validate_weights({"a": 1.0, "b": 3.0}, ["a", "b"])
     assert abs(out["a"] - 0.25) < 1e-9
     assert abs(out["b"] - 0.75) < 1e-9
 
 
 def test_validate_weights_rejects_missing_factors():
-    from qgrid.portfolio._compose import _validate_weights
+    from qsearch.portfolio._compose import _validate_weights
     with pytest.raises(ValueError, match="weights missing"):
         _validate_weights({"a": 1.0}, ["a", "b"])
 
 
 def test_validate_weights_rejects_unknown_factors():
-    from qgrid.portfolio._compose import _validate_weights
+    from qsearch.portfolio._compose import _validate_weights
     with pytest.raises(ValueError, match="unknown factors"):
         _validate_weights({"a": 1.0, "b": 1.0, "c": 1.0}, ["a", "b"])
 
 
 def test_validate_weights_rejects_all_zero():
-    from qgrid.portfolio._compose import _validate_weights
+    from qsearch.portfolio._compose import _validate_weights
     with pytest.raises(ValueError, match="sum must be > 0"):
         _validate_weights({"a": 0.0, "b": 0.0}, ["a", "b"])
 
 
 def test_validate_weights_clips_negatives_to_zero():
-    from qgrid.portfolio._compose import _validate_weights
+    from qsearch.portfolio._compose import _validate_weights
     out = _validate_weights({"a": -1.0, "b": 1.0}, ["a", "b"])
     # 'a' is clipped to 0, so 'b' has all the weight
     assert out["a"] == 0.0
@@ -148,7 +148,7 @@ def test_validate_weights_clips_negatives_to_zero():
 
 
 def test_compose_empty_factors_raises():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     with pytest.raises(ValueError, match="non-empty"):
         compose_factors({})
 
@@ -157,7 +157,7 @@ def test_compose_single_factor_equals_that_factor():
     """With one factor, the equal-weight composite is the factor's
     cross-sectional percentile rank (rescaled to [0, 1]).
     """
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     result = compose_factors({"mom": f1})
     # The composite at each date is just the percentile rank of f1
@@ -174,7 +174,7 @@ def test_compose_two_factors_equal_weight_averages_ranks():
     """With two factors, the equal-weight composite at each date
     is the average of the two factors' percentile ranks.
     """
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
     result = compose_factors({"mom": f1, "val": f2})
@@ -193,7 +193,7 @@ def test_compose_two_factors_equal_weight_averages_ranks():
 
 
 def test_compose_three_factors_equal_weight():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
     f3 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=7)
@@ -210,14 +210,14 @@ def test_compose_three_factors_equal_weight():
 
 
 def test_compose_method_equals_equal_weight_by_default():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     result = compose_factors({"a": f1})
     assert result.method == "equal_weight"
 
 
 def test_compose_n_factors_recorded_in_result():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     f2 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=99)
     f3 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=7)
@@ -231,7 +231,7 @@ def test_compose_n_factors_recorded_in_result():
 
 
 def test_compose_ic_weighted_requires_weights():
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     cfg = ComposeConfig(method="ic_weighted")
     with pytest.raises(ValueError, match="weights argument is required"):
@@ -243,7 +243,7 @@ def test_compose_ic_weighted_manual_formula_check():
     of per-factor z-scores. Use a tiny deterministic dataset so the
     expected value can be computed by hand.
     """
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = pd.DataFrame(
         [[1.0, 2.0, 3.0, 4.0, 5.0]],
         index=pd.DatetimeIndex(["2024-01-01"]),
@@ -279,7 +279,7 @@ def test_compose_ic_weighted_higher_weight_favors_that_factor():
     """With weight 1.0 on factor a and 0.0 on factor b, the composite
     should match factor a's z-score alone.
     """
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
     cfg = ComposeConfig(method="ic_weighted")
@@ -318,7 +318,7 @@ def test_compose_nan_in_factor_replaced_with_nan_fill():
     """A NaN in one factor should be replaced with the configured
     nan_fill for that factor (default 0.5 = mid-rank).
     """
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
     f1.iloc[5, 3] = np.nan  # one NaN in f1
@@ -337,7 +337,7 @@ def test_compose_all_nan_factor_uses_other_factors():
     of the other factors' ranks (the all-NaN factor contributes 0.5
     per cell, but is divided by N including it).
     """
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     f2 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=99)
     f1[:] = np.nan  # all NaN
@@ -359,7 +359,7 @@ def test_compose_all_nan_factor_uses_other_factors():
 
 def test_compose_smoothing_blends_with_previous_date():
     """With smoothing=0.5, the composite at date t is 0.5 * new + 0.5 * prev."""
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     cfg = ComposeConfig(method="equal_weight", smoothing=0.5)
     result = compose_factors({"a": f1}, config=cfg)
@@ -377,7 +377,7 @@ def test_compose_smoothing_blends_with_previous_date():
 
 def test_compose_smoothing_zero_is_unsmoothed():
     """With smoothing=0.0, the composite equals the per-date composite."""
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     cfg = ComposeConfig(method="equal_weight", smoothing=0.0)
     result = compose_factors({"a": f1}, config=cfg)
@@ -395,7 +395,7 @@ def test_compose_smoothing_zero_is_unsmoothed():
 
 
 def test_compose_mismatched_dates_uses_intersection():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
     f1_trimmed = f1.iloc[5:15]
@@ -405,7 +405,7 @@ def test_compose_mismatched_dates_uses_intersection():
 
 
 def test_compose_mismatched_stocks_uses_intersection():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=10, n_stocks=15, seed=99)
     # Use only first 10 stocks of f1, all of f2
@@ -416,13 +416,13 @@ def test_compose_mismatched_stocks_uses_intersection():
 
 
 def test_compose_too_few_common_stocks_raises():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=5, seed=42)
     cfg_override = {"min_stocks_per_date": 10}  # 10 > 5
     with pytest.raises(ValueError, match="common stocks"):
         compose_factors(
             {"a": f1},
-            config=__import__("qgrid.portfolio", fromlist=["ComposeConfig"]).ComposeConfig(**cfg_override),
+            config=__import__("qsearch.portfolio", fromlist=["ComposeConfig"]).ComposeConfig(**cfg_override),
         )
 
 
@@ -430,7 +430,7 @@ def test_compose_multiindex_series_input_is_accepted():
     """Long format (MultiIndex Series) should produce the same
     result as wide format input.
     """
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1_wide = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2_wide = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
 
@@ -459,7 +459,7 @@ def test_compose_too_few_stocks_per_date_skips_date():
     """If a date has < min_stocks_per_date valid stocks, that date
     is skipped (composite value is NaN for all stocks).
     """
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=42)
     f2 = _make_synthetic_factor(n_dates=20, n_stocks=20, seed=99)
     # Make f2 all-NaN at date 5 → at date 5, only f1 contributes
@@ -486,7 +486,7 @@ def test_compose_too_few_stocks_per_date_skips_date():
 
 
 def test_compose_result_composite_is_wide_dataframe():
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     result = compose_factors({"a": f1})
     assert isinstance(result.composite, pd.DataFrame)
@@ -494,7 +494,7 @@ def test_compose_result_composite_is_wide_dataframe():
 
 
 def test_compose_result_config_recorded():
-    from qgrid.portfolio import compose_factors, ComposeConfig
+    from qsearch.portfolio import compose_factors, ComposeConfig
     f1 = _make_synthetic_factor(n_dates=10, n_stocks=10, seed=42)
     cfg = ComposeConfig(method="equal_weight", smoothing=0.3)
     result = compose_factors({"a": f1}, config=cfg)
@@ -511,7 +511,7 @@ def test_real_data_compose_runs():
     factors, and compose them. Pins the data shape contract.
     """
     from pathlib import Path
-    from qgrid.portfolio import compose_factors
+    from qsearch.portfolio import compose_factors
 
     repo_root = Path(__file__).resolve().parents[1]
     stocks_dir = repo_root / "data" / "stocks"

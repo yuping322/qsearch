@@ -277,7 +277,7 @@ def run_oos_v3(pool: str = "csi500", horizon: int = 5) -> dict[str, Any]:
 
     t0 = time.time()
 
-    from qgrid.data.provider import DataProvider
+    from qsearch.data.provider import DataProvider
 
     prov = DataProvider()
 

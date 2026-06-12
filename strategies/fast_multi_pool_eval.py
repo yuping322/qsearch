@@ -11,10 +11,10 @@ warnings.filterwarnings("ignore")
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from qgrid.strategy._loader import load_yaml
-from qgrid.strategy._runner import run_mining
-from qgrid.strategy._config import MiningConfig
-from qgrid.data.provider import DataProvider
+from qsearch.strategy._loader import load_yaml
+from qsearch.strategy._runner import run_mining
+from qsearch.strategy._config import MiningConfig
+from qsearch.data.provider import DataProvider
 
 OUTPUT_DIR = "output/research"
 os.makedirs(OUTPUT_DIR, exist_ok=True)

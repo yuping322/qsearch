@@ -51,7 +51,7 @@ def run_oos_evaluation(args):
 
     t0 = time.time()
 
-    from qgrid.data.provider import DataProvider
+    from qsearch.data.provider import DataProvider
     prov = DataProvider()
 
     df = prov.load_price_data(universe=args.pool, start_date="2010-01-01", end_date="2026-06-30")
@@ -129,7 +129,7 @@ def run_oos_evaluation(args):
     print(f"  Phase 1: Evaluator 评估 YAML 因子 (分阶段)")
     print(f"{'─'*80}")
 
-    from qgrid.engine.evaluator import Evaluator as EvalClass
+    from qsearch.engine.evaluator import Evaluator as EvalClass
 
     period_configs = [
         ("is", "2010-01-01", "2024-12-31"),

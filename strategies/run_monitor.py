@@ -21,13 +21,13 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-from qgrid.strategy._monitor import FactorMonitor
-from qgrid.strategy._registry import FactorRegistry
+from qsearch.strategy._monitor import FactorMonitor
+from qsearch.strategy._registry import FactorRegistry
 
 
 def print_recommendations(monitor, registry):
     """打印重新评估推荐。"""
-    from qgrid.strategy._master import FactorCatalog
+    from qsearch.strategy._master import FactorCatalog
 
     catalog = FactorCatalog()
     catalog.discover().classify_all()

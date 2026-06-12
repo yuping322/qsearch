@@ -82,19 +82,19 @@ def _make_synthetic_long_only(
 
 
 def test_long_only_config_rejects_invalid_rebalance_freq():
-    from qgrid.engine import LongOnlyConfig
+    from qsearch.engine import LongOnlyConfig
     with pytest.raises(ValueError, match="rebalance_freq"):
         LongOnlyConfig(rebalance_freq=0)
 
 
 def test_long_only_config_rejects_invalid_top_k():
-    from qgrid.engine import LongOnlyConfig
+    from qsearch.engine import LongOnlyConfig
     with pytest.raises(ValueError, match="top_k"):
         LongOnlyConfig(top_k=1)
 
 
 def test_long_only_config_rejects_invalid_cost_rate():
-    from qgrid.engine import LongOnlyConfig
+    from qsearch.engine import LongOnlyConfig
     with pytest.raises(ValueError, match="cost_rate"):
         LongOnlyConfig(cost_rate=1.5)
     with pytest.raises(ValueError, match="cost_rate"):
@@ -102,19 +102,19 @@ def test_long_only_config_rejects_invalid_cost_rate():
 
 
 def test_long_only_config_rejects_invalid_min_stocks():
-    from qgrid.engine import LongOnlyConfig
+    from qsearch.engine import LongOnlyConfig
     with pytest.raises(ValueError, match="min_stocks"):
         LongOnlyConfig(min_stocks=0)
 
 
 def test_long_only_config_rejects_invalid_min_rebalance_periods():
-    from qgrid.engine import LongOnlyConfig
+    from qsearch.engine import LongOnlyConfig
     with pytest.raises(ValueError, match="min_rebalance_periods"):
         LongOnlyConfig(min_rebalance_periods=0)
 
 
 def test_long_only_config_accepts_valid_values():
-    from qgrid.engine import LongOnlyConfig
+    from qsearch.engine import LongOnlyConfig
     cfg = LongOnlyConfig(rebalance_freq=5, top_k=20, cost_rate=0.003)
     assert cfg.rebalance_freq == 5
     assert cfg.top_k == 20
@@ -127,7 +127,7 @@ def test_long_only_config_accepts_valid_values():
 
 
 def test_top_k_selection_returns_highest_values():
-    from qgrid.engine._long_only_backtest import _top_k_selection
+    from qsearch.engine._long_only_backtest import _top_k_selection
     cs = pd.Series(np.arange(100, 200), index=[f"s{i:03d}" for i in range(100)])
     selected = _top_k_selection(cs, top_k=10)
     assert len(selected) == 10
@@ -136,7 +136,7 @@ def test_top_k_selection_returns_highest_values():
 
 
 def test_top_k_selection_drops_nans():
-    from qgrid.engine._long_only_backtest import _top_k_selection
+    from qsearch.engine._long_only_backtest import _top_k_selection
     cs = pd.Series(
         [np.nan, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0],
         index=[f"s{i:02d}" for i in range(12)],
@@ -147,14 +147,14 @@ def test_top_k_selection_drops_nans():
 
 
 def test_top_k_selection_too_few_stocks_returns_empty():
-    from qgrid.engine._long_only_backtest import _top_k_selection
+    from qsearch.engine._long_only_backtest import _top_k_selection
     cs = pd.Series([1.0, 2.0, 3.0], index=["a", "b", "c"])
     selected = _top_k_selection(cs, top_k=5)
     assert selected == []
 
 
 def test_top_k_selection_is_stable_for_ties():
-    from qgrid.engine._long_only_backtest import _top_k_selection
+    from qsearch.engine._long_only_backtest import _top_k_selection
     cs = pd.Series([1.0, 2.0, 1.0, 2.0, 1.0, 2.0], index=["a", "b", "c", "d", "e", "f"])
     selected = _top_k_selection(cs, top_k=2)
     # All "2.0" values; alphabetically first wins → b, d
@@ -171,7 +171,7 @@ def test_long_only_produces_positive_alpha_when_factor_predicts_returns():
     """When the factor predicts daily returns, the top-K long-only
     portfolio should produce a positive annual return.
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=2.0
     )
@@ -186,7 +186,7 @@ def test_long_only_zero_factor_strength_produces_near_zero_alpha():
     """With no signal, the long-only portfolio should earn ~0 alpha
     relative to the equal-weight benchmark (within noise).
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=0.0
     )
@@ -200,7 +200,7 @@ def test_long_only_high_cost_rate_drags_total_return():
     """With a 5% one-way cost, the total return should be materially
     lower than with 0% cost (cost drag is being applied).
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=2.0
     )
@@ -221,7 +221,7 @@ def test_long_only_first_rebalance_has_full_turnover():
     """The first rebalance should have turnover = 1.0 (no prior
     positions, all entries are new).
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=100, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -231,7 +231,7 @@ def test_long_only_first_rebalance_has_full_turnover():
 
 
 def test_long_only_max_drawdown_is_non_positive():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -241,7 +241,7 @@ def test_long_only_max_drawdown_is_non_positive():
 
 
 def test_long_only_avg_turnover_in_unit_interval():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -251,7 +251,7 @@ def test_long_only_avg_turnover_in_unit_interval():
 
 
 def test_long_only_win_rate_in_unit_interval():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -265,7 +265,7 @@ def test_long_only_nav_starts_at_one():
     The benchmark NAV at index 0 reflects the end of day 0
     (compounded with day 0's equal-weight return).
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=100, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -280,7 +280,7 @@ def test_long_only_nav_starts_at_one():
 
 def test_long_only_benchmark_nav_is_compounded_equal_weight():
     """Benchmark NAV should compound the per-day equal-weight mean."""
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=100, n_stocks=30, seed=42, factor_strength=0.0
     )
@@ -292,7 +292,7 @@ def test_long_only_benchmark_nav_is_compounded_equal_weight():
 
 
 def test_long_only_summary_dict_contains_expected_keys():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -315,7 +315,7 @@ def test_long_only_summary_dict_contains_expected_keys():
 
 
 def test_long_only_too_few_dates_raises():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=4, n_stocks=50, seed=42
     )
@@ -325,7 +325,7 @@ def test_long_only_too_few_dates_raises():
 
 
 def test_long_only_too_few_stocks_raises():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=100, n_stocks=3, seed=42
     )
@@ -335,7 +335,7 @@ def test_long_only_too_few_stocks_raises():
 
 
 def test_long_only_top_k_exceeds_stocks_raises():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=100, n_stocks=5, seed=42
     )
@@ -348,7 +348,7 @@ def test_long_only_mismatched_dates_uses_intersection():
     """If factor and returns have different date ranges, the
     intersection should be used (not union).
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, _ = _make_synthetic_long_only(n_dates=100, n_stocks=50, seed=42)
     _, daily_ret = _make_synthetic_long_only(n_dates=100, n_stocks=50, seed=99)
     factor_trimmed = factor.iloc[10:90]
@@ -361,7 +361,7 @@ def test_long_only_multiindex_series_input_is_accepted():
     """Long format (MultiIndex Series) should produce the same
     result as wide format input.
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor_wide, daily_ret_wide = _make_synthetic_long_only(
         n_dates=252, n_stocks=30, seed=42, factor_strength=2.0
     )
@@ -386,7 +386,7 @@ def test_weekly_rebalance_produces_more_periods_than_monthly():
     """5d rebalance should produce ~4x as many rebalance periods
     as 20d rebalance on the same date range.
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=252, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -406,7 +406,7 @@ def test_few_rebalances_returns_nan_summaries():
     """When fewer than min_rebalance_periods rebalances execute,
     summary metrics should be NaN but nav is still populated.
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=80, n_stocks=50, seed=42, factor_strength=1.0
     )
@@ -424,7 +424,7 @@ def test_few_rebalances_returns_nan_summaries():
 
 
 def test_all_nan_factor_no_rebalances_executed():
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
     factor, daily_ret = _make_synthetic_long_only(
         n_dates=100, n_stocks=30, seed=42, factor_strength=1.0
     )
@@ -446,7 +446,7 @@ def test_real_data_long_only_backtest_runs():
     """End-to-end: load 10 real parquet files, construct a toy
     factor (rank of close), and run a 5d weekly long-only backtest.
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
 
     # Load 10 stocks
     stock_files = sorted(STOCKS_DIR.glob("sh_*.parquet"))[:10]
@@ -490,7 +490,7 @@ def test_real_data_long_only_backtest_matches_real_data_layout():
     amount, pct_change. This test pins that contract and
     verifies our function accepts MultiIndex Series input.
     """
-    from qgrid.engine import long_only_backtest, LongOnlyConfig
+    from qsearch.engine import long_only_backtest, LongOnlyConfig
 
     df = pd.read_parquet(STOCKS_DIR / "sh_600000.parquet")
     assert "close" in df.columns

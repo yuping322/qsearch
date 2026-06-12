@@ -115,7 +115,6 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
     "vma_10d", "vma_20d",
     "wad",
     # Fina indicator (pro.fina_indicator): additional financial metrics
-    "debt_to_assets",
     "assets_to_eqt",
     "inv_turn",
     "assets_turn",
@@ -128,6 +127,22 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
     "tr_20d", "tr_60d", "tr_120d",
     "volume_ratio_20d", "volume_ratio_60d",
     "vma_60d", "vma_120d",
+    # Alt-D 另类数据 (因子缓存)
+    "keyword_total_heat", "keyword_max_heat", "keyword_count",
+    "gdhs_change_pct", "gdhs_change", "gdhs_count_current", "gdhs_count_previous",
+    "gdhs_avg_market_val", "gdhs_avg_shares",
+    "forecast_positive_ratio", "forecast_eps_2025", "forecast_eps_2026",
+    "forecast_eps_2027", "forecast_eps_2028",
+    "forecast_rating_buy", "forecast_rating_hold", "forecast_report_count",
+    "scrd_desire", "scrd_focus", "scrd_inst_pct", "scrd_score",
+    "esg_hz_score", "esg_hz_grade", "esg_hz_environment", "esg_hz_social", "esg_hz_governance",
+    "goodwill_asset_ratio", "goodwill_change_pct", "goodwill_net_profit_yoy",
+    "goodwill_net_profit", "goodwill_prev_year",
+    # 板块/事件
+    "ths_cxfl_flag", "ths_cxsl_flag", "ths_ljqd_flag", "ths_ljqs_flag",
+    "ths_lxsz_flag", "ths_lxxd_flag",
+    "zt_flag", "zt_consecutive", "zt_sealing_funds",
+    "lhb_appear_flag", "lhb_inst_net",
 })
 
 
@@ -150,9 +165,9 @@ DERIVED_FIELDS: frozenset[str] = frozenset({
     # Long-window ADV (provider.py:1419-1425 _compute_derived_fields)
     "adv60", "adv120",
     # 10jqka-style / parquet-renamed fundamental columns
-    "equity_yoy", "yoy_equity",
-    "assets_yoy", "yoy_asset",
-    "grossprofit_margin", "gp_margin",
+    "yoy_equity",
+    "yoy_asset",
+    "gp_margin",
     "pe_static", "ps_static",
 })
 

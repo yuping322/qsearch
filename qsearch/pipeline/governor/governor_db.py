@@ -116,6 +116,12 @@ CREATE INDEX IF NOT EXISTS idx_momentum_date ON momentum_entries(trade_date);
 CREATE INDEX IF NOT EXISTS idx_momentum_factor ON momentum_entries(factor_expression);
 CREATE INDEX IF NOT EXISTS idx_lifecycle_factor ON lifecycle_entries(factor_expression);
 CREATE INDEX IF NOT EXISTS idx_ensemble_date ON ensemble_entries(trade_date);
+CREATE TABLE IF NOT EXISTS search_bias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    updated_at TEXT NOT NULL,
+    bias_json TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_poison_date ON poison_logs(trade_date);
 """
 
@@ -198,6 +204,46 @@ class GovernorDB:
         with self._get_conn() as conn:
             rows = conn.execute(query, params).fetchall()
         return [dict(r) for r in rows]
+
+    # ── Search Bias persistence (feedback loop → SmartPipeline) ──
+
+    def save_search_bias(self, bias: dict) -> None:
+        """Persist the latest search bias from the feedback loop.
+
+        Called by DailyOrchestrator after FeedbackLoop.process_performance().
+        SmartPipeline loads this at startup to apply operator/field preferences.
+        """
+        import json
+        from datetime import datetime
+        with self._get_conn() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO search_bias (updated_at, bias_json) VALUES (?, ?)",
+                (datetime.now().isoformat(), json.dumps(bias, default=_numpy_encoder)),
+            )
+            conn.commit()
+
+    def load_latest_search_bias(self) -> dict | None:
+        """Load the most recently persisted search bias.
+
+        Returns None if no bias has been saved yet.
+        """
+        with self._get_conn() as conn:
+            row = conn.execute(
+                "SELECT bias_json FROM search_bias ORDER BY updated_at DESC LIMIT 1"
+            ).fetchone()
+        if row is None:
+            return None
+        import json
+        try:
+            return json.loads(row["bias_json"])
+        except (json.JSONDecodeError, TypeError):
+            return None
+
+    def clear_search_bias(self) -> None:
+        """Wipe all persisted search bias entries."""
+        with self._get_conn() as conn:
+            conn.execute("DELETE FROM search_bias")
+            conn.commit()
 
     def get_regime_vectors(self, pool: str, start: str = None, end: str = None) -> np.ndarray:
         rows = self.get_regimes(pool, start, end)
@@ -375,3 +421,5 @@ class GovernorDB:
                 (pool, days),
             ).fetchall()
         return [dict(r) for r in rows]
+
+    

@@ -787,6 +787,7 @@ class ExpressionTools:
         '/': 'div',
         '^': 'power',
     }
+    _BINARY_OP_VALUES = frozenset(BINARY_OP_MAP.values())
 
     TRANSPARENT_TRANSFORMS = frozenset({
         "abs", "log", "sqrt", "tanh", "sigmoid", "exp",
@@ -856,11 +857,11 @@ class ExpressionTools:
                     # of these we should fall through to the binary op
                     # itself so 'close - open' classifies as 'arithmetic'
                     # (sub) rather than 'field'.
-                    if root is not None and root not in ('field', 'unknown'):
+                    if root is not None and root not in ('field', 'unknown') and root not in cls._BINARY_OP_VALUES:
                         return root
                     if right:
                         root = cls._find_root_operator(right)
-                        if root is not None and root not in ('field', 'unknown'):
+                        if root is not None and root not in ('field', 'unknown') and root not in cls._BINARY_OP_VALUES:
                             return root
                     # 两侧都不是算子调用 → 中缀二元式，如 "close - open"
                     # 返回二元算子名以便归类（e.g. "close - open" → "sub"）

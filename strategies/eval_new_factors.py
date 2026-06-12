@@ -8,9 +8,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
 os.environ["QUANTGPT_EVAL_CACHE"] = "0"
 
-from qgrid.strategy._loader import load_yaml
-from qgrid.strategy._runner import run_mining
-from qgrid.strategy._config import MiningConfig
+from qsearch.strategy._loader import load_yaml
+from qsearch.strategy._runner import run_mining
+from qsearch.strategy._config import MiningConfig
 
 YAML_PATH = os.path.join(os.path.dirname(__file__), "research_factors.yaml")
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "output", "research")

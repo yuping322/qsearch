@@ -267,6 +267,16 @@ class FactorSelector:
         return result
 
     def select_v4_online_learning(self, pool: str, top_k: int = 5) -> list[tuple[str, float]]:
+        """在线学习权重更新（Phase E 增强）
+
+        使用 AdaGrad 风格的自适应学习率 + L2 正则化：
+          - 损失函数: L(w) = -IC_pred(w) + lambda * ||w||²
+          - 梯度: grad = -IC_velocity + 2 * lambda * w
+          - AdaGrad: lr_t = base_lr / sqrt(G_t + epsilon)
+          - 投影: w = clip(w, 0, max_weight)
+
+        需要至少 5 期 ensemble 历史数据初始化。
+        """
         past_ensemble = self.db.get_ensemble(pool)
         all_mom = self.db.get_all_latest_momentum(pool)
         if not all_mom:
@@ -275,9 +285,22 @@ class FactorSelector:
         if len(past_ensemble) < 5:
             return self.select_v3_decay_aware(pool, top_k)
 
+        # 初始化/恢复 AdaGrad 累积梯度平方
+        if not hasattr(self, '_adagrad_G'):
+            self._adagrad_G: dict[str, float] = {}
+        if not hasattr(self, '_adagrad_step'):
+            self._adagrad_step: int = 0
+
+        base_lr = 0.1
+        l2_lambda = 0.01
+        max_weight = 0.4
+        epsilon = 1e-8
+
         scored = []
         for m in all_mom:
             factor = m["factor_expression"]
+
+            # 从历史 ensemble 中提取该因子的历史权重
             past_weights = []
             for e in past_ensemble[-10:]:
                 weights = e.get("factor_weights", {})
@@ -290,16 +313,47 @@ class FactorSelector:
                 if isinstance(weights, dict) and factor in weights:
                     past_weights.append(weights[factor])
 
-            momentum_weight = 0.5
+            # 基础权重：历史均值或均匀先验
             if past_weights:
-                momentum_weight = float(np.mean(past_weights[-5:]))
+                base_weight = float(np.mean(past_weights[-5:]))
+            else:
+                base_weight = 1.0 / max(len(all_mom), 1)
 
+            # 在线学习梯度更新
             ic_vel = m.get("ic_velocity", 0)
-            learning_rate = 0.1
-            updated_weight = momentum_weight + learning_rate * ic_vel * 10
-            updated_weight = float(np.clip(updated_weight, 0, 0.4))
+            ic_accel = m.get("ic_acceleration", 0)
+            conviction = m.get("conviction_score", 0.5)
+
+            # 梯度: -IC_velocity + 2 * lambda * w (最大化 IC)
+            # 加速度作为动量项
+            grad = -ic_vel + 2 * l2_lambda * base_weight
+            if abs(ic_accel) > 0.0001:
+                grad -= 0.3 * ic_accel  # 加速度动量
+
+            # AdaGrad 自适应学习率
+            if factor not in self._adagrad_G:
+                self._adagrad_G[factor] = epsilon
+            self._adagrad_G[factor] += grad ** 2
+            self._adagrad_step += 1
+
+            adaptive_lr = base_lr / (np.sqrt(self._adagrad_G[factor]) + epsilon)
+
+            # 权重更新 + 投影
+            updated_weight = base_weight - adaptive_lr * grad
+            updated_weight = float(np.clip(updated_weight, 0, max_weight))
+
+            # conviction 门禁：低共识因子降权
+            if conviction < 0.3:
+                updated_weight *= 0.5
+            elif conviction < 0.5:
+                updated_weight *= 0.8
 
             scored.append((factor, updated_weight))
+
+        # 归一化到总和为 1
+        total = sum(w for _, w in scored)
+        if total > 0:
+            scored = [(f, w / total) for f, w in scored]
 
         scored.sort(key=lambda x: x[1], reverse=True)
         return scored[:top_k]

@@ -7,7 +7,7 @@
   4. 产出定期健康报告
 
 用法:
-    from qgrid.strategy._monitor import FactorMonitor
+    from qsearch.strategy._monitor import FactorMonitor
 
     monitor = FactorMonitor()
     health = monitor.check_all()
@@ -163,7 +163,7 @@ class FactorMonitor:
             logger.warning(f"Cannot load registry: {e}")
             return MonitorReport()
 
-        from qgrid.strategy._registry import RegistryEntry
+        from qsearch.strategy._registry import RegistryEntry
         health_list: list[FactorHealth] = []
         name_latest: dict[str, FactorHealth] = {}
 
@@ -246,7 +246,7 @@ class FactorMonitor:
 
     def save_report(self, output_path: str = "output/monitor_report.json") -> str:
         """保存健康报告到 JSON。"""
-        from qgrid.strategy._reporting import save_json
+        from qsearch.strategy._reporting import save_json
         need_attention_dicts = []
         for h in self._health_cache:
             entries = self._health_cache[h]

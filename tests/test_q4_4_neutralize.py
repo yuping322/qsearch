@@ -34,7 +34,7 @@ def _make_multiindex() -> pd.MultiIndex:
 
 
 def test_industry_demean_basic():
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     idx = _make_multiindex()
     fv = pd.Series([1.0, 2.0, 3.0, 4.0, 2.0, 3.0, 4.0, 5.0], index=idx)
@@ -53,7 +53,7 @@ def test_industry_demean_basic():
 def test_industry_demean_single_group():
     """When all stocks share one industry on a single date, the demeaned
     group should have mean ~0 (industry mean subtracted from every value)."""
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     idx = pd.MultiIndex.from_tuples(
         [("2024-01-01", "A"), ("2024-01-01", "B"), ("2024-01-01", "C"), ("2024-01-01", "D")],
@@ -71,7 +71,7 @@ def test_industry_demean_single_group():
 
 
 def test_industry_demean_mismatched_length_raises():
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     with pytest.raises(ValueError, match="same length"):
         industry_neutralize(pd.Series([1.0, 2.0]), pd.Series(["A"]))
@@ -81,7 +81,7 @@ def test_industry_demean_mismatched_length_raises():
 
 
 def test_industry_zscore_basic():
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     # 6 stocks: Tech=(1,2,3) Fin=(4,5,6); each industry has 3 → std sample = 1
     idx = pd.MultiIndex.from_tuples(
@@ -107,7 +107,7 @@ def test_industry_zscore_basic():
 
 def test_industry_zscore_small_group_zero_fallback():
     """Groups smaller than min_group_size get zero with fallback='zero'."""
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     idx = _make_multiindex()
     fv = pd.Series(np.arange(1.0, 9.0), index=idx)
@@ -120,7 +120,7 @@ def test_industry_zscore_small_group_zero_fallback():
 
 def test_industry_zscore_small_group_global_fallback():
     """Groups smaller than min_group_size get global z-score with fallback='global'."""
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     idx = pd.MultiIndex.from_tuples(
         [("2024-01-01", "A"), ("2024-01-01", "B"), ("2024-01-01", "C")],
@@ -138,7 +138,7 @@ def test_industry_zscore_small_group_global_fallback():
 
 
 def test_industry_regression_basic():
-    from qgrid.engine import industry_neutralize
+    from qsearch.engine import industry_neutralize
 
     idx = _make_multiindex()
     fv = pd.Series([1.0, 2.0, 3.0, 4.0, 2.0, 3.0, 4.0, 5.0], index=idx)
@@ -153,7 +153,7 @@ def test_industry_regression_basic():
 
 
 def test_cap_neutralize_basic():
-    from qgrid.engine import cap_neutralize
+    from qsearch.engine import cap_neutralize
 
     # 6 stocks; factor perfectly linear in log(cap) -> residual ~ 0
     idx = pd.MultiIndex.from_tuples(
@@ -172,7 +172,7 @@ def test_cap_neutralize_basic():
 
 
 def test_cap_neutralize_not_enough_obs():
-    from qgrid.engine import cap_neutralize
+    from qsearch.engine import cap_neutralize
 
     idx = pd.MultiIndex.from_tuples(
         [("2024-01-01", "A"), ("2024-01-01", "B")],
@@ -187,7 +187,7 @@ def test_cap_neutralize_not_enough_obs():
 
 
 def test_cap_neutralize_mismatched_length_raises():
-    from qgrid.engine import cap_neutralize
+    from qsearch.engine import cap_neutralize
 
     with pytest.raises(ValueError, match="same length"):
         cap_neutralize(pd.Series([1.0, 2.0]), pd.Series([1.0]))
@@ -197,7 +197,7 @@ def test_cap_neutralize_mismatched_length_raises():
 
 
 def test_neutralize_skips_when_no_cols():
-    from qgrid.engine import neutralize
+    from qsearch.engine import neutralize
 
     fv = pd.Series([1.0, 2.0, 3.0])
     df = pd.DataFrame({"trade_date": ["2024-01-01"] * 3, "stock_code": ["A", "B", "C"]})
@@ -207,7 +207,7 @@ def test_neutralize_skips_when_no_cols():
 
 
 def test_neutralize_industry_via_df():
-    from qgrid.engine import neutralize
+    from qsearch.engine import neutralize
 
     idx = _make_multiindex()
     fv = pd.Series([1.0, 2.0, 3.0, 4.0, 2.0, 3.0, 4.0, 5.0], index=idx)
@@ -225,7 +225,7 @@ def test_neutralize_industry_via_df():
 
 
 def test_neutralize_cap_via_df():
-    from qgrid.engine import neutralize
+    from qsearch.engine import neutralize
 
     idx = pd.MultiIndex.from_tuples(
         [
@@ -251,7 +251,7 @@ def test_neutralize_cap_via_df():
 
 
 def test_neutralize_both():
-    from qgrid.engine import neutralize
+    from qsearch.engine import neutralize
 
     idx = _make_multiindex()
     fv = pd.Series([1.0, 2.0, 3.0, 4.0, 2.0, 3.0, 4.0, 5.0], index=idx)
@@ -271,7 +271,7 @@ def test_neutralize_both():
 
 
 def test_neutralize_length_mismatch_raises():
-    from qgrid.engine import neutralize
+    from qsearch.engine import neutralize
 
     # Mismatched index should raise (cannot reindex)
     fv = pd.Series([1.0, 2.0, 3.0], index=["x", "y", "z"])

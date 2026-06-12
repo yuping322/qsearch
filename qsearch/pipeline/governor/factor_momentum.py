@@ -17,6 +17,7 @@ from enum import Enum
 
 import numpy as np
 import pandas as pd
+import hmmlearn.hmm as hmm
 
 from qsearch.pipeline.governor.config import GovernorConfig
 
@@ -372,6 +373,217 @@ class LifecycleClassifier:
         report.resurrected_count = stage_counts.get("resurrect", 0)
         return report
 
+
+
+class HMMLifecycleClassifier:
+    """HMM 因子生命周期检测（Phase E 增强）
+
+    使用 Hidden Markov Model 替代规则判断：
+      - 状态空间: {DISCOVERY, GROWTH, PRIME, DECAYING, RETIRED, RESURRECT}
+      - 观测变量: ic_20d, ic_velocity, ic_acceleration, ic_sharpe_60d,
+                  regime_alignment, cusum_stat, conviction_score
+      - Baum-Welch 训练转移/发射概率
+      - Viterbi 解码当前状态
+
+    需要 2-3 年因子历史数据训练。数据不足时 fallback 到规则分类器。
+    """
+
+    # 状态编码
+    STATE_MAP = {
+        0: LifecycleStage.DISCOVERY,
+        1: LifecycleStage.GROWTH,
+        2: LifecycleStage.PRIME,
+        3: LifecycleStage.DECAYING,
+        4: LifecycleStage.RETIRED,
+        5: LifecycleStage.RESURRECT,
+    }
+    N_STATES = len(STATE_MAP)
+
+    # 观测特征列名
+    FEATURE_COLS = [
+        "ic_20d", "ic_velocity", "ic_acceleration", "ic_sharpe_60d",
+        "regime_alignment", "cusum_stat", "conviction_score",
+    ]
+    N_FEATURES = len(FEATURE_COLS)
+
+    def __init__(
+        self,
+        db,
+        config: GovernorConfig | None = None,
+        min_train_samples: int = 500,
+    ):
+        self.db = db
+        self.config = config or GovernorConfig()
+        self.min_train_samples = min_train_samples
+        self._model: hmm.GaussianHMM | None = None
+        self._trained = False
+        self._fallback = LifecycleClassifier(db, config)
+
+    def _extract_features(self, momentum_records: list[dict]) -> np.ndarray:
+        """从动量记录中提取观测特征矩阵"""
+        rows = []
+        for rec in momentum_records:
+            row = [rec.get(col, 0.0) for col in self.FEATURE_COLS]
+            rows.append(row)
+        return np.array(rows, dtype=np.float64)
+
+    def _encode_states(self, stages: list[str]) -> np.ndarray:
+        """将生命周期阶段编码为 HMM 状态索引"""
+        rev_map = {s.value: i for i, s in self.STATE_MAP.items()}
+        return np.array([rev_map.get(s, 0) for s in stages], dtype=np.int32)
+
+    def _decode_states(self, state_indices: np.ndarray) -> list[LifecycleStage]:
+        """将 HMM 状态索引解码为生命周期阶段"""
+        return [self.STATE_MAP.get(int(s), LifecycleStage.DISCOVERY) for s in state_indices]
+
+    def train(self, pool: str | None = None) -> bool:
+        """在历史动量数据上训练 HMM
+
+        Args:
+            pool: 股票池，None 表示使用所有池的数据
+
+        Returns:
+            是否训练成功
+        """
+        # 收集训练数据
+        all_records: list[dict] = []
+        all_stages: list[str] = []
+        pools = [pool] if pool else self.config.pools
+
+        for p in pools:
+            factors = self.db.get_all_latest_momentum(p)
+            for f in factors:
+                expr = f["factor_expression"]
+                records = self.db.get_momentum(expr, p, lookback=240)
+                if len(records) < self.config.min_observation_days:
+                    continue
+                # 获取该因子的生命周期记录
+                lifecycle = self.db.get_lifecycle(expr, p)
+                if not lifecycle:
+                    continue
+                # 对齐：对每个 momentum 记录找到对应日期的生命周期阶段
+                stage_by_date = {}
+                for lc in lifecycle:
+                    stage_by_date[lc.get("trade_date", "")] = lc.get("stage", "discovery")
+                    # 也覆盖区间
+                    started = lc.get("started_at", "")
+                    ended = lc.get("ended_at", "")
+                    if started and ended:
+                        stage_by_date.setdefault(started[:10], lc.get("stage", "discovery"))
+
+                for rec in records:
+                    date = rec.get("trade_date", "")
+                    stage = stage_by_date.get(date, "discovery")
+                    all_records.append(rec)
+                    all_stages.append(stage)
+
+        if len(all_records) < self.min_train_samples:
+            logger.warning(
+                "HMMLifecycleClassifier: insufficient training data (%d < %d), using fallback",
+                len(all_records), self.min_train_samples,
+            )
+            self._trained = False
+            return False
+
+        # 提取特征和状态
+        X = self._extract_features(all_records)
+        y = self._encode_states(all_stages)
+
+        # 处理 NaN
+        X = np.nan_to_num(X, nan=0.0)
+
+        # 初始化 HMM
+        model = hmm.GaussianHMM(
+            n_components=self.N_STATES,
+            covariance_type="diag",
+            n_iter=100,
+            tol=1e-4,
+            random_state=42,
+        )
+
+        # 使用先验知识初始化转移矩阵
+        # 合理转移：DISCOVERY→GROWTH→PRIME→DECAYING→RETIRED↔RESURRECT
+        transmat_prior = np.zeros((self.N_STATES, self.N_STATES))
+        for i in range(self.N_STATES):
+            # 自环概率高（状态持久）
+            transmat_prior[i, i] = 0.8
+            # 前向转移
+            if i < self.N_STATES - 2:  # 不包含 RETIRED→RESURRECT 的特殊转移
+                transmat_prior[i, i + 1] = 0.15
+            # 后向退化
+            if i > 0 and i < self.N_STATES - 1:
+                transmat_prior[i, i - 1] = 0.05
+        # RETIRED ↔ RESURRECT 双向
+        transmat_prior[4, 5] = 0.15  # RETIRED → RESURRECT
+        transmat_prior[5, 4] = 0.15  # RESURRECT → RETIRED
+        transmat_prior[5, 1] = 0.05  # RESURRECT → GROWTH
+        # 归一化
+        transmat_prior = transmat_prior / transmat_prior.sum(axis=1, keepdims=True)
+        model.transmat_ = transmat_prior
+
+        # 初始化发射概率均值（基于数据分位数）
+        means = np.zeros((self.N_STATES, self.N_FEATURES))
+        for i in range(self.N_STATES):
+            mask = y == i
+            if mask.sum() > 0:
+                means[i] = X[mask].mean(axis=0)
+            else:
+                # 无样本的状态使用全局均值
+                means[i] = X.mean(axis=0)
+        model.means_ = means
+
+        # 初始化协方差
+        model.covars_ = np.tile(np.var(X, axis=0) + 1e-6, (self.N_STATES, 1))
+
+        # 训练
+        try:
+            model.fit(X)
+            self._model = model
+            self._trained = True
+            logger.info(
+                "HMMLifecycleClassifier trained on %d samples, log-likelihood=%.2f",
+                len(X), model.score(X),
+            )
+            return True
+        except Exception as e:
+            logger.error("HMMLifecycleClassifier training failed: %s", e)
+            self._trained = False
+            return False
+
+    def classify(self, factor_expr: str, pool: str) -> LifecycleStage:
+        """使用 HMM 分类因子生命周期阶段
+
+        如果 HMM 未训练或数据不足，fallback 到规则分类器。
+        """
+        if not self._trained or self._model is None:
+            return self._fallback.classify(factor_expr, pool)
+
+        momentum = self.db.get_momentum(factor_expr, pool, lookback=120)
+        if not momentum or len(momentum) < self.config.min_observation_days:
+            return self._fallback.classify(factor_expr, pool)
+
+        # 提取特征
+        X = self._extract_features(momentum)
+        X = np.nan_to_num(X, nan=0.0)
+
+        try:
+            # Viterbi 解码
+            states = self._model.predict(X)
+            # 返回最近的状态
+            current_state = states[-1]
+            return self.STATE_MAP.get(int(current_state), LifecycleStage.DISCOVERY)
+        except Exception as e:
+            logger.warning("HMM predict failed for %s: %s, using fallback", factor_expr, e)
+            return self._fallback.classify(factor_expr, pool)
+
+    def get_transition_matrix(self) -> np.ndarray | None:
+        """返回训练后的转移概率矩阵"""
+        if self._model is not None:
+            return self._model.transmat_
+        return None
+
+    def is_trained(self) -> bool:
+        return self._trained
 
 class DailyRanker:
     def __init__(self, db, atlas, config: GovernorConfig | None = None):

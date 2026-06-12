@@ -36,19 +36,19 @@ requires_stocks = pytest.mark.skipif(
 
 
 def test_forward_ic_config_rejects_invalid_min_stocks():
-    from qgrid.engine import ForwardICConfig
+    from qsearch.engine import ForwardICConfig
     with pytest.raises(ValueError, match="min_stocks"):
         ForwardICConfig(min_stocks=2)
 
 
 def test_forward_ic_config_rejects_invalid_nan_policy():
-    from qgrid.engine import ForwardICConfig
+    from qsearch.engine import ForwardICConfig
     with pytest.raises(ValueError, match="nan_policy"):
         ForwardICConfig(nan_policy="invalid")
 
 
 def test_forward_ic_config_accepts_valid_values():
-    from qgrid.engine import ForwardICConfig
+    from qsearch.engine import ForwardICConfig
     cfg = ForwardICConfig(min_stocks=15)
     assert cfg.min_stocks == 15
 
@@ -62,7 +62,7 @@ def test_forward_ic_perfect_rank_correlation_returns_one():
     """When factor perfectly predicts forward returns (higher factor
     → higher return), the per-date IC should be 1.0.
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     dates = pd.bdate_range("2024-01-01", periods=20)
     stock_codes = [f"s{i:02d}" for i in range(20)]
     # Factor and returns are identical → perfect correlation
@@ -90,7 +90,7 @@ def test_forward_ic_perfect_anti_correlation_returns_minus_one():
     """When factor perfectly anti-predicts returns (higher factor
     → lower return), the per-date IC should be -1.0.
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     dates = pd.bdate_range("2024-01-01", periods=20)
     stock_codes = [f"s{i:02d}" for i in range(20)]
     factor = pd.DataFrame(
@@ -114,7 +114,7 @@ def test_forward_ic_random_data_produces_near_zero_mean():
     """With random independent factor and returns, mean IC should be
     near 0 (within ±0.3 for 100 dates × 50 stocks).
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     rng = np.random.default_rng(42)
     dates = pd.bdate_range("2024-01-01", periods=100)
     stock_codes = [f"s{i:03d}" for i in range(50)]
@@ -136,7 +136,7 @@ def test_forward_ic_drops_nan_pairwise():
     """NaN in either factor or returns should be dropped pairwise,
     not row-wise or column-wise.
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     dates = pd.bdate_range("2024-01-01", periods=5)
     stock_codes = [f"s{i:02d}" for i in range(10)]
     factor = pd.DataFrame(
@@ -163,7 +163,7 @@ def test_forward_ic_skips_date_with_too_few_valid_pairs():
     """If a date has < min_stocks valid pairs after dropping NaN,
     that date is skipped.
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     dates = pd.bdate_range("2024-01-01", periods=5)
     stock_codes = [f"s{i:02d}" for i in range(10)]
     factor = pd.DataFrame(
@@ -195,7 +195,7 @@ def test_forward_ic_skips_date_with_too_few_valid_pairs():
 
 
 def test_forward_ic_mismatched_dates_uses_intersection():
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     rng = np.random.default_rng(42)
     f1 = pd.DataFrame(rng.standard_normal((20, 10)), index=pd.bdate_range("2024-01-01", periods=20))
     f2 = pd.DataFrame(rng.standard_normal((20, 10)), index=pd.bdate_range("2024-01-01", periods=20))
@@ -206,7 +206,7 @@ def test_forward_ic_mismatched_dates_uses_intersection():
 
 
 def test_forward_ic_mismatched_stocks_uses_intersection():
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     rng = np.random.default_rng(42)
     f1 = pd.DataFrame(rng.standard_normal((10, 20)), columns=[f"s{i:02d}" for i in range(20)])
     f2 = pd.DataFrame(rng.standard_normal((10, 15)), columns=[f"s{i:02d}" for i in range(15)])
@@ -220,7 +220,7 @@ def test_forward_ic_multiindex_series_input_is_accepted():
     """Long format (MultiIndex Series) should produce the same
     result as wide format input.
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     rng = np.random.default_rng(42)
     dates = pd.bdate_range("2024-01-01", periods=20)
     stocks = [f"s{i:02d}" for i in range(10)]
@@ -243,7 +243,7 @@ def test_forward_ic_multiindex_series_input_is_accepted():
 
 
 def test_forward_ic_no_common_dates_raises():
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     f1 = pd.DataFrame(np.random.randn(10, 5), index=pd.bdate_range("2024-01-01", periods=10))
     f2 = pd.DataFrame(np.random.randn(10, 5), index=pd.bdate_range("2024-06-01", periods=10))
     cfg = ForwardICConfig(min_stocks=3)
@@ -252,7 +252,7 @@ def test_forward_ic_no_common_dates_raises():
 
 
 def test_forward_ic_too_few_common_stocks_raises():
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     f1 = pd.DataFrame(np.random.randn(10, 2), columns=["a", "b"])
     f2 = pd.DataFrame(np.random.randn(10, 2), columns=["a", "b"])
     cfg = ForwardICConfig(min_stocks=5)
@@ -267,7 +267,7 @@ def test_forward_ic_too_few_common_stocks_raises():
 
 def test_forward_ic_hit_rate_computed_correctly():
     """With perfectly alternating IC (+1, -1, +1, -1), hit_rate = 0.5."""
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     dates = pd.bdate_range("2024-01-01", periods=4)
     stock_codes = [f"s{i:02d}" for i in range(10)]
     factor = pd.DataFrame(np.arange(40).reshape(4, 10), index=dates, columns=stock_codes)
@@ -288,7 +288,7 @@ def test_forward_ic_hit_rate_computed_correctly():
 
 
 def test_forward_ic_summary_dict_contains_expected_keys():
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     rng = np.random.default_rng(42)
     factor = pd.DataFrame(rng.standard_normal((20, 10)))
     fwd_ret = pd.DataFrame(rng.standard_normal((20, 10)))
@@ -306,7 +306,7 @@ def test_forward_ic_summary_dict_contains_expected_keys():
 
 def test_forward_ic_all_nan_returns_empty():
     """If all factor values are NaN, no dates can compute IC."""
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
     factor = pd.DataFrame(np.nan, index=range(10), columns=range(5))
     fwd_ret = pd.DataFrame(np.random.randn(10, 5))
     cfg = ForwardICConfig(min_stocks=3)
@@ -325,7 +325,7 @@ def test_real_data_forward_ic_runs():
     """End-to-end: load 10 real parquet files, construct a toy factor
     (rank of close) and forward 20-day return, compute forward IC.
     """
-    from qgrid.engine import forward_ic, ForwardICConfig
+    from qsearch.engine import forward_ic, ForwardICConfig
 
     stock_files = sorted(STOCKS_DIR.glob("sh_*.parquet"))[:10]
     parts = []

@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OLD_DIR = str(REPO_ROOT)
-QGRID_DIR = str(REPO_ROOT / "qgrid")
+QGRID_DIR = str(REPO_ROOT / "qsearch")
 
 
 def _build_code(quantgpt_dir: str, package_name: str = "quantgpt") -> str:

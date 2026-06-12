@@ -7,7 +7,7 @@
   4. 输出跨池稳定性报表
 
 用法:
-    from qgrid.strategy._pipeline import MultiPoolPipeline
+    from qsearch.strategy._pipeline import MultiPoolPipeline
 
     pipeline = MultiPoolPipeline()
     results = pipeline.discover().run()
@@ -28,9 +28,9 @@ from typing import Any
 
 import yaml
 
-from qgrid.strategy._config import MiningConfig, FactorSpec, normalize_factors
-from qgrid.strategy._registry import FactorRegistry
-from qgrid.strategy._runner import run_mining, MiningResult
+from qsearch.strategy._config import MiningConfig, FactorSpec, normalize_factors
+from qsearch.strategy._registry import FactorRegistry
+from qsearch.strategy._runner import run_mining, MiningResult
 
 logger = logging.getLogger(__name__)
 
@@ -162,7 +162,7 @@ class MultiPoolPipeline:
         if not self.eval_matrix:
             self.configure()
 
-        from qgrid.strategy._loader import load_yaml
+        from qsearch.strategy._loader import load_yaml
         self.factors = load_yaml(yaml_path, group=group)
 
         # 对每个 eval config 找出 pending 因子
@@ -291,7 +291,7 @@ class MultiPoolPipeline:
 
     def save_report(self, output_path: str = "output/pipeline_report.json") -> str:
         """保存报告到 JSON。"""
-        from qgrid.strategy._reporting import save_json
+        from qsearch.strategy._reporting import save_json
         return save_json(self.report.best_factors, output_path, metadata={
             "generated_at": self.report.generated_at,
             "total_factors": self.report.total_factors,
@@ -311,7 +311,7 @@ class MultiPoolPipeline:
 
         # 尝试用 FactorCatalog 来做分类
         try:
-            from qgrid.strategy._master import FactorCatalog
+            from qsearch.strategy._master import FactorCatalog
             catalog = FactorCatalog()
             catalog.discover()
 

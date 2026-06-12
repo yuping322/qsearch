@@ -54,7 +54,7 @@ print("=" * 80)
 
 t0 = time.time()
 
-from qgrid.data.provider import DataProvider
+from qsearch.data.provider import DataProvider
 dp = DataProvider()
 
 # 全量数据 (含2026)

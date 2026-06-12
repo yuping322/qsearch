@@ -53,6 +53,11 @@ from qsearch.engine._time_tracker import get_tracker as _tt
 from qsearch.core.config.search import MCTSConfig
 
 from qsearch.engine.evaluator import _eval_cache_key, _eval_cache_get, _eval_cache_put, _persistent_eval_cache
+import skopt
+from skopt import gp_minimize
+from skopt.space import Real, Integer
+from skopt.utils import use_named_args
+
 logger = logging.getLogger(__name__)
 
 # 每个 MCTS 实例使用独立的 per-instance Random(random.Random(42))
@@ -1523,9 +1528,25 @@ class FormulaMCTS:
                 return formula, 0.0, None
             n_params = len(symbolic_params)
             max_combos = self._compute_dynamic_max_combos(n_params)
-            candidates = (self._generate_grid_params(symbolic_params, max_combos=max_combos)
-                          if self.cfg.enable_wide_parameter_sweep
-                          else [{p: v} for p in symbolic_params for v in [5, 10, 20]])
+            # Phase E: 贝叶斯优化替代网格扫描（决策 Q9-B）
+            # 当参数 >= 2 且 enable_wide_parameter_sweep 时使用贝叶斯优化
+            if n_params >= 2 and self.cfg.enable_wide_parameter_sweep:
+                bayes_calls = min(max_combos * 2, 50)  # 用 1/5 的试验次数
+                bayes_init = min(10, bayes_calls // 3)
+                best_f, best_s, best_e = self._bayesian_parameter_sweep(
+                    formula, symbolic_params,
+                    n_calls=bayes_calls, n_initial_points=bayes_init,
+                )
+                if best_f is not None:
+                    _tt().record("mcts:param_sweep", time.time() - _t0)
+                    return best_f, best_s, best_e
+                # 贝叶斯优化失败，回退到网格
+                logger.warning("[BayesOpt] failed, falling back to grid sweep")
+                candidates = self._generate_grid_params(symbolic_params, max_combos=max_combos)
+            else:
+                candidates = (self._generate_grid_params(symbolic_params, max_combos=max_combos)
+                              if self.cfg.enable_wide_parameter_sweep
+                              else [{p: v} for p in symbolic_params for v in [5, 10, 20]])
         else:
             candidates = list(param_sets[:3])
             candidates = [c for c in candidates if c is not None]
@@ -1546,6 +1567,18 @@ class FormulaMCTS:
                     except Exception:
                         pass
                     max_combos = self._compute_dynamic_max_combos(n_params, first_sweep=_first)
+                    # Phase E: 当 LLM 提供了候选参数且有额外符号参数时，用贝叶斯优化补充
+                    if n_params >= 2 and len(candidates) < max_combos:
+                        bayes_calls = min(max_combos - len(candidates), 30)
+                        bayes_init = min(8, bayes_calls // 3)
+                        best_f, best_s, best_e = self._bayesian_parameter_sweep(
+                            formula, params,
+                            n_calls=bayes_calls, n_initial_points=bayes_init,
+                        )
+                        if best_f is not None:
+                            _tt().record("mcts:param_sweep", time.time() - _t0)
+                            return best_f, best_s, best_e
+                    # 回退到网格
                     grid = self._generate_grid_params(params, max_combos=max_combos)
                     seen = {tuple(sorted(c.items())) for c in candidates}
                     grid = [g for g in grid if tuple(sorted(g.items())) not in seen]
@@ -1773,6 +1806,151 @@ class FormulaMCTS:
         self._param_sweep_cache_keys.append(cache_key)
 
         return best_formula, best_score, best_entry
+
+    def _bayesian_parameter_sweep(
+        self,
+        formula: str,
+        symbolic_params: list[str],
+        n_calls: int = 30,
+        n_initial_points: int = 10,
+    ) -> tuple[Optional[str], float, Optional[AlphaEntry]]:
+        """贝叶斯参数优化（Phase E 增强，决策 Q9-B）
+
+        使用 scikit-optimize 的 Gaussian Process 替代暴力网格扫描。
+        预期用 1/5 的试验次数找到同等或更好的参数组合。
+
+        Args:
+            formula: 含符号参数的公式模板
+            symbolic_params: 符号参数名列表
+            n_calls: 贝叶斯优化总调用次数
+            n_initial_points: 随机初始化点数
+
+        Returns:
+            (best_formula, best_score, best_entry)
+        """
+        _t0 = time.time()
+
+        # 为每个参数定义搜索空间
+        # 从公式中推断参数类型和范围
+        spaces = []
+        param_defaults = {}
+
+        for p in symbolic_params:
+            # 尝试从公式上下文中推断参数类型
+            # 窗口参数通常是整数，范围 3-250
+            # 阈值参数通常是浮点数，范围 0.01-10.0
+            # 默认值从公式中的占位符推断
+
+            # 检查参数名中的关键词
+            p_lower = p.lower()
+            if any(kw in p_lower for kw in ['window', 'period', 'n', 'length', 'count', 'days', 'lookback']):
+                # 整数参数：窗口/周期
+                spaces.append(Integer(3, 250, name=p))
+                param_defaults[p] = 20
+            elif any(kw in p_lower for kw in ['alpha', 'beta', 'gamma', 'lambda', 'decay', 'smooth']):
+                # 浮点数参数：平滑/衰减因子
+                spaces.append(Real(0.01, 0.99, name=p))
+                param_defaults[p] = 0.5
+            elif any(kw in p_lower for kw in ['threshold', 'limit', 'min', 'max', 'bound']):
+                # 浮点数参数：阈值
+                spaces.append(Real(0.001, 5.0, name=p))
+                param_defaults[p] = 0.5
+            else:
+                # 默认：整数参数，范围 2-100
+                spaces.append(Integer(2, 100, name=p))
+                param_defaults[p] = 10
+
+        # 目标函数：给定参数组合，实例化公式并评估
+        best_formula = None
+        best_score = -float('inf')
+        best_entry = None
+        eval_count = 0
+
+        @use_named_args(spaces)
+        def _objective(**params):
+            nonlocal best_formula, best_score, best_entry, eval_count
+
+            # 实例化参数
+            instantiated = ExpressionTools.instantiate_params(formula, params)
+            remaining = ExpressionTools.extract_symbolic_params(instantiated)
+            if remaining:
+                return -1.0  # 参数未完全实例化
+
+            # 校验
+            valid, msg, corrected = ExpressionTools.validate_and_correct(instantiated)
+            if not valid:
+                return -1.0
+
+            # 语义检查
+            _sem_ok, _sem_msg = FormulaMCTS._check_formula_semantics(corrected)
+            if not _sem_ok:
+                return -1.0
+
+            # 缓存检查
+            cached = self._batch_check_cache([corrected])
+            if corrected in cached:
+                return -1.0
+
+            eval_count += 1
+
+            # 评估
+            try:
+                entry = self.evaluator.evaluate(
+                    formula=corrected, zoo=self.zoo, llm_client=self.llm,
+                    stock_pool=self.current_stock_pool,
+                    horizon=self.current_holding_period, parse_func=self.parse_func,
+                    fast_mode=True,
+                )
+                if entry is None:
+                    return -1.0
+
+                turnover = entry.metrics.get("turnover", 0)
+                if turnover > 0.70:
+                    return -1.0
+
+                score = (self.zoo.aggregate_score(entry) if self.zoo
+                         else entry.metrics.get("rank_ic", 0))
+
+                if score > best_score:
+                    best_score = score
+                    best_formula = corrected
+                    best_entry = entry
+
+                # 优化目标：最大化 aggregate_score
+                # 返回负值因为 gp_minimize 是最小化
+                return -float(score)
+
+            except Exception as e:
+                logger.debug(f"[BayesOpt] eval failed for {corrected[:60]}: {e}")
+                return -1.0
+
+        try:
+            # 运行贝叶斯优化
+            result = gp_minimize(
+                func=_objective,
+                dimensions=spaces,
+                n_calls=n_calls,
+                n_initial_points=n_initial_points,
+                acq_func="EI",  # Expected Improvement
+                random_state=42,
+                verbose=False,
+            )
+
+            logger.info(
+                "[BayesOpt] formula=%s, n_params=%d, n_calls=%d, eval_count=%d, "
+                "best_score=%.4f, elapsed=%.1fs",
+                formula[:40], len(symbolic_params), n_calls, eval_count,
+                best_score, time.time() - _t0,
+            )
+
+        except Exception as e:
+            logger.warning(f"[BayesOpt] optimization failed: {e}, falling back to grid")
+            _tt().record("mcts:bayesian_sweep", time.time() - _t0)
+            return None, -float('inf'), None
+
+        _tt().record("mcts:bayesian_sweep", time.time() - _t0)
+        return best_formula, best_score, best_entry
+
 
     def _diff_optimize(self, formula: str) -> tuple[Optional[str], float]:
         """可微优化: 对最优公式做梯度精调 (替换参数网格)。
