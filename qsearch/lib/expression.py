@@ -200,11 +200,12 @@ _WQ_RELATIONSHIP_FIELDS = {
 # time while the evaluator returns 0.0 is a silent foot-gun; the
 # field must be added back here once production data is available.
 _WQ_MONEYFLOW_FIELDS = {
-    # Bug 1.6 fix (2026-06-06): big_order_net_pct removed — it is in
+    # Bug 1.6 fix (2026-06-06): big_order_net_pct removed — it was in
     # NO_DATA_SOURCE_FIELDS (diff/data.py) because the production
-    # money-flow cache has no big_order parquet and the fetcher only
-    # covers 20 hardcoded stocks. Re-enable once production data is
-    # available.
+    # money-flow cache had no big_order parquet. As of 2026-06-13 the
+    # tushare moneyflow data covers 5392 stocks, so the field can be
+    # re-enabled at parse time even if the P5 loader still zero-fills it.
+    'big_order_net_pct', # 大单资金净流入占比, re-enabled 2026-06-13
     'margin_sell_amount', # 融券卖出额
     'industry',           # 行业分组 (also used by indneutralize)
 }
