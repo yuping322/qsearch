@@ -1,0 +1,121 @@
+{
+  "timestamp": "2026-06-13T20:09:38.327963",
+  "summary": {
+    "total_evaluated": 6,
+    "total_working": 6,
+    "total_failed": 0,
+    "by_tier": {
+      "L1": 3,
+      "L2": 3
+    },
+    "by_family": {
+      "volatility": 1,
+      "momentum": 5
+    }
+  },
+  "by_tier": {
+    "L1": {
+      "total": 3,
+      "families": {
+        "volatility": 1,
+        "momentum": 2
+      },
+      "pools": {
+        "sz50": 3
+      }
+    },
+    "L2": {
+      "total": 3,
+      "families": {
+        "momentum": 3
+      },
+      "pools": {
+        "sz50": 3
+      }
+    }
+  },
+  "by_family": {
+    "volatility": {
+      "total": 1,
+      "pct_valid_avg": 99.6
+    },
+    "momentum": {
+      "total": 5,
+      "pct_valid_avg": 99.5
+    }
+  },
+  "by_pool": {
+    "sz50": {
+      "total": 6
+    }
+  },
+  "working_details": [
+    {
+      "factor_id": 8956,
+      "tier": "L1",
+      "family": "volatility",
+      "pool": "sz50",
+      "pct_valid": 99.58,
+      "n_stocks_valid_latest": 91,
+      "cs_mean_latest": 0.5054945054945054,
+      "cs_std_latest": 0.29025692799498215,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 8957,
+      "tier": "L1",
+      "family": "momentum",
+      "pool": "sz50",
+      "pct_valid": 99.58,
+      "n_stocks_valid_latest": 91,
+      "cs_mean_latest": -0.0047257238273969646,
+      "cs_std_latest": 0.009152846347019242,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 8959,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "sz50",
+      "pct_valid": 99.58,
+      "n_stocks_valid_latest": 91,
+      "cs_mean_latest": -0.003856834505302783,
+      "cs_std_latest": 0.00572544390009212,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 8960,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "sz50",
+      "pct_valid": 99.58,
+      "n_stocks_valid_latest": 91,
+      "cs_mean_latest": -0.0010894714401509266,
+      "cs_std_latest": 0.00436893460793394,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 8961,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "sz50",
+      "pct_valid": 99.57,
+      "n_stocks_valid_latest": 91,
+      "cs_mean_latest": 0.5054945054945057,
+      "cs_std_latest": 0.2902569279949822,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 8958,
+      "tier": "L1",
+      "family": "momentum",
+      "pool": "sz50",
+      "pct_valid": 99.16,
+      "n_stocks_valid_latest": 91,
+      "cs_mean_latest": 0.5054945054945055,
+      "cs_std_latest": 0.29025692799498215,
+      "missing_fields": []
+    }
+  ],
+  "failed_details": []
+}

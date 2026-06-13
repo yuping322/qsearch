@@ -31,6 +31,7 @@ FAMILIES = [
     "momentum", "reversal", "value", "growth", "quality",
     "volatility", "liquidity", "size", "seasonality",
     "cross_sectional", "ts_corr", "ts_delta", "ts_decay_linear",
+    "smoothing",
     "ts_volatility", "arithmetic", "fundamental", "technical",
     "sentiment", "flow", "unknown",
 ]
@@ -71,9 +72,9 @@ class ActiveFactorsManager:
     def init_schema(conn):
         """在 governor.db 连接上创建 active_factors 和 factor_exposures 表。"""
         conn.executescript("""
-            CREATE TABLE IF NOT EXISTS active_factors (
+            CREATE TABLE IF NOT EXISTS active_factors_v2 (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                expression TEXT NOT NULL UNIQUE,
+                expression TEXT NOT NULL,
                 normalized_expr TEXT NOT NULL,
                 family TEXT NOT NULL DEFAULT 'unknown',
                 operators TEXT NOT NULL DEFAULT '[]',
@@ -82,8 +83,10 @@ class ActiveFactorsManager:
                 horizon INTEGER NOT NULL DEFAULT 5,
                 source_file TEXT,
                 source_theme TEXT,
+                source_group TEXT DEFAULT '',
                 added_at TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'active',
+                tier TEXT DEFAULT 'L3',
                 reviewed_by TEXT,
                 reviewed_at TEXT,
                 human_notes TEXT,
@@ -94,7 +97,38 @@ class ActiveFactorsManager:
                 correlation_warning TEXT,
                 family_full_warning INTEGER DEFAULT 0,
                 last_score REAL,
-                last_scored_at TEXT
+                last_scored_at TEXT,
+                UNIQUE(expression, pool, horizon)
+            );
+
+            -- Create active_factors table (idempotent)
+            CREATE TABLE IF NOT EXISTS active_factors (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                expression TEXT NOT NULL,
+                normalized_expr TEXT NOT NULL,
+                family TEXT NOT NULL DEFAULT 'unknown',
+                operators TEXT NOT NULL DEFAULT '[]',
+                fields TEXT NOT NULL DEFAULT '[]',
+                pool TEXT NOT NULL DEFAULT 'hs300',
+                horizon INTEGER NOT NULL DEFAULT 5,
+                source_file TEXT,
+                source_theme TEXT,
+                source_group TEXT DEFAULT '',
+                added_at TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                tier TEXT DEFAULT 'L3',
+                reviewed_by TEXT,
+                reviewed_at TEXT,
+                human_notes TEXT,
+                offline_rank_ic REAL,
+                offline_ic_ir REAL,
+                offline_sharpe REAL,
+                offline_turnover REAL,
+                correlation_warning TEXT,
+                family_full_warning INTEGER DEFAULT 0,
+                last_score REAL,
+                last_scored_at TEXT,
+                UNIQUE(expression, pool, horizon)
             );
 
             CREATE TABLE IF NOT EXISTS factor_exposures (
@@ -111,6 +145,8 @@ class ActiveFactorsManager:
             CREATE INDEX IF NOT EXISTS idx_active_status ON active_factors(status);
             CREATE INDEX IF NOT EXISTS idx_active_family ON active_factors(family);
             CREATE INDEX IF NOT EXISTS idx_active_pool ON active_factors(pool);
+            CREATE INDEX IF NOT EXISTS idx_active_tier ON active_factors(tier);
+            CREATE INDEX IF NOT EXISTS idx_active_expr_pool ON active_factors(expression, pool, horizon);
             CREATE INDEX IF NOT EXISTS idx_exposure_factor ON factor_exposures(factor_id);
             CREATE INDEX IF NOT EXISTS idx_exposure_date ON factor_exposures(trade_date);
         """)
@@ -198,6 +234,8 @@ class ActiveFactorsManager:
             "horizon": int(factor.get("horizon", 5)),
             "source_file": source_file,
             "source_theme": str(factor.get("source_theme", "")),
+            "source_group": str(factor.get("source_group", "")),
+            "tier": str(factor.get("tier", "L3")),
             "offline_rank_ic": float(factor.get("rank_ic", 0) or 0),
             "offline_ic_ir": float(factor.get("ic_ir", 0) or 0),
             "offline_sharpe": float(factor.get("sharpe", 0) or 0),
@@ -228,8 +266,8 @@ class ActiveFactorsManager:
         if not expr or not normalized:
             return None
 
-        # 1. 去重
-        existing = self._find_by_normalized(normalized)
+        # 1. 去重 (按 expression + pool + horizon)
+        existing = self._find_by_normalized(normalized, factor.get("pool", "hs300"), factor.get("horizon", 5))
         if existing:
             logger.debug("Factor already exists (normalized): %s", expr[:60])
             return None
@@ -254,10 +292,10 @@ class ActiveFactorsManager:
             conn.execute(
                 """INSERT INTO active_factors
                    (expression, normalized_expr, family, operators, fields,
-                    pool, horizon, source_file, source_theme, added_at, status,
+                    pool, horizon, source_file, source_theme, source_group, added_at, status, tier,
                     offline_rank_ic, offline_ic_ir, offline_sharpe, offline_turnover,
                     correlation_warning, family_full_warning)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active',
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?,
                            ?, ?, ?, ?, ?, ?)""",
                 (
                     expr, normalized, family,
@@ -267,7 +305,9 @@ class ActiveFactorsManager:
                     factor.get("horizon", 5),
                     factor.get("source_file", ""),
                     factor.get("source_theme", ""),
+                    factor.get("source_group", ""),
                     now,
+                    factor.get("tier", "L3"),
                     factor.get("offline_rank_ic", 0),
                     factor.get("offline_ic_ir", 0),
                     factor.get("offline_sharpe", 0),
@@ -297,11 +337,11 @@ class ActiveFactorsManager:
         )
         return result
 
-    def _find_by_normalized(self, normalized: str) -> dict | None:
+    def _find_by_normalized(self, normalized: str, pool: str = "hs300", horizon: int = 5) -> dict | None:
         with self.db._get_conn() as conn:
             row = conn.execute(
-                "SELECT id, expression, status FROM active_factors WHERE normalized_expr = ?",
-                (normalized,),
+                "SELECT id, expression, status FROM active_factors WHERE normalized_expr = ? AND pool = ? AND horizon = ?",
+                (normalized, pool, horizon),
             ).fetchone()
         return dict(row) if row else None
 

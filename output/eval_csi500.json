@@ -1,0 +1,232 @@
+{
+  "timestamp": "2026-06-13T19:46:27.103137",
+  "summary": {
+    "total_evaluated": 15,
+    "total_working": 15,
+    "total_failed": 0,
+    "by_tier": {
+      "L2": 5,
+      "L1": 10
+    },
+    "by_family": {
+      "momentum": 8,
+      "value": 5,
+      "cross_sectional": 1,
+      "volatility": 1
+    }
+  },
+  "by_tier": {
+    "L2": {
+      "total": 5,
+      "families": {
+        "momentum": 5
+      },
+      "pools": {
+        "csi500": 5
+      }
+    },
+    "L1": {
+      "total": 10,
+      "families": {
+        "value": 5,
+        "cross_sectional": 1,
+        "momentum": 3,
+        "volatility": 1
+      },
+      "pools": {
+        "csi500": 10
+      }
+    }
+  },
+  "by_family": {
+    "momentum": {
+      "total": 8,
+      "pct_valid_avg": 69.5
+    },
+    "value": {
+      "total": 5,
+      "pct_valid_avg": 28.7
+    },
+    "cross_sectional": {
+      "total": 1,
+      "pct_valid_avg": 99.2
+    },
+    "volatility": {
+      "total": 1,
+      "pct_valid_avg": 99.6
+    }
+  },
+  "by_pool": {
+    "csi500": {
+      "total": 15
+    }
+  },
+  "working_details": [
+    {
+      "factor_id": 122,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 99.59,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": -0.0008687957844726522,
+      "cs_std_latest": 0.005810935152317489,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 114,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 99.59,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": -0.0049315031754299694,
+      "cs_std_latest": 0.008122079979081383,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 72,
+      "tier": "L1",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 99.59,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": -0.007652645645019872,
+      "cs_std_latest": 0.011595442032853266,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 64,
+      "tier": "L1",
+      "family": "volatility",
+      "pool": "csi500",
+      "pct_valid": 99.59,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": 0.5012722646310432,
+      "cs_std_latest": 0.289042172422135,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 159,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 99.58,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": 0.5012722646310432,
+      "cs_std_latest": 0.289042172422135,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 80,
+      "tier": "L1",
+      "family": "cross_sectional",
+      "pool": "csi500",
+      "pct_valid": 99.18,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": 0.5012722646310432,
+      "cs_std_latest": 0.2890421724221349,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 27,
+      "tier": "L1",
+      "family": "value",
+      "pool": "csi500",
+      "pct_valid": 97.94,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": 0.0,
+      "cs_std_latest": 1.1763716466468306,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 148,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 96.27,
+      "n_stocks_valid_latest": 328,
+      "cs_mean_latest": -5.415722071342227e-18,
+      "cs_std_latest": 0.24174320434653385,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 36,
+      "tier": "L1",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 43.1,
+      "n_stocks_valid_latest": 90,
+      "cs_mean_latest": 0.5055555555555555,
+      "cs_std_latest": 0.2902744550580696,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 44,
+      "tier": "L1",
+      "family": "value",
+      "pool": "csi500",
+      "pct_valid": 18.24,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": 0.5012722646310432,
+      "cs_std_latest": 0.289023142975939,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 130,
+      "tier": "L2",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 17.77,
+      "n_stocks_valid_latest": 0,
+      "cs_mean_latest": null,
+      "cs_std_latest": null,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 53,
+      "tier": "L1",
+      "family": "value",
+      "pool": "csi500",
+      "pct_valid": 16.12,
+      "n_stocks_valid_latest": 393,
+      "cs_mean_latest": 1.129997989440363e-18,
+      "cs_std_latest": 0.24600659052661814,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 88,
+      "tier": "L1",
+      "family": "value",
+      "pool": "csi500",
+      "pct_valid": 10.49,
+      "n_stocks_valid_latest": 0,
+      "cs_mean_latest": null,
+      "cs_std_latest": null,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 18,
+      "tier": "L1",
+      "family": "momentum",
+      "pool": "csi500",
+      "pct_valid": 0.58,
+      "n_stocks_valid_latest": 0,
+      "cs_mean_latest": null,
+      "cs_std_latest": null,
+      "missing_fields": []
+    },
+    {
+      "factor_id": 4,
+      "tier": "L1",
+      "family": "value",
+      "pool": "csi500",
+      "pct_valid": 0.5,
+      "n_stocks_valid_latest": 0,
+      "cs_mean_latest": null,
+      "cs_std_latest": null,
+      "missing_fields": []
+    }
+  ],
+  "failed_details": []
+}

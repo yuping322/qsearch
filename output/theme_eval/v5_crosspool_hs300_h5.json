@@ -1,0 +1,197 @@
+{
+  "generated_at": "2026-06-13T17:36:20.281416",
+  "pool": "hs300",
+  "horizon": 5,
+  "n_factors": 21,
+  "results": [
+    {
+      "name": "lhb_forecast_mf",
+      "expression": "rank(zscore(lhb_stat_appear_times) + zscore(forecast_positive_ratio) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.026976,
+      "ic_ir": 0.0865,
+      "sharpe": 0.4561,
+      "turnover": 0.1375,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_buy_rzye_mf",
+      "expression": "rank(zscore(lhb_stat_total_buy) + zscore(negate(rzye)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.217234,
+      "ic_ir": 0.7272,
+      "sharpe": 4.9902,
+      "turnover": 0.1549,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_esg_mf",
+      "expression": "rank(zscore(lhb_stat_appear_times) + zscore(esg_hz_score) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.22475,
+      "ic_ir": 1.2594,
+      "sharpe": 6.871,
+      "turnover": 0.1112,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_1m_rzye_mf",
+      "expression": "rank(zscore(lhb_stat_1m_pct) + zscore(negate(rzye)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.22,
+      "ic_ir": 0.5856,
+      "sharpe": 3.8092,
+      "turnover": 0.1341,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_appear_rzye_mf",
+      "expression": "rank(zscore(lhb_stat_appear_times) + zscore(negate(rzye)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": -0.000499,
+      "ic_ir": 0.1044,
+      "sharpe": -0.0088,
+      "turnover": 0.0958,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_hsgt_mf",
+      "expression": "rank(zscore(lhb_stat_appear_times) + zscore(hsgt_hold_pct) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.222931,
+      "ic_ir": 1.0501,
+      "sharpe": 5.2988,
+      "turnover": 0.1381,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "cov_close_vol_5_gdhs_mf",
+      "expression": "rank(zscore(negate(ts_cov(close, volume, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.008459,
+      "ic_ir": -0.151,
+      "sharpe": -1.5467,
+      "turnover": 0.137,
+      "metric_path": "full"
+    },
+    {
+      "name": "cov_close_vol_10_gdhs_mf",
+      "expression": "rank(zscore(negate(ts_cov(close, volume, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.012023,
+      "ic_ir": -0.1507,
+      "sharpe": -0.395,
+      "turnover": 0.1475,
+      "metric_path": "full"
+    },
+    {
+      "name": "cov_close_vol_20_gdhs_mf",
+      "expression": "rank(zscore(negate(ts_cov(close, volume, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.000497,
+      "ic_ir": -0.1555,
+      "sharpe": -0.5872,
+      "turnover": 0.1347,
+      "metric_path": "full"
+    },
+    {
+      "name": "kurt20_gdhs_mf",
+      "expression": "rank(zscore(Kurt(returns, 20)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.046101,
+      "ic_ir": 0.0327,
+      "sharpe": -1.474,
+      "turnover": 0.1894,
+      "metric_path": "full"
+    },
+    {
+      "name": "skew20_gdhs_mf",
+      "expression": "rank(zscore(negate(Skew(returns, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.021702,
+      "ic_ir": -0.0581,
+      "sharpe": -0.349,
+      "turnover": 0.1981,
+      "metric_path": "full"
+    },
+    {
+      "name": "argmax_vol_20_gdhs_mf",
+      "expression": "rank(zscore(negate(ts_argmax(volume, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.056513,
+      "ic_ir": 0.1352,
+      "sharpe": 0.4061,
+      "turnover": 0.2182,
+      "metric_path": "full"
+    },
+    {
+      "name": "argmin_turn_5_gdhs_mf",
+      "expression": "rank(zscore(ts_argmin(turnover_rate_f, 5)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": -0.03841,
+      "ic_ir": -0.3034,
+      "sharpe": -1.4926,
+      "turnover": 0.2298,
+      "metric_path": "full"
+    },
+    {
+      "name": "profit_cfps_mf",
+      "expression": "rank(zscore(yjbb_profit_yoy) + zscore(yjbb_cfps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.151149,
+      "ic_ir": 0.4724,
+      "sharpe": 3.7892,
+      "turnover": 0.1033,
+      "metric_path": "full"
+    },
+    {
+      "name": "revenue_profit_mf",
+      "expression": "rank(zscore(yjbb_revenue_yoy) + zscore(yjbb_profit_yoy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.102686,
+      "ic_ir": 0.2847,
+      "sharpe": 2.3274,
+      "turnover": 0.0983,
+      "metric_path": "full"
+    },
+    {
+      "name": "lhb_appear_mf",
+      "expression": "rank(zscore(lhb_stat_appear_times) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.026976,
+      "ic_ir": 0.0865,
+      "sharpe": 0.4561,
+      "turnover": 0.1375,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_total_buy_mf",
+      "expression": "rank(zscore(lhb_stat_total_buy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.280519,
+      "ic_ir": 0.8186,
+      "sharpe": 6.0879,
+      "turnover": 0.1812,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_1m_gdhs_mf",
+      "expression": "rank(zscore(lhb_stat_1m_pct) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": -0.116429,
+      "ic_ir": -0.5729,
+      "sharpe": -2.5474,
+      "turnover": 0.1964,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_buy_sell_mf",
+      "expression": "rank(zscore(lhb_stat_total_buy) + zscore(negate(lhb_stat_total_sell)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.020056,
+      "ic_ir": 0.1412,
+      "sharpe": 0.3105,
+      "turnover": 0.1448,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_6m_mf",
+      "expression": "rank(zscore(lhb_stat_6m_pct) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.272375,
+      "ic_ir": 0.694,
+      "sharpe": 4.635,
+      "turnover": 0.142,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "gdhs_count_mf_zscore",
+      "expression": "rank(zscore(gdhs_count_current) + zscore(negate(trade_count)) + zscore(negate(rzmre)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.029257,
+      "ic_ir": -0.0058,
+      "sharpe": -0.3685,
+      "turnover": 0.1892,
+      "metric_path": "full"
+    }
+  ]
+}

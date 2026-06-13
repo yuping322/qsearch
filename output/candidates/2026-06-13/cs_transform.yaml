@@ -16,6 +16,24 @@ groups:
     sharpe: 0.0
     turnover: 0.3
     source_theme: continuous_search
+  - expression: negate(indneutralize(normalize(gdhs_change_pct), industry))
+    normalized_expr: negate(indneutralize(normalize(gdhs_change_pct),industry))
+    family: transform
+    operators:
+    - indneutralize
+    - negate
+    - normalize
+    fields:
+    - gdhs_change_pct
+    - industry
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.01704
+    ic_mean: -0.023439
+    ic_ir: -0.1345
+    sharpe: -0.9344
+    turnover: 0.2075
+    source_theme: continuous_search
   - expression: max(bps, vwap)
     normalized_expr: max(bps,vwap)
     family: transform
@@ -29,39 +47,6 @@ groups:
     rank_ic: -0.019791
     ic_mean: -0.019791
     ic_ir: -0.0113
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: normalize((volume - netprofit_margin) / sigmoid(pb))
-    normalized_expr: normalize((volume-netprofit_margin)/sigmoid(pb))
-    family: transform
-    operators:
-    - normalize
-    - sigmoid
-    fields:
-    - netprofit_margin
-    - pb
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041349
-    ic_mean: -0.041349
-    ic_ir: -0.0684
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: normalize(market_cap)
-    normalized_expr: normalize(market_cap)
-    family: transform
-    operators:
-    - normalize
-    fields:
-    - market_cap
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.045295
-    ic_mean: -0.045295
-    ic_ir: -0.029
     sharpe: 0.0
     turnover: 0.3
     source_theme: continuous_search

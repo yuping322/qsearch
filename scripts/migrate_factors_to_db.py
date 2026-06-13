@@ -129,8 +129,49 @@ def detect_family(operators: list[str]) -> str:
     return "unknown"
 
 
+def _add_factor(all_factors, seen_exprs, seen_names, name, expr,
+                source_file, source_group, status="pending"):
+    """添加一个因子到 all_factors，带去重。"""
+    normalized = normalize_expr(expr)
+    dedup_key = normalized
+
+    if dedup_key in seen_exprs:
+        return False
+    seen_exprs.add(dedup_key)
+
+    if name in seen_names:
+        name = f"{name}__{source_file.replace('.yaml','')}"
+    seen_names.add(name)
+
+    operators = extract_operators(expr)
+    fields = extract_fields(expr)
+    style = detect_style(name, expr, operators, fields)
+    family = detect_family(operators)
+
+    all_factors.append({
+        "name": name,
+        "expression": expr,
+        "normalized_expr": normalized,
+        "source_file": source_file,
+        "source_group": source_group,
+        "style": style,
+        "family": family,
+        "operators": json.dumps(operators),
+        "fields": json.dumps(fields),
+        "tags": "[]",
+        "status": status,
+    })
+    return True
+
+
 def scan_yaml_files(strategies_dir: str = "strategies") -> list[dict]:
-    """扫描所有 YAML 文件，提取因子定义。"""
+    """扫描所有 YAML 文件，提取因子定义。
+    
+    支持三种 YAML 结构:
+      1. groups -> factors -> [{name, expr}]  (传统格式)
+      2. core_factors -> [{name, expression, family}] (research_core 格式)
+      3. factor_expressions -> {name: expr} (表达式速查表)
+    """
     yaml_paths = [
         "factors.yaml",
         "factors_master.yaml",
@@ -138,10 +179,13 @@ def scan_yaml_files(strategies_dir: str = "strategies") -> list[dict]:
         "research_factors.yaml",
         "factor_templates_gap.yaml",
         "factors_harmful.yaml",
+        # Research-backed core factors (QuantGPT v106->v108 研究结论)
+        "research_core_factors.yaml",
     ]
 
     all_factors = []
     seen_exprs = set()
+    seen_names = set()
 
     for fname in yaml_paths:
         fpath = os.path.join(strategies_dir, fname)
@@ -151,11 +195,14 @@ def scan_yaml_files(strategies_dir: str = "strategies") -> list[dict]:
 
         with open(fpath) as f:
             data = yaml.safe_load(f)
+        if data is None:
+            continue
 
         source_file = fname
         n_factors = 0
         n_new = 0
 
+        # Format 1: groups -> factors
         for g in data.get("groups", []):
             gname = g.get("name", "unknown")
             for factor in g.get("factors", []):
@@ -163,34 +210,31 @@ def scan_yaml_files(strategies_dir: str = "strategies") -> list[dict]:
                 expr = factor.get("expr") or factor.get("expression", "")
                 if not name or not expr:
                     continue
-
-                normalized = normalize_expr(expr)
-                dedup_key = normalized
-
-                # 去重
-                if dedup_key in seen_exprs:
-                    continue
-                seen_exprs.add(dedup_key)
-
                 status = factor.get("_status", "pending")
-                operators = extract_operators(expr)
-                fields = extract_fields(expr)
-                style = detect_style(name, expr, operators, fields)
-                family = detect_family(operators)
+                if _add_factor(all_factors, seen_exprs, seen_names,
+                               name, expr, source_file, gname, status):
+                    n_factors += 1
+                    n_new += 1
 
-                all_factors.append({
-                    "name": name,
-                    "expression": expr,
-                    "normalized_expr": normalized,
-                    "source_file": source_file,
-                    "source_group": gname,
-                    "style": style,
-                    "family": family,
-                    "operators": json.dumps(operators),
-                    "fields": json.dumps(fields),
-                    "tags": "[]",
-                    "status": status,
-                })
+        # Format 2: core_factors -> [{name, expression, family}]
+        for factor in data.get("core_factors") or []:
+            name = factor.get("name", "")
+            expr = factor.get("expr") or factor.get("expression", "")
+            if not name or not expr:
+                continue
+            props = factor.get("properties") or {}
+            status = "active" if props.get("survival_2024_2025") or props.get("full_period_robust") else "pending"
+            if _add_factor(all_factors, seen_exprs, seen_names,
+                           name, expr, source_file, "research_core", status):
+                n_factors += 1
+                n_new += 1
+
+        # Format 3: factor_expressions -> {name: expr}
+        for name, expr in (data.get("factor_expressions") or {}).items():
+            if not name or not expr:
+                continue
+            if _add_factor(all_factors, seen_exprs, seen_names,
+                           name, expr, source_file, "factor_expressions", "pending"):
                 n_factors += 1
                 n_new += 1
 

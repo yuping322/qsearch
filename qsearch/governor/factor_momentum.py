@@ -163,9 +163,10 @@ class MomentumComputer:
         # Priority 2: past momentum entries
         past_mom = self.db.get_momentum(factor_expr, pool, lookback=252)
         if past_mom:
+            dates = [m["trade_date"] for m in past_mom if m.get("ic_20d") is not None]
             ic_vals = [m["ic_20d"] for m in past_mom if m.get("ic_20d") is not None]
             if len(ic_vals) >= min_len:
-                return pd.Series(ic_vals[::-1])
+                return pd.Series(ic_vals[::-1], index=dates[::-1])
 
         # Priority 3: real-time IC from DataProvider + ExpressionParser
         # (fallback when atlas/momentum tables have insufficient data)
@@ -249,24 +250,37 @@ class MomentumComputer:
         return float(max_stat)
 
     def _estimate_half_life(self, ic_series: pd.Series) -> float:
-        if len(ic_series) < 30:
+        """Estimate half-life using lag-1 autocorrelation on smoothed IC.
+        
+        Computes autocorrelation on the 20-day rolling mean to suppress
+        daily noise. Raw daily IC is typically mean-reverting (r1<0),
+        which gives zero half-life but the smoothed signal has meaningful
+        persistence. Clamped to [1, 365] range.
+        """
+        if len(ic_series) < 40:
             return 0.0
-        recent = ic_series.iloc[-60:].values
-        x = np.arange(len(recent))
-        y = recent.copy()
-        y = y - np.nanmean(y)
-
-        mask = ~np.isnan(y)
-        if mask.sum() < 5:
+        # Use 20-day rolling mean to reveal signal persistence
+        vals = ic_series.values if hasattr(ic_series, 'values') else np.array(ic_series)
+        if len(vals) < 40:
             return 0.0
-
+        recent = vals[-60:] if len(vals) >= 60 else vals
+        # Compute 20-day rolling mean
+        if len(recent) < 21:
+            return 0.0
+        smoothed = np.convolve(recent, np.ones(20)/20, mode='valid')
+        if len(smoothed) < 10:
+            return 0.0
+        if np.std(smoothed) < 1e-10:
+            return 0.0
+        
         try:
-            slope = np.polyfit(x[mask], np.log(np.abs(y[mask]) + 1e-8), 1)[0]
-            if slope < 0:
-                return float(-np.log(2) / slope)
+            r1 = np.corrcoef(smoothed[:-1], smoothed[1:])[0, 1]
+            if r1 is None or np.isnan(r1) or r1 <= 0 or r1 >= 1:
+                return 0.0
+            half_life = -np.log(2) / np.log(float(r1))
+            return float(np.clip(half_life, 1, 365))
         except Exception:
-            pass
-        return 0.0
+            return 0.0
 
     def _compute_conviction(
         self, ic_velocity, regime_alignment, ic_sharpe_60d, cusum_stat
@@ -274,7 +288,7 @@ class MomentumComputer:
         config = self.config
         break_penalty = max(0, 1.0 - cusum_stat / 5.0) if cusum_stat > 2.0 else 1.0
         score = (
-            config.ic_velocity_weight * np.tanh(ic_velocity * 50)
+            config.ic_velocity_weight * np.tanh(ic_velocity * 500)
             + config.regime_alignment_weight * regime_alignment
             + config.ic_sharpe_weight * np.clip(ic_sharpe_60d / 2.0, 0, 1)
             + config.break_penalty_weight * break_penalty

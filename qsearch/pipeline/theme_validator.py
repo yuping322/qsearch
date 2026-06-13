@@ -437,7 +437,76 @@ class ThemeValidator:
         n_industries = 5
         industry = np.tile([f"industry_{i}" for i in range(n_industries)],
                            (rows + n_industries - 1) // n_industries)[:rows]
+        # === 主题字段 (themes_v9) ===
+        _u = lambda lo=0, hi=1: np.random.uniform(lo, hi, rows)
+        _n = lambda mu=0, sigma=1: np.random.normal(mu, sigma, rows)
+        _i = lambda lo, hi: np.random.randint(lo, hi+1, rows).astype(float)
         return pd.DataFrame({
+            # 沪深港通
+            "hsgt_hold_pct": _u(0, 0.1),
+            "hsgt_daily_add_amount": _u(-1e8, 1e8),
+            "hsgt_daily_add_shares": _u(-1e6, 1e6),
+            "hsgt_daily_value_change": _u(-1e8, 1e8),
+            # 大宗交易
+            "bts_amount": _u(0, 1e8),
+            "bts_discount": _u(-0.15, 0.05),
+            "bts_mcap_ratio": _u(0, 0.05),
+            # 股东增减持
+            "stock_btd_amount": _u(-1e8, 1e8),
+            "stock_btd_flag": _i(0, 1),
+            # ESG
+            "esg_hz_score": _u(0, 100),
+            "esg_msci_score": _u(0, 10),
+            "esg_msci_governance": _u(0, 10),
+            # 关键词热度
+            "keyword_total_heat": _u(0, 1e6),
+            "keyword_max_heat": _u(0, 5e5),
+            "keyword_count": _i(0, 100),
+            # SCRD
+            "scrd_score": _u(0, 100),
+            "scrd_desire_avg_5d": _u(-5, 5),
+            "scrd_desire_chg": _u(-2, 2),
+            "scrd_inst_pct": _u(0, 1),
+            # 商誉
+            "goodwill_asset_ratio": _u(0, 0.5),
+            "goodwill_change_pct": _u(-0.5, 0.5),
+            "goodwill_net_profit_yoy": _u(-5, 5),
+            # 分析师预测
+            "forecast_positive_ratio": _u(0, 1),
+            "forecast_report_count": _i(0, 30),
+            "forecast_rating_reduce": _i(0, 5),
+            "forecast_rating_sell": _i(0, 3),
+            "forecast_rating_neutral": _i(0, 10),
+            # 跌停
+            "dt_open_times": _i(0, 5),
+            "dt_consecutive": _i(0, 3),
+            "dt_flag": _i(0, 1),
+            "dt_sealing_funds": _u(0, 5e8),
+            # 强势股
+            "strong_turnover": _u(0, 0.5),
+            "strong_vol_ratio": _u(0, 5),
+            # 业绩
+            "yjbb_roe": _u(-0.3, 0.5),
+            # 融资融券
+            "rzye": _u(0, 1e9),
+            "rzmre": _u(-1e8, 1e8),
+            # 其他
+            "net_mf_vol": _u(-1e7, 1e7),
+            "volume_ratio": _u(0, 5),
+            "event_count": _i(0, 10),
+            "repurchase_amount": _u(0, 1e8),
+            "restricted_circ_pct": _u(0, 0.5),
+            "turnover_20d": _u(0, 0.5),
+            "holder_number_1q": _i(1000, 100000),
+            "trade_count": _i(0, 50),
+            "cxg_year_flag": _i(0, 1),
+            "zt_bombed_flag": _i(0, 1),
+            "ths_cxfl_flag": _i(0, 1),
+            "ths_ljqd_flag": _i(0, 1),
+            "ipo_first_day_return": _u(-0.5, 5),
+            "strong_new_high_flag": _i(0, 1),
+            "dt_eps": _u(-2, 2),
+            "dt_netprofit_yoy": _u(-5, 5),
             "open": open_p, "high": high, "low": low, "close": close,
             "volume": volume, "amount": amount, "returns": returns,
             "vwap": vwap_series, "adv20": adv20, "adv40": adv40, "adv60": adv60,

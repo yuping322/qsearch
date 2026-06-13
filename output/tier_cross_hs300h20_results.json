@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-06-13T16:29:21.380214",
+  "total": 1,
+  "aplus_count": 0,
+  "results": [
+    {
+      "name": "CorrCV20",
+      "expression": "rank(negate(ts_corr(close, volume, 20)))",
+      "grade": "C",
+      "rank_ic": 0.026149,
+      "ic_ir": 0.0493,
+      "sharpe": -0.2204,
+      "turnover": 0.0563,
+      "annual_return": -0.0381,
+      "max_drawdown": 0.9949,
+      "ic_half_life": 0,
+      "ic_stability": 0,
+      "metric_path": "full",
+      "operators": [
+        "negate",
+        "rank",
+        "ts_corr"
+      ],
+      "fields": [
+        "close",
+        "volume"
+      ],
+      "family": "cross_sectional",
+      "eval_time": 0.0,
+      "source": "tier_cross_hs300h20"
+    }
+  ],
+  "metadata": {
+    "config": "MiningConfig(name='tier_cross_hs300h20', description='', pool='hs300', horizon=20, start_date='', end_date='', fast_mode=True, force_oos=True, eval_cache='0', output_dir='output', zoo_path='alpha_zoo.db', write_to_zoo=False, checkpoint=False, grade_fn=None, verbose=False)",
+    "name": "tier_cross_hs300h20"
+  }
+}

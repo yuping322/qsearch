@@ -44,7 +44,7 @@ def main():
         llm_type=args.llm,
         db_path=args.db,
         smart_theme_file=args.theme_file,
-        pools=[args.pool],
+        stock_pools=[args.pool],
         horizon=args.horizon,
         mcts_budget=args.budget,
         # Reduce memory pressure

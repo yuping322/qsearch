@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, date, timedelta
 from typing import Any
 
 import numpy as np
@@ -55,6 +55,7 @@ class SelectionConfig:
     regime_lookback_days: int = 60
     tier_boost: dict[str, float] = field(default_factory=lambda: {
         "L1": 1.5,
+        "L2": 1.2,
         "L3": 1.0,
         "L4": 0.5,
         "DEPRECATED": 0.0,
@@ -95,6 +96,8 @@ class FactorSelector:
     ):
         self.manager = manager
         self.config = config or SelectionConfig()
+        # Track which factor IDs we have scored this session to avoid redundant writes
+        self._scored_this_session: set[int] = set()
 
     def score_and_rank(
         self,
@@ -155,6 +158,10 @@ class FactorSelector:
 
         # 截断
         final = deduped[:top_k]
+
+        # 持久化评分到 DB
+        if final:
+            self._persist_scores(final)
 
         logger.info(
             "FactorSelection: %d scored -> %d after dedup -> %d final (pool=%s, top_k=%d)",
@@ -296,9 +303,10 @@ class FactorSelector:
         vel_score = self._sigmoid(velocity * 30)
         scores.append(vel_score)
 
-        # IC Sharpe 60d
+        # IC Sharpe 60d (clamped to [-100, 100] to prevent extreme values)
         ic_sharpe = momentum.get("ic_sharpe_60d", 0) or 0
-        scores.append(self._sigmoid(ic_sharpe * 5 - 0.5))
+        ic_sharpe_clamped = max(-100.0, min(100.0, ic_sharpe))
+        scores.append(self._sigmoid(ic_sharpe_clamped * 5 - 0.5))
 
         return float(np.mean(scores)) if scores else 0.5
 
@@ -361,6 +369,34 @@ class FactorSelector:
 
         gamma = family_score * (1.0 - corr_penalty * self.config.diversity_penalty)
         return float(max(0.0, min(1.0, gamma)))
+
+    def _persist_scores(self, scored: list[dict]) -> None:
+        """将评分结果写回 active_factors.last_score。
+
+        使用批量 UPDATE 减少 DB 交互次数。每个 factor_id 每 session 只写一次。
+        """
+        today = date.today().isoformat()
+        updates = []
+        for item in scored:
+            fid = item.get("id")
+            if fid is None or fid in self._scored_this_session:
+                continue
+            updates.append((item["composite_score"], today, fid))
+            self._scored_this_session.add(fid)
+
+        if not updates:
+            return
+
+        try:
+            with self.manager.db._get_conn() as conn:
+                conn.executemany(
+                    "UPDATE active_factors SET last_score = ?, last_scored_at = ? WHERE id = ?",
+                    updates,
+                )
+                conn.commit()
+            logger.debug("Persisted %d scores to active_factors", len(updates))
+        except Exception as e:
+            logger.warning("Failed to persist scores: %s", e)
 
     def _score_delta(
         self,

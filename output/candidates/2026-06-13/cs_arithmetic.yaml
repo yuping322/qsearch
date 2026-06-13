@@ -1,6 +1,66 @@
 groups:
 - name: continuous_search_arithmetic
   factors:
+  - expression: add(rank(zscore(yjbb_roe)), rank(ts_std(ts_delta(zscore(yjbb_gross_margin),
+      1), 3)))
+    normalized_expr: add(rank(zscore(yjbb_roe)),rank(ts_std(ts_delta(zscore(yjbb_gross_margin),1),3)))
+    family: arithmetic
+    operators:
+    - add
+    - rank
+    - ts_delta
+    - ts_std
+    - zscore
+    fields:
+    - yjbb_gross_margin
+    - yjbb_roe
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.073773
+    ic_mean: 0.063542
+    ic_ir: 0.1368
+    sharpe: 0.5547
+    turnover: 0.2333
+    source_theme: continuous_search
+  - expression: add(rank(zscore(yjbb_revenue_yoy)), rank(zscore(yjyg_change_pct)))
+    normalized_expr: add(rank(zscore(yjbb_revenue_yoy)),rank(zscore(yjyg_change_pct)))
+    family: arithmetic
+    operators:
+    - add
+    - rank
+    - zscore
+    fields:
+    - yjbb_revenue_yoy
+    - yjyg_change_pct
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.072573
+    ic_mean: 0.057359
+    ic_ir: 0.1238
+    sharpe: 0.5455
+    turnover: 0.2252
+    source_theme: continuous_search
+  - expression: mul(rank(ts_corr(returns, yjbb_gross_margin, 15)), rank(ts_delta(yjbb_revenue_yoy,
+      4)))
+    normalized_expr: mul(rank(ts_corr(returns,yjbb_gross_margin,15)),rank(ts_delta(yjbb_revenue_yoy,4)))
+    family: arithmetic
+    operators:
+    - mul
+    - rank
+    - ts_corr
+    - ts_delta
+    fields:
+    - returns
+    - yjbb_gross_margin
+    - yjbb_revenue_yoy
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.007123
+    ic_mean: 0.014019
+    ic_ir: 0.0275
+    sharpe: -0.0483
+    turnover: 0.194
+    source_theme: continuous_search
   - expression: (adv20 - netprofit_margin)
     normalized_expr: (adv20-netprofit_margin)
     family: arithmetic
@@ -31,122 +91,6 @@ groups:
     rank_ic: -0.031029
     ic_mean: -0.031029
     ic_ir: -0.0561
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: ((adv20 - netprofit_margin) / sigmoid(adv20 - netprofit_margin))
-    normalized_expr: ((adv20-netprofit_margin)/sigmoid(adv20-netprofit_margin))
-    family: arithmetic
-    operators:
-    - sigmoid
-    fields:
-    - adv20
-    - netprofit_margin
-    pool: csi1000
-    horizon: 5
-    rank_ic: -0.035885
-    ic_mean: -0.035885
-    ic_ir: -0.0263
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: ((volume - netprofit_margin) / sigmoid(returns))
-    normalized_expr: ((volume-netprofit_margin)/sigmoid(returns))
-    family: arithmetic
-    operators:
-    - sigmoid
-    fields:
-    - netprofit_margin
-    - returns
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041155
-    ic_mean: -0.041155
-    ic_ir: -0.0689
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: ((volume - netprofit_margin) / sigmoid(netprofit_margin + amount))
-    normalized_expr: ((volume-netprofit_margin)/sigmoid(netprofit_margin+amount))
-    family: arithmetic
-    operators:
-    - sigmoid
-    fields:
-    - amount
-    - netprofit_margin
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041217
-    ic_mean: -0.041217
-    ic_ir: -0.0688
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: ((volume - netprofit_margin) / sigmoid(adv20 - netprofit_margin))
-    normalized_expr: ((volume-netprofit_margin)/sigmoid(adv20-netprofit_margin))
-    family: arithmetic
-    operators:
-    - sigmoid
-    fields:
-    - adv20
-    - netprofit_margin
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041234
-    ic_mean: -0.041234
-    ic_ir: -0.0688
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: sqrt(abs(volume - netprofit_margin))
-    normalized_expr: sqrt(abs(volume-netprofit_margin))
-    family: arithmetic
-    operators:
-    - abs
-    - sqrt
-    fields:
-    - netprofit_margin
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041234
-    ic_mean: -0.041234
-    ic_ir: -0.0688
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: (volume - netprofit_margin)
-    normalized_expr: (volume-netprofit_margin)
-    family: arithmetic
-    operators: []
-    fields:
-    - netprofit_margin
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041234
-    ic_mean: -0.041234
-    ic_ir: -0.0688
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: ((volume - netprofit_margin) / sigmoid(debt_to_assets))
-    normalized_expr: ((volume-netprofit_margin)/sigmoid(debt_to_assets))
-    family: arithmetic
-    operators:
-    - sigmoid
-    fields:
-    - debt_to_assets
-    - netprofit_margin
-    - volume
-    pool: csi2000
-    horizon: 5
-    rank_ic: -0.041248
-    ic_mean: -0.041248
-    ic_ir: -0.0689
     sharpe: 0.0
     turnover: 0.3
     source_theme: continuous_search

@@ -240,6 +240,26 @@ class GovernorDB:
             """, rows)
             conn.commit()
 
+
+    def insert_daily_ic(self, factor_expr, pool, trade_date, ic_value, n_stocks=None):
+        with self._get_conn() as conn:
+            conn.execute("""
+                INSERT OR IGNORE INTO daily_ic_entries
+                (factor_expression, pool, trade_date, ic_value, n_stocks)
+                VALUES (?, ?, ?, ?, ?)
+            """, (factor_expr, pool, str(trade_date), ic_value, n_stocks))
+            conn.commit()
+
+    def insert_daily_ic_batch(self, rows: list[dict]):
+        with self._get_conn() as conn:
+            conn.executemany("""
+                INSERT OR IGNORE INTO daily_ic_entries
+                (factor_expression, pool, trade_date, ic_value, n_stocks)
+                VALUES (:factor_expression, :pool, :trade_date, :ic_value, :n_stocks)
+            """, rows)
+            conn.commit()
+
+
     def get_regimes(self, pool: str, start: str = None, end: str = None) -> list[dict]:
         query = "SELECT * FROM regime_entries WHERE pool = ?"
         params = [pool]
@@ -443,6 +463,7 @@ class GovernorDB:
                 VALUES (?, ?, ?, ?, ?, ?)
             """, (str(trade_date), pool, json.dumps(factor_weights, default=_numpy_encoder),
                   conviction_score, n_factors, status))
+            conn.commit()
 
     def get_ensemble(self, pool: str, start: str = None, end: str = None) -> list[dict]:
         query = "SELECT * FROM ensemble_entries WHERE pool = ?"

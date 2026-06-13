@@ -37,12 +37,32 @@ logger = logging.getLogger(__name__)
 THRESHOLDS = {
     "L4_to_L3": {"min_sharpe": 0.3, "min_abs_ic": 0.02},
     "L3_to_L2": {"min_sharpe": 0.5, "max_sharpe_std": 0.3, "max_turnover": 0.5, "min_pools": 3},
-    "L2_to_L1": {"min_ic_half_life": 20, "min_conviction": 0.6, "min_regimes": 3},
+    "L2_to_L1": {"min_ic_half_life": 20, "min_conviction": 0.2, "min_regimes": 3},
     "L1_to_L2": {"decay_days": 20, "max_conviction": 0.3},
     "L2_to_L3": {"min_sharpe": 0.3, "max_turnover": 0.7},
     "L3_to_L4": {"silent_days": 60},
     "to_deprecated": {"min_sharpe": -0.3},
 }
+
+# ── Pool sizes for IC threshold adjustment ──
+POOL_SIZES = {"csi1000": 1000, "csi500": 500, "csi2000": 2000, "hs300": 300, "sz50": 50}
+REF_POOL = "csi500"
+REF_SIZE = POOL_SIZES[REF_POOL]
+
+
+def adjusted_ir_threshold(pool: str, base_threshold: float = 0.02) -> float:
+    """Pool-size-adjusted IC threshold.
+    
+    Smaller pools have higher IC variance due to fewer stocks,
+    so their IC threshold should be higher.
+    Uses sqrt(N) scaling based on CLT for Spearman correlation SE.
+    
+    Reference: csi500 (500 stocks) -> base_threshold=0.02
+    For csi2000 (2000 stocks): 0.02 * sqrt(500/2000) ≈ 0.01
+    For sz50   (50 stocks):   0.02 * sqrt(500/50)   ≈ 0.063
+    """
+    n = POOL_SIZES.get(pool, REF_SIZE)
+    return base_threshold * (REF_SIZE / n) ** 0.5
 
 
 class TierPipeline:
@@ -109,7 +129,7 @@ class TierPipeline:
 
         # 构建 FactorSpec 列表
         from qsearch.strategy._config import FactorSpec
-        specs = [FactorSpec(name=f["name"], expression=f["expression"])
+        specs = [FactorSpec(name=f["name"], expr=f["expression"])
                  for f in batch]
 
         # 运行评估
@@ -127,12 +147,15 @@ class TierPipeline:
         # 评估晋升条件
         promoted = []
         now = datetime.now().isoformat()
+        # Build name→id map from batch factors
+        name_to_id = {f["name"]: f["id"] for f in batch}
         for r in results:
             if r.error:
                 continue
             sharpe = r.sharpe
             abs_ic = abs(r.rank_ic)
             tier_reason = f"L4→L3: sharpe={sharpe:.3f}, ic={r.rank_ic:.5f}"
+            factor_id = name_to_id.get(r.name)
 
             if sharpe >= THRESHOLDS["L4_to_L3"]["min_sharpe"] or abs_ic >= THRESHOLDS["L4_to_L3"]["min_abs_ic"]:
                 new_tier = "L3"
@@ -143,18 +166,22 @@ class TierPipeline:
                 new_tier = "L4"
                 reason = f"Not meeting L4→L3 threshold: {tier_reason}"
 
-            # 更新 factor_tier
-            with self.db._get_conn() as conn:
-                conn.execute(
-                    """INSERT OR REPLACE INTO factor_tier
-                       (factor_id, tier, reason, promoted_at, n_pools_evaluated,
-                        best_sharpe, best_ic, avg_turnover, last_evaluated_at)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (f["id"], new_tier, reason,
-                     now if new_tier == "L3" else None,
-                     1, sharpe, r.rank_ic, r.turnover, now),
-                )
-                conn.commit()
+            if factor_id is not None:
+                with self.db._get_conn() as conn:
+                    conn.execute(
+                        "DELETE FROM factor_tier WHERE factor_id = ?",
+                        (factor_id,),
+                    )
+                    conn.execute(
+                        """INSERT INTO factor_tier
+                           (factor_id, tier, reason, promoted_at, n_pools_evaluated,
+                            best_sharpe, best_ic, avg_turnover, last_evaluated_at)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (factor_id, new_tier, reason,
+                         now if new_tier == "L3" else None,
+                         1, sharpe, r.rank_ic, r.turnover, now),
+                    )
+                    conn.commit()
 
         self._stats["evaluated"] += len(batch)
         logger.info(f"  [TierPipeline] Evaluated {len(batch)} L4 factors, {len(promoted)} promoted to L3")
@@ -164,101 +191,135 @@ class TierPipeline:
 
     def promote_watch(self, pools: list[str] | None = None,
                       horizons: list[int] | None = None,
-                      fast_mode: bool = True) -> list[dict]:
+                      fast_mode: bool = True,
+                      factor_ids: list[int] | None = None) -> list[dict]:
         """对 L3 观察因子做跨池验证，满足条件者晋升 L2。
-
-        条件:
-          - 3+ pool 验证
-          - 各 pool Sharpe >= 0.5
-          - 跨池 Sharpe std < 0.3
-          - avg turnover < 0.5
+        
+        factor_ids: 如果提供，只验证这些 ID 的 L3 因子（用于分批处理）。
         """
         pools = pools or self.DEFAULT_POOLS
         horizons = horizons or self.DEFAULT_HORIZONS
         l3_factors = self.get_factors_by_tier("L3")
         if not l3_factors:
-            logger.info("  [TierPipeline] No L3 factors to evaluate")
+            logger.info("  [TierPipeline] No L3 factors to promote")
             return []
 
-        logger.info(f"  [TierPipeline] Cross-pool validating {len(l3_factors)} L3 factors across {len(pools)} pools...")
+        # 如果提供了 factor_ids，过滤到只包含这些因子
+        if factor_ids is not None:
+            id_set = set(factor_ids)
+            l3_factors = [f for f in l3_factors if f["id"] in id_set]
+
+
+        logger.info(
+            f"  [TierPipeline] Cross-pool validating {len(l3_factors)} L3 factors "
+            f"across {len(pools)} pools x {len(horizons)} horizons"
+        )
 
         from qsearch.strategy._config import FactorSpec, MiningConfig
         from qsearch.strategy._runner import run_mining
 
+        # Phase 1: batch evaluate all factors per (pool, horizon)
+        specs = [FactorSpec(name=f["name"], expr=f["expression"]) for f in l3_factors]
+        name_to_id = {f["name"]: f["id"] for f in l3_factors}
+        all_results: dict[str, dict[str, list]] = {f["name"]: {} for f in l3_factors}
+
+        for pool in pools:
+            for horizon in horizons:
+                logger.info(
+                    f"  [TierPipeline] Batch eval {pool}h{horizon} ({len(specs)} factors)"
+                )
+                config = MiningConfig(
+                    name=f"tier_cross_{pool}h{horizon}",
+                    pool=pool, horizon=horizon,
+                    fast_mode=fast_mode, force_oos=True,
+                    write_to_zoo=False, verbose=False,
+                    checkpoint=False,
+                    output_dir=None,
+                )
+                batch_results = run_mining(specs, config=config)
+                for r in batch_results:
+                    if not r.error and r.name in all_results:
+                        all_results[r.name].setdefault(pool, []).append(r)
+
+        # Phase 2: aggregate cross-pool metrics, apply promotion rules
         promoted = []
         now = datetime.now().isoformat()
 
         for factor in l3_factors:
-            spec = FactorSpec(name=factor["name"], expression=factor["expression"])
-            pool_results = {}
-
-            for pool in pools:
-                for horizon in horizons:
-                    config = MiningConfig(
-                        name=f"tier_cross_{pool}h{horizon}",
-                        pool=pool, horizon=horizon,
-                        fast_mode=fast_mode, force_oos=True,
-                        write_to_zoo=False, verbose=False,
-                    )
-                    results = run_mining([spec], config=config)
-                    for r in results:
-                        if not r.error:
-                            pool_results.setdefault(pool, []).append(r)
-
-            # 聚合跨池指标
             sharpes = []
-            ics = []
             turnovers = []
             n_pools_with_data = 0
+            pool_results = all_results.get(factor["name"], {})
 
             for pool, res_list in pool_results.items():
                 if res_list:
                     n_pools_with_data += 1
                     for r in res_list:
                         sharpes.append(r.sharpe)
-                        ics.append(r.rank_ic)
                         turnovers.append(r.turnover)
 
             if n_pools_with_data < THRESHOLDS["L3_to_L2"]["min_pools"]:
+                self._update_tier_row(
+                    factor["id"], "L3",
+                    f"Insufficient pools: {n_pools_with_data}/3",
+                    now,
+                )
                 continue
 
             mean_sharpe = statistics.mean(sharpes) if sharpes else 0.0
             std_sharpe = statistics.stdev(sharpes) if len(sharpes) >= 2 else 1.0
-            mean_ic = statistics.mean(ics) if ics else 0.0
             mean_to = statistics.mean(turnovers) if turnovers else 1.0
+            best_ic = max(
+                (r.rank_ic for res_list in pool_results.values() for r in res_list),
+                default=0.0,
+            )
 
-            # 检查晋升条件
             if (mean_sharpe >= THRESHOLDS["L3_to_L2"]["min_sharpe"] and
-                std_sharpe < THRESHOLDS["L3_to_L2"]["max_sharpe_std"] and
-                mean_to < THRESHOLDS["L3_to_L2"]["max_turnover"]):
-
-                new_tier = "L2"
-                reason = (f"Promoted L3→L2: mean_sharpe={mean_sharpe:.3f}, "
-                         f"std={std_sharpe:.3f}, pools={n_pools_with_data}, TO={mean_to:.3f}")
+                    std_sharpe < THRESHOLDS["L3_to_L2"]["max_sharpe_std"] and
+                    mean_to < THRESHOLDS["L3_to_L2"]["max_turnover"]):
+                reason = (f"Promoted L3->L2: shp={mean_sharpe:.3f}+-{std_sharpe:.3f}, "
+                          f"pools={n_pools_with_data}, TO={mean_to:.3f}")
+                self._update_tier_row(
+                    factor["id"], "L2", reason, now,
+                    n_pools=n_pools_with_data, sharpe=mean_sharpe, ic=best_ic,
+                    sharpe_mean=mean_sharpe, sharpe_std=std_sharpe, to=mean_to,
+                )
                 self._stats["promoted"] += 1
                 promoted.append(factor["name"])
             else:
-                new_tier = "L3"
-                reason = (f"Not meeting L3→L2: mean_sharpe={mean_sharpe:.3f}, "
-                         f"std={std_sharpe:.3f}, TO={mean_to:.3f}")
-
-            # 更新 factor_tier
-            with self.db._get_conn() as conn:
-                conn.execute(
-                    """INSERT OR REPLACE INTO factor_tier
-                       (factor_id, tier, reason, promoted_at, n_pools_evaluated,
-                        best_sharpe, best_ic, cross_pool_sharpe_mean,
-                        cross_pool_sharpe_std, avg_turnover, last_evaluated_at)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (factor["id"], new_tier, reason,
-                     now if new_tier == "L2" else None,
-                     n_pools_with_data, mean_sharpe, mean_ic,
-                     mean_sharpe, std_sharpe, mean_to, now),
+                reason = (f"Not L3->L2: shp={mean_sharpe:.3f}+-{std_sharpe:.3f}, "
+                          f"TO={mean_to:.3f}")
+                self._update_tier_row(
+                    factor["id"], "L3", reason, now,
+                    n_pools=n_pools_with_data, sharpe=mean_sharpe, ic=best_ic,
+                    sharpe_mean=mean_sharpe, sharpe_std=std_sharpe, to=mean_to,
                 )
-                conn.commit()
 
-        logger.info(f"  [TierPipeline] Cross-pool validated {len(l3_factors)} L3 factors, {len(promoted)} promoted to L2")
+        logger.info(
+            f"  [TierPipeline] Cross-pool validated {len(l3_factors)} L3 factors, "
+            f"{len(promoted)} promoted to L2"
+        )
         return promoted
+
+    def _update_tier_row(self, factor_id: int, tier: str, reason: str,
+                          now: str, n_pools: int = 0, sharpe: float = 0.0,
+                          ic: float = 0.0, sharpe_mean: float = 0.0,
+                          sharpe_std: float = 0.0, to: float = 0.0):
+        """Upsert a factor_tier row."""
+        with self.db._get_conn() as conn:
+            conn.execute("DELETE FROM factor_tier WHERE factor_id = ?", (factor_id,))
+            conn.execute(
+                """INSERT INTO factor_tier
+                   (factor_id, tier, reason, promoted_at, n_pools_evaluated,
+                    best_sharpe, best_ic, cross_pool_sharpe_mean,
+                    cross_pool_sharpe_std, avg_turnover, last_evaluated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (factor_id, tier, reason,
+                 now if tier in ("L1", "L2") else None,
+                 n_pools, sharpe, ic,
+                 sharpe_mean, sharpe_std, to, now),
+            )
+            conn.commit()
 
     # ── L2→L1: regime + 时序验证 ──
 
@@ -284,6 +345,17 @@ class TierPipeline:
         for factor in l2_factors:
             expr = factor["expression"]
             half_life = factor.get("ic_half_life", 0) or 0
+            # Fallback: if not set in factor_tier, try momentum_entries
+            if half_life <= 0:
+                with self.db._get_conn() as conn:
+                    hl_row = conn.execute(
+                        """SELECT half_life_recent FROM momentum_entries
+                           WHERE factor_expression = ? AND pool = ?
+                           ORDER BY trade_date DESC LIMIT 1""",
+                        (expr, pool),
+                    ).fetchone()
+                    if hl_row and hl_row["half_life_recent"]:
+                        half_life = hl_row["half_life_recent"]
 
             # 从 momentum_entries 获取 conviction
             conviction = 0.0
@@ -304,6 +376,15 @@ class TierPipeline:
                     (expr, pool),
                 ).fetchall()
             n_regimes = len(rows)
+            # Fallback: if atlas is empty, use regime_entries as proxy
+            if n_regimes == 0:
+                with self.db._get_conn() as conn:
+                    fallback_rows = conn.execute(
+                        "SELECT COUNT(DISTINCT regime_cluster) as cnt FROM regime_entries WHERE pool = ?",
+                        (pool,),
+                    ).fetchone()
+                    if fallback_rows and fallback_rows["cnt"] > 0:
+                        n_regimes = fallback_rows["cnt"]
 
             # 检查晋升条件
             meets_half_life = half_life >= THRESHOLDS["L2_to_L1"]["min_ic_half_life"] if half_life > 0 else False
@@ -323,7 +404,11 @@ class TierPipeline:
 
             with self.db._get_conn() as conn:
                 conn.execute(
-                    """INSERT OR REPLACE INTO factor_tier
+                    "DELETE FROM factor_tier WHERE factor_id = ?",
+                    (factor["id"],),
+                )
+                conn.execute(
+                    """INSERT INTO factor_tier
                        (factor_id, tier, reason, promoted_at, ic_half_life, last_evaluated_at)
                        VALUES (?, ?, ?, ?, ?, ?)""",
                     (factor["id"], new_tier, reason,
@@ -378,12 +463,15 @@ class TierPipeline:
                 new_tier = "L2"
                 reason = (f"Demoted L1→L2: conviction={recent_conviction:.3f}, "
                          f"decay_days={decay_days}")
-                with self.db._get_conn() as conn:
-                    conn.execute(
-                        "INSERT OR REPLACE INTO factor_tier (factor_id, tier, reason, demoted_at, last_evaluated_at) VALUES (?, ?, ?, ?, ?)",
-                        (factor["id"], new_tier, reason, now, now),
-                    )
-                    conn.commit()
+                self._update_tier_row(
+                    factor["id"], new_tier, reason, now,
+                    n_pools=factor.get("n_pools_evaluated", 0) or 0,
+                    sharpe=factor.get("best_sharpe", 0) or 0,
+                    ic=factor.get("best_ic", 0) or 0,
+                    sharpe_mean=factor.get("cross_pool_sharpe_mean", 0) or 0,
+                    sharpe_std=factor.get("cross_pool_sharpe_std", 0) or 0,
+                    to=factor.get("avg_turnover", 0) or 0,
+                )
                 result["demoted_l1_to_l2"].append(factor["name"])
                 self._stats["demoted"] += 1
 
@@ -397,14 +485,59 @@ class TierPipeline:
             if mean_sharpe < THRESHOLDS["L2_to_L3"]["min_sharpe"] or avg_to > THRESHOLDS["L2_to_L3"]["max_turnover"]:
                 new_tier = "L3"
                 reason = f"Demoted L2→L3: sharpe={mean_sharpe:.3f}, TO={avg_to:.3f}"
-                with self.db._get_conn() as conn:
-                    conn.execute(
-                        "INSERT OR REPLACE INTO factor_tier (factor_id, tier, reason, demoted_at, last_evaluated_at) VALUES (?, ?, ?, ?, ?)",
-                        (factor["id"], new_tier, reason, now, now),
-                    )
-                    conn.commit()
+                self._update_tier_row(
+                    factor["id"], new_tier, reason, now,
+                    n_pools=factor.get("n_pools_evaluated", 0) or 0,
+                    sharpe=factor.get("best_sharpe", 0) or 0,
+                    ic=factor.get("best_ic", 0) or 0,
+                    sharpe_mean=mean_sharpe,
+                    sharpe_std=factor.get("cross_pool_sharpe_std", 0) or 0,
+                    to=avg_to,
+                )
                 result["demoted_l2_to_l3"].append(factor["name"])
                 self._stats["demoted"] += 1
+
+        # 检查 L3→L4：沉默 60 天无 positive 信号
+        l3_factors = self.get_factors_by_tier("L3")
+        for factor in l3_factors:
+            has_positive_signal = False
+            with self.db._get_conn() as conn:
+                row = conn.execute(
+                    """SELECT conviction_score, ic_20d, trade_date FROM momentum_entries
+                       WHERE factor_expression = ? AND pool = ?
+                       ORDER BY trade_date DESC LIMIT 1""",
+                    (factor["expression"], pool),
+                ).fetchone()
+                if row:
+                    has_positive_signal = (row["conviction_score"] or 0) > 0.3 or (row["ic_20d"] or 0) > 0
+            if not has_positive_signal:
+                # 检查最后一次 momentum 距今是否超过 60 天
+                with self.db._get_conn() as conn:
+                    last_row = conn.execute(
+                        """SELECT MAX(trade_date) as last_date FROM momentum_entries
+                           WHERE factor_expression = ?""",
+                        (factor["expression"],),
+                    ).fetchone()
+                    if last_row and last_row["last_date"]:
+                        from datetime import datetime, timedelta
+                        try:
+                            last_dt = datetime.strptime(last_row["last_date"], "%Y-%m-%d")
+                            if (datetime.now() - last_dt).days >= THRESHOLDS["L3_to_L4"]["silent_days"]:
+                                new_tier = "L4"
+                                reason = f"Demoted L3→L4: no positive signal for {(datetime.now() - last_dt).days} days"
+                                self._update_tier_row(
+                                    factor["id"], new_tier, reason, now,
+                                    n_pools=factor.get("n_pools_evaluated", 0) or 0,
+                                    sharpe=factor.get("best_sharpe", 0) or 0,
+                                    ic=factor.get("best_ic", 0) or 0,
+                                    sharpe_mean=factor.get("cross_pool_sharpe_mean", 0) or 0,
+                                    sharpe_std=factor.get("cross_pool_sharpe_std", 0) or 0,
+                                    to=factor.get("avg_turnover", 0) or 0,
+                                )
+                                result.setdefault("demoted_l3_to_l4", []).append(factor["name"])
+                                self._stats["demoted"] += 1
+                        except ValueError:
+                            pass
 
         # 检查有害因子 → DEPRECATED
         for tier in ["L3", "L4"]:
@@ -414,12 +547,15 @@ class TierPipeline:
                 if sharpe < THRESHOLDS["to_deprecated"]["min_sharpe"]:
                     new_tier = "DEPRECATED"
                     reason = f"Deprecated: sharpe={sharpe:.3f} < -0.3"
-                    with self.db._get_conn() as conn:
-                        conn.execute(
-                            "INSERT OR REPLACE INTO factor_tier (factor_id, tier, reason, demoted_at, last_evaluated_at) VALUES (?, ?, ?, ?, ?)",
-                            (factor["id"], new_tier, reason, now, now),
-                        )
-                        conn.commit()
+                    self._update_tier_row(
+                        factor["id"], new_tier, reason, now,
+                        n_pools=factor.get("n_pools_evaluated", 0) or 0,
+                        sharpe=sharpe,
+                        ic=factor.get("best_ic", 0) or 0,
+                        sharpe_mean=factor.get("cross_pool_sharpe_mean", 0) or 0,
+                        sharpe_std=factor.get("cross_pool_sharpe_std", 0) or 0,
+                        to=factor.get("avg_turnover", 0) or 0,
+                    )
                     result["demoted_to_deprecated"].append(factor["name"])
                     self._stats["deprecated"] += 1
 
@@ -466,6 +602,86 @@ class TierPipeline:
         print(sep)
 
         return {"summary": summary, "stats": self._stats}
+
+    def get_non_degenerate_factors(self, min_days: int = 30) -> list[dict]:
+        """查询有足够 IC 数据的非退化因子。"""
+        with self.db._get_conn() as conn:
+            rows = conn.execute("""
+                SELECT fd.*, COUNT(me.id) as ic_days,
+                       ROUND(AVG(me.ic_20d), 6) as avg_ic,
+                       ROUND(AVG(me.ic_sharpe_60d), 4) as avg_ic_ir
+                FROM factor_definitions fd
+                JOIN momentum_entries me ON me.factor_expression = fd.expression
+                GROUP BY fd.id
+                HAVING ic_days >= ?
+                ORDER BY ic_days DESC
+            """, (min_days,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def clean_degenerate_factors(self, min_ic_days: int = 30) -> int:
+        """清理退化因子（没有有效 IC 数据的因子）。
+        
+        将退化因子标记为 DEPRECATED，并从 tier 表中清理。
+        Returns: 清理的因子数量
+        """
+        removed = 0
+        with self.db._get_conn() as conn:
+            bad = conn.execute("""
+                SELECT fd.id, fd.name, fd.expression
+                FROM factor_definitions fd
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM momentum_entries me
+                    WHERE me.factor_expression = fd.expression
+                    GROUP BY me.factor_expression
+                    HAVING COUNT(*) >= ?
+                )
+            """, (min_ic_days,)).fetchall()
+            
+            for row in bad:
+                fid = row["id"]
+                conn.execute("DELETE FROM factor_tier WHERE factor_id = ?", (fid,))
+                conn.execute(
+                    "INSERT OR REPLACE INTO factor_tier (factor_id, tier, reason) VALUES (?, 'DEPRECATED', 'Degenerate: no valid IC data')",
+                    (fid,),
+                )
+                removed += 1
+            conn.commit()
+        
+        logger.info(f"  [TierPipeline] Cleaned {removed} degenerate factors")
+        return removed
+
+    def evaluate_pending_with_adjusted_threshold(self, pool: str = "csi500", horizon: int = 5,
+                                                  batch_size: int = 50, fast_mode: bool = True) -> list[dict]:
+        """使用池子自适应阈值的 L4->L3 评估。"""
+        ic_threshold = adjusted_ir_threshold(pool)
+        logger.info(f"  [TierPipeline] Using adjusted IC threshold: {ic_threshold:.4f} for pool={pool}")
+        orig = THRESHOLDS["L4_to_L3"]["min_abs_ic"]
+        THRESHOLDS["L4_to_L3"]["min_abs_ic"] = ic_threshold
+        try:
+            return self.evaluate_pending(pool, horizon, batch_size, fast_mode)
+        finally:
+            THRESHOLDS["L4_to_L3"]["min_abs_ic"] = orig
+
+    def get_tier_summary_with_stats(self) -> dict:
+        """分层摘要，含 IC 统计。"""
+        summary = self.get_tier_summary()
+        with self.db._get_conn() as conn:
+            for tier in ['L1', 'L2', 'L3', 'L4', 'DEPRECATED']:
+                cnt = summary.get(tier, 0)
+                row = conn.execute("""
+                    SELECT COUNT(me.id) as ic_entries, 
+                           ROUND(AVG(me.ic_20d), 6) as mean_ic,
+                           ROUND(AVG(ABS(me.ic_20d)), 6) as mean_abs_ic
+                    FROM factor_tier ft
+                    JOIN factor_definitions fd ON fd.id = ft.factor_id
+                    JOIN momentum_entries me ON me.factor_expression = fd.expression
+                    WHERE ft.tier = ?
+                """, (tier,)).fetchone()
+                if row:
+                    summary[f"{tier}_ic_entries"] = row["ic_entries"] or 0
+                    summary[f"{tier}_mean_ic"] = row["mean_ic"] or 0.0
+                    summary[f"{tier}_mean_abs_ic"] = row["mean_abs_ic"] or 0.0
+        return summary
 
     def close(self):
         self.db.close()

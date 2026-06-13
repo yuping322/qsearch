@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-06-13T19:37:53.442897",
+  "total": 5,
+  "aplus_count": 0,
+  "results": [
+    {
+      "name": "a2_mcap_vol_20",
+      "expression": "-1 * rank(ts_std(market_cap, 20))",
+      "grade": "C",
+      "rank_ic": 0.044846,
+      "ic_ir": 0.1237,
+      "sharpe": 0.6558,
+      "turnover": 0.0288,
+      "annual_return": 0.1197,
+      "max_drawdown": 0.8626,
+      "ic_half_life": 0,
+      "ic_stability": 0,
+      "metric_path": "full",
+      "operators": [
+        "rank",
+        "ts_std"
+      ],
+      "fields": [
+        "market_cap"
+      ],
+      "family": "cross_sectional",
+      "eval_time": 0.0,
+      "source": "tier_eval_csi500h5"
+    },
+    {
+      "name": "a8_mcap_argmin20",
+      "expression": "rank(ts_argmin(market_cap, 20))",
+      "grade": "C (low)",
+      "rank_ic": 0.017687,
+      "ic_ir": 0.0527,
+      "sharpe": -0.1298,
+      "turnover": 0.0795,
+      "annual_return": -0.0162,
+      "max_drawdown": 0.6024,
+      "ic_half_life": 0,
+      "ic_stability": 0,
+      "metric_path": "full",
+      "operators": [
+        "rank",
+        "ts_argmin"
+      ],
+      "fields": [
+        "market_cap"
+      ],
+      "family": "cross_sectional",
+      "eval_time": 0.0,
+      "source": "tier_eval_csi500h5"
+    },
+    {
+      "name": "a9_mcap_av_diff20",
+      "expression": "-1 * rank(ts_av_diff(market_cap, 20))",
+      "grade": "C",
+      "rank_ic": 0.028867,
+      "ic_ir": 0.0395,
+      "sharpe": 0.0098,
+      "turnover": 0.0846,
+      "annual_return": 0.0018,
+      "max_drawdown": 0.6958,
+      "ic_half_life": 0,
+      "ic_stability": 0,
+      "metric_path": "full",
+      "operators": [
+        "rank",
+        "ts_av_diff"
+      ],
+      "fields": [
+        "market_cap"
+      ],
+      "family": "cross_sectional",
+      "eval_time": 0.0,
+      "source": "tier_eval_csi500h5"
+    },
+    {
+      "name": "asset_growth",
+      "expression": "rank(-assets_yoy)",
+      "grade": "C",
+      "rank_ic": -0.026121,
+      "ic_ir": -0.0931,
+      "sharpe": -2.1896,
+      "turnover": 0.2123,
+      "annual_return": -0.531,
+      "max_drawdown": 0.6033,
+      "ic_half_life": 0,
+      "ic_stability": 0,
+      "metric_path": "full",
+      "operators": [
+        "rank"
+      ],
+      "fields": [
+        "assets_yoy"
+      ],
+      "family": "cross_sectional",
+      "eval_time": 0.0,
+      "source": "tier_eval_csi500h5"
+    },
+    {
+      "name": "asset_growth_and_quality",
+      "expression": "rank(asset_growth_ind_neutral + roa_effect_raw) * 0.5",
+      "grade": "D (mock)",
+      "rank_ic": 0.020122,
+      "ic_ir": 0.1436,
+      "sharpe": 0.8206,
+      "turnover": 0.2641,
+      "annual_return": 0.100612,
+      "max_drawdown": -0.0714,
+      "ic_half_life": 15.0,
+      "ic_stability": 0.5641,
+      "metric_path": "mock",
+      "operators": [
+        "rank"
+      ],
+      "fields": [],
+      "family": "cross_sectional",
+      "eval_time": 0.0,
+      "source": "tier_eval_csi500h5"
+    }
+  ],
+  "metadata": {
+    "config": "MiningConfig(name='tier_eval_csi500h5', description='', pool='csi500', horizon=5, start_date='', end_date='', fast_mode=True, force_oos=True, eval_cache='0', output_dir='output', zoo_path='alpha_zoo.db', write_to_zoo=False, checkpoint=False, grade_fn=None, verbose=False)",
+    "name": "tier_eval_csi500h5"
+  }
+}

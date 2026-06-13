@@ -160,7 +160,8 @@ class PoisonGuard:
             return True, f"ALL_FACTOR_IC_NEGATIVE: {avg_ic:.4f}"
 
         ic_std = float(np.std(ic_20ds))
-        if ic_std > 0.1:
+        ic_vol_limit = self.config.pool_ic_vol_threshold.get(pool, self.config.max_ic_vol)
+        if ic_std > ic_vol_limit:
             self.db.insert_poison_log(
                 trade_date=datetime.now().strftime("%Y-%m-%d"),
                 pool=pool,
