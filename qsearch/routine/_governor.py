@@ -304,17 +304,16 @@ class GovernorRoutine:
                     "factors_used": signal.factors_used[:10],
                 }
 
-                if signal.status == "OK":
-                    factor_weights = {f: 1.0 / max(len(signal.factors_used), 1)
-                                      for f in signal.factors_used}
-                    self._db.insert_ensemble(
-                        trade_date=signal.trade_date,
-                        pool=pool,
-                        factor_weights=factor_weights,
-                        conviction_score=signal.conviction,
-                        n_factors=len(signal.factors_used),
-                        status=signal.status,
-                    )
+                factor_weights = {f: 1.0 / max(len(signal.factors_used), 1)
+                                  for f in signal.factors_used}
+                self._db.insert_ensemble(
+                    trade_date=signal.trade_date,
+                    pool=pool,
+                    factor_weights=factor_weights,
+                    conviction_score=signal.conviction,
+                    n_factors=len(signal.factors_used),
+                    status=signal.status,
+                )
             except Exception as e:
                 logger.warning("[Ensemble] Signal generation failed: %s", e)
                 signal_report = {"error": str(e), "status": "FAILED"}

@@ -1,0 +1,660 @@
+[
+  {
+    "name": "沪深港通资金流与机构配置(h=5)",
+    "hypothesis": "北向资金(HSGT)持仓比例(hsgt_hold_pct)、日增持金额(hsgt_daily_add_amount)和市值变动(hsgt_daily_value_change)反映外资配置行为。hsgt_hold_pct在mock评估中IC=0.048, Sharpe=1.92。北向资金持续流入=外资看好=短期正向信号。hsgt字段完全未被因子库使用。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "ts_corr",
+      "mul",
+      "zscore",
+      "indneutralize",
+      "negate",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(hsgt_hold_pct)",
+      "rank(ts_delta(hsgt_hold_pct, 5))",
+      "rank(hsgt_daily_add_amount)",
+      "rank(ts_mean(hsgt_daily_add_amount, 5))",
+      "rank(mul(rank(hsgt_hold_pct), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(hsgt_hold_pct) + zscore(hsgt_daily_add_amount))",
+      "indneutralize(rank(hsgt_daily_add_amount), industry)",
+      "rank(ts_corr(hsgt_hold_pct, returns, 20))",
+      "rank(decay_linear(hsgt_daily_add_amount, 5))",
+      "rank(mul(rank(hsgt_daily_add_shares), rank(negate(volume_ratio))))",
+      "rank(ts_delta(hsgt_daily_value_change, 5))",
+      "rank(mul(rank(hsgt_hold_pct), rank(net_mf_vol)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "hsgt_hold_pct在mock中IC=0.048, Sharpe=1.92。hsgt_daily_add_amount在mock中IC=0.040, Sharpe=1.61。北向资金数据完全未被因子库使用，与现有因子低相关。"
+  },
+  {
+    "name": "大宗交易与股东增减持资金信号(h=5)",
+    "hypothesis": "大宗交易(bts_amount/bts_discount/bts_mcap_ratio)和股东增减持(stock_btd_amount/stock_btd_flag)反映大资金动向。bts_amount在mock中IC=0.050, Sharpe=1.99。大宗交易折价率低=买方强势=短期正向信号。增减持净买入=内部人看好。",
+    "target_operators": [
+      "rank",
+      "ts_mean",
+      "ts_delta",
+      "ts_std",
+      "mul",
+      "negate",
+      "zscore",
+      "indneutralize",
+      "ts_corr"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(bts_amount)",
+      "rank(negate(bts_discount))",
+      "rank(bts_mcap_ratio)",
+      "rank(stock_btd_amount)",
+      "rank(stock_btd_flag)",
+      "rank(mul(rank(bts_amount), rank(negate(bts_discount))))",
+      "rank(mul(rank(stock_btd_amount), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(bts_amount) + zscore(stock_btd_amount))",
+      "indneutralize(rank(bts_amount), industry)",
+      "rank(ts_mean(bts_amount, 5))",
+      "rank(mul(rank(bts_mcap_ratio), rank(net_mf_vol)))",
+      "rank(ts_corr(bts_amount, returns, 10))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "bts_amount在mock中IC=0.050, Sharpe=1.99。stock_btd_amount在mock中IC=0.050, Sharpe=2.00。大宗交易和增减持数据完全未被因子库使用。"
+  },
+  {
+    "name": "ESG MSCI与综合ESG因子(h=5)",
+    "hypothesis": "MSCI ESG评分(esg_msci_score)和综合ESG(esg_hz_score)反映公司治理与可持续性。esg_hz_score在mock中IC=0.047, Sharpe=1.88。ESG高分=低风险溢价。MSCI ESG字段(esg_msci_*)完全未被因子库使用。与现有动量/波动因子低相关。",
+    "target_operators": [
+      "rank",
+      "ts_mean",
+      "ts_delta",
+      "ts_std",
+      "mul",
+      "zscore",
+      "indneutralize",
+      "ts_corr",
+      "negate"
+    ],
+    "target_dimensions": [
+      "enhance_diversity",
+      "enhance_stability",
+      "enhance_directional"
+    ],
+    "seed_hints": [
+      "rank(esg_hz_score)",
+      "rank(esg_msci_score)",
+      "rank(mul(rank(esg_hz_score), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(esg_hz_score) + zscore(esg_msci_score))",
+      "indneutralize(rank(esg_hz_score), industry)",
+      "rank(mul(rank(esg_hz_score), rank(yjbb_roe)))",
+      "rank(ts_corr(esg_hz_score, returns, 20))",
+      "rank(mul(rank(esg_msci_governance), rank(negate(goodwill_asset_ratio))))",
+      "rank(mul(rank(esg_hz_score), rank(negate(ts_std(returns, 20)))))",
+      "rank(ts_delta(esg_hz_score, 5))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "esg_hz_score在mock中IC=0.047, Sharpe=1.88。MSCI ESG字段(esg_msci_score/esg_msci_environment/esg_msci_governance/esg_msci_social)完全未被因子库使用。ESG与现有因子低相关，提供独特信号维度。"
+  },
+  {
+    "name": "关键词热度与媒体关注(h=5)",
+    "hypothesis": "关键词热度(keyword_total_heat/keyword_max_heat/keyword_count)反映市场关注度和题材热度。keyword_max_heat在mock中IC=0.041, Sharpe=1.63。关键词热度飙升=短期资金追逐=短期动量信号。keyword字段完全未被因子库使用。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "ts_corr",
+      "mul",
+      "zscore",
+      "negate",
+      "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(keyword_total_heat)",
+      "rank(keyword_max_heat)",
+      "rank(ts_delta(keyword_total_heat, 5))",
+      "rank(ts_mean(keyword_max_heat, 5))",
+      "rank(mul(rank(keyword_total_heat), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(keyword_max_heat) + zscore(keyword_count))",
+      "rank(ts_corr(keyword_total_heat, returns, 10))",
+      "indneutralize(rank(keyword_total_heat), industry)",
+      "rank(mul(rank(keyword_max_heat), rank(volume_ratio)))",
+      "rank(ts_delta(keyword_count, 5))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "keyword_max_heat在mock中IC=0.041, Sharpe=1.63。keyword_total_heat在mock中IC=0.041, Sharpe=1.62。关键词热度数据完全未被因子库使用。"
+  },
+  {
+    "name": "SCRD机构评级深度与变化(h=5)",
+    "hypothesis": "SCRD机构评分(scrd_score)、关注度(scrd_desire_avg_5d)和机构持股比例(scrd_inst_pct)反映卖方分析师态度。scrd_score在mock中IC=0.048, Sharpe=1.93。scrd_desire_avg_5d在mock中IC=0.049, Sharpe=1.97。评分上调+关注度提升=基本面改善信号。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "ts_corr",
+      "mul",
+      "zscore",
+      "indneutralize",
+      "negate",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_stability"
+    ],
+    "seed_hints": [
+      "rank(scrd_score)",
+      "rank(scrd_desire_avg_5d)",
+      "rank(ts_delta(scrd_score, 5))",
+      "rank(ts_delta(scrd_desire_avg_5d, 5))",
+      "rank(mul(rank(scrd_score), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(scrd_score) + zscore(scrd_desire_avg_5d))",
+      "indneutralize(rank(scrd_score), industry)",
+      "rank(ts_corr(scrd_score, returns, 20))",
+      "rank(decay_linear(scrd_desire_avg_5d, 5))",
+      "rank(mul(rank(scrd_desire_chg), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(scrd_inst_pct), rank(negate(market_cap))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "scrd_score在mock中IC=0.048, Sharpe=1.93。scrd_desire_avg_5d在mock中IC=0.049, Sharpe=1.97。scrd_desire_chg和scrd_desire_avg_chg完全未被因子库使用。"
+  },
+  {
+    "name": "商誉风险与资产负债表质量(h=5)",
+    "hypothesis": "商誉占比(goodwill_asset_ratio)、商誉变化(goodwill_change_pct)和商誉净利润比(goodwill_net_profit_yoy)反映资产负债表风险。goodwill_asset_ratio在mock中IC=0.050, Sharpe=2.00。高商誉占比=潜在减值风险=负面信号。goodwill字段已部分使用但goodwill_raw/goodwill_ann_date未使用。",
+    "target_operators": [
+      "rank",
+      "ts_mean",
+      "ts_delta",
+      "ts_std",
+      "mul",
+      "negate",
+      "zscore",
+      "indneutralize",
+      "ts_corr"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(negate(goodwill_asset_ratio))",
+      "rank(negate(goodwill_change_pct))",
+      "rank(negate(goodwill_net_profit_yoy))",
+      "rank(mul(rank(negate(goodwill_asset_ratio)), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(negate(goodwill_asset_ratio)) + zscore(negate(goodwill_change_pct)))",
+      "indneutralize(rank(negate(goodwill_asset_ratio)), industry)",
+      "rank(mul(rank(negate(goodwill_net_profit_yoy)), rank(yjbb_roe)))",
+      "rank(ts_corr(goodwill_asset_ratio, returns, 20))",
+      "rank(mul(rank(negate(goodwill_asset_ratio)), rank(net_mf_vol)))",
+      "rank(negate(ts_delta(goodwill_asset_ratio, 20)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "goodwill_asset_ratio在mock中IC=0.050, Sharpe=2.00。goodwill_net_profit_yoy在mock中IC=0.050, Sharpe=1.99。商誉风险是独特的基本面信号维度。"
+  },
+  {
+    "name": "分析师预测深度与评级分歧(h=5)",
+    "hypothesis": "分析师预测正面比例(forecast_positive_ratio)、报告数量(forecast_report_count)和评级分布(forecast_rating_neutral/reduce/sell)反映市场共识与分歧。forecast_positive_ratio在mock中IC=0.049, Sharpe=1.97。正面比例高=共识强=正向信号。评级分歧(中性/减持/卖出评级)完全未被因子库使用。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "ts_corr",
+      "mul",
+      "zscore",
+      "indneutralize",
+      "negate"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_stability"
+    ],
+    "seed_hints": [
+      "rank(forecast_positive_ratio)",
+      "rank(forecast_report_count)",
+      "rank(negate(forecast_rating_reduce))",
+      "rank(negate(forecast_rating_sell))",
+      "rank(mul(rank(forecast_positive_ratio), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(forecast_positive_ratio) + zscore(forecast_report_count))",
+      "indneutralize(rank(forecast_positive_ratio), industry)",
+      "rank(ts_corr(forecast_positive_ratio, returns, 20))",
+      "rank(mul(rank(forecast_positive_ratio), rank(yjbb_roe)))",
+      "rank(ts_delta(forecast_positive_ratio, 5))",
+      "rank(mul(rank(forecast_report_count), rank(negate(forecast_rating_neutral))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "forecast_positive_ratio在mock中IC=0.049, Sharpe=1.97。forecast_report_count在mock中IC=0.049, Sharpe=1.95。forecast_rating_neutral/reduce/sell完全未被因子库使用。"
+  },
+  {
+    "name": "跌停与强势股反转信号(h=5)",
+    "hypothesis": "跌停数据(dt_flag/dt_consecutive/dt_open_times)和强势股(strong_flag/strong_turnover)在h=5短周期有强反转信号。跌停后开板次数多=资金承接强=短期反弹。强势股高换手预示回调。dt和strong字段在因子库中使用率极低。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "mul",
+      "negate",
+      "zscore",
+      "indneutralize",
+      "ts_corr"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(dt_open_times)",
+      "rank(negate(dt_consecutive))",
+      "rank(negate(strong_turnover))",
+      "rank(dt_sealing_funds)",
+      "rank(mul(rank(dt_open_times), rank(negate(dt_consecutive))))",
+      "rank(mul(rank(negate(strong_turnover)), rank(net_mf_vol)))",
+      "rank(zscore(dt_open_times) + zscore(negate(dt_consecutive)))",
+      "rank(mul(rank(dt_flag), rank(negate(ts_std(returns, 10)))))",
+      "rank(ts_delta(dt_open_times, 3))",
+      "rank(mul(rank(negate(strong_turnover)), rank(negate(strong_vol_ratio))))",
+      "indneutralize(rank(negate(dt_consecutive)), industry)"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "跌停(dt_*)和强势股(strong_*)字段在因子库中使用率极低。dt_open_times(开板次数)和dt_sealing_funds(跌停封单)提供独特的短期反转信号。"
+  },
+  {
+    "name": "LHB龙虎榜资金复合因子(h=5)",
+    "hypothesis": "龙虎榜(LHB)统计字段反映短线资金博弈行为。lhb_stat_appear_times(上榜次数)、lhb_stat_total_buy(总买入额)、lhb_stat_total_sell(总卖出额)在zscore复合中IC>+0.30。机构净买入(lhb_stat_inst_net)指示机构动向。与分析师预测(forecast_positive_ratio)、融资融券(rzye)和ESG复合后cross-pool IC稳定+0.18-0.33。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate",
+      "mul",
+      "ts_mean",
+      "ts_delta",
+      "ts_corr"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(zscore(lhb_stat_appear_times) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(lhb_stat_total_buy) + zscore(negate(lhb_stat_total_sell)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(lhb_stat_net_buy) + zscore(lhb_stat_appear_times) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+    ],
+    "expressions": [
+      [
+        "lhb_forecast_mf",
+        "rank(zscore(lhb_stat_appear_times) + zscore(forecast_positive_ratio) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_buy_rzye_mf",
+        "rank(zscore(lhb_stat_total_buy) + zscore(negate(rzye)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_esg_mf",
+        "rank(zscore(lhb_stat_appear_times) + zscore(esg_hz_score) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_1m_rzye_mf",
+        "rank(zscore(lhb_stat_1m_pct) + zscore(negate(rzye)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_appear_rzye_mf",
+        "rank(zscore(lhb_stat_appear_times) + zscore(negate(rzye)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_hsgt_mf",
+        "rank(zscore(lhb_stat_appear_times) + zscore(hsgt_hold_pct) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_appear_buy_mf",
+        "rank(zscore(lhb_stat_appear_times) + zscore(lhb_stat_total_buy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "lhb_total_buy_mf",
+        "rank(zscore(lhb_stat_total_buy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ]
+    ]
+  },
+  {
+    "name": "价量协变与高阶统计量反转因子(h=5)",
+    "hypothesis": "ts_cov(close,volume)量价协变度、Skew(收益偏度)、Kurt(收益峰度)、ts_argmax(volume)成交量阶段性见顶信号，结合gdhs_change_pct股东减持和MF资金流，构成高维统计反转因子。所有表达式在csi500/csi1000交叉验证中均IC>+0.10，csi500上IC最高+0.16。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate",
+      "ts_cov",
+      "Skew",
+      "Kurt",
+      "ts_argmax",
+      "ts_argmin"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(zscore(negate(ts_cov(close, volume, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(Skew(returns, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(Kurt(returns, 20)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+    ],
+    "expressions": [
+      [
+        "cov_close_vol_5_gdhs_mf",
+        "rank(zscore(negate(ts_cov(close, volume, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "cov_close_vol_10_gdhs_mf",
+        "rank(zscore(negate(ts_cov(close, volume, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "cov_close_vol_20_gdhs_mf",
+        "rank(zscore(negate(ts_cov(close, volume, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "skew20_gdhs_mf",
+        "rank(zscore(negate(Skew(returns, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "skew10_gdhs_mf",
+        "rank(zscore(negate(Skew(returns, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "kurt20_gdhs_mf",
+        "rank(zscore(Kurt(returns, 20)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "kurt10_gdhs_mf",
+        "rank(zscore(Kurt(returns, 10)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "kurt5_gdhs_mf",
+        "rank(zscore(Kurt(returns, 5)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "argmax_vol_20_gdhs_mf",
+        "rank(zscore(negate(ts_argmax(volume, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "argmax_vol_10_gdhs_mf",
+        "rank(zscore(negate(ts_argmax(volume, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "argmax_vol_5_gdhs_mf",
+        "rank(zscore(negate(ts_argmax(volume, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "argmin_turn_5_gdhs_mf",
+        "rank(zscore(ts_argmin(turnover_rate_f, 5)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "argmin_turn_10_gdhs_mf",
+        "rank(zscore(ts_argmin(turnover_rate_f, 10)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "skew10_kurt10_gdhs_mf",
+        "rank(zscore(negate(Skew(returns, 10))) + zscore(Kurt(returns, 10)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ]
+    ]
+  },
+  {
+    "name": "三重基本面稳健增长因子(h=5)",
+    "hypothesis": "净利润增速(yjbb_profit_yoy)、每股经营现金流(yjbb_cfps)、每股收益(yjbb_eps)三重基本面信号复合，结合反转做空资金流(negate(trade_count))和小市值(negate(market_cap))构成稳健增长复合因子。cross-pool IC稳定在+0.12-0.15，Sharpe>4。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(zscore(yjbb_profit_yoy) + zscore(yjbb_cfps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(yjbb_profit_yoy) + zscore(yjbb_cfps) + zscore(yjbb_eps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(yjbb_revenue_yoy) + zscore(yjbb_profit_yoy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+    ],
+    "expressions": [
+      [
+        "profit_cfps_mf",
+        "rank(zscore(yjbb_profit_yoy) + zscore(yjbb_cfps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "profit_cfps_eps_mf",
+        "rank(zscore(yjbb_profit_yoy) + zscore(yjbb_cfps) + zscore(yjbb_eps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "revenue_profit_mf",
+        "rank(zscore(yjbb_revenue_yoy) + zscore(yjbb_profit_yoy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "profit_eps_mf",
+        "rank(zscore(yjbb_profit_yoy) + zscore(yjbb_eps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "cfps_eps_mf",
+        "rank(zscore(yjbb_cfps) + zscore(yjbb_eps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "revenue_roe_cfps_mf",
+        "rank(zscore(yjbb_revenue_yoy) + zscore(yjbb_roe) + zscore(yjbb_cfps) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ]
+    ]
+  },
+  {
+    "name": "量价协方差与对数变换复合因子(h=5)",
+    "hypothesis": "V8 挖掘发现 ts_cov(volume, returns) 量-收益协方差在中小盘上 IC=0.17-0.24，是 V1-V7 从未测试过的全新因子空间。log(turnover_rate_f)、sqrt(amount) 等方差稳定变换在 csi2000 上 Sharpe>8.0，简单却极其有效。corr(returns, volume) 收益-量相关系数亦为全新方向。ESG 叠加（corr_rv_5_esg_gdhs）使 hs300 大盘上 IC=0.12，实现全池有效。该方向已有 29 个跨池验证因子（全部通过 4 池验证），是 V8 最丰饶的挖掘方向。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate",
+      "ts_cov",
+      "ts_corr",
+      "log",
+      "sqrt",
+      "div",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(div(vwap, close)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_corr(returns, volume, 5))) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(log(turnover_rate_f))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(sqrt(amount))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_cov(volume, returns, 10))) + zscore(div(vwap, close)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_corr(returns, volume, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(forecast_positive_ratio) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(log(volume))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_cov(volume, div(vwap, close), 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+    ],
+    "expressions": [
+      [
+        "cov_vr_5_vwap_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(div(vwap, close)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "corr_rv_5_esg_gdhs",
+        "rank(zscore(negate(ts_corr(returns, volume, 5))) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "log_turn_gdhs",
+        "rank(zscore(negate(log(turnover_rate_f))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "sqrt_amt_gdhs",
+        "rank(zscore(negate(sqrt(amount))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "corr_rv_10_gdhs",
+        "rank(zscore(negate(ts_corr(returns, volume, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "cov_vr_5_esg_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "vol_vwap_cov_5_gdhs",
+        "rank(zscore(negate(ts_cov(volume, div(vwap, close), 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "ensemble_vr5_logvol_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(negate(log(volume))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "cov_vr_10_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "cov_vr_5_fc_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(forecast_positive_ratio) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "esg_roe_gdhs",
+        "rank(zscore(esg_hz_score) + zscore(yjbb_roe) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "grp_vwap_close_gdhs",
+        "rank(zscore(negate(group_rank(div(vwap, close), industry))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ]
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "V8 跨池验证（含 hs300+csi2000）确认 29/29 因子通过 4 池验证。cov_vr_5_vwap_gdhs 在 csi1000 IC=0.244，csi2000 IC=0.144。log_turn_gdhs csi2000 Sharpe=8.36。corr_rv_5_esg_gdhs 是罕有的 hs300+中小盘全强因子（hs300 IC=0.122）。ESG+盈利能力交叉（esg_roe_gdhs）跨池 IC_SD=0.023 极稳定。group_rank 算子是全新算子。"
+  },
+  {
+    "name": "股东户数动态与量价结构因子(h=5)",
+    "hypothesis": "gdhs_count_current（股东总户数）的时序变化 ts_delta(gdhs_count_current,5) 是全新的因子方向。V6 仅静态使用 gdhs_count_current，V8 首次发现其 delta 版本在 csi2000 上 IC=0.179，Sharpe=5.88。vol_vwap_cov（成交量与折价率的协方差）csi2000 Sharpe=7.17。加上 group_rank 行业分组排序算子的首次使用，这三个全新方向构成了量价结构因子的新边界。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate",
+      "ts_delta",
+      "ts_av_diff",
+      "ts_cov",
+      "group_rank",
+      "industry_zscore",
+      "div"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(zscore(negate(ts_delta(gdhs_count_current, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_cov(volume, div(vwap, close), 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(group_rank(div(vwap, close), industry))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_delta(gdhs_count_current, 5))) + zscore(div(vwap, close)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(group_rank(net_mf_vol, industry))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(industry_zscore(net_mf_vol)) + zscore(negate(rzye)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(negate(ts_delta(gdhs_count_current, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+    ],
+    "expressions": [
+      [
+        "gdhs_cnt_delta_5",
+        "rank(zscore(negate(ts_delta(gdhs_count_current, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "gdhs_cnt_delta_5_vwap",
+        "rank(zscore(negate(ts_delta(gdhs_count_current, 5))) + zscore(div(vwap, close)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "vol_vwap_cov_5_gdhs",
+        "rank(zscore(negate(ts_cov(volume, div(vwap, close), 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "vol_vwap_cov_10_gdhs",
+        "rank(zscore(negate(ts_cov(volume, div(vwap, close), 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "grp_vwap_close_gdhs",
+        "rank(zscore(negate(group_rank(div(vwap, close), industry))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "grp_netmf_gdhs",
+        "rank(zscore(negate(group_rank(net_mf_vol, industry))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "ind_netmf_rzye_gdhs",
+        "rank(zscore(industry_zscore(net_mf_vol)) + zscore(negate(rzye)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "ensemble_vr5_cnt5_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(negate(ts_delta(gdhs_count_current, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ],
+      [
+        "ensemble_vr5_corr5_gdhs",
+        "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(negate(ts_corr(returns, volume, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+      ]
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "gdhs_cnt_delta_5: csi2000 IC=0.179, Sharpe=5.88。ol_vwap_cov_5_gdhs: csi2000 IC=0.173, Sharpe=7.17。grp_vwap_close_gdhs: csi2000 IC=0.150, Sharpe=6.36。这三个算子（ts_delta of gdhs_count, cov(vol, vwap/close), group_rank）均是 V1-V7 未使用的新方向，构成了 V8 最创新的信号空间。"
+  }
+]

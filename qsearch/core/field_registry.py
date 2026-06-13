@@ -137,6 +137,20 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
     "forecast_rating_buy", "forecast_rating_hold", "forecast_report_count",
     "scrd_desire", "scrd_focus", "scrd_inst_pct", "scrd_score",
     "esg_hz_score", "esg_hz_grade", "esg_hz_environment", "esg_hz_social", "esg_hz_governance",
+    # ── Alt-Cache: ESG MSCI ────────────────────────────────
+    "esg_msci_score", "esg_msci_environment", "esg_msci_governance", "esg_msci_social",
+    # ── Alt-Cache: 沪深港通 (HSGT) ──────────────────────────
+    "hsgt_hold_pct", "hsgt_hold_shares", "hsgt_hold_value",
+    "hsgt_daily_add_amount", "hsgt_daily_add_shares", "hsgt_daily_value_change",
+    # ── Alt-Cache: 大宗交易 (BTS) ───────────────────────────
+    "bts_amount", "bts_count", "bts_discount", "bts_mcap_ratio", "bts_volume",
+    # ── Alt-Cache: 股东增减持 (Stock BTD) ────────────────────
+    "stock_btd_amount", "stock_btd_count", "stock_btd_discount",
+    "stock_btd_flag", "stock_btd_volume",
+    # ── Alt-Cache: SCRD 评级补充 ────────────────────────────
+    "scrd_desire_avg_5d", "scrd_desire_avg_chg", "scrd_desire_chg",
+    # ── Alt-Cache: 分析师预测补充 ────────────────────────────
+    "forecast_rating_neutral", "forecast_rating_reduce", "forecast_rating_sell",
     "goodwill_asset_ratio", "goodwill_change_pct", "goodwill_net_profit_yoy",
     "goodwill_net_profit", "goodwill_prev_year",
     # 板块/事件
@@ -218,6 +232,8 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
 
     # ── Alt-Cache: IPO 打新 (ipo) ──────────────────────────────────────
     "ipo_first_day_return", "ipo_opening_premium", "ipo_lottery_rate",
+    # ── Alt-Cache: 机构调研 ────────────────────────────────
+    "jgdy_count",
 })
 
 

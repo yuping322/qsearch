@@ -1,0 +1,269 @@
+meta:
+  version: '1.0'
+  generated: '2026-06-12'
+  sources:
+  - scripts/backtest_v106_2026_crisis.py
+  - scripts/backtest_v107_factor_core.py
+  - scripts/backtest_v108_four_questions.py
+  research_period: 2023-01-01 ~ 2026-06-11
+  lineage: v106 → v107 → v108 → Governor
+  key_insight: AmountStd is the only factor surviving all years. Mom10 revived in
+    2026. LowVol/StdRet/CorrCV families died after 2024.
+  csi500_best_2026: AmountStd+Mom10 K=5 d=5 → +72.77% excess
+  csi500_best_full: Mom10+VolCorr K=10 → +94.37% excess
+  csi1000_best_full: 4f_mom40 (Mom20+Mom40+LowVol20+CorrCV10) K=10 → +245% excess
+core_factors:
+- name: AmountStd
+  expression: rank(-ts_std(rank(amount), 20))
+  family: volume_volatility
+  description: 成交额波动率 — 唯一在 2024-2025 因子死亡期持续正超额的因子
+  properties:
+    max_corr_with_others: 0.17
+    csi500_excess: +5.87%
+    survival_2024_2025: true
+    survival_2026: true
+- name: Mom10
+  expression: ts_mean(returns, 10)
+  family: momentum_short
+  description: 短期动量 — 2024-2025 衰减但在 2026 大幅复苏
+  properties:
+    csi500_excess_2026: +14.94%
+    recovery_2026: true
+    best_period_d: 5
+- name: CorrCV10
+  expression: rank(negate(ts_corr(close, volume, 10)))
+  family: price_volume_correlation
+  description: 价量相关(10日) — 全周期稳健，过拟合检查通过
+  properties:
+    csi500_excess: -18.83%
+    full_period_robust: true
+    best_pair: CorrCV10+Mom20 K=10 -> +98.82% 全周期
+- name: VolCorr
+  expression: rank(ts_corr(returns, volume, 20))
+  family: return_volume_correlation
+  description: 收益-成交量相关 — 唯一正超额因子 (+7.52% CSI500)
+  properties:
+    csi500_excess: +7.52%
+    positive_excess: true
+- name: Mom20
+  expression: ts_mean(returns, 20)
+  family: momentum_medium
+  description: 中期动量 — HS300核心因子，CSI1000 4f_mom40成分
+  properties:
+    csi500_excess: -25.04%
+    hs300_best_pair: Mom20+AmtStd+CorrCV10 K=10 -> +173% 超额
+    csi1000_4f_mom40: true
+    best_period_d: 10
+    note: HS300上极强，CSI500上单独弱但组合重要
+- name: Mom40
+  expression: ts_mean(returns, 40)
+  family: momentum_long
+  description: 长期动量 — CSI1000 4f_mom40成分
+  properties:
+    csi500_excess: -12.81%
+    csi1000_4f_mom40: true
+    note: 仅用于CSI1000/CSI2000的4f_mom40组合
+pool_strategies:
+  csi500:
+    description: 中证500 — 目标池
+    best_single: Mom10+VolCorr K=10 -> +94.37% 超额, Sharpe 0.85
+    best_pair: AmountStd+Mom10 K=5 d=5 -> +72.77% 2026超额
+    best_4factor: AmtStd+Mom10+CorrCV10+VolCorr K=10 -> +7.95% 全周期
+    recommended:
+      factors:
+      - AmountStd
+      - Mom10
+      - VolCorr
+      k: 10
+      d: 5
+      expected_excess: +94%
+  hs300:
+    description: 沪深300 — 非常强
+    best_single: Mom20+AmtStd+CorrCV10 K=10 -> +173% 超额, Sharpe 1.40
+    best_4factor: 4因子组合 K=10 -> +122% 超额, Sharpe 1.26
+    recommended:
+      factors:
+      - Mom20
+      - AmountStd
+      - CorrCV10
+      k: 10
+      d: 5
+      expected_excess: +173%
+  sz50:
+    description: 上证50 — 强
+    best_single: 4因子组合 K=10 -> +107% 超额, Sharpe 1.41
+    recommended:
+      factors:
+      - AmountStd
+      - Mom10
+      - CorrCV10
+      - VolCorr
+      k: 10
+      d: 5
+      expected_excess: +107%
+  csi1000:
+    description: 中证1000 — 强但挑策略
+    best_single: 4f_mom40 (Mom20+Mom40+LowVol20+CorrCV10) K=10 -> +245% 超额, Sharpe
+      1.65
+    recommended:
+      factors:
+      - Mom20
+      - Mom40
+      - LowVol20
+      - CorrCV10
+      k: 10
+      d: 5
+      expected_excess: +245%
+  csi2000:
+    description: 中证2000 — 微盘，参考CSI1000策略
+    best_single: 4f_mom40 (Mom20+Mom40+LowVol20+CorrCV10) K=10
+    recommended:
+      factors:
+      - Mom20
+      - Mom40
+      - LowVol20
+      - CorrCV10
+      k: 10
+      d: 5
+      expected_excess: +150%
+sector_strategies:
+  description: '2026年板块级最佳策略 (数据来源: v106 M4 板块扫描)'
+  best_overall: AmtStd+Mom10 K=3 — 2026年板块之王
+  top_sectors:
+  - sector: 通信设备
+    best_strategy: AmtStd+Mom10 K=3
+    excess_2026: +128.48%
+  - sector: 电气设备
+    best_strategy: Mom10+CorrCV10 K=3
+    excess_2026: +58.20%
+  - sector: 半导体
+    best_strategy: AmtStd+Mom10 K=3
+    excess_2026: +47.43%
+  - sector: 专用机械
+    best_strategy: AmtStd+Mom10 K=3
+    excess_2026: +41.62%
+  - sector: 元器件
+    best_strategy: AmtStd+Mom10 K=3
+    excess_2026: +35.51%
+  - sector: 化工原料
+    best_strategy: 4f_mom40 K=3
+    excess_2026: +17.85%
+  - sector: 小金属
+    best_strategy: Mom10+CorrCV10 K=5
+    excess_2026: +16.48%
+  - sector: 煤炭开采
+    best_strategy: Mom10+CorrCV10 K=3
+    excess_2026: +12.78%
+  - sector: 互联网
+    best_strategy: 4f_mom40 K=3
+    excess_2026: +12.42%
+factor_lifecycle:
+  alive:
+  - AmountStd
+  - Mom10
+  decaying:
+  - VolCorr
+  - Mom20
+  dead:
+  - LowVol5
+  - LowVol10
+  - LowVol14
+  - LowVol20
+  - LowVol30
+  - LowVol60
+  - StdRet13
+  - StdRet15
+  - CorrCV5
+  - CorrCV20
+  recovering:
+  - Rev5
+factor_expressions:
+  AmountStd: rank(-ts_std(rank(amount), 20))
+  Mom5: ts_mean(returns, 5)
+  Mom10: ts_mean(returns, 10)
+  Mom20: ts_mean(returns, 20)
+  Mom40: ts_mean(returns, 40)
+  Mom60: ts_mean(returns, 60)
+  Rev5: -ts_mean(returns, 5)
+  LowVol5: rank(-atr(5))
+  LowVol10: rank(-atr(10))
+  LowVol14: rank(-atr(14))
+  LowVol20: rank(-atr(20))
+  LowVol30: rank(-atr(30))
+  LowVol60: rank(-atr(60))
+  CorrCV5: rank(negate(ts_corr(close, volume, 5)))
+  CorrCV10: rank(negate(ts_corr(close, volume, 10)))
+  CorrCV20: rank(negate(ts_corr(close, volume, 20)))
+  StdRet13: rank(-ts_std(rank(returns), 13))
+  StdRet15: rank(-ts_std(rank(returns), 15))
+  VolAmt: rank(amount/ts_mean(amount, 20))
+  VolCorr: rank(ts_corr(returns, volume, 20))
+  VolStd10: rank(volume/ts_mean(volume, 10))
+combinations:
+  csi500_core:
+    name: CSI500 核心组合
+    factors:
+    - AmountStd
+    - Mom10
+    - VolCorr
+    k: 10
+    d: 5
+    expected_excess: +94%
+  hs300_core:
+    name: HS300 核心组合
+    factors:
+    - Mom20
+    - AmountStd
+    - CorrCV10
+    k: 10
+    d: 5
+    expected_excess: +173%
+  csi2000_core:
+    name: CSI2000 核心组合
+    factors:
+    - Mom20
+    - Mom40
+    - LowVol20
+    - CorrCV10
+    k: 10
+    d: 5
+    expected_excess: +150%
+  sz50_core:
+    name: SZ50 核心组合
+    factors:
+    - AmountStd
+    - Mom10
+    - CorrCV10
+    - VolCorr
+    k: 10
+    d: 5
+    expected_excess: +107%
+  csi1000_core:
+    name: CSI1000 核心组合 (4f_mom40)
+    factors:
+    - Mom20
+    - Mom40
+    - LowVol20
+    - CorrCV10
+    k: 10
+    d: 5
+    expected_excess: +245%
+  csi500_2026_short:
+    name: CSI500 2026短周期
+    factors:
+    - AmountStd
+    - Mom10
+    k: 5
+    d: 5
+    expected_excess: +73%
+    note: 2026年专用，全周期回撤大
+pool_aliases:
+  csi500: csi500
+  hs300: hs300
+  sz50: sz50
+  csi1000: csi1000
+  csi2000: csi2000
+  csi300: hs300
+  zz500: csi500
+  zz1000: csi1000
+  zz2000: csi2000

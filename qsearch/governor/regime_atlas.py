@@ -290,13 +290,22 @@ class AtlasBuilder:
     ) -> pd.Series | None:
         """Compute daily Spearman IC series for a factor.
 
+        Returns None if computation fails (no silent mock fallback).
+        Callers must handle None — factor cannot be evaluated on this pool.
+
         Vectorized: computes factor values once for all dates, then
         groups by trade_date and computes Spearman IC in a single pass.
         """
-        if self.dp is None or self.expr is None:
-            return self._mock_ic_series(dates or [])
+        if self.dp is None:
+            logger.error(
+                "[AtlasBuilder] DataProvider is None — cannot compute IC for %s on %s",
+                factor_expr[:60], pool,
+            )
+            return None
 
         try:
+            n_expected = len(dates) if dates else 0
+
             start = dates[0] if dates else "2020-01-01"
             end = dates[-1] if dates else "2026-01-01"
             cache_key = (pool, start, end)
@@ -304,7 +313,12 @@ class AtlasBuilder:
                 self._price_cache[cache_key] = self.dp.load_price_data(pool, start, end)
             df = self._price_cache[cache_key]
             if df is None or len(df) < 100:
-                return self._mock_ic_series(dates or [])
+                logger.warning(
+                    "[AtlasBuilder] Insufficient price data for %s on %s: %s rows",
+                    factor_expr[:60], pool,
+                    len(df) if df is not None else 0,
+                )
+                return None
 
             df = df.sort_values(["trade_date", "stock_code"]).reset_index(drop=True)
             df["trade_date"] = pd.to_datetime(df["trade_date"])
@@ -315,14 +329,22 @@ class AtlasBuilder:
             else:
                 factor_values = self._compute_factor_values(factor_expr, df)
             if factor_values is None:
-                return self._mock_ic_series(dates or [])
+                logger.warning(
+                    "[AtlasBuilder] compute_factor_values failed for %s on %s",
+                    factor_expr[:60], pool,
+                )
+                return None
 
             from scipy.stats import spearmanr
 
             # Vectorized: group by trade_date and compute Spearman IC
             df_tmp = df[["trade_date"]].copy()
             df_tmp["factor_val"] = factor_values
-            df_tmp["returns"] = df["returns"] if "returns" in df.columns else df.groupby("stock_code")["close"].pct_change()
+            df_tmp["returns"] = (
+                df["returns"]
+                if "returns" in df.columns
+                else df.groupby("stock_code")["close"].pct_change()
+            )
             df_tmp = df_tmp.dropna(subset=["factor_val", "returns"])
 
             def _spearman_ic(g):
@@ -331,22 +353,35 @@ class AtlasBuilder:
                 ic, _ = spearmanr(g["factor_val"], g["returns"])
                 return ic if not np.isnan(ic) else None
 
-            ic_series = df_tmp.groupby("trade_date").apply(_spearman_ic)
+            ic_series = df_tmp.groupby("trade_date").apply(_spearman_ic, include_groups=False)
             ic_series = ic_series.dropna()
 
-            if len(ic_series) < 10:
-                return self._mock_ic_series(dates or [])
+            if len(ic_series) < 30:
+                logger.warning(
+                    "[AtlasBuilder] Insufficient IC data points for %s on %s: %d (need >=30)",
+                    factor_expr[:60], pool, len(ic_series),
+                )
+                return None
 
+            logger.info(
+                "[AtlasBuilder] IC computed for %s on %s: %d days from %s expected, mean IC=%.4f",
+                factor_expr[:60], pool, len(ic_series), n_expected,
+                ic_series.mean(),
+            )
             return ic_series
 
         except Exception as e:
-            logger.debug(f"IC computation failed for {factor_expr[:60]} on {pool}: {e}")
-            return self._mock_ic_series(dates or [])
+            logger.warning(
+                "[AtlasBuilder] IC computation exception for %s on %s: %s",
+                factor_expr[:60], pool, e,
+            )
+            return None
 
     def _mock_ic_series(self, dates: list[str]) -> pd.Series:
-        np.random.seed(hash(str(dates)) % (2**31))
-        ic_values = np.random.normal(0.03, 0.08, len(dates))
-        return pd.Series(ic_values, index=dates)
+        """Deprecated — raises NotImplementedError. Use real IC computation instead."""
+        raise NotImplementedError(
+            "_mock_ic_series is disabled. Real IC computation must be used."
+        )
 
     def find_permanent_factors(
         self, min_ic_ir: float = 0.5, min_win_rate: float = 0.6

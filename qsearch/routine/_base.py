@@ -47,7 +47,7 @@ ALPHA_ZOO_PATH = REPO_ROOT / "strategies" / "alpha_zoo.db"
 FACTORS_MASTER_PATH = REPO_ROOT / "strategies" / "factors_master.yaml"
 DATA_DIR = REPO_ROOT / "data"
 
-DEFAULT_POOLS = ["hs300", "csi500", "csi1000", "csi2000"]
+DEFAULT_POOLS = ["hs300", "csi500", "csi1000", "csi2000", "sz50"]
 
 THRESHOLDS = {
     "daily": timedelta(hours=20),
@@ -60,6 +60,7 @@ POOL_TOP_K = {
     "csi500": 150,
     "csi1000": 200,
     "csi2000": 300,
+    "sz50": 50,
 }
 
 # ── Signal Handling ────────────────────────────────────────────────
