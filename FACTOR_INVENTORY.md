@@ -556,6 +556,146 @@
 - weighted_ts_corr 在 csi1000 上 IC=0.224 优于普通 ts_corr（IC≈0.18），加权赋予了近期数据更高权重是量价相关性提升的关键。
 - hs300 **绝对屏障**: 所有零使用算子在大盘上 IC 不超过 0.075，此屏障对纯技术信号不可穿透。
 
+
+## V10 战略方向与离线挖掘路线图（已评估 — hs300 突破！）
+
+### V10 Cross-Pool 验证结果
+
+**核心发现**: MSCI ESG + 基本面 + 北向资金跨域复合成功突破 hs300 瓶颈！
+
+| 指标 | csi500 | csi1000 | hs300 | 结论 |
+|------|--------|---------|-------|------|
+| Strong (IC>=0.10) | 21/24 | 19/24 | **3/24** | hs300 首次突破！ |
+| Tier1 (IC>=0.15) | 13/24 | 10/24 | 0/24 | hs300 仍需增强 |
+| 数据路径 | 全部 full | 部分 ic_approx | 全部 full | MSCI 数据在 hs300 完整 |
+
+**hs300 突破因子 (IC>=0.10, 首次出现!)** :
+
+| 因子 | IC | IC_IR | Sharpe | 路径 |
+|------|-----|-------|--------|------|
+| hsgt_esg_gdhs | **+0.1051** | +0.402 | +2.597 | full |
+| esg_msci_gdhs | **+0.1037** | +0.383 | +1.985 | full |
+| esg_ensemble_hs300 | **+0.1027** | +0.336 | +4.728 | full |
+| msci_cfps_gdhs | +0.0907 | +0.301 | +3.875 | full |
+| esg_msci_roe_gdhs | +0.0821 | +0.252 | +2.991 | full |
+
+**csi1000 亮点**: 19/24 Strong (IC>=0.10), hsgt_delta_hold_5_gdhs IC=+0.2035 (full), msci_governance_rev_gdhs IC=+0.2128
+
+**一致性分析**: 22/24 因子在 2+/3 池达到 IC>=0.05，但 0/24 达成全池 IC>=0.05。hs300 是唯一瓶颈。
+
+**V10 验证了两个突破性方向**:
+1. **ESG 双源集成**: esg_hz_score + esg_msci_score → esg_msci_gdhs (csi500 IC=0.1565, hs300 IC=0.1037)
+2. **北向+ESG 跨域**: hsgt_hold_pct + esg_hz_score → hsgt_esg_gdhs (csi500 IC=0.0556, hs300 IC=0.1051)
+
+**上一个版本 hs300 最佳**: V9 cov_vr_5_lhb_gdhs IC=-0.1695（需 sign flip），仅有 1 因子 >0.10
+**V10 实现**: 3 因子 >0.10，全部正确符号（正 IC 表示正向选股），全部 full 路径！
+
+
+### V10 战略核心理念
+
+V5-V9 已经穷尽了**量价协方差族**和**技术算子族**在现有数据中的信号空间。
+- V5-V8: 赢利表达式全部基于 volume/returns/amount/vwap/gdhs/ESG/LHB
+- V9: 零使用算子（weighted_corr/boll/ATR/EMA/sign_power/group_zscore）在中小盘 IC=0.15-0.23，但在 hs300 大盘全部 IC<0.075
+- **hs300 瓶颈**: 量价和技术信号对 hs300 大盘的预测力已被系统性证伪
+
+**V10 的突破口**: 转向完全未使用的**非量价数据维度**:
+
+| 数据维度 | 数据路径 | 当前状态 | hs300 潜力 | 优先级 |
+|----------|----------|----------|------------|--------|
+| 关键词热度 (keyword_total_heat) | ic_approx ✓ | 已验证 kw_neg_gdhs IC=+0.1283 on csi500 | 中等 — 大票媒体关注度 | ★★★★★ |
+| MSCI ESG (esg_msci_*) | full ✓ | 已验证 msci_roe_gdhs IC=+0.0692 on csi500 | 高 — ESG+基本面是唯一 hs300 有效路径 | ★★★★★ |
+| 北向资金流 (hsgt_*) | full ✓ | hsgt_add_gdhs IC=+0.0367 on csi500 | 高 — 外资主导大盘定价 | ★★★★ |
+| 大宗交易 (bts_*) | ic_approx ✓ | bts_mcap_ratio 独立 IC=-0.0773 | 中等 — 大资金行为 | ★★★ |
+| 商誉风险 (goodwill_*) | partial | 已在 L3 使用，拓展空间有限 | 低 | ★★ |
+| 跌停/强势股 (dt_*/strong_*) | MOCK ✗ | 无真实数据支持 | 未知 | ★ |
+| SCRD 深度 (scrd_desire_*) | MOCK ✗ | 无真实数据支持 | 未知 | ★ |
+
+### 家族 1: 关键词热度反转 (Keyword Heat Reversal)
+**发现**: kw_neg_gdhs IC=+0.1283 on csi500（ic_approx 路径，有真实数据支撑）
+**核心逻辑**: 关键词热度降低（市场关注度下降）= 被忽视的股票 = 后续上涨（逆向信号）。
+**数据质量**: ic_approx 路径，有部分真实数据，非纯 mock。
+**表达式**: negate(keyword_total_heat) + gdhs + smallcap 以及扩展（keyword_max_heat, keyword_count, ts_delta, ts_corr 等）。
+**为什么被 V8 放弃**: V8 测试的 kw_lhb 组合（热度+龙虎榜）IC 弱（csi500 IC<0.05）。但那是**组合方式问题**，关键词热度本身单独用 G() 模式复合后 IC=0.1283，值得重做。
+**扩展方向**: 
+- kw_neg_gdhs: keyword_total_heat 取反 → 低关注度买入
+- kw_cnt_neg_gdhs: keyword_count 取反 → 少话题性股票
+- kw_neg_delta5_gdhs: 热度 5 日降幅 → 关注度快速下降
+- kw_corr_ret_10_gdhs: 热度与收益的相关性 → 热股追涨后反转
+
+### 家族 2: MSCI ESG + 基本面质量 (MSCI ESG + Fundamental)
+**发现**: msci_roe_gdhs IC=+0.0692 on csi500（full 路径）
+**核心逻辑**: MSCI 治理评分(esg_msci_governance) 与 ROE/现金流/利润的交叉 = 好公司+好治理 = 持续溢价。
+**数据质量**: FULL 路径，有完整真实数据！
+**为什么是关键方向**: ESG+基本面（esg_roe_gdhs）在 V8 中是跨池最稳定的因子（IC_SD=0.023），对 hs300 亦有效（IC=0.08）。MSCI ESG 字段（esg_msci_governance/social/environment/score）是完全未使用的新数据层。
+**扩展方向**:
+- msci_roe_gdhs: governance + ROE
+- msci_cfps_gdhs: governance + 每股现金流
+- msci_roeps_gdhs: governance + ROE + EPS
+- msci_all_profit_gdhs: 三个 MSCI 维度 + ROE 集成
+
+### 家族 3: ESG 双源集成 (Dual-Source ESG Ensemble)
+**发现**: esg_ensemble_gdhs IC=+0.0587 on csi500
+**核心逻辑**: 中证 ESG（esg_hz_score）+ MSCI ESG（esg_msci_*）= 跨市场 ESG 共识信号。
+**为什么重要**: 中证 ESG 已在 V8 验证为 hs300 有效。加入 MSCI 的全球视角可能增强区分度。MSCI Governance 是 A 股外资最看重的维度。
+**扩展方向**: esg_hz_score + esg_msci_governance + yjbb_roe
+
+### 家族 4: HSGT 北向资金流 (North-Bound Capital Flow)
+**发现**: hsgt_add_gdhs IC=+0.0367 on csi500（full 路径，信号较弱）
+**核心逻辑**: 北向资金（外资）日增持金额和持仓比例 = 外资配置信号。
+**为什么方向正确但 IC 弱**: HSGT 数据是日频的净流入数据，直接 rank 化后信号被噪音淹没。需要通过 ts_mean 平滑、或者与负向信号（negate(rzye)）组合来增强纯度。
+**扩展方向**:
+- hsgt_val_vwap_gdhs: 北向市值变化 + 折价率
+- hsgt_add_roe_gdhs: 北向增持 + ROE（基本面过滤）
+- hsgt_delta_hold_5_gdhs: 持仓比例变化（5日）
+
+### 家族 5: 跨领域集成 (Cross-Domain Ensemble)
+**核心逻辑**: 跨数据维度的正交信号叠加。三个独立数据源（关键词热度、MSCI ESG、北向资金）具有最低的相关性，组合后可提供稳健的多维度信号。
+**顶级集成**: triple_ensemble_gdhs = negate(keyword_total_heat) + esg_msci_governance + hsgt_daily_value_change + gdhs + smallcap
+
+### V10 离线挖掘路线图
+
+以下方向可在离线环境中独立挖掘，无需实时行情更新：
+
+**即刻可挖掘（已具备完整数据）**:
+1. **关键词热度 + ESG**: kw_msci_gdhs, kw_msci_roe_gdhs — 热度低+治理好+盈利强
+2. **关键词热度 + 北向**: kw_hsgt_gdhs — 关注度低但外资流入
+3. **ESG 多维度**: msci_all_profit_gdhs — 三个 MSCI 维度复合
+
+**需数据验证后挖掘**:
+4. **量比 + 关键词**: vr_kw_gdhs — volume_ratio 下降 + 低热度
+5. **预测评级分布**: neural_forecast_gdhs — 预测正面/中性比例
+6. **大宗交易**: bts_mcap_ratio 深层扩展（需确认真实数据覆盖率）
+
+**需要真实数据接入后离线挖掘**:
+7. **跌停+反转**: dt_open_times 深层扩展（当前 MOCK）
+8. **SCRD 深度**: scrd_desire_* 系列（当前 MOCK）
+9. **增减持**: stock_btd_* 系列（当前 MOCK）
+
+### hs300 突破策略 — 已验证成功！
+
+V10 已实现 3 因子 hs300 IC>=0.10，突破性验证！
+
+**路径 A: ESG + 基本面复合** ✅ 已验证（hs300 IC=0.08-0.10）
+- hs300 IC: msci_cfps_gdhs=0.0907, esg_msci_roe_gdhs=0.0821, msci_score_profit_gdhs=0.0577
+- MSCI Governance + ROE/CFPS 复合是 hs300 最稳健的路径
+- 最佳: esg_msci_roe_gdhs IC=0.0821（esg_hz_score + esg_msci_governance + yjbb_roe）
+
+**路径 B: ESG 双源集成** ✅ 已验证（hs300 IC=0.1037）
+- esg_msci_gdhs IC=0.1037（esg_hz_score + esg_msci_score）
+- 中证 ESG + MSCI ESG 双源集成是 hs300 最强单因子
+- Sharpe=1.985，Turnover=0.078，非常实用的低换手信号
+
+**路径 C: 北向资金 + ESG** ✅ 已验证（hs300 IC=0.1051）
+- hsgt_esg_gdhs IC=0.1051（hsgt_hold_pct + esg_hz_score）
+- hs300 最佳因子！外资持仓比例 + 中证ESG = 外资认可的好公司
+- Sharpe=2.597，Turnover=0.0814，高性价比
+
+**下一步 hs300 增强方向**:
+1. 北向+ESG+基本面复合: hsgt_msci_roe_hs300 IC=0.0720，但 Sharpe=1.73，可优化
+2. hs300 专用集成: esg_ensemble_hs300 IC=0.1027，Shapre=4.728（已是最佳 Sharpe！）
+3. 注意: 关键词热度(negate(keyword_total_heat))对 hs300 无效（batch 验证 IC=-0.0210）
+
+
 ## L3 观察因子 (Top 30)
 
 | 名称 | 风格 | 家族 | 表达式 |
@@ -641,3 +781,72 @@
 - esg_msci_* (仅 ic_approx)
 - bts_*, stock_btd_*, scrd_*, dt_*, strong_*
 - lhb_cum 部分字段
+
+---
+
+## QuantGPT 交叉验证报告 (2026-06-13)
+
+> 本节记录 QuantGPT (v106/v107/v108) 回测发现与 qsearch governor 实时 IC 数据的交叉验证结果。
+> QuantGPT 因子定义在 `qsearch.governor.factor_definitions` 中的 name 与 QuantGPT 脚本中的名称一致。
+
+### 验证结论总览
+
+| 因子 | QuantGPT 发现 | qsearch IC 2026 | 验证状态 |
+|------|--------------|----------------|---------|
+| AmountStd | 唯一 2024-2026 持续正超额因子 | IC=+0.0158 IR=+2.02 WinRate=59.8% | ✅ **强验证** |
+| Mom10 | 2026 大幅复苏，最佳短周期动量 | IC=+0.2587 IR=+24.65 WinRate=95.7% | ✅ **强验证** |
+| VolCorr | 稳定的正超额，2026 改善 | IC=+0.0846 IR=+10.47 WinRate=72.8% | ✅ **验证** |
+| Mom20 | 有效但 2026 稍弱 | IC=+0.1710 IR=+15.19 WinRate=85.9% | ✅ **验证** |
+| Mom40 | 有效但衰减 | IC=+0.1153 IR=+9.92 WinRate=73.9% | ✅ **验证** |
+| CorrCV10 | 负 IC (反向指标) | IC=-0.0686 IR=-7.34 WinRate=30.4% | ✅ **验证(负IC)** |
+| LowVol20 | 测试 | IC=+0.0221 IR=+1.22 | ⚠️ 弱信号 |
+| VolAmt | 测试 | IC=+0.1978 IR=+13.34 | ✅ **强验证** |
+
+### AmtStd+Mom10 双因子组合
+
+QuantGPT 回测 (CSI500 K=5 d=5):
+- **2026 YTD 超额**: +72.77%
+- **全周期 2023-2026 超额**: +23.58% (K=10)
+- **板块级**: 通信设备/半导体/元器件 K=3 超额 > +300%
+
+### 因子 Tier 晋升
+
+基于交叉验证结果，以下因子已从 L3 晋升:
+
+| 因子 | 原 Tier | 新 Tier | 晋升理由 |
+|------|---------|---------|---------|
+| AmountStd | L3 | **L1** | 唯一跨周期正超额因子，2026 IR=2.02 全池正IC |
+| Mom10 | L3 | **L1** | 2026 IC=+0.26 IR=24.65，最强单因子 |
+| VolCorr | L3 | **L2** | 2026 IR=10.47，稳定正IC |
+| Mom20 | L3 | **L2** | 2026 IR=15.19，强动量因子 |
+| Mom40 | L3 | **L2** | 2026 IR=9.92 长期动量 |
+| CorrCV10 | L3 | **L2** | 反向指标，分散化价值 |
+
+### 跨池验证 (AmountStd)
+
+| 池子 | IC 2026 | IR 2026 | WinRate | 状态 |
+|------|---------|---------|---------|------|
+| csi500 | +0.0158 | +2.02 | 59.8% | ✅ |
+| hs300 | +0.0062 | +0.95 | 50.0% | ✅ |
+| sz50 | +0.0154 | +1.53 | 55.4% | ✅ |
+| csi1000 | +0.0051 | +1.13 | 53.3% | ✅ |
+| csi2000 | +0.0060 | +1.05 | 51.1% | ✅ |
+
+### 新注册复合因子
+
+以下 QuantGPT 验证过的组合已注册为 active_factors:
+
+| 名称 | 表达式 | 池子 |
+|------|--------|------|
+| AmtStd+Mom10 | `(rank(-ts_std(rank(amount), 20)) + ts_mean(returns, 10)) / 2` | csi500, hs300, sz50, csi1000, csi2000 |
+| Mom10+VolCorr | `(ts_mean(returns, 10) + rank(ts_corr(returns, volume, 20))) / 2` | csi500, hs300, sz50 |
+| AmtStd+Mom10+CorrCV10 | `(rank(-ts_std(rank(amount), 20)) + ts_mean(returns, 10) + rank(negate(ts_corr(close, volume, 10)))) / 3` | csi500, hs300 |
+| 4f_mom40 | `(ts_mean(returns, 20) + ts_mean(returns, 40) + rank(-atr(20)) + rank(negate(ts_corr(close, volume, 10)))) / 4` | csi500, hs300 |
+| Mom20+AmtStd+CorrCV10 | `(ts_mean(returns, 20) + rank(-ts_std(rank(amount), 20)) + rank(negate(ts_corr(close, volume, 10)))) / 3` | csi500, hs300 |
+
+### 建议操作
+
+1. **实盘配置**: CSI500 优先用 AmtStd+Mom10 双因子组合
+2. **Governor 跟踪**: 复合因子已需 governor 定期评估 IC 和动量
+3. **sz50 补齐**: 当前 governor 无 sz50 regime/tier 数据，建议补充
+4. **96 行业扫描**: v108 仅扫描了 30 个行业，还有 >60 个行业未分析

@@ -1,0 +1,57 @@
+QuantGPT V2 Factor Import Report
+Generated: 2026-06-13T21:29:06.344511
+======================================================================
+
+Tier Distribution:
+  active    :  19
+  pending   :   8
+  watch     :   8
+  weak      :   4
+
+Selected Factors:
+Name                                          Tier   Sharpe   IC       TO       Pool       Expr                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+qg2_iterative_miner_p5...                     L1        10.00   0.1178   12.66% csi1000    rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns
+qg2_iterative_miner_p21...                    L1        10.00  -0.0380    8.93% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(retur
+qg2_iterative_miner_p21...                    L1        10.00  -0.0406    9.05% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(retur
+qg2_iterative_miner_p21...                    L1        10.00  -0.0450   11.18% csi1000    rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts
+qg2_iterative_miner_p23...                    L1        10.00   0.1397    5.71% csi500     rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts
+qg2_iterative_miner_p4...                     L1         9.88   0.1039    6.79% csi1000    rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(
+qg2_iterative_miner_p4...                     L1         9.88   0.1039    6.79% csi1000    rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(
+qg2_iterative_miner_p21...                    L1         9.83  -0.0567   12.20% csi1000    rank(-1 * ts_corr(ts_delta(current_ratio, 10), ts_sum(returns, 10
+qg2_iterative_miner_p21...                    L1         9.67   0.0260   14.58% csi1000    rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(r
+qg2_iterative_miner_p5...                     L1         9.57   0.1029   10.43% csi1000    rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close,
+qg2_iterative_miner_p21...                    L1         9.43   0.1708   12.97% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))
+qg2_iterative_miner_p4...                     L1         9.42   0.0977    9.04% csi1000    rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(
+qg2_iterative_miner_p4...                     L1         9.42   0.0977    9.04% csi1000    rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(
+qg2_iterative_miner_p21...                    L1         9.22   0.0330   14.62% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))
+qg2_iterative_miner_p21...                    L1         9.21  -0.0498   11.90% csi1000    rank(rank(rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ra
+qg2_iterative_miner_p21...                    L1         8.92   0.0632    3.99% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)
+qg2_iterative_miner_p20...                    L1         8.85   0.0738    8.55% csi500     rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(retur
+qg2_iterative_miner_p9...                     L1         8.43   0.2336   11.55% csi1000    rank(-1 * ts_corr(ts_delta(roe, 20), ts_sum(returns, 20), 5))
+qg2_iterative_miner_p21...                    L1         8.19   0.0596    3.37% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)
+qg2_iterative_miner_p21...                    L2         7.93   0.1222   15.06% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))
+qg2_iterative_miner_p21...                    L2         7.91   0.1136   14.98% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))
+qg2_iterative_miner_p21...                    L2         7.80   0.0585    3.87% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)
+qg2_iterative_miner_p21...                    L2         7.62   0.0616    4.07% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)
+qg2_iterative_miner_p21...                    L2         7.62   0.0616    4.07% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)
+qg2_iterative_miner_p21...                    L2         7.62   0.0616    4.07% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)
+qg2_iterative_miner_p21...                    L2         6.62  -0.0627    9.06% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(retur
+qg2_iterative_miner_p21...                    L2         6.07  -0.0644    9.10% csi1000    rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(retur
+qg2_mpc_x_pe...                               L3         3.81   0.1180    6.00% csi500     rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close,
+qg2_margin_repayment_acc...                   L4         1.50   0.0500   35.00% csi500     rank(ts_delta(ts_delta(margin_balance, 5), 5))
+qg2_margin_north_diverge...                   L4         1.50   0.0500   35.00% csi500     rank(ts_zscore(margin_balance, 20)) * rank(ts_zscore(north_net_in
+qg2_value_pb_ind_neutral...                   L4         1.50   0.0500   35.00% csi500     rank(indneutralize(-pb, industry))
+qg2_fb_mf_reversal...                         L3         3.48   0.0903   29.66% csi500     rank(rank(net_mf_vol) * rank(-ts_sum(returns, 5)))
+qg2_pv_mf_price_div...                        L3         3.10   0.0871   29.52% csi500     rank(rank(net_mf_vol) * rank(-ts_delta(close, 10)))
+qg2_ac_low_turnover...                        L4         1.83   0.0988    9.82% csi500     rank(-turnover_rate_f)
+qg2_val_size_mf...                            L3         3.62   0.1024   15.73% csi500     rank(rank(-pb) * rank(-total_mv) * rank(net_mf_vol))
+qg2_gdhs_mf...                                L4         2.83   0.0311   20.17% csi500     rank(rank(-gdhs_change_pct) * rank(net_mf_vol))
+qg2_lt_turnover...                            L4         2.69   0.0841    7.35% csi500     rank(rank(max(limit_status, 0)) * rank(-turnover_rate_f))
+qg2_fcst_mf...                                L4         2.38   0.0309   18.93% csi500     rank(rank(forecast_positive_ratio) * rank(net_mf_vol))
+qg2_pv_volratio_close...                      L4         2.04   0.0537   20.10% csi500     rank(rank(volume_ratio) * rank(-ts_delta(close, 5)))
+
+======================================================================
+YAML new factors: 39
+DB new registrations: 39
+Total groups: 13

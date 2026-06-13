@@ -7,7 +7,7 @@
   "last_governor_monthly": "2026-06-12T23:16:00.159199",
   "pool_states": {
     "hs300": {
-      "last_run": "2026-06-13T15:56:31.836454",
+      "last_run": "2026-06-13T21:22:30.997081",
       "momentum_status": "OK",
       "ensemble_status": "OK",
       "portfolio_status": "SKIPPED",
@@ -17,25 +17,25 @@
       "governor_ensemble_status": "OK"
     },
     "csi500": {
-      "last_run": "2026-06-13T15:56:31.836457",
+      "last_run": "2026-06-13T21:22:30.997086",
       "governor_momentum_status": "OK",
       "governor_factor_selection_status": "OK",
       "governor_ensemble_status": "OK"
     },
     "csi1000": {
-      "last_run": "2026-06-13T15:56:31.836458",
+      "last_run": "2026-06-13T21:22:30.997088",
       "governor_momentum_status": "OK",
       "governor_factor_selection_status": "OK",
       "governor_ensemble_status": "OK"
     },
     "csi2000": {
-      "last_run": "2026-06-13T15:56:31.836459",
+      "last_run": "2026-06-13T21:22:30.997089",
       "governor_momentum_status": "OK",
       "governor_factor_selection_status": "OK",
       "governor_ensemble_status": "OK"
     }
   },
   "version": 3,
-  "last_online_daily": "2026-06-13T15:56:31.836439",
+  "last_online_daily": "2026-06-13T21:22:30.997032",
   "last_online_weekly": "2026-06-12T23:53:59.723705"
 }
