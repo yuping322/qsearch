@@ -288,7 +288,7 @@ class MomentumComputer:
         config = self.config
         break_penalty = max(0, 1.0 - cusum_stat / 5.0) if cusum_stat > 2.0 else 1.0
         score = (
-            config.ic_velocity_weight * np.tanh(ic_velocity * 500)
+            config.ic_velocity_weight * np.tanh(ic_velocity * 150)
             + config.regime_alignment_weight * regime_alignment
             + config.ic_sharpe_weight * np.clip(ic_sharpe_60d / 2.0, 0, 1)
             + config.break_penalty_weight * break_penalty

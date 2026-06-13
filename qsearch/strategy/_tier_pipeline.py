@@ -71,7 +71,7 @@ class TierPipeline:
     依赖 governor.db 的 factor_definitions + factor_tier 表。
     """
 
-    DEFAULT_POOLS = ["csi500", "hs300", "csi1000"]
+    DEFAULT_POOLS = ["csi500", "hs300", "csi1000", "csi2000", "sz50"]
     DEFAULT_HORIZONS = [5, 20]
 
     def __init__(self, db_path: str = "governor.db"):
@@ -274,9 +274,15 @@ class TierPipeline:
                 default=0.0,
             )
 
+            # 如果所有 turnover 都是 0（fast_mode mock 数据），跳过换手率过滤
+            has_real_turnover = any(t > 0 for t in turnovers)
+            meets_turnover = True
+            if has_real_turnover:
+                meets_turnover = mean_to < THRESHOLDS["L3_to_L2"]["max_turnover"]
+
             if (mean_sharpe >= THRESHOLDS["L3_to_L2"]["min_sharpe"] and
                     std_sharpe < THRESHOLDS["L3_to_L2"]["max_sharpe_std"] and
-                    mean_to < THRESHOLDS["L3_to_L2"]["max_turnover"]):
+                    meets_turnover):
                 reason = (f"Promoted L3->L2: shp={mean_sharpe:.3f}+-{std_sharpe:.3f}, "
                           f"pools={n_pools_with_data}, TO={mean_to:.3f}")
                 self._update_tier_row(
@@ -369,22 +375,15 @@ class TierPipeline:
                 if row:
                     conviction = row["conviction_score"] or 0.0
 
-            # 从 atlas_entries 获取 regime 覆盖数
+            # 从 atlas_entries 获取 regime 覆盖数（仅实测数据，不回退）
             with self.db._get_conn() as conn:
                 rows = conn.execute(
                     "SELECT DISTINCT regime_cluster FROM atlas_entries WHERE factor_expression = ? AND pool = ?",
                     (expr, pool),
                 ).fetchall()
             n_regimes = len(rows)
-            # Fallback: if atlas is empty, use regime_entries as proxy
-            if n_regimes == 0:
-                with self.db._get_conn() as conn:
-                    fallback_rows = conn.execute(
-                        "SELECT COUNT(DISTINCT regime_cluster) as cnt FROM regime_entries WHERE pool = ?",
-                        (pool,),
-                    ).fetchone()
-                    if fallback_rows and fallback_rows["cnt"] > 0:
-                        n_regimes = fallback_rows["cnt"]
+            # 严格要求：只认 atlas_entries 实测数据，不做 regime_entries 回退。
+            # 历史教训：回退机制曾让"空壳"因子跳过验证被错误晋升 L1。
 
             # 检查晋升条件
             meets_half_life = half_life >= THRESHOLDS["L2_to_L1"]["min_ic_half_life"] if half_life > 0 else False
@@ -484,7 +483,8 @@ class TierPipeline:
 
             if mean_sharpe < THRESHOLDS["L2_to_L3"]["min_sharpe"] or avg_to > THRESHOLDS["L2_to_L3"]["max_turnover"]:
                 new_tier = "L3"
-                reason = f"Demoted L2→L3: sharpe={mean_sharpe:.3f}, TO={avg_to:.3f}"
+                to_str = f"{avg_to:.3f}" if avg_to not in (0.0, 1.0) else "N/A"
+                reason = f"Demoted L2→L3: sharpe={mean_sharpe:.3f}, TO={to_str}"
                 self._update_tier_row(
                     factor["id"], new_tier, reason, now,
                     n_pools=factor.get("n_pools_evaluated", 0) or 0,
@@ -682,6 +682,13 @@ class TierPipeline:
                     summary[f"{tier}_mean_ic"] = row["mean_ic"] or 0.0
                     summary[f"{tier}_mean_abs_ic"] = row["mean_abs_ic"] or 0.0
         return summary
+
+    def save_report(self, path: str) -> None:
+        """Save tier pipeline report to JSON file."""
+        report = self.report()
+        with open(path, "w") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+        logger.info("Tier report saved to %s", path)
 
     def close(self):
         self.db.close()
