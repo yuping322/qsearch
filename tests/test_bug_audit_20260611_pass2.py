@@ -219,7 +219,7 @@ class TestDiffOperatorCompleteness:
             if op and "diff" in op.available_for:
                 diff_ops.add(name)
 
-        from qsearch.services.expression import (
+        from qsearch.lib.expression import (
             _TS_OPS,
             _TS_DUAL_OPS,
             _UNARY_OPS,

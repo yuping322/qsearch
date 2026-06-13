@@ -122,7 +122,7 @@ async def lifespan(app: FastAPI):
     async def _decay_monitor_job():
         from pathlib import Path
         import json, dataclasses
-        from qsearch.services.decay_monitor import DecayMonitor
+        from qsearch.services.online.decay_monitor import DecayMonitor
         from qsearch.engine.zoo import AlphaZoo
         from qsearch.data.provider import DataProvider
         try:

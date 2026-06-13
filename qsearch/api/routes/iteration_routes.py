@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from qsearch.infra.auth import get_current_user
 from qsearch.infra.db import get_db
-from qsearch.services.iteration import compute_factor_score, generate_iteration_candidates
+from qsearch.services.offline.iteration import compute_factor_score, generate_iteration_candidates
 from qsearch.data.market import MarketDataFetcher, get_universe
 from qsearch.infra.models import Task as TaskModel
 from qsearch.infra.models import User

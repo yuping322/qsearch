@@ -12,7 +12,7 @@ This test verifies the new pool-size-aware scaling:
   - n_stocks=120 (sz50): more relaxed, accepts ir=0.20
   - n_stocks=None: strict (backward compat)
 """
-from qsearch.services.batch_ic import lightweight_filter, ICSummary
+from qsearch.services.offline.batch_ic import lightweight_filter, ICSummary
 
 
 def _mk(ic, ir):

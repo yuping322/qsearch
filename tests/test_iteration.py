@@ -1,7 +1,7 @@
 """Tests for iteration module — compute_factor_score."""
 
 
-from qsearch.services.iteration import compute_factor_score, is_duplicate_expression
+from qsearch.services.offline.iteration import compute_factor_score, is_duplicate_expression
 
 
 class TestComputeFactorScore:

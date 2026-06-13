@@ -65,6 +65,7 @@ MONEY_FLOW_FIELDS: frozenset[str] = frozenset({
     "margin_buy_amount", "margin_balance", "margin_sell_amount",
     "big_order_net_pct", "mid_order_net_pct",
 })
+# Note: margin_detail fields (rzye, rzmre) are in TUSHARE_FIELDS below.
 
 # Limit-up / limit-down daily flags.
 LIMIT_FIELDS: frozenset[str] = frozenset({
@@ -143,6 +144,80 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
     "ths_lxsz_flag", "ths_lxxd_flag",
     "zt_flag", "zt_consecutive", "zt_sealing_funds",
     "lhb_appear_flag", "lhb_inst_net",
+
+    # ── Alt-Cache: 涨停/跌停/强势 (zt_pools) ──────────────────────────
+    "zt_price", "zt_amount", "zt_circ_mv", "zt_total_mv", "zt_turnover",
+    "zt_first_seal_time", "zt_last_seal_time", "zt_bomb_times", "zt_pct_chg",
+    "zt_first_seal_time_num",
+    "dt_price", "dt_amount", "dt_turnover", "dt_sealing_funds",
+    "dt_consecutive", "dt_open_times", "dt_pct_chg", "dt_flag",
+    "strong_price", "strong_pct_chg", "strong_turnover", "strong_speed",
+    "strong_new_high_flag", "strong_vol_ratio", "strong_flag",
+
+    # ── Alt-Cache: 涨停补充 (zt_ext) ──────────────────────────────────
+    "zt_previous_flag", "zt_bombed_flag",
+
+    # ── Alt-Cache: 龙虎榜每日 (lhb_daily) ──────────────────────────────
+    "lhb_amount", "lhb_volume", "lhb_deviation",
+    "lhb_is_limit_up", "lhb_is_limit_down",
+    "lhb_is_high_turnover", "lhb_is_consecutive",
+    "lhb_is_amplitude", "lhb_is_delist",
+
+    # ── Alt-Cache: 龙虎榜累计 (lhb_cum) ────────────────────────────────
+    "lhb_total_appear", "lhb_total_buy", "lhb_total_sell", "lhb_total_net",
+    "lhb_buy_seats", "lhb_sell_seats",
+    "lhb_inst_buy", "lhb_inst_sell",
+    "lhb_inst_buy_times", "lhb_inst_sell_times",
+    "lhb_jg_total_amount",
+
+    # ── Alt-Cache: 龙虎榜统计 (lhb_stats) ──────────────────────────────
+    "lhb_stat_appear_times", "lhb_stat_net_buy",
+    "lhb_stat_total_buy", "lhb_stat_total_sell", "lhb_stat_total_amount",
+    "lhb_stat_inst_buy_times", "lhb_stat_inst_sell_times",
+    "lhb_stat_inst_net", "lhb_stat_inst_buy", "lhb_stat_inst_sell",
+    "lhb_stat_3m_pct", "lhb_stat_1m_pct", "lhb_stat_6m_pct", "lhb_stat_1y_pct",
+
+    # ── Alt-Cache: 大宗交易 (dzjy) ─────────────────────────────────────
+    "dzjy_price", "dzjy_volume", "dzjy_amount", "dzjy_flag",
+
+    # ── Alt-Cache: 个股事件 (events) ───────────────────────────────────
+    "event_count", "event_restructuring", "event_pledge", "event_acquisition",
+
+    # ── Alt-Cache: 融资融券汇总 (margin) ───────────────────────────────
+    "margin_repay_amount", "short_balance_vol", "short_sell_vol",
+    "short_value", "margin_total_balance",
+
+    # ── Tushare: 融资融券明细 (margin_detail) ──────────────────────────
+    "rzye", "rzmre",
+
+    # ── Tushare: 业绩预告 (forecast) ───────────────────────────────────
+    "forecast_type", "p_change_min", "p_change_max",
+    "net_profit_min", "net_profit_max", "last_parent_net",
+
+    # ── Alt-Cache: 限售解禁 (restricted) ───────────────────────────────
+    "restricted_shares", "restricted_value", "restricted_circ_pct",
+    "restricted_close_before", "restricted_pre_20d_chg",
+
+    # ── Alt-Cache: 股票回购 (repurchase) ───────────────────────────────
+    "repurchase_shares", "repurchase_amount",
+
+    # ── Alt-Cache: 创新高 (cxg) ────────────────────────────────────────
+    "cxg_all_time_flag", "cxg_year_flag", "cxg_six_month_flag",
+
+    # ── Alt-Cache: 业绩预告 (yjyg) ─────────────────────────────────────
+    "yjyg_indicator", "yjyg_pred_value", "yjyg_change_pct",
+    "yjyg_type", "yjyg_prior_value", "yjyg_type_code",
+
+    # ── Alt-Cache: 业绩报表 (yjbb) ─────────────────────────────────────
+    "yjbb_eps", "yjbb_revenue_yoy", "yjbb_profit", "yjbb_profit_yoy",
+    "yjbb_bvps", "yjbb_roe", "yjbb_gross_margin", "yjbb_cfps", "yjbb_revenue",
+
+    # ── Alt-Cache: 业绩快报 (yjkb) ─────────────────────────────────────
+    "yjkb_eps", "yjkb_revenue", "yjkb_revenue_yoy", "yjkb_profit",
+    "yjkb_profit_yoy", "yjkb_bvps", "yjkb_roe",
+
+    # ── Alt-Cache: IPO 打新 (ipo) ──────────────────────────────────────
+    "ipo_first_day_return", "ipo_opening_premium", "ipo_lottery_rate",
 })
 
 

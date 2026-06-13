@@ -76,7 +76,7 @@ def _check_memory_pressure(min_free_gb: float = 2.0) -> None:
 
 from qsearch.core.logging import setup_logging
 from qsearch.engine.zoo import AlphaZoo
-from qsearch.pipeline._single_instance import single_instance_lock
+from qsearch.infra.resource_lock import single_instance_lock
 from qsearch.pipeline.context import PipelineConfig, PipelineContext
 
 setup_logging()
@@ -754,6 +754,9 @@ def main():
                         action=argparse.BooleanOptionalAction, default=None,
                         help="Q3: run v3 cross-pool validation (13 pools) on P6 top-20 "
                              "before LLM gate. Off by default (adds ~4-8 min to P6).")
+    parser.add_argument("--smart-theme-file", dest="smart_theme_file", default="",
+                        type=str,
+                        help="Path to a JSON file containing pre-defined SearchTheme objects (overrides LLM-generated themes).")
     parser.add_argument("--minimal", action="store_true", default=False,
                         help="Use minimal iterations/population for a quick validation run (real LLM + real data, but tiny iterations)")
     parser.add_argument("--db", default="alpha_zoo.db",
@@ -849,6 +852,8 @@ def main():
     # Q3: v3 跨池验证开关. 默认 off, --smart-wq-v3-cross-pool 打开.
     if args.smart_wq_v3_cross_pool is not None:
         config.smart_run_wq_v3_cross_pool = args.smart_wq_v3_cross_pool
+    if args.smart_theme_file:
+        config.smart_theme_file = args.smart_theme_file
 
     # P0: LLM runtime guard — refuse to run production mode with mock LLM.
     if config.llm_type == "mock" and config.mode not in ("mock", "smart", "mcts", "ga", "deep", "all"):

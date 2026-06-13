@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def _run_backtest_in_process(market_df, expression, n_groups, holding_period, **kwargs):
-    from qsearch.services.backtest import disable_api_context, enable_api_context, run_factor_backtest
+    from qsearch.services.offline.backtest import disable_api_context, enable_api_context, run_factor_backtest
     enable_api_context()
     try:
         return run_factor_backtest(market_df, expression, n_groups, holding_period, **kwargs)
@@ -37,7 +37,7 @@ def _run_backtest_in_process(market_df, expression, n_groups, holding_period, **
 
 
 def _run_backtest_precomputed_in_process(market_df, n_groups, holding_period, cost_rate, precomputed_factor):
-    from qsearch.services.backtest import disable_api_context, enable_api_context, run_factor_backtest
+    from qsearch.services.offline.backtest import disable_api_context, enable_api_context, run_factor_backtest
     enable_api_context()
     try:
         return run_factor_backtest(

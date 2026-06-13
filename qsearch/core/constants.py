@@ -2,6 +2,12 @@
 from __future__ import annotations
 from typing import Final
 
+# 表达式引擎常量
+DEFAULT_INDUSTRY_COL: Final[str] = "industry"
+"""默认行业字段名，用于 industry_zscore / indneutralize 等算子。"""
+GROUP_KEYS: Final[frozenset[str]] = frozenset({"industry", "sector", "sub_industry"})
+"""分组/中性化字段集合，用于 group_rank, indneutralize 等算子。"""
+
 # A 股域
 VALID_UNIVERSES_AS: Final[frozenset[str]] = frozenset({
     "small_scale", "hs300", "csi500", "csi1000", "csi2000", "all_a", "sz50",

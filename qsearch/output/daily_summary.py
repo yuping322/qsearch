@@ -19,10 +19,10 @@ from pathlib import Path
 import pandas as pd
 from openai import OpenAI
 
-from qsearch.services.signals import FactorSignal, compute_factor_signals
-from qsearch.services.industry import compute_industry_signals
+from qsearch.services.online.signals import FactorSignal, compute_factor_signals
+from qsearch.lib.industry import compute_industry_signals
 from qsearch.data.market import MarketDataFetcher, fetch_benchmark_returns, get_universe
-from qsearch.services.regime import derive_market_regime
+from qsearch.services.online.regime import derive_market_regime
 
 logger = logging.getLogger(__name__)
 

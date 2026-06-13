@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 warnings.filterwarnings("ignore")
 
 from qsearch.data.provider import DataProvider
-from qsearch.services.backtest import enable_api_context, api_context, run_factor_backtest
+from qsearch.services.offline.backtest import enable_api_context, api_context, run_factor_backtest
 
 OUTPUT_DIR = "output/academic_portfolio"
 os.makedirs(OUTPUT_DIR, exist_ok=True)

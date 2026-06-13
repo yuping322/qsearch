@@ -17,7 +17,7 @@ from qsearch.core.thresholds import (
     adjusted_hl_max,
     adjusted_oos_ir_threshold,
 )
-from qsearch.services.expression import parse_expression
+from qsearch.lib.expression import parse_expression
 
 logger = logging.getLogger(__name__)
 

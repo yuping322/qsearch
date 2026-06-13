@@ -67,7 +67,7 @@ class TestCheckSelfCorrelation:
     @pytest.mark.asyncio
     async def test_no_submitted_alphas(self, alpha_factory):
         """When no alphas are submitted, expression is safe."""
-        from qsearch.services.expression import normalize_expression
+        from qsearch.lib.expression import normalize_expression
         from sqlalchemy import select
 
         user_id = uuid.uuid4()
@@ -83,7 +83,7 @@ class TestCheckSelfCorrelation:
         user_id = uuid.uuid4()
 
         async with alpha_factory() as session:
-            from qsearch.services.expression import normalize_expression
+            from qsearch.lib.expression import normalize_expression
             session.add(SubmittedAlpha(
                 user_id=user_id,
                 alpha_id="abc123",
@@ -115,7 +115,7 @@ class TestCheckSelfCorrelation:
         user_id = uuid.uuid4()
 
         async with alpha_factory() as session:
-            from qsearch.services.expression import normalize_expression
+            from qsearch.lib.expression import normalize_expression
             session.add(SubmittedAlpha(
                 user_id=user_id,
                 alpha_id="abc123",

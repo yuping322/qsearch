@@ -13,8 +13,8 @@ import pytest
 
 from qsearch.engine.zoo import AlphaEntry, AlphaZoo
 from qsearch.pipeline._validation_gate import GateResult, TestResult, ValidationGate
-from qsearch.services.backtest import run_factor_backtest
-from qsearch.services.composite import (
+from qsearch.services.offline.backtest import run_factor_backtest
+from qsearch.services.online.composite import (
     _compute_factor_pair_correlation,
     ic_ir_weighted_portfolio,
     select_uncorrelated_factors,

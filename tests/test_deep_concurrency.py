@@ -577,7 +577,7 @@ class TestLazyInitThreadSafety:
     @pytest.mark.parametrize("_", range(_RUNS))
     def test_api_context_reentrant(self, _):
         """api_context(): nested/reentrant use -- enter twice, exit twice."""
-        from qsearch.services.backtest import enable_api_context, disable_api_context
+        from qsearch.services.offline.backtest import enable_api_context, disable_api_context
 
         # Get fresh state
         try:
@@ -591,7 +591,7 @@ class TestLazyInitThreadSafety:
         enable_api_context()
 
         # Should still be active
-        from qsearch.services.backtest import _api_context as api_ctx_obj
+        from qsearch.services.offline.backtest import _api_context as api_ctx_obj
         assert getattr(api_ctx_obj, "active", False) is True
 
         # Exit first time
@@ -605,7 +605,7 @@ class TestLazyInitThreadSafety:
     @pytest.mark.parametrize("_", range(_RUNS))
     def test_api_context_thread_local_isolation(self, _):
         """api_context set on one thread should not leak to another thread."""
-        from qsearch.services.backtest import (
+        from qsearch.services.offline.backtest import (
             _api_context,
             enable_api_context,
             disable_api_context,

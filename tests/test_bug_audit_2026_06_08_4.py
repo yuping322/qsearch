@@ -338,7 +338,7 @@ class TestBugIcEmpty(unittest.TestCase):
         except ImportError:  # pragma: no cover
             self.skipTest("numpy not available")
 
-        from qsearch.services.batch_ic import batch_rank_ic_fast
+        from qsearch.services.offline.batch_ic import batch_rank_ic_fast
 
         # Zero-row inputs.
         factor_matrix = np.zeros((3, 0), dtype=np.float64)

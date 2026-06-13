@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from qsearch.pipeline._single_instance import (
+from qsearch.infra.resource_lock import (
     RESOURCE_LOCK_DIR,
     resource_lock,
     try_resource_lock,

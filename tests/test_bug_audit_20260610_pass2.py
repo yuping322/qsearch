@@ -446,7 +446,7 @@ def test_fml03_decay_monitor_uses_correct_api():
     import ast
     import inspect
 
-    import qsearch.services.decay_monitor as dm
+    import qsearch.services.online.decay_monitor as dm
 
     source = inspect.getsource(dm)
     tree = ast.parse(source)
@@ -494,7 +494,7 @@ def test_fml04_no_dead_code_nonzero_in_batch_rank_ic_fast():
     """
     import inspect
 
-    from qsearch.services.batch_ic import batch_rank_ic_fast
+    from qsearch.services.offline.batch_ic import batch_rank_ic_fast
 
     source = inspect.getsource(batch_rank_ic_fast)
 

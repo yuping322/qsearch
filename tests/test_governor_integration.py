@@ -90,13 +90,13 @@ class TestGovernorDB:
 
 class TestConfig:
     def test_default_config(self):
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.config import GovernorConfig
         c = GovernorConfig()
         assert len(c.pools) == 4
         assert c.rolling_window == 60
 
     def test_custom_config(self):
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.config import GovernorConfig
         c = GovernorConfig(pools=["csi500"], rolling_window=30)
         assert c.pools == ["csi500"]
 
@@ -104,18 +104,18 @@ class TestConfig:
 class TestRegimeComputer:
     @pytest.fixture
     def mock_provider(self):
-        from qsearch.pipeline.governor.data_provider import GovernorDataProvider
+        from qsearch.governor.data_provider import GovernorDataProvider
         return GovernorDataProvider(data_dir="data")
 
     def test_compute_regime_vectors(self, mock_provider):
-        from qsearch.pipeline.governor.regime_atlas import RegimeComputer
+        from qsearch.governor.regime_atlas import RegimeComputer
         computer = RegimeComputer(mock_provider)
         vectors, dates = computer.compute_regime_vectors("hs300", "2024-01-01", "2024-12-31")
         assert len(vectors) > 0
         assert vectors.shape[1] == 6
 
     def test_normalize_vectors(self):
-        from qsearch.pipeline.governor.regime_atlas import RegimeComputer
+        from qsearch.governor.regime_atlas import RegimeComputer
         computer = RegimeComputer(None)
         vectors = np.random.randn(100, 6) * 2 + 5
         normalized = computer._normalize_vectors(vectors)
@@ -125,7 +125,7 @@ class TestRegimeComputer:
 
 class TestRegimeClusterer:
     def test_fit_and_predict(self):
-        from qsearch.pipeline.governor.regime_atlas import RegimeClusterer
+        from qsearch.governor.regime_atlas import RegimeClusterer
         clusterer = RegimeClusterer(n_clusters=5)
         vectors = np.random.rand(200, 6)
         labels = clusterer.fit(vectors)
@@ -135,14 +135,14 @@ class TestRegimeClusterer:
 
 class TestBreakDetector:
     def test_no_break_normal(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         detector = BreakDetector()
         series = np.random.normal(0.03, 0.05, 100)
         broken, stat, point = detector.detect_structural_break(series)
         assert isinstance(broken, bool)
 
     def test_break_on_shift(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         detector = BreakDetector()
         series = np.concatenate([
             np.random.normal(0.05, 0.02, 50),
@@ -154,9 +154,9 @@ class TestBreakDetector:
 
 class TestCoverageAnalyzer:
     def test_find_gaps(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.frontier_miner import CoverageAnalyzer
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.frontier_miner import CoverageAnalyzer
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -168,9 +168,9 @@ class TestCoverageAnalyzer:
 
 class TestDataDimensionProposer:
     def test_propose_rankings(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.frontier_miner import DataDimensionProposer
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.frontier_miner import DataDimensionProposer
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -183,8 +183,8 @@ class TestDataDimensionProposer:
 class TestConvictionFilter:
     @pytest.fixture
     def setup(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -202,7 +202,7 @@ class TestConvictionFilter:
 
     def test_evaluate(self, setup):
         db, config = setup
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
         cf = ConvictionFilter(db, config)
         score = cf.evaluate("hs300")
         assert 0.0 <= score <= 1.0
@@ -210,13 +210,13 @@ class TestConvictionFilter:
 
 class TestCapacityModel:
     def test_estimate_capacity(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.adaptive_ensemble import CapacityModel
         model = CapacityModel()
         cap = model.estimate_capacity("hs300")
         assert "max_aum" in cap
 
     def test_filter(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.adaptive_ensemble import CapacityModel
         model = CapacityModel()
         df = pd.DataFrame({"stock_code": ["000001", "000002"], "amount": [1e8, 1e7]})
         filtered = model.filter_by_capacity(df)
@@ -225,9 +225,9 @@ class TestCapacityModel:
 
 class TestPoisonGuard:
     def test_market_healthy(self, temp_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -249,10 +249,10 @@ class TestPoisonGuard:
 class TestAdaptiveEnsemble:
     @pytest.fixture
     def setup(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.data_provider import GovernorDataProvider
-        from qsearch.pipeline.governor.expression_utils import ExpressionUtils
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.data_provider import GovernorDataProvider
+        from qsearch.lib.expression import parse_expression, normalize_expression, extract_components as _extract_components
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -271,12 +271,12 @@ class TestAdaptiveEnsemble:
                 conviction_score=0.5 + i * 0.05,
             )
         dp = GovernorDataProvider()
-        expr = ExpressionUtils()
+        expr = None  # ExpressionUtils removed
         return db, config, dp, expr
 
     def test_generate_signal(self, setup):
         db, config, dp, expr = setup
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
         ensemble = AdaptiveEnsemble(db, None, dp, expr, config, version=2)
         signal = ensemble.generate_today_signal("hs300", n_stocks=5)
         assert signal.pool == "hs300"
@@ -286,8 +286,8 @@ class TestAdaptiveEnsemble:
 class TestFactorSelector:
     @pytest.fixture
     def setup(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -305,21 +305,21 @@ class TestFactorSelector:
 
     def test_select_v1(self, setup):
         db, config = setup
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.adaptive_ensemble import FactorSelector
         selector = FactorSelector(db, None, config)
         result = selector.select_v1_regime_topk("hs300", top_k=3)
         assert len(result) <= 3
 
     def test_select_v2(self, setup):
         db, config = setup
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.adaptive_ensemble import FactorSelector
         selector = FactorSelector(db, None, config)
         result = selector.select_v2_anti_redundancy("hs300", top_k=3)
         assert len(result) <= 3
 
     def test_select_v3(self, setup):
         db, config = setup
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.adaptive_ensemble import FactorSelector
         selector = FactorSelector(db, None, config)
         result = selector.select_v3_decay_aware("hs300", top_k=3)
         assert len(result) <= 3
@@ -327,9 +327,9 @@ class TestFactorSelector:
 
 class TestMCICalculator:
     def test_marginal_ic(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.frontier_miner import MCICalculator
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.frontier_miner import MCICalculator
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -344,9 +344,9 @@ class TestMCICalculator:
         assert result.factor_expression == "factor_2"
 
     def test_correlation_matrix(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.frontier_miner import MCICalculator
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.frontier_miner import MCICalculator
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -359,8 +359,8 @@ class TestMCICalculator:
 class TestLifecycleClassifier:
     @pytest.fixture
     def setup(self, temp_db):
-        from qsearch.pipeline.governor.config import GovernorConfig
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
 
         db = GovernorDB(temp_db)
         db.init_schema()
@@ -377,14 +377,14 @@ class TestLifecycleClassifier:
 
     def test_classify(self, setup):
         db, config = setup
-        from qsearch.pipeline.governor.factor_momentum import LifecycleClassifier
+        from qsearch.governor.factor_momentum import LifecycleClassifier
         classifier = LifecycleClassifier(db, config)
         stage = classifier.classify("test_factor", "hs300")
         assert stage in ["growth", "prime"]
 
     def test_report(self, setup):
         db, config = setup
-        from qsearch.pipeline.governor.factor_momentum import LifecycleClassifier
+        from qsearch.governor.factor_momentum import LifecycleClassifier
         classifier = LifecycleClassifier(db, config)
         report = classifier.get_lifecycle_report()
         assert isinstance(report.total_factors, int)

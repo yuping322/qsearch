@@ -133,13 +133,28 @@ def _load_index(name: str) -> pd.DataFrame:
 
 
 def _load_benchmark(name: str) -> pd.Series:
+    """Load benchmark daily returns, preferring index constituent data for historical coverage."""
+    # Prefer index constituent data (full history) over pre-computed benchmark (2024 only)
+    index_map = {"hs300": "sh000300", "csi1000": "sh000852", "zz500": "sh000905"}
+    fn = index_map.get(name)
+    if fn:
+        idx_path = _INDEX_DIR / f"{fn}.parquet"
+        if idx_path.exists():
+            df = pd.read_parquet(idx_path)
+            df["trade_date"] = pd.to_datetime(df["trade_date"])
+            ret = df.groupby("trade_date")["pct_change"].mean().sort_index()
+            ret.name = "daily_return"
+            return ret
+    # Fallback to pre-computed benchmark parquet
     path = _BENCHMARK_DIR / f"benchmark_{name}.parquet"
-    if not path.exists():
-        return pd.Series(dtype=float)
-    df = pd.read_parquet(path)
-    df["trade_date"] = pd.to_datetime(df["trade_date"])
-    df = df.sort_values("trade_date").reset_index(drop=True)
-    return df.set_index("trade_date")["daily_return"].dropna()
+    if path.exists():
+        df = pd.read_parquet(path)
+        df["trade_date"] = pd.to_datetime(df["trade_date"])
+        df = df.sort_values("trade_date").reset_index(drop=True)
+        ret = df.set_index("trade_date")["daily_return"].dropna()
+        if len(ret) > 0:
+            return ret
+    return pd.Series(dtype=float)
 
 
 # ─── 6-dimension computation helpers ───────────────────────────────────────
@@ -355,13 +370,13 @@ def detect_regime(pool: str = "hs300", date: str | None = None) -> RegimeConditi
     size_raw, size = 0.0, "balanced"
     try:
         ret_large = _load_benchmark("hs300")
-        try:
-            ret_small = _load_benchmark("csi1000")
-        except Exception:
+        today = hs300["trade_date"].iloc[idx]
+        # Try CSI1000 first; if the target date isn't covered, fall back to CSI500
+        ret_small = _load_benchmark("csi1000")
+        if today not in ret_small.index:
             ret_small = _load_benchmark("zz500")
-        if len(ret_small) > 0:
+        if len(ret_small) > 0 and today in ret_small.index:
             _, p5, p95 = _build_size_baseline(ret_large, ret_small)
-            today = hs300["trade_date"].iloc[idx]
             size_raw, size = _compute_size_at_date(ret_large, ret_small, today, p5, p95)
     except Exception as e:
         logger.debug(f"Size dim computation failed: {e}")

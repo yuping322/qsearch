@@ -75,21 +75,21 @@ class TestBatchICDefaults:
     """batch_ic.py 的默认阈值从 thresholds.py 读取."""
 
     def test_batch_rank_ic_defaults(self):
-        from qsearch.services.batch_ic import batch_rank_ic
+        from qsearch.services.offline.batch_ic import batch_rank_ic
         import inspect
         sig = inspect.signature(batch_rank_ic)
         assert sig.parameters['ic_threshold'].default == T.L0_IC_MIN
         assert sig.parameters['ic_ir_threshold'].default == T.L0_IR_MIN
 
     def test_batch_rank_ic_fast_defaults(self):
-        from qsearch.services.batch_ic import batch_rank_ic_fast
+        from qsearch.services.offline.batch_ic import batch_rank_ic_fast
         import inspect
         sig = inspect.signature(batch_rank_ic_fast)
         assert sig.parameters['ic_threshold'].default == T.L0_IC_MIN
         assert sig.parameters['ic_ir_threshold'].default == T.L0_IR_MIN
 
     def test_lightweight_filter_defaults(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         import inspect
         sig = inspect.signature(lightweight_filter)
         assert sig.parameters['ic_threshold'].default == T.L0_IC_MIN
@@ -100,7 +100,7 @@ class TestLightweightFilterBoundary:
     """lightweight_filter 在阈值边界上正确过滤."""
 
     def _make_summary(self, ic_mean, ic_ir, expr="test"):
-        from qsearch.services.batch_ic import ICSummary
+        from qsearch.services.offline.batch_ic import ICSummary
         return ICSummary(
             expression=expr,
             ic_mean=ic_mean,
@@ -112,37 +112,37 @@ class TestLightweightFilterBoundary:
         )
 
     def test_passes_exactly_at_threshold(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         f = self._make_summary(T.L0_IC_MIN, T.L0_IR_MIN)
         result = lightweight_filter([f])
         assert len(result) == 1
 
     def test_fails_just_below_ic(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         f = self._make_summary(T.L0_IC_MIN - 0.001, T.L0_IR_MIN)
         result = lightweight_filter([f])
         assert len(result) == 0
 
     def test_fails_just_below_ir(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         f = self._make_summary(T.L0_IC_MIN, T.L0_IR_MIN - 0.01)
         result = lightweight_filter([f])
         assert len(result) == 0
 
     def test_passes_well_above_threshold(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         f = self._make_summary(0.05, 0.5)
         result = lightweight_filter([f])
         assert len(result) == 1
 
     def test_negative_ic_uses_absolute(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         f = self._make_summary(-T.L0_IC_MIN, T.L0_IR_MIN)
         result = lightweight_filter([f])
         assert len(result) == 1
 
     def test_passes_multiple_factors(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         factors = [
             self._make_summary(0.01, 0.2, "a"),   # fail
             self._make_summary(0.03, 0.4, "b"),   # pass
@@ -153,7 +153,7 @@ class TestLightweightFilterBoundary:
         assert result[0].expression == "b"
 
     def test_empty_list(self):
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         assert lightweight_filter([]) == []
 
     def test_relaxes_ir_for_small_pool(self):
@@ -161,7 +161,7 @@ class TestLightweightFilterBoundary:
         the strict threshold would reject (regression for 50ce376 + P0.1
         pool-size adaptive promotion)."""
         from qsearch.core.thresholds import adjusted_ir_threshold
-        from qsearch.services.batch_ic import lightweight_filter
+        from qsearch.services.offline.batch_ic import lightweight_filter
         # n=300 → effective IR ≈ 0.116. Use a value below strict 0.30
         # but above relaxed 0.116 to prove the relaxation fires.
         relaxed = adjusted_ir_threshold(300)
@@ -437,55 +437,55 @@ class TestICScoringBaseline:
         return d
 
     def test_ic_equal_full_score_gets_100(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=T.IC_FULL_SCORE, rank_ic_mean=T.IC_FULL_SCORE, ic_ir=0.5)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_mean"] == 100.0
 
     def test_ic_half_full_score_gets_50(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=T.IC_FULL_SCORE / 2, rank_ic_mean=T.IC_FULL_SCORE / 2, ic_ir=0.5)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_mean"] == 50.0
 
     def test_ic_zero_gets_zero(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=0, rank_ic_mean=0, ic_ir=0.5)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_mean"] == 0.0
 
     def test_ic_exceeds_full_score_capped_at_100(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=T.IC_FULL_SCORE * 2, rank_ic_mean=T.IC_FULL_SCORE * 2, ic_ir=0.5)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_mean"] == 100.0
 
     def test_ic_negative_gets_zero_due_to_direction(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=-T.IC_FULL_SCORE, rank_ic_mean=-T.IC_FULL_SCORE, ic_ir=0.5)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_mean"] == 0.0
 
     def test_ic_ir_equal_full_score_gets_100(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=0.03, rank_ic_mean=0.03, ic_ir=T.IR_FULL_SCORE)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_ir"] == 100.0
 
     def test_ic_ir_half_full_score_gets_50(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=0.03, rank_ic_mean=0.03, ic_ir=T.IR_FULL_SCORE / 2)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_ir"] == 50.0
 
     def test_ic_ir_negative_gets_zero(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         s = self._base_summary(ic_mean=0.03, rank_ic_mean=0.03, ic_ir=-T.IR_FULL_SCORE)
         r = compute_factor_score(s, self._base_report(), anti_overfit_score=80, data_days=200)
         assert r["component_scores"]["ic_ir"] == 0.0
 
     def test_scores_are_reproducible_and_in_range(self):
-        from qsearch.services.iteration import compute_factor_score
+        from qsearch.services.offline.iteration import compute_factor_score
         cases = [
             dict(ic_mean=0.02, ic_ir=0.3, expected_ic_mean=66.67),
             dict(ic_mean=0.015, ic_ir=0.2, expected_ic_mean=50.0),
@@ -568,7 +568,7 @@ class TestCrossFileConsistency:
     """关键常量在文件之间保持一致."""
 
     def test_iteration_imports_match_thresholds(self):
-        from qsearch.services.iteration import (
+        from qsearch.services.offline.iteration import (
             IC_FULL_SCORE as IT_IC, IR_FULL_SCORE as IT_IR,
         )
         assert IT_IC == T.IC_FULL_SCORE
@@ -584,7 +584,7 @@ class TestCrossFileConsistency:
     def test_thresholds_importable_from_all_modules(self):
         """所有关键模块都能导入 thresholds."""
         modules = [
-            "qsearch.services.batch_ic",
+            "qsearch.services.offline.batch_ic",
             "qsearch.engine.ga.search",
             "qsearch.engine.zoo",
             "qsearch.engine._cross_pool_validator",
@@ -592,7 +592,7 @@ class TestCrossFileConsistency:
             "qsearch.pipeline.context",
             "qsearch.pipeline.runner",
             "qsearch.pipeline.smart_pipeline",
-            "qsearch.services.iteration",
+            "qsearch.services.offline.iteration",
         ]
         for mod_name in modules:
             mod = __import__(mod_name, fromlist=[""])

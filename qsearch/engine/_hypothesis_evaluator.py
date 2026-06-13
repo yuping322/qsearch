@@ -407,7 +407,7 @@ def _compute_selection_ic(
     # The evaluator stores factor values internally; re-run to get daily ICs
     # We compute manually since we need per-day filtered vs full IC
 
-    from qsearch.services.expression import ExpressionParser
+    from qsearch.lib.expression import ExpressionParser
     parser = ExpressionParser()
     factor_fn = parser.parse(expr)
 
@@ -484,7 +484,7 @@ def _compute_regime_split_ic(
 
     df = data_provider.load_price_data(universe=universe, start_date=start, end_date=end)
 
-    from qsearch.services.expression import ExpressionParser
+    from qsearch.lib.expression import ExpressionParser
     parser = ExpressionParser()
     factor_fn = parser.parse(expr)
     fv = factor_fn(df)

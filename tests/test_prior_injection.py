@@ -24,7 +24,7 @@ from qsearch.engine._family_balancer import FamilyBalancer
 from qsearch.engine._formula_mcts import FormulaMCTS, MCTSConfig, MCTSNode
 from qsearch.engine.llm.client import MockLLM
 from qsearch.engine.evaluator import Evaluator
-from qsearch.services.expression import parse_expression
+from qsearch.lib.expression import parse_expression
 
 PASS = 0
 FAIL = 0

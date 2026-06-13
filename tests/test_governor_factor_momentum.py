@@ -14,22 +14,22 @@ import pytest
 
 class TestMomentumComputeStatus:
     def test_break(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(None, None)
         assert mc._compute_status(0.0, 5.0) == "BREAK"
 
     def test_up(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(None, None)
         assert mc._compute_status(0.002, 1.0) == "UP"
 
     def test_down(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(None, None)
         assert mc._compute_status(-0.002, 1.0) == "DOWN"
 
     def test_flat(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(None, None)
         assert mc._compute_status(0.0, 1.0) == "FLAT"
 
@@ -39,8 +39,8 @@ class TestMomentumComputeStatus:
 class TestMomentumComputeConviction:
     @pytest.fixture
     def mc(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.config import GovernorConfig
         return MomentumComputer(None, None, GovernorConfig())
 
     def test_cusum_above_threshold(self, mc):
@@ -77,7 +77,7 @@ class TestMomentumComputeConviction:
 class TestMomentumCUSUM:
     @pytest.fixture
     def mc(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         return MomentumComputer(None, None)
 
     def test_series_too_short(self, mc):
@@ -102,7 +102,7 @@ class TestMomentumCUSUM:
 class TestMomentumHalfLife:
     @pytest.fixture
     def mc(self):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         return MomentumComputer(None, None)
 
     def test_too_short_series(self, mc):
@@ -139,21 +139,21 @@ class TestMomentumHalfLife:
 
 class TestMomentumGetIcSeries:
     def test_from_atlas(self, populated_atlas_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(populated_atlas_db, None)
         series = mc._get_ic_series("factor_0", "hs300")
         assert series is not None
         assert len(series) > 0
 
     def test_from_momentum(self, populated_momentum_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(populated_momentum_db, None)
         series = mc._get_ic_series("factor_0", "hs300")
         assert series is not None
         assert len(series) > 0
 
     def test_no_data(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(empty_db, None)
         series = mc._get_ic_series("factor_unknown", "hs300")
         assert series is None
@@ -163,13 +163,13 @@ class TestMomentumGetIcSeries:
 
 class TestMomentumRegimeAlignment:
     def test_no_atlas_data(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(empty_db, None)
         result = mc._compute_regime_alignment("factor_x", "hs300")
         assert result == 0.5
 
     def test_best_ic_zero(self, populated_atlas_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(populated_atlas_db, None)
         populated_atlas_db.insert_atlas_entry("zero_ic", "hs300", 0,
                                               ic_mean=0, ic_ir=0, ic_win_rate=0.5)
@@ -177,7 +177,7 @@ class TestMomentumRegimeAlignment:
         assert result == 0.5
 
     def test_normal_alignment(self, populated_atlas_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(populated_atlas_db, None)
         result = mc._compute_regime_alignment("factor_0", "hs300")
         assert 0.0 <= result <= 1.0
@@ -187,13 +187,13 @@ class TestMomentumRegimeAlignment:
 
 class TestMomentumComputeIndicators:
     def test_ic_series_none(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(empty_db, None)
         result = mc.compute_momentum_indicators("unknown", "hs300")
         assert result is None
 
     def test_too_few_samples(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(empty_db, None)
         for d in range(30):
             empty_db.insert_momentum(
@@ -205,7 +205,7 @@ class TestMomentumComputeIndicators:
             assert isinstance(result.date, str)
 
     def test_normal_computation(self, populated_momentum_db):
-        from qsearch.pipeline.governor.factor_momentum import MomentumComputer
+        from qsearch.governor.factor_momentum import MomentumComputer
         mc = MomentumComputer(populated_momentum_db, None)
         result = mc.compute_momentum_indicators("factor_0", "hs300")
         assert result is not None
@@ -218,7 +218,7 @@ class TestMomentumComputeIndicators:
 
 class TestBreakDetectorEdge:
     def test_series_too_short(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         bd = BreakDetector()
         broken, stat, point = bd.detect_structural_break(
             np.random.randn(30), window=60
@@ -228,19 +228,19 @@ class TestBreakDetectorEdge:
         assert point is None
 
     def test_cusum_test_std_zero(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         bd = BreakDetector()
         result = bd._cusum_test(np.ones(60) * 0.03)
         assert result == 0.0
 
     def test_cusum_test_normal(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         bd = BreakDetector()
         result = bd._cusum_test(np.random.normal(0.03, 0.05, 60))
         assert isinstance(result, float)
 
     def test_find_break_point(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         bd = BreakDetector()
         x = np.concatenate([np.random.normal(0.05, 0.02, 30),
                             np.random.normal(-0.02, 0.02, 30)])
@@ -248,7 +248,7 @@ class TestBreakDetectorEdge:
         assert 0 <= point < len(x)
 
     def test_break_detected_shift(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         bd = BreakDetector()
         series = np.concatenate([
             np.random.normal(0.05, 0.02, 50),
@@ -258,7 +258,7 @@ class TestBreakDetectorEdge:
         assert broken or stat > 0
 
     def test_no_break_stable(self):
-        from qsearch.pipeline.governor.factor_momentum import BreakDetector
+        from qsearch.governor.factor_momentum import BreakDetector
         bd = BreakDetector()
         series = np.random.normal(0.03, 0.02, 200)
         broken, stat, point = bd.detect_structural_break(series)
@@ -303,7 +303,7 @@ def _make_momentum_entry(date, ic_20d=0.04, ic_velocity=0.002, ic_acceleration=0
 
 class TestLifecycleClassifierPaths:
     def _make_db(self, temp_db, momentum_entries, lifecycle_inserts=None):
-        from qsearch.pipeline.governor.governor_db import GovernorDB
+        from qsearch.governor.governor_db import GovernorDB
         db = GovernorDB(temp_db)
         db.init_schema()
         _insert_momentum_entries(db, "tf", "hs300", momentum_entries)
@@ -313,8 +313,8 @@ class TestLifecycleClassifierPaths:
         return db
 
     def _classify(self, db, factor="tf", pool="hs300"):
-        from qsearch.pipeline.governor.factor_momentum import LifecycleClassifier
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.factor_momentum import LifecycleClassifier
+        from qsearch.governor.config import GovernorConfig
         classifier = LifecycleClassifier(db, GovernorConfig(min_observation_days=5))
         return classifier.classify(factor, pool)
 
@@ -502,13 +502,13 @@ class TestLifecycleClassifierPaths:
 
 class TestDailyRankerEdge:
     def test_rank_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import DailyRanker
+        from qsearch.governor.factor_momentum import DailyRanker
         ranker = DailyRanker(empty_db, None)
         rankings = ranker.rank_factors_for_today("hs300", top_k=10)
         assert rankings == []
 
     def test_rank_break_filter(self, populated_momentum_db):
-        from qsearch.pipeline.governor.factor_momentum import DailyRanker
+        from qsearch.governor.factor_momentum import DailyRanker
         ranker = DailyRanker(populated_momentum_db, None)
         populated_momentum_db.insert_momentum(
             "bad_factor", "hs300", "2024-06-01",
@@ -522,13 +522,13 @@ class TestDailyRankerEdge:
         assert "bad_factor" not in factor_names
 
     def test_detect_decay_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import DailyRanker
+        from qsearch.governor.factor_momentum import DailyRanker
         ranker = DailyRanker(empty_db, None)
         alerts = ranker.detect_decay_warning("hs300")
         assert alerts == []
 
     def test_detect_decay_critical(self, populated_momentum_db):
-        from qsearch.pipeline.governor.factor_momentum import DailyRanker
+        from qsearch.governor.factor_momentum import DailyRanker
         ranker = DailyRanker(populated_momentum_db, None)
         populated_momentum_db.insert_momentum(
             "dying_f", "hs300", "2024-06-01",
@@ -543,13 +543,13 @@ class TestDailyRankerEdge:
             assert dfa[0].severity == "critical"
 
     def test_compute_and_store_returns_none(self, empty_db):
-        from qsearch.pipeline.governor.factor_momentum import DailyRanker
+        from qsearch.governor.factor_momentum import DailyRanker
         ranker = DailyRanker(empty_db, None)
         result = ranker.compute_and_store("unknown", "hs300")
         assert result is None
 
     def test_compute_and_store_normal(self, populated_momentum_db):
-        from qsearch.pipeline.governor.factor_momentum import DailyRanker
+        from qsearch.governor.factor_momentum import DailyRanker
         ranker = DailyRanker(populated_momentum_db, None)
         result = ranker.compute_and_store("factor_0", "hs300")
         assert result is not None

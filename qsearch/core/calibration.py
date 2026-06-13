@@ -1,11 +1,62 @@
-"""AdaptiveCalibrator — 自适应校准器
+"""AdaptiveCalibrator — 自适应校准器 + Calibration constants & functions
 
 对应深化设计 §2.1.3，决策记录 Q8-C（混合触发：30天定时 + 性能触发）。
+
+This module also provides the canonical calibration constants and
+helper functions (calibrate_ic / calibrate_ir) used by the pipeline,
+zoo, and push/backfill scripts. The constants are the SSOT for
+local→cloud IC/IR calibration.
+
+LOCAL_CALIBRATION_CAP:  0.04  — predicted cloud IC ceiling
+LOCAL_CALIBRATION_SLOPE: 0.5  — below-cap slope
+LOCAL_CALIBRATION_FLOOR: 0.005 — minimum floor
 """
 from __future__ import annotations
 
 import numpy as np
 from datetime import datetime, timedelta
+
+
+# ── Calibration constants (SSOT) ────────────────────────────────────────────
+# These are the canonical values that calibration_drift.py, zoo.py,
+# push/backfill scripts, and tests import.
+# Fit date: 2026-06-03 (19 factors, csi1000).
+
+LOCAL_CALIBRATION_CAP: float = 0.04
+"""Predicted cloud IC ceiling. A local IC of 0.20 produces at most 0.04."""
+
+LOCAL_CALIBRATION_SLOPE: float = 0.5
+"""Below-cap slope for local→cloud IC scaling."""
+
+LOCAL_CALIBRATION_FLOOR: float = 0.005
+"""Minimum floor for predicted cloud IC."""
+
+
+def calibrate_ic(ic: float | None, pool: str | None = None) -> float:
+    """Predict cloud IC from local backtest IC.
+
+    Caps at LOCAL_CALIBRATION_CAP (0.04), preserves sign.
+    Returns 0.0 when ic is None.
+    """
+    if ic is None:
+        return 0.0
+    sign = 1.0 if ic >= 0 else -1.0
+    raw = abs(ic) * LOCAL_CALIBRATION_SLOPE
+    capped = min(raw, LOCAL_CALIBRATION_CAP)
+    return sign * capped
+
+
+def calibrate_ir(ir: float | None) -> float:
+    """Predict cloud IR from local backtest IR.
+
+    Caps at CLOUD_IR_CALIBRATION_CAP (0.4), preserves sign.
+    Returns 0.0 when ir is None.
+    """
+    if ir is None:
+        return 0.0
+    from qsearch.core.thresholds import CLOUD_IR_CALIBRATION_CAP
+    sign = 1.0 if ir >= 0 else -1.0
+    return sign * min(abs(ir) * CLOUD_IR_CALIBRATION_CAP, CLOUD_IR_CALIBRATION_CAP)
 
 
 class AdaptiveCalibrator:

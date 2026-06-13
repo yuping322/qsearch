@@ -19,7 +19,7 @@ import pandas as pd
 from queue import Empty as QueueEmpty
 
 from qsearch.core.thresholds import L0_IC_MIN, L0_IR_MIN
-from qsearch.services.batch_ic import ICSummary
+from qsearch.lib._ic_utils import ICSummary
 
 logger = logging.getLogger(__name__)
 
@@ -251,7 +251,7 @@ def apply_three_level_gate(
     Returns:
         {"L0_passed": [...], "L1_passed": [...], "L2_passed": [...]}
     """
-    from qsearch.services.batch_ic import lightweight_filter
+    from qsearch.lib._ic_utils import lightweight_filter
 
     # Use provided thresholds or fall back to module defaults
     _ic_thr = ic_threshold if ic_threshold is not None else L0_IC_MIN
@@ -286,7 +286,7 @@ def apply_three_level_gate(
         for expr, series in batch.items():
             factor_arrays[expr] = series.to_numpy(dtype=np.float64, na_value=np.nan)
     except (RuntimeError, ValueError, KeyError, TypeError):
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
         for expr in expressions:
             try:
                 fn = parse_expression(expr)
@@ -450,7 +450,7 @@ def apply_three_level_gate(
     # Level 2: simple IC-based stability check (no AntiOverfitDetector dependency)
     # Pass if the factor has consistent positive IC rate > 50%
     _t_l2 = _time.time()
-    from qsearch.services.batch_ic import _cross_sectional_ic_numpy
+    from qsearch.lib._ic_utils import _cross_sectional_ic_numpy
 
     # ── L2 optimization: pre-compute fwd_ret once (same for all expressions) ──
     _dates_arr = market_df["trade_date"].values

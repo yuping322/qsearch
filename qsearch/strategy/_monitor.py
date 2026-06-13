@@ -266,3 +266,134 @@ class FactorMonitor:
             "total_unique_factors": len(self._health_cache),
             "need_attention_count": len(need_attention_dicts),
         })
+
+
+# ── 扩展：自动降级监控（集成 TierPipeline）──
+
+@dataclass
+class DemotionAlert:
+    """降级告警。"""
+    factor_name: str
+    from_tier: str
+    to_tier: str
+    reason: str
+    conviction: float = 0.0
+    sharpe: float = 0.0
+
+    def to_dict(self) -> dict:
+        return {
+            "factor_name": self.factor_name,
+            "from_tier": self.from_tier,
+            "to_tier": self.to_tier,
+            "reason": self.reason,
+            "conviction": self.conviction,
+            "sharpe": self.sharpe,
+        }
+
+
+class TieredMonitor(FactorMonitor):
+    """扩展监控器：集成四层分层的衰减监控与自动降级。
+
+    在 FactorMonitor 基础上增加:
+      - check_tier_decay(): 检查 L1/L2 因子衰减，触发降级
+      - check_deprecated(): 检查有害因子，标记 DEPRECATED
+      - daily_tier_routine(): 每日分层巡检
+    """
+
+    def __init__(self, registry_path: str = "output/factor_registry.json",
+                 db_path: str = "governor.db"):
+        super().__init__(registry_path)
+        from qsearch.strategy._tier_pipeline import TierPipeline
+        self.tier_pipeline = TierPipeline(db_path)
+
+    def check_tier_decay(self, pool: str = "hs300") -> list[DemotionAlert]:
+        """检查 L1/L2 因子衰减，返回降级告警列表。"""
+        alerts = []
+        now = datetime.now().isoformat()
+
+        # 检查 L1 因子
+        l1_factors = self.tier_pipeline.get_factors_by_tier("L1")
+        for factor in l1_factors:
+            expr = factor["expression"]
+            # 从 momentum_entries 获取近期 conviction 趋势
+            with self.tier_pipeline.db._get_conn() as conn:
+                rows = conn.execute(
+                    """SELECT trade_date, conviction_score, ic_20d, ic_velocity
+                       FROM momentum_entries
+                       WHERE factor_expression = ? AND pool = ?
+                       ORDER BY trade_date DESC LIMIT 30""",
+                    (expr, pool),
+                ).fetchall()
+
+            if len(rows) < 10:
+                continue
+
+            convictions = [r["conviction_score"] or 0.0 for r in rows]
+            recent_conviction = convictions[0] if convictions else 0.0
+            decay_days = sum(1 for i in range(1, len(convictions))
+                           if convictions[i] < convictions[i-1])
+
+            # 触发条件：连续 20 天衰减 或 conviction < 0.3
+            if decay_days >= 20 or recent_conviction < 0.3:
+                alert = DemotionAlert(
+                    factor_name=factor["name"],
+                    from_tier="L1",
+                    to_tier="L2",
+                    reason=f"IC decay: {decay_days}/{len(rows)} days declining, conviction={recent_conviction:.3f}",
+                    conviction=recent_conviction,
+                    sharpe=factor.get("best_sharpe", 0) or 0,
+                )
+                alerts.append(alert)
+
+        # 检查 L2 因子 → L3
+        l2_factors = self.tier_pipeline.get_factors_by_tier("L2")
+        for factor in l2_factors:
+            mean_sharpe = factor.get("cross_pool_sharpe_mean", 0) or 0
+            avg_to = factor.get("avg_turnover", 1) or 1
+
+            if mean_sharpe < 0.3 or avg_to > 0.7:
+                alert = DemotionAlert(
+                    factor_name=factor["name"],
+                    from_tier="L2",
+                    to_tier="L3",
+                    reason=f"Sharpe={mean_sharpe:.3f} < 0.3 or TO={avg_to:.3f} > 0.7",
+                    sharpe=mean_sharpe,
+                )
+                alerts.append(alert)
+
+        return alerts
+
+    def check_deprecated(self) -> list[DemotionAlert]:
+        """检查所有层级中有害因子，标记 DEPRECATED。"""
+        alerts = []
+        for tier in ["L3", "L4"]:
+            factors = self.tier_pipeline.get_factors_by_tier(tier)
+            for factor in factors:
+                sharpe = factor.get("best_sharpe", 0) or 0
+                if sharpe < -0.3:
+                    alerts.append(DemotionAlert(
+                        factor_name=factor["name"],
+                        from_tier=tier,
+                        to_tier="DEPRECATED",
+                        reason=f"Sharpe={sharpe:.3f} < -0.3",
+                        sharpe=sharpe,
+                    ))
+        return alerts
+
+    def daily_tier_routine(self, pool: str = "hs300") -> dict:
+        """每日分层巡检：检查衰减 + 标记废弃。"""
+        decay_alerts = self.check_tier_decay(pool)
+        deprecated_alerts = self.check_deprecated()
+
+        # 执行降级
+        demotion_result = self.tier_pipeline.check_decay_and_demote(pool)
+
+        return {
+            "decay_alerts": [a.to_dict() for a in decay_alerts],
+            "deprecated_alerts": [a.to_dict() for a in deprecated_alerts],
+            "demotion_result": demotion_result,
+            "tier_summary": self.tier_pipeline.get_tier_summary(),
+        }
+
+    def close(self):
+        self.tier_pipeline.close()

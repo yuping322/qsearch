@@ -183,7 +183,7 @@ def test_r11_extract_components_infix_sub():
     returned ``operators=set()`` and ``extract_operator_family``
     returned ``[]``.
     """
-    from qsearch.services.expression import extract_components
+    from qsearch.lib.expression import extract_components
 
     comps = extract_components("close - open")
     assert "sub" in comps["operators"], (
@@ -197,7 +197,7 @@ def test_r11_extract_components_infix_all_four():
     detected by extract_components and map to ``add``/``sub``/``mul``/
     ``div`` respectively.
     """
-    from qsearch.services.expression import extract_components
+    from qsearch.lib.expression import extract_components
 
     cases = {
         "close + open": "add",
@@ -217,7 +217,7 @@ def test_r11_extract_components_infix_power():
     """``close ^ 2`` must include 'power' in the operators set so the
     ``power`` family is correctly attributed.
     """
-    from qsearch.services.expression import extract_components
+    from qsearch.lib.expression import extract_components
 
     comps = extract_components("close ^ 2")
     assert "power" in comps["operators"], (
@@ -286,7 +286,7 @@ def test_r11_extract_components_infix_fields_preserved():
     """Adding the infix-op detection must not break the field-extraction
     path — ``close`` and ``open`` must still be in the fields set.
     """
-    from qsearch.services.expression import extract_components
+    from qsearch.lib.expression import extract_components
 
     comps = extract_components("close - open")
     assert "close" in comps["fields"], (
@@ -302,7 +302,7 @@ def test_r11_extract_components_unary_negation_not_sub():
     the infix ``sub`` operator. The post-fix regex uses a negative
     lookahead for ``-`` at the start of the string.
     """
-    from qsearch.services.expression import extract_components
+    from qsearch.lib.expression import extract_components
 
     comps = extract_components("-close")
     # '-close' is a unary negation — no infix sub operator
@@ -325,7 +325,7 @@ def test_r11_source_has_infix_op_map():
     but preserves the mapping (e.g. moving the dict into a class
     attribute) should still pass.
     """
-    from qsearch.services.expression import extract_components
+    from qsearch.lib.expression import extract_components
 
     cases = {
         "close + open": "add",
@@ -593,7 +593,7 @@ def test_r11_save_factor_holds_conn_lock():
     import threading
     import time as _time
 
-    from qsearch.services.miner import MinerKB
+    from qsearch.services.offline.miner import MinerKB
 
     with tempfile.TemporaryDirectory() as tmp:
         kb = MinerKB(db_path=os.path.join(tmp, "miner.db"))

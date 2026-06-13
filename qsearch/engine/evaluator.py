@@ -443,7 +443,7 @@ class Evaluator:
     def _try_import_parser(self):
         """尝试导入 QuantGPT 的 ExpressionParser"""
         try:
-            from qsearch.services.expression import parse_expression as _parse
+            from qsearch.lib.expression import parse_expression as _parse
             self.expression_parser = _parse
             logger.info("[Evaluator] 已加载 QuantGPT ExpressionParser")
         except ImportError:
@@ -592,6 +592,7 @@ class Evaluator:
                     _TUSHARE_API_NAMES = [
                         "daily_basic", "stk_limit", "moneyflow",
                         "stk_factor_pro", "fina_indicator",
+                        "margin_detail", "forecast",
                     ]
                     tushare_df = self.provider.load_all_tushare(
                         api_names=_TUSHARE_API_NAMES,
@@ -600,6 +601,10 @@ class Evaluator:
                         end_date=self.end_date,
                     )
                     if tushare_df is not None and len(tushare_df) > 0:
+                        # Ensure consistent trade_date dtype before merge
+                        if "trade_date" in tushare_df.columns and "trade_date" in self._price_df.columns:
+                            tushare_df["trade_date"] = pd.to_datetime(tushare_df["trade_date"])
+                            self._price_df["trade_date"] = pd.to_datetime(self._price_df["trade_date"])
                         new_cols = [
                             c for c in tushare_df.columns
                             if c not in ("stock_code", "trade_date") and c not in self._price_df.columns
@@ -615,6 +620,51 @@ class Evaluator:
                                 len(new_cols),
                                 ", ".join(sorted(new_cols)),
                             )
+                    # R25 (2026-06-12): load alt_cache data
+                    # Merges cached alternative data (zt_pools, lhb_daily, etc.)
+                    # into the price DataFrame as new columns.
+                    _ALT_CACHE_NAMES = [
+                        "zt_pools", "zt_ext", "lhb_daily", "lhb_cum", "lhb_stats",
+                        "dzjy", "events", "margin", "restricted", "repurchase",
+                        "cxg", "yjyg", "yjbb", "yjkb", "ipo", "gdhs",
+                    ]
+                    alt_df = self.provider.load_alt_cache(
+                        cache_names=_ALT_CACHE_NAMES,
+                        stock_codes=self._price_df["stock_code"].unique().tolist(),
+                        start_date=self.start_date,
+                        end_date=self.end_date,
+                    )
+                    if alt_df is not None and len(alt_df) > 0:
+                        # Ensure consistent trade_date dtype before merge
+                        if "trade_date" in alt_df.columns and "trade_date" in self._price_df.columns:
+                            alt_df["trade_date"] = pd.to_datetime(alt_df["trade_date"])
+                            self._price_df["trade_date"] = pd.to_datetime(self._price_df["trade_date"])
+                        alt_new_cols = [
+                            c for c in alt_df.columns
+                            if c not in ("stock_code", "trade_date") and c not in self._price_df.columns
+                        ]
+                        if alt_new_cols:
+                            merge_on = ["stock_code"]
+                            if "trade_date" in alt_df.columns and "trade_date" in self._price_df.columns:
+                                merge_on.append("trade_date")
+                            self._price_df = self._price_df.merge(
+                                alt_df[merge_on + alt_new_cols],
+                                on=merge_on,
+                                how="left",
+                            )
+                            # R26 (2026-06-12): deduplicate after alt-cache merge
+                            # Some alt-cache datasets (e.g. lhb_cum, lhb_stats) have
+                            # multiple rows per (stock_code, trade_date), causing
+                            # non-unique multi-index errors in ts_op calculations.
+                            self._price_df = self._price_df.drop_duplicates(
+                                subset=["stock_code", "trade_date"], keep="first"
+                            )
+                            logger.info(
+                                "[Evaluator] Alt-cache data loaded: %d new fields (%s)",
+                                len(alt_new_cols),
+                                ", ".join(sorted(alt_new_cols)),
+                            )
+
                     fw_ret_cache = {}
 
                 # 计算前向收益率 (使用实际 horizon)
@@ -985,7 +1035,7 @@ class Evaluator:
                 logger.info(f"[Evaluator] IC 衰减计算完成, half_life={ic_decay.get('half_life') or 0.0:.1f}")
                 metrics["ic_half_life"] = ic_decay.get("half_life") or 0.0
                 # v5.0: recalculate IR using decay_adjusted_ir for consistency with batch_ic
-                from qsearch.services.batch_ic import decay_adjusted_ir
+                from qsearch.lib._ic_utils import decay_adjusted_ir
                 _hl = ic_decay.get("half_life")
                 # IC series already snapshotted at ``_ic_series_local`` /
                 # ``_rank_ic_series_local`` immediately after

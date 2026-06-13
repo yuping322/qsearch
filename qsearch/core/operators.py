@@ -308,3 +308,83 @@ HIGH_YIELD_TEMPLATES = [
     "rank(decay_linear(margin_balance, 5))",
     "rank(ts_corr(returns, margin_balance, 20))",
 ]
+
+
+# ── Operator family classification ──
+# Used by knowledge_loader, family_failures, coverage, theme_generator.
+# SSOT: keep in sync with core.operators.OperatorDef.
+
+FAMILY_TO_OPERATORS: dict[str, list[str]] = {
+    "ts_shift": ["ts_shift"],
+    "boll_mid": ["boll_mid"],
+    "smoothing": ["sma", "ema", "wma", "ts_av_diff"],
+    "conditional": ["where", "trade_when", "clip"],
+    "volatility": ["ts_std", "atr", "med", "skew", "kurt", "vari", "autocorr"],
+    "power": ["power", "sign_power"],
+    "arithmetic": ["add", "sub", "mul", "div"],
+    "momentum": ["rsi", "macd", "ts_delta"],
+    "technical": ["rsi", "macd", "atr", "boll_lower", "boll_mid", "boll_upper", "obv", "vpd"],
+    "sign": ["sign", "sign_power"],
+    "correlation": ["ts_corr", "ts_cov", "weighted_ts_corr"],
+    "transform": ["zscore", "scale", "abs", "log", "sqrt", "tanh", "sigmoid", "exp", "negate", "normalize", "quantile"],
+    "cross_sectional": ["rank", "zscore", "group_rank", "group_zscore", "pool_rank", "industry_zscore", "indneutralize", "ts_zscore"],
+    "ts_decay_linear": ["decay_linear"],
+    "ts_delta": ["ts_delta"],
+    "ts_volatility": ["ts_std", "atr"],
+    "ts_corr": ["ts_corr", "ts_cov"],
+    "ts_rank": ["ts_rank"],
+    "ts_mean": ["ts_mean", "ts_sum", "ts_min", "ts_max"],
+    "ts_std": ["ts_std"],
+    "ts_sum": ["ts_sum"],
+    "ts_zscore": ["ts_zscore"],
+    "product": ["product"],
+    "ts_argmax": ["ts_argmax"],
+    "ts_argmin": ["ts_argmin"],
+    "max_min": ["max", "min"],
+}
+
+_OPERATOR_TO_FAMILIES: dict[str, list[str]] = {}
+for _fam, _ops in FAMILY_TO_OPERATORS.items():
+    for _op in _ops:
+        _OPERATOR_TO_FAMILIES.setdefault(_op, []).append(_fam)
+
+
+def _format_families(families: list[str]) -> str:
+    """Format family labels with operator examples for LLM prompt."""
+    parts = []
+    for fam in sorted(families):
+        ops = FAMILY_TO_OPERATORS.get(fam, [])
+        if ops:
+            parts.append(f"{fam} ({', '.join(ops[:3])})")
+        else:
+            parts.append(fam)
+    return ", ".join(parts)
+
+
+def extract_operator_family(expression: str) -> list[str]:
+    """Return all operator families referenced in `expression`.
+
+    Example: 'rank(decay_linear(close, 10))' → ['cross_sectional', 'ts_decay_linear']
+    """
+    if not expression:
+        return []
+    try:
+        from qsearch.lib.expression import extract_components
+
+        comps = extract_components(expression)
+        ops = list(comps.get("operators") or [])
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).debug(
+            "[extract_operator_family] parse failed for %r: %s",
+            expression[:80], exc,
+        )
+        return []
+    families: list[str] = []
+    seen: set[str] = set()
+    for op in ops:
+        for fam in _OPERATOR_TO_FAMILIES.get(op, []):
+            if fam not in seen:
+                families.append(fam)
+                seen.add(fam)
+    return families

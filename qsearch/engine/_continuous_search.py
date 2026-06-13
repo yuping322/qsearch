@@ -14,6 +14,7 @@ ContinuousSearch — 持续因子挖掘编排器
 import argparse
 import logging
 import signal
+import re
 import os
 import gc
 import sqlite3
@@ -37,7 +38,7 @@ from qsearch.engine._cross_seed_prior import CrossSeedPrior
 from qsearch.engine._exploration_frontier import ExplorationFrontier
 from qsearch.engine._family_balancer import FamilyBalancer
 from qsearch.engine._formula_mcts import FormulaMCTS, MCTSConfig
-from qsearch.pipeline.knowledge_loader import SeedManager
+from qsearch.engine._seed_manager import SeedManager
 from qsearch.engine._search_state import CheckpointManager, SearchState
 from qsearch.engine.evaluator import Evaluator
 from qsearch.engine.zoo import AlphaZoo
@@ -1009,6 +1010,80 @@ class ContinuousSearch:
 
         logger.info(f"  F_zoo 已持久化到: {self.db_path} ({len(self.zoo)} 个因子)")
         logger.info(f"{'='*68}")
+
+        # ── YAML 候选因子导出 ──
+        self._export_candidates_yaml()
+
+
+    def _export_candidates_yaml(self) -> None:
+        """将 top 因子导出为 YAML 文件，供在线系统消费。"""
+        import yaml
+        from datetime import date
+        from pathlib import Path
+
+        today = date.today().isoformat()
+        out_dir = Path("output") / "candidates" / today
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        # 获取 top 因子
+        best = self.zoo.get_top_by_dimension("effectiveness", k=50)
+        if not best:
+            logger.info("[YAML Export] No factors to export")
+            return
+
+        entries = []
+        for e in best:
+            metrics = e.metrics or {}
+            ric = metrics.get("rank_ic", 0) or 0
+            icm = metrics.get("ic_mean", 0) or 0
+            iri = metrics.get("ic_ir", 0) or 0
+            shr = metrics.get("sharpe", 0) or 0
+            tur = metrics.get("turnover", 0) or 0
+            entries.append({
+                "expression": e.expression,
+                "normalized_expr": re.sub(r"\s+", "", e.expression).lower(),
+                "family": e.operator_family or "unknown",
+                "operators": list(getattr(e, "operators", set()) or set()),
+                "fields": list(getattr(e, "fields", set()) or set()),
+                "pool": e.stock_pool or "hs300",
+                "horizon": getattr(e, "holding_period", 5) or 5,
+                "rank_ic": round(float(ric), 6),
+                "ic_mean": round(float(icm), 6),
+                "ic_ir": round(float(iri), 4),
+                "sharpe": round(float(shr), 4),
+                "turnover": round(float(tur), 4),
+                "source_theme": "continuous_search",
+            })
+
+        # 按家族分组写入
+        from collections import defaultdict
+        family_groups = defaultdict(list)
+        for entry in entries:
+            family_groups[entry["family"]].append(entry)
+
+        for family, factors in family_groups.items():
+            safe_fam = re.sub(r"[^\w\-]", "_", family)
+            filepath = out_dir / f"cs_{safe_fam}.yaml"
+            with open(filepath, "w", encoding="utf-8") as fh:
+                yaml.dump(
+                    {"groups": [{"name": f"continuous_search_{family}", "factors": factors}]},
+                    fh,
+                    default_flow_style=False,
+                    allow_unicode=True,
+                    sort_keys=False,
+                )
+
+        # 总览
+        all_path = out_dir / "cs_all_factors.yaml"
+        entries.sort(key=lambda x: -abs(x["rank_ic"]))
+        with open(all_path, "w", encoding="utf-8") as fh:
+            yaml.dump(entries, fh, default_flow_style=False, allow_unicode=True)
+
+        logger.info(
+            "[YAML Export] ContinuousSearch: %d factors exported to %s",
+            len(entries), out_dir,
+        )
+
 
 
 def main():

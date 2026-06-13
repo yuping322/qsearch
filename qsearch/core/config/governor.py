@@ -1,6 +1,6 @@
 """Governor config — canonical home for GovernorConfig.
 
-Used by `qsearch.pipeline.governor` (CLI entry: `factor-governor`).
+Used by `qsearch.governor` (CLI entry: `factor-governor`).
 """
 from dataclasses import dataclass, field
 

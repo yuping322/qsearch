@@ -25,7 +25,7 @@ def _build_request(args):
 def _run_backtest(req):
     """Run backtest via services.backtest (lazy import)."""
     from qsearch.data.market import MarketDataFetcher, fetch_benchmark_returns, get_universe
-    from qsearch.services.backtest import api_context, run_factor_backtest
+    from qsearch.services.offline.backtest import api_context, run_factor_backtest
 
     market_df = None
     with api_context():

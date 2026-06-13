@@ -102,7 +102,7 @@ def _run_composite_task(task_id: str, req: CompositeBacktestRequest, user_id: st
     """Background worker for composite backtest."""
     import traceback
 
-    from qsearch.services.composite import run_composite_backtest
+    from qsearch.services.online.composite import run_composite_backtest
     from qsearch.data.market import fetch_benchmark_returns
     from qsearch.output.report import generate_report
     from qsearch.infra.task_store import cleanup_reports as _cleanup_reports
@@ -219,7 +219,7 @@ async def factor_correlation(
     user: User = Depends(get_current_user),
 ):
     """计算多因子间的相关性矩阵。"""
-    from qsearch.services.composite import compute_factor_correlation
+    from qsearch.services.online.composite import compute_factor_correlation
 
     try:
         market_df, stock_codes = fetch_market_data(req.universe, req.start_date, req.end_date)
@@ -245,7 +245,7 @@ async def factor_attribution(
     user: User = Depends(get_current_user),
 ):
     """因子归因分解：分析各子因子对组合的贡献度。"""
-    from qsearch.services.attribution import compute_factor_attribution
+    from qsearch.services.online.attribution import compute_factor_attribution
 
     try:
         market_df, stock_codes = fetch_market_data(req.universe, req.start_date, req.end_date)

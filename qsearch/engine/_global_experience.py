@@ -51,7 +51,7 @@ from qsearch.core.thresholds import L0_IC_MIN, L0_IR_MIN, ZOO_ENTRY_IC
 
 # Cross-process lock for WAL repair — prevents concurrent repair from
 # deleting another process's active WAL files.
-from qsearch.pipeline._single_instance import resource_lock
+from qsearch.infra.resource_lock import resource_lock
 
 logger = logging.getLogger(__name__)
 
@@ -487,7 +487,7 @@ class GlobalRolloutStore:
         If the lock cannot be acquired, the repair is skipped (it will retry
         naturally via _retry_sqlite_io or on the next access).
         """
-        from qsearch.pipeline._single_instance import try_resource_lock
+        from qsearch.infra.resource_lock import try_resource_lock
         with try_resource_lock("ger_repair", timeout_s=5.0) as acquired:
             if not acquired:
                 logger.warning("[GER] WAL 修复被跳过: 另一个进程正在修复")

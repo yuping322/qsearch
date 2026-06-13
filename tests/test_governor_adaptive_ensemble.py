@@ -17,15 +17,15 @@ import pytest
 
 class TestConvictionFilterEdge:
     def test_evaluate_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(empty_db, GovernorConfig())
         score = cf.evaluate("hs300")
         assert score == 0.0
 
     def test_evaluate_empty_scores(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(empty_db, GovernorConfig())
         empty_db.insert_momentum("f", "hs300", "2024-06-01", 0.0, 0.0, 0.0, 0.0,
                                  0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
@@ -33,68 +33,68 @@ class TestConvictionFilterEdge:
         assert score >= 0.0
 
     def test_evaluate_normal(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(populated_momentum_db, GovernorConfig())
         score = cf.evaluate("hs300")
         assert 0.0 <= score <= 1.0
 
     def test_multi_period_consensus_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(empty_db, GovernorConfig())
         score = cf.multi_period_consensus("unknown", "hs300")
         assert score == 0.0
 
     def test_multi_period_horizons_none(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(populated_momentum_db, GovernorConfig())
         score = cf.multi_period_consensus("factor_0", "hs300", horizons=None)
         assert 0.0 <= score <= 1.0
 
     def test_multi_period_empty_horizons(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(populated_momentum_db, GovernorConfig())
         score = cf.multi_period_consensus("factor_0", "hs300", horizons=[])
         assert 0.0 <= score <= 1.0
 
     def test_time_filter_monday(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(None, GovernorConfig())
         # 2024-06-03 is Monday
         score = cf.time_filter("2024-06-03")
         assert score == 0.7
 
     def test_time_filter_friday(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(None, GovernorConfig())
         # 2024-06-07 is Friday
         score = cf.time_filter("2024-06-07")
         assert score == 0.85
 
     def test_time_filter_tuesday(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(None, GovernorConfig())
         # 2024-06-04 is Tuesday
         score = cf.time_filter("2024-06-04")
         assert score == 1.0
 
     def test_time_filter_saturday(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(None, GovernorConfig())
         # 2024-06-08 is Saturday
         score = cf.time_filter("2024-06-08")
         assert score == 1.0
 
     def test_time_filter_date_none(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import ConvictionFilter
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import ConvictionFilter
+        from qsearch.governor.config import GovernorConfig
         cf = ConvictionFilter(None, GovernorConfig())
         score = cf.time_filter(None)
         assert score > 0.0
@@ -106,46 +106,46 @@ class TestConvictionFilterEdge:
 
 class TestCapacityModelEdge:
     def test_estimate_unknown_pool(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         cm = CapacityModel(GovernorConfig())
         cap = cm.estimate_capacity("unknown_pool")
         assert "max_aum" in cap
         assert "liquidity_score" in cap
 
     def test_estimate_all_pools(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         cm = CapacityModel(GovernorConfig())
         for pool in ["hs300", "csi500", "csi1000", "csi2000"]:
             cap = cm.estimate_capacity(pool)
             assert cap["max_aum"] > 0
 
     def test_filter_none_df(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         cm = CapacityModel(GovernorConfig())
         result = cm.filter_by_capacity(None)
         assert len(result) == 0
 
     def test_filter_empty_df(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         cm = CapacityModel(GovernorConfig())
         result = cm.filter_by_capacity(pd.DataFrame())
         assert len(result) == 0
 
     def test_filter_no_amount_col(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         cm = CapacityModel(GovernorConfig())
         df = pd.DataFrame({"stock_code": ["000001", "000002"], "close": [10, 20]})
         result = cm.filter_by_capacity(df)
         assert len(result) == 2
 
     def test_filter_removes_all(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         config = GovernorConfig(min_daily_amount=1e9)
         cm = CapacityModel(config)
         df = pd.DataFrame({"stock_code": ["000001"], "amount": [1e6]})
@@ -153,8 +153,8 @@ class TestCapacityModelEdge:
         assert len(result) == 0
 
     def test_filter_heads_correctly(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import CapacityModel
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import CapacityModel
+        from qsearch.governor.config import GovernorConfig
         cm = CapacityModel(GovernorConfig())
         df = pd.DataFrame({"stock_code": [f"{600000+i:06d}" for i in range(50)],
                            "amount": [1e8 - i * 1e6 for i in range(50)]})
@@ -168,16 +168,16 @@ class TestCapacityModelEdge:
 
 class TestPoisonGuardEdge:
     def test_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         broken, reason = pg.is_market_broken("hs300")
         assert broken is False
         assert reason == ""
 
     def test_avg_ic_negative(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         for i in range(5):
             empty_db.insert_momentum(
@@ -192,8 +192,8 @@ class TestPoisonGuardEdge:
         assert "NEGATIVE" in reason
 
     def test_high_ic_volatility(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         for i in range(5):
             empty_db.insert_momentum(
@@ -208,8 +208,8 @@ class TestPoisonGuardEdge:
         assert "IC_VOL" in reason
 
     def test_crowding(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         for i in range(12):
             empty_db.insert_momentum(
@@ -225,8 +225,8 @@ class TestPoisonGuardEdge:
 
     def test_too_few_ic_vals_for_crowding(self, empty_db):
         """>=10 factors but <5 have valid ic_20d -> skip crowding check."""
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         for i in range(12):
             empty_db.insert_momentum(
@@ -240,15 +240,15 @@ class TestPoisonGuardEdge:
         assert isinstance(broken, bool)
 
     def test_check_recent_poison_empty(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         result = pg.check_recent_poison("hs300")
         assert result is False
 
     def test_check_recent_poison_detected(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import PoisonGuard
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import PoisonGuard
+        from qsearch.governor.config import GovernorConfig
         pg = PoisonGuard(empty_db, GovernorConfig())
         empty_db.insert_poison_log("2024-06-01", "hs300", True, "TEST")
         result = pg.check_recent_poison("hs300")
@@ -275,30 +275,30 @@ def _prepare_selector_db(db, n_factors=3):
 
 class TestFactorSelectorEdge:
     def test_v1_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         fs = FactorSelector(empty_db, None, GovernorConfig())
         result = fs.select_v1_regime_topk("hs300")
         assert result == []
 
     def test_v2_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         fs = FactorSelector(empty_db, None, GovernorConfig())
         result = fs.select_v2_anti_redundancy("hs300")
         assert result == []
 
     def test_v3_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         fs = FactorSelector(empty_db, None, GovernorConfig())
         result = fs.select_v3_decay_aware("hs300")
         assert result == []
 
     def test_v3_all_velocity_too_low(self, temp_db):
-        from qsearch.pipeline.governor.governor_db import GovernorDB
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         db = GovernorDB(temp_db)
         db.init_schema()
         for i in range(3):
@@ -315,16 +315,16 @@ class TestFactorSelectorEdge:
         assert result == []
 
     def test_v4_no_momentum(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         fs = FactorSelector(empty_db, None, GovernorConfig())
         result = fs.select_v4_online_learning("hs300")
         assert result == []
 
     def test_v4_fallback_to_v3_insufficient_ensemble(self, temp_db):
-        from qsearch.pipeline.governor.governor_db import GovernorDB
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         db = GovernorDB(temp_db)
         db.init_schema()
         _prepare_selector_db(db, n_factors=3)
@@ -334,9 +334,9 @@ class TestFactorSelectorEdge:
         assert len(result) <= 3
 
     def test_v4_full_path(self, temp_db):
-        from qsearch.pipeline.governor.governor_db import GovernorDB
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         db = GovernorDB(temp_db)
         db.init_schema()
         _prepare_selector_db(db, n_factors=3)
@@ -350,9 +350,9 @@ class TestFactorSelectorEdge:
         assert len(result) > 0
 
     def test_v4_json_decode_error(self, temp_db):
-        from qsearch.pipeline.governor.governor_db import GovernorDB
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.governor_db import GovernorDB
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         db = GovernorDB(temp_db)
         db.init_schema()
         _prepare_selector_db(db, n_factors=2)
@@ -367,8 +367,8 @@ class TestFactorSelectorEdge:
         assert isinstance(result, list)
 
     def test_v1_returns_topk(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import FactorSelector
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import FactorSelector
+        from qsearch.governor.config import GovernorConfig
         fs = FactorSelector(populated_momentum_db, None, GovernorConfig())
         result = fs.select_v1_regime_topk("hs300", top_k=3)
         assert len(result) <= 3
@@ -380,44 +380,44 @@ class TestFactorSelectorEdge:
 
 class TestAdaptiveEnsembleEdge:
     def test_generate_signal_version_1(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, config=GovernorConfig(min_conviction=0.3), version=1)
         signal = ae.generate_today_signal("hs300", n_stocks=5)
         assert signal.pool == "hs300"
 
     def test_generate_signal_version_3(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, config=GovernorConfig(min_conviction=0.3), version=3)
         signal = ae.generate_today_signal("hs300", n_stocks=5)
         assert signal.pool == "hs300"
 
     def test_generate_signal_version_4(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, config=GovernorConfig(min_conviction=0.3), version=4)
         signal = ae.generate_today_signal("hs300", n_stocks=5)
         assert signal.pool == "hs300"
 
     def test_generate_signal_overrides_version(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, config=GovernorConfig(min_conviction=0.3), version=1)
         signal = ae.generate_today_signal("hs300", n_stocks=5, version=2)
         assert signal.pool == "hs300"
 
     def test_generate_signal_poison(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(empty_db, None, config=GovernorConfig())
         # PoissonGuard will detect no momentum -> no poison -> low conviction
         signal = ae.generate_today_signal("hs300")
         assert signal.status != "OK" or signal.conviction < 0.01
 
     def test_generate_signal_low_conviction(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         config = GovernorConfig(min_conviction=0.99)
         ae = AdaptiveEnsemble(empty_db, None, config=config)
         for i in range(3):
@@ -428,15 +428,15 @@ class TestAdaptiveEnsembleEdge:
         assert signal.status != "OK" or signal.conviction < 0.99
 
     def test_generate_signal_no_factors(self, empty_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(empty_db, None, config=GovernorConfig(min_conviction=0.0))
         signal = ae.generate_today_signal("hs300")
         assert signal.status != "OK" or len(signal.factors_used) == 0
 
     def test_backtest_empty_signal(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble, SignalOutput
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble, SignalOutput
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, config=GovernorConfig(min_conviction=0.3))
         empty_signal = SignalOutput.empty("NO_DATA", "hs300")
         result = ae.backtest_signal(empty_signal)
@@ -444,8 +444,8 @@ class TestAdaptiveEnsembleEdge:
         assert result["n_trades"] == 0
 
     def test_backtest_with_provider(self, populated_momentum_db, mock_provider):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, data_provider=mock_provider,
                               config=GovernorConfig(min_conviction=0.3))
         signal = ae.generate_today_signal("hs300", n_stocks=5)
@@ -454,8 +454,8 @@ class TestAdaptiveEnsembleEdge:
         assert "return" in result
 
     def test_generate_stock_signals_mock_fallback(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, data_provider=None,
                               config=GovernorConfig(min_conviction=0.3))
         signal = ae.generate_today_signal("hs300", n_stocks=5)
@@ -463,8 +463,8 @@ class TestAdaptiveEnsembleEdge:
             assert len(signal.stocks) > 0
 
     def test_generate_stock_signals_exception(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None,
                               expression_utils=MagicMock(),
                               config=GovernorConfig(min_conviction=0.3))
@@ -473,7 +473,7 @@ class TestAdaptiveEnsembleEdge:
         assert signal.pool == "hs300"
 
     def test_empty_signal_static(self):
-        from qsearch.pipeline.governor.adaptive_ensemble import SignalOutput
+        from qsearch.governor.adaptive_ensemble import SignalOutput
         s = SignalOutput.empty("TEST", "hs300")
         assert s.status == "TEST"
         assert s.pool == "hs300"
@@ -483,8 +483,8 @@ class TestAdaptiveEnsembleEdge:
 
 class TestAdaptiveEnsembleWeightNormalization:
     def test_all_weights_zero(self, populated_momentum_db):
-        from qsearch.pipeline.governor.adaptive_ensemble import AdaptiveEnsemble
-        from qsearch.pipeline.governor.config import GovernorConfig
+        from qsearch.governor.adaptive_ensemble import AdaptiveEnsemble
+        from qsearch.governor.config import GovernorConfig
         ae = AdaptiveEnsemble(populated_momentum_db, None, config=GovernorConfig(min_conviction=0.3))
         all_mom = populated_momentum_db.get_all_latest_momentum("hs300")
         if all_mom:

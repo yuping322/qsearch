@@ -36,7 +36,7 @@ async def compare_factors(
 
     返回各因子的核心指标 + 相关性矩阵 + Top组逐日累计收益序列。
     """
-    from qsearch.services.composite import compute_factor_correlation
+    from qsearch.services.online.composite import compute_factor_correlation
     from qsearch.infra.task_executor import _run_backtest_in_process, get_executor
 
     # 1. Fetch data once

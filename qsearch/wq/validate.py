@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from qsearch.data.provider import DataProvider
-from qsearch.services.expression import parse_expression
+from qsearch.lib.expression import parse_expression
 from qsearch.wq.simulate import wq_simulate
 
 _DATA_CACHE: dict = {}

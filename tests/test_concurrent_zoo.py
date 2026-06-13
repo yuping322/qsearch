@@ -173,7 +173,7 @@ class TestMcpConnectionPoolThreadSafety:
 
     def test_rr_counter_not_atomic(self):
         """Test that round-robin counter is not atomic."""
-        from qsearch.services.miner import McpConnectionPool
+        from qsearch.services.offline.miner import McpConnectionPool
 
         # BUG: self._rr += 1 is not atomic
         # Read and write are separate operations

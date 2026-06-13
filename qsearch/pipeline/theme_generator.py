@@ -16,7 +16,7 @@ from typing import Optional
 
 from qsearch.core.defaults import DEFAULT_BASE_FACTORS
 from qsearch.core.operators import to_prompt_text, to_comma_list
-from qsearch.pipeline.knowledge_loader import _format_families, FAMILY_TO_OPERATORS
+from qsearch.core.operators import _format_families, FAMILY_TO_OPERATORS
 
 logger = logging.getLogger(__name__)
 
@@ -188,6 +188,20 @@ class ThemeGenerator:
         # (netprofit_yoy and margin_balance already in R12-2 list above.)
         "cfo_to_np", "asset_turnover", "yoy_ni", "eps_ttm",
         "big_order_net_pct", "margin_sell_amount",
+        # R25 (2026-06-12): alt_cache fields for A+ factor mining
+        "zt_flag", "zt_consecutive", "zt_sealing_funds", "zt_bomb_times",
+        "strong_flag", "dt_flag",
+        "lhb_appear_flag", "lhb_is_limit_up", "lhb_deviation",
+        "rzye", "rzmre",
+        "p_change_min", "p_change_max",
+        "restricted_circ_pct", "restricted_pre_20d_chg",
+        "dzjy_flag", "dzjy_amount",
+        "event_count", "event_restructuring",
+        "cxg_all_time_flag", "cxg_year_flag",
+        "repurchase_shares", "repurchase_amount",
+        "yjbb_roe", "yjbb_revenue_yoy", "yjbb_profit_yoy", "yjbb_gross_margin",
+        "yjkb_roe", "yjkb_revenue_yoy", "yjkb_profit_yoy",
+        "margin_repay_amount", "short_balance_vol", "short_sell_vol",
     ]
 
     def __init__(self, llm, knowledge, llm_type: str = "mock"):
@@ -610,6 +624,118 @@ Return ONLY valid JSON, no other text.
                 target_dimensions=["enhance_directional", "enhance_effectiveness", "enhance_diversity"],
                 seed_hints=["rank(ts_delta(close, 5))", "rank(volume) - rank(ts_mean(volume, 20))", "ts_delta(close, 5) / ts_std(close, 5)"],
                 rationale="大单资金流对价格的短期冲击",
+            ),
+            SearchTheme(
+                name="行业截面轮动",
+                hypothesis="行业间的相对强度和资金流向差异",
+                target_operators=["indneutralize", "rank", "ts_delta", "zscore"],
+                target_dimensions=["enhance_directional", "enhance_diversity", "reduce_overfitting"],
+                seed_hints=["indneutralize(rank(close), industry)", "zscore(close) - zscore(ts_mean(close, 20))", "rank(ts_delta(close, 60))"],
+                rationale="行业间的相对强度和资金流向差异",
+            ),
+            SearchTheme(
+                name="涨停封板强度",
+                hypothesis="涨停封板资金、连续涨停次数和炸板次数反映主力资金强度和做多意愿。封板资金越大、连续涨停越多，后续溢价越高。",
+                target_operators=["rank", "ts_mean", "ts_delta", "zscore"],
+                target_dimensions=["enhance_directional", "enhance_effectiveness", "enhance_diversity"],
+                seed_hints=["rank(zt_sealing_funds)", "rank(zt_consecutive) * rank(zt_sealing_funds)", "rank(zt_bomb_times) * -1", "rank(zt_flag) * rank(close / ts_mean(close, 20) - 1)"],
+                rationale="涨停封板强度和连续性是A股独特的高频信号，与现有因子低相关。",
+            ),
+            SearchTheme(
+                name="龙虎榜机构净买入",
+                hypothesis="龙虎榜机构席位净买入金额和出现频率反映机构资金动向。机构净买入越大、出现越频繁，后续超额收益越显著。",
+                target_operators=["rank", "ts_mean", "ts_sum", "ts_delta"],
+                target_dimensions=["enhance_directional", "enhance_effectiveness"],
+                seed_hints=["rank(lhb_inst_net)", "rank(ts_sum(lhb_inst_net, 20))", "rank(lhb_appear_flag) * rank(lhb_inst_net)", "rank(lhb_is_limit_up) * rank(lhb_inst_net)"],
+                rationale="龙虎榜机构数据是A股独有的资金流向信号，与北向资金等传统资金流因子互补。",
+            ),
+            SearchTheme(
+                name="融资融券微观结构",
+                hypothesis="融资余额变化和融资买入额反映杠杆资金的情绪和方向。融资余额快速增加预示看多情绪，融资买入额骤降可能预示调整。",
+                target_operators=["rank", "ts_delta", "ts_mean", "ts_zscore"],
+                target_dimensions=["enhance_directional", "enhance_diversity", "enhance_effectiveness"],
+                seed_hints=["rank(ts_delta(rzye, 5))", "rank(ts_mean(rzmre, 5) / ts_mean(rzmre, 20) - 1)", "rank(rzye) * rank(-1 * ts_delta(close, 5))", "rank(ts_zscore(rzye, 20))"],
+                rationale="融资融券微观结构数据此前未加载，与现有因子正交性高。",
+            ),
+            SearchTheme(
+                name="业绩预告超预期",
+                hypothesis="业绩预告的净利润变化幅度和类型反映公司基本面超预期程度。净利润上调幅度越大、类型越积极，后续超额收益越显著。",
+                target_operators=["rank", "ts_mean", "sign", "zscore"],
+                target_dimensions=["enhance_effectiveness", "enhance_stability"],
+                seed_hints=["rank(p_change_max)", "rank(net_profit_min) * rank(p_change_max)", "sign(p_change_min) * rank(p_change_max)", "rank(p_change_max) * rank(roe)"],
+                rationale="业绩预告数据是基本面超预期信号，与现有估值因子低相关。",
+            ),
+            SearchTheme(
+                name="限售解禁冲击",
+                hypothesis="限售解禁比例和前期涨幅反映解禁压力。解禁比例大且前期涨幅高的股票面临更大抛压。",
+                target_operators=["rank", "sign", "ts_mean", "ts_delta"],
+                target_dimensions=["enhance_directional", "enhance_diversity"],
+                seed_hints=["rank(-1 * restricted_circ_pct)", "rank(-1 * restricted_pre_20d_chg)", "rank(-1 * restricted_circ_pct) * rank(close / ts_mean(close, 20) - 1)", "rank(-1 * restricted_value)"],
+                rationale="限售解禁是A股特有的事件驱动信号，与现有因子正交。",
+            ),
+            SearchTheme(
+                name="创新高动量",
+                hypothesis="创年内或历史新高的股票往往具有持续动量。创新高标志配合成交量确认可捕捉趋势延续。",
+                target_operators=["rank", "ts_mean", "ts_delta", "ts_corr"],
+                target_dimensions=["enhance_directional", "enhance_effectiveness"],
+                seed_hints=["rank(cxg_all_time_flag)", "rank(cxg_year_flag) * rank(volume / ts_mean(volume, 20))", "rank(cxg_year_flag) * rank(ts_delta(close, 20))", "rank(cxg_six_month_flag) * rank(ts_corr(close, volume, 20))"],
+                rationale="创新高是技术分析经典信号，与动量因子结合可增强趋势跟踪效果。",
+            ),
+            SearchTheme(
+                name="大宗交易折价信号",
+                hypothesis="大宗交易折价率和成交金额反映大额资金动向。折价率低或溢价的大宗交易预示后续上涨。",
+                target_operators=["rank", "sign", "ts_mean", "ts_delta"],
+                target_dimensions=["enhance_directional", "enhance_diversity"],
+                seed_hints=["rank(-1 * dzjy_flag)", "rank(dzjy_amount)", "rank(-1 * dzjy_flag) * rank(dzjy_amount)", "rank(ts_mean(dzjy_amount, 20))"],
+                rationale="大宗交易是机构大额交易信号，与普通资金流因子互补。",
+            ),
+            SearchTheme(
+                name="强势股突破",
+                hypothesis="强势股池中的股票具有高动量和高换手特征。结合涨幅和成交量可筛选突破信号。",
+                target_operators=["rank", "ts_mean", "ts_delta", "ts_corr"],
+                target_dimensions=["enhance_directional", "enhance_effectiveness"],
+                seed_hints=["rank(strong_flag) * rank(strong_pct_chg)", "rank(strong_vol_ratio)", "rank(strong_flag) * rank(ts_delta(close, 5))", "rank(strong_new_high_flag) * rank(volume / ts_mean(volume, 20))"],
+                rationale="强势股池数据是A股独特的高频动量信号。",
+            ),
+            SearchTheme(
+                name="业绩报表质量",
+                hypothesis="业绩报表的ROE、毛利率和营收增速反映公司基本面质量。高ROE+高毛利率+高营收增速的组合预示持续超额收益。",
+                target_operators=["rank", "zscore", "ts_mean", "indneutralize"],
+                target_dimensions=["enhance_effectiveness", "enhance_stability"],
+                seed_hints=["indneutralize(rank(yjbb_roe), industry)", "rank(yjbb_gross_margin) * rank(yjbb_revenue_yoy)", "rank(yjbb_roe) * rank(yjbb_profit_yoy)", "rank(zscore(yjbb_roe) + zscore(yjbb_gross_margin))"],
+                rationale="业绩报表数据比传统季报更及时，ROE和毛利率组合是经典质量因子。",
+            ),
+            SearchTheme(
+                name="股票回购信号",
+                hypothesis="股票回购规模和频率反映公司管理层对股价的信心。回购规模越大，后续上涨概率越高。",
+                target_operators=["rank", "sign", "ts_sum", "ts_mean"],
+                target_dimensions=["enhance_directional", "enhance_diversity"],
+                seed_hints=["rank(repurchase_amount)", "rank(repurchase_shares)", "rank(repurchase_amount) * rank(-1 * ts_delta(close, 20))", "sign(repurchase_amount) * rank(close / ts_mean(close, 20) - 1)"],
+                rationale="股票回购是管理层信心信号，与现有因子正交。",
+            ),
+            SearchTheme(
+                name="融资偿还加速",
+                hypothesis="融资偿还额加速增加预示杠杆资金离场，是调整信号。融资余额下降配合偿还额上升是强烈看空信号。",
+                target_operators=["rank", "ts_delta", "ts_mean", "sign"],
+                target_dimensions=["enhance_directional", "enhance_diversity"],
+                seed_hints=["rank(ts_delta(margin_repay_amount, 5))", "rank(-1 * ts_delta(rzye, 5)) * rank(ts_delta(margin_repay_amount, 5))", "rank(ts_mean(margin_repay_amount, 5) / ts_mean(margin_repay_amount, 20) - 1)"],
+                rationale="融资偿还加速是杠杆资金离场的领先信号。",
+            ),
+            SearchTheme(
+                name="个股事件驱动",
+                hypothesis="个股事件（重组、质押、收购）的发生频率反映公司基本面的重大变化。事件密集期往往伴随股价大幅波动。",
+                target_operators=["rank", "sign", "ts_mean", "ts_delta"],
+                target_dimensions=["enhance_diversity", "enhance_directional"],
+                seed_hints=["rank(event_restructuring)", "rank(event_count)", "rank(event_pledge) * -1", "rank(event_count) * rank(ts_std(close, 20))"],
+                rationale="个股事件是独特的事件驱动信号，与常规因子低相关。",
+            ),
+            SearchTheme(
+                name="跌停打开+强势反转",
+                hypothesis="跌停后打开、跌停次数少的股票可能迎来反转。跌停封单小且打开次数多的股票反弹概率高。",
+                target_operators=["rank", "sign", "ts_mean", "ts_delta"],
+                target_dimensions=["enhance_directional", "enhance_diversity"],
+                seed_hints=["rank(-1 * dt_consecutive)", "rank(dt_open_times)", "rank(-1 * dt_sealing_funds)", "rank(dt_flag) * rank(-1 * dt_consecutive)"],
+                rationale="跌停打开是A股独特的事件驱动反转信号。",
             ),
             SearchTheme(
                 name="行业截面轮动",

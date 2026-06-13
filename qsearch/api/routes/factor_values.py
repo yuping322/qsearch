@@ -14,8 +14,8 @@ import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException
 
 from qsearch.infra.auth import get_current_user
-from qsearch.services.backtest import api_context
-from qsearch.services.expression import parse_expression
+from qsearch.services.offline.backtest import api_context
+from qsearch.lib.expression import parse_expression
 from qsearch.data.market import MarketDataFetcher, get_universe
 from qsearch.infra.models import User
 from qsearch.core.constants import MAX_FACTOR_VALUES_DATE_DAYS

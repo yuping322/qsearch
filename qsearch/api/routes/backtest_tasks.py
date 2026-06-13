@@ -20,8 +20,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from qsearch.infra.auth import GUEST_USER_ID, get_current_user, get_optional_user
 from qsearch.infra.db import get_db
-from qsearch.services.expression import parse_expression
-from qsearch.services.iteration import compute_factor_score
+from qsearch.lib.expression import parse_expression
+from qsearch.services.offline.iteration import compute_factor_score
 from qsearch.llm_service import (
     call_deepseek as _call_deepseek,
 )

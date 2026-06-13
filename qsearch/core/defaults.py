@@ -34,8 +34,50 @@ SMALL_SCALE_STOCKS: list[str] = [
 # in DEFAULT_BASE_FACTORS but not in FUNDAMENTAL_FIELDS; ``ps`` was
 # added to the registry on 2026-06-06 but not to this list until now).
 # We keep the ordering approximate for human readability.
+# R25 (2026-06-12): extended with alt_cache and Tushare fields for A+ factor mining.
+# The highest-alpha-potential new fields from:
+#   - 涨停/跌停/强势 (zt_pools): zt_flag, zt_consecutive, zt_sealing_funds, zt_bomb_times, strong_flag, dt_flag
+#   - 龙虎榜 (lhb_daily): lhb_appear_flag, lhb_is_limit_up, lhb_deviation
+#   - 融资融券明细 (margin_detail): rzye, rzmre
+#   - 业绩预告 (forecast): p_change_min, p_change_max, net_profit_min, net_profit_max
+#   - 限售解禁 (restricted): restricted_circ_pct, restricted_pre_20d_chg
+#   - 大宗交易 (dzjy): dzjy_flag, dzjy_amount
+#   - 个股事件 (events): event_count, event_restructuring
+#   - 创新高 (cxg): cxg_all_time_flag, cxg_year_flag
+#   - 股票回购 (repurchase): repurchase_shares, repurchase_amount
+#   - 业绩报表 (yjbb): yjbb_roe, yjbb_revenue_yoy, yjbb_profit_yoy, yjbb_gross_margin
+#   - 业绩快报 (yjkb): yjkb_roe, yjkb_revenue_yoy, yjkb_profit_yoy
+#   - 融资融券汇总 (margin): margin_repay_amount, short_balance_vol, short_sell_vol
+_ALT_CACHE_FACTORS: frozenset[str] = frozenset({
+    # 涨停/跌停/强势
+    "zt_flag", "zt_consecutive", "zt_sealing_funds", "zt_bomb_times",
+    "strong_flag", "dt_flag",
+    # 龙虎榜
+    "lhb_appear_flag", "lhb_is_limit_up", "lhb_deviation",
+    # 融资融券明细
+    "rzye", "rzmre",
+    # 业绩预告
+    "p_change_min", "p_change_max", "net_profit_min", "net_profit_max",
+    # 限售解禁
+    "restricted_circ_pct", "restricted_pre_20d_chg",
+    # 大宗交易
+    "dzjy_flag", "dzjy_amount",
+    # 个股事件
+    "event_count", "event_restructuring",
+    # 创新高
+    "cxg_all_time_flag", "cxg_year_flag",
+    # 股票回购
+    "repurchase_shares", "repurchase_amount",
+    # 业绩报表
+    "yjbb_roe", "yjbb_revenue_yoy", "yjbb_profit_yoy", "yjbb_gross_margin",
+    # 业绩快报
+    "yjkb_roe", "yjkb_revenue_yoy", "yjkb_profit_yoy",
+    # 融资融券汇总
+    "margin_repay_amount", "short_balance_vol", "short_sell_vol",
+})
+
 DEFAULT_BASE_FACTORS: list[str] = sorted(
-    set(PRICE_FIELDS) | set(FUNDAMENTAL_FIELDS) | set(MONEY_FLOW_FIELDS) | set(LIMIT_FIELDS)
+    set(PRICE_FIELDS) | set(FUNDAMENTAL_FIELDS) | set(MONEY_FLOW_FIELDS) | set(LIMIT_FIELDS) | _ALT_CACHE_FACTORS
 )
 
 # ── MCTS Seeds ──

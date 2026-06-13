@@ -47,15 +47,15 @@ from qsearch.data.market import (
     UNIVERSES,
 )
 from qsearch.data.fundamentals import detect_fundamental_vars, enrich_market_data, ALL_FUNDAMENTAL_NAMES
-from qsearch.services.expression import parse_expression, ExpressionParser
-from qsearch.services.composite import (
+from qsearch.lib.expression import parse_expression, ExpressionParser
+from qsearch.services.online.composite import (
     combine_factors,
     compute_factor_correlation,
     run_composite_backtest,
 )
-from qsearch.services.attribution import compute_factor_attribution
+from qsearch.services.online.attribution import compute_factor_attribution
 from qsearch.core.schemas._legacy import fetch_market_data
-from qsearch.services.backtest import api_context, run_factor_backtest
+from qsearch.services.offline.backtest import api_context, run_factor_backtest
 
 logger = logging.getLogger(__name__)
 

@@ -223,7 +223,7 @@ def verify_formula(formula: str, verbose=True) -> tuple[bool, str]:
     ``history['original_snap']`` by ``snap_formula``.
     '''
     try:
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
         fn = parse_expression(formula, mode="local")
         if verbose:
             logger.info(f"  [snap] ExpressionParser OK: {formula}")
@@ -238,7 +238,7 @@ def verify_formula(formula: str, verbose=True) -> tuple[bool, str]:
         repaired = repair_formula(formula)
         if repaired is not None and repaired != formula:
             try:
-                from qsearch.services.expression import parse_expression as _reparse
+                from qsearch.lib.expression import parse_expression as _reparse
                 _reparse(repaired, mode="local")
                 if verbose:
                     logger.info(

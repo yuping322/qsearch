@@ -31,7 +31,7 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from qsearch.data.provider import DataProvider
-from qsearch.services.backtest import enable_api_context, api_context, run_factor_backtest
+from qsearch.services.offline.backtest import enable_api_context, api_context, run_factor_backtest
 
 enable_api_context()
 
@@ -268,7 +268,7 @@ CALENDAR_WEIGHTS = {"month_end": 0.15, "pre_holiday": 0.05}
 # -- 因子选择参数
 MAX_SELECTED_FACTORS = 25    # max factors in portfolio
 SHARPE_MIN_THRESHOLD = 0.5   # minimum Sharpe to consider
-CORR_PENALTY_WEIGHT = 0.20   # weight of correlation penalty in selection score
+CORR_PENALTY_WEIGHT = 0.35   # weight of correlation penalty in selection score
 IC_STABILITY_WEIGHT = 0.10   # weight of IC stability in selection score
 
 # ============================================================
@@ -339,10 +339,11 @@ def estimate_calendar_returns(dates):
 
 def select_best_factors(all_metrics, all_returns_dict, max_count=MAX_SELECTED_FACTORS):
     """
-    智能因子选择:
+    智能因子选择 (v4.1 多样性增强):
     1. 过滤掉 Sharpe < 阈值的因子
     2. 用 Sharpe × IC_稳定性 × (1 - 最大相关惩罚) 做综合评分
     3. 逐步挑选: 在已选因子基础上, 每次选择与已选因子相关性最低的高分因子
+    4. 多样性约束: 池子/风格/周期分布均衡, 避免单一大类因子集中
     """
     # 初步过滤
     candidates = {k: v for k, v in all_metrics.items() 
@@ -380,10 +381,6 @@ def select_best_factors(all_metrics, all_returns_dict, max_count=MAX_SELECTED_FA
     # 计算相关性矩阵
     corr_matrix = aligned.corr()
     
-    # 计算 RankIC 稳定性 (IC的std = 滚动IC的波动率, 越低越好)
-    ic_rolling = aligned.rolling(20, min_periods=10).apply(
-        lambda x: x.corr(pd.Series(x.index, index=x.index)) if len(x) >= 10 else 0)
-    
     # 综合评分
     base_returns = aligned.mean() / aligned.std() * math.sqrt(252)  # 实际Sharpe
     ic_stability = aligned.expanding().apply(lambda x: x.autocorr() if len(x) > 20 else 0.5)
@@ -400,7 +397,29 @@ def select_best_factors(all_metrics, all_returns_dict, max_count=MAX_SELECTED_FA
     # 初始评分
     base_scores = sh_norm * (1 + IC_STABILITY_WEIGHT * ic_norm)
     
-    # 逐步选择: 每次选一个, 然后更新相关性惩罚
+    # 解析因子元数据
+    def parse_factor_key(k):
+        parts = k.rsplit('_h', 1)
+        prefix = parts[0]
+        h = int(parts[1]) if len(parts) > 1 else 0
+        pool = prefix.split('_')[0]
+        style = prefix[len(pool)+1:]
+        return pool, style, h
+    
+    # 多样性约束参数
+    MAX_PER_POOL = 7      # 每个池子最多选 7 个
+    MAX_PER_STYLE = 3     # 每种风格最多选 3 个
+    MAX_PER_HORIZON = 12  # 每个周期最多选 12 个
+    MIN_HORIZON_COUNT = 3 # 每个周期至少选 3 个
+    
+    pool_counts = {}
+    style_counts = {}
+    horizon_counts = {}
+    selected_pool = {}
+    selected_style = {}
+    selected_horizon = {}
+    
+    # 逐步选择: 每次选一个, 然后更新相关性惩罚 + 多样性奖励
     selected = []
     remaining = list(base_scores.index)
     
@@ -414,12 +433,43 @@ def select_best_factors(all_metrics, all_returns_dict, max_count=MAX_SELECTED_FA
         for f in remaining:
             # 基础分
             score = base_scores[f]
+            pool, style, h = parse_factor_key(f)
+            
+            # 多样性硬约束: 超过上限则跳过
+            if pool_counts.get(pool, 0) >= MAX_PER_POOL:
+                continue
+            if style_counts.get(style, 0) >= MAX_PER_STYLE:
+                continue
+            if horizon_counts.get(h, 0) >= MAX_PER_HORIZON:
+                continue
+            
+            # 周期短缺奖励: 如果某个周期还没达到最低数量, 优先选它
+            horizon_shortage = {}
+            for hh in [5, 20, 60]:
+                cnt = horizon_counts.get(hh, 0)
+                if cnt < MIN_HORIZON_COUNT:
+                    horizon_shortage[hh] = cnt
+            if horizon_shortage:
+                if h in horizon_shortage:
+                    shortage_bonus = 0.15 * (MIN_HORIZON_COUNT - horizon_shortage[h])
+                    score = score * (1 + shortage_bonus)
+                else:
+                    score = score * 0.85  # 非短缺周期减分
             
             # 相关性惩罚: 与已选因子的最大相关性
             if selected:
                 max_corr = max(abs(corr_matrix.loc[f, s]) for s in selected)
                 corr_penalty = CORR_PENALTY_WEIGHT * max_corr
                 score = score * (1 - corr_penalty)
+            
+            # 池子多样性奖励: 新池子加分
+            n_pools_selected = len(set(parse_factor_key(s)[0] for s in selected)) if selected else 0
+            if n_pools_selected >= 2 and pool not in selected_pool:
+                score = score * 1.10  # 新池子 +10%
+            
+            # 风格多样性奖励: 新风格加分
+            if n_pools_selected >= 1 and style not in selected_style:
+                score = score * 1.05  # 新风格 +5%
             
             if score > best_score:
                 best_score = score
@@ -428,6 +478,15 @@ def select_best_factors(all_metrics, all_returns_dict, max_count=MAX_SELECTED_FA
         if best_factor is not None:
             selected.append(best_factor)
             remaining.remove(best_factor)
+            
+            # 更新计数
+            pool, style, h = parse_factor_key(best_factor)
+            pool_counts[pool] = pool_counts.get(pool, 0) + 1
+            style_counts[style] = style_counts.get(style, 0) + 1
+            horizon_counts[h] = horizon_counts.get(h, 0) + 1
+            selected_pool[pool] = True
+            selected_style[style] = True
+            selected_horizon[h] = True
     
     selected_metrics = {k: candidates[k] for k in selected}
     
@@ -435,12 +494,15 @@ def select_best_factors(all_metrics, all_returns_dict, max_count=MAX_SELECTED_FA
     print(f"  [选择] 入选 {len(selected)} 个因子", flush=True)
     for i, k in enumerate(selected):
         m = candidates[k]
-        # 显示与前一因子的最大相关
         max_c = ""
         if i > 0:
             prev_corrs = [corr_matrix.loc[k, s] for s in selected[:i]]
             max_c = f"  |max_corr={max(abs(c) for c in prev_corrs):.2f}"
-        print(f"    {i+1:>2}. {k:<35} S={m['sharpe']:.3f}  IC_stab={base_scores[k]:.4f}{max_c}", flush=True)
+        pool, style, h = parse_factor_key(k)
+        print(f"    {i+1:>2}. [{pool:>8}] {style:<25} h={h:<2} S={m['sharpe']:.3f}  IC_stab={base_scores[k]:.4f}{max_c}", flush=True)
+    
+    # 打印多样性统计
+    print(f"  [多样性] 池子: {dict(pool_counts)}  风格: {dict(style_counts)}  周期: {dict(horizon_counts)}", flush=True)
     
     return selected_metrics
 

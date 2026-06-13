@@ -20,7 +20,7 @@ class TestSQLInjectionPatternAnalysis:
 
         Vulnerability: f"INSERT OR IGNORE INTO factors ({cols}) VALUES ({vals})"
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.save_factor)
         assert 'f"INSERT OR IGNORE INTO factors ({cols}) VALUES ({vals})"' in source
@@ -30,7 +30,7 @@ class TestSQLInjectionPatternAnalysis:
 
         Vulnerability: f"UPDATE factors SET {sets} WHERE id = ?"
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.update_factor)
         assert 'f"UPDATE factors SET {sets} WHERE id = ?"' in source
@@ -40,7 +40,7 @@ class TestSQLInjectionPatternAnalysis:
 
         Vulnerability: f"INSERT INTO rounds ({cols}) VALUES ({vals})"
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB)
         assert 'f"INSERT INTO rounds ({cols}) VALUES ({vals})"' in source
@@ -71,7 +71,7 @@ class TestSQLInjectionSourceAnalysis:
 
     def test_save_factor_column_source(self):
         """Verify save_factor columns come from hardcoded dict keys."""
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.save_factor)
 
@@ -92,7 +92,7 @@ class TestSQLInjectionSourceAnalysis:
         RISK: Column names from kw.keys() could be user-controlled if caller
         accepts user input. Currently callers use hardcoded kwargs.
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.update_factor)
         assert 'f"{k} = ?"' in source or 'f"{k}=?"' in source
@@ -122,7 +122,7 @@ class TestSQLInjectionCallersAnalysis:
         Note: update_factor is called from RoundExecutor with hardcoded kwargs
         like status=, score=, grade= etc.
         """
-        from qsearch.services.miner import MinerKB, RoundExecutor
+        from qsearch.services.offline.miner import MinerKB, RoundExecutor
 
         kb_source = inspect.getsource(MinerKB)
         round_source = inspect.getsource(RoundExecutor)
@@ -159,7 +159,7 @@ class TestSQLInjectionRiskAssessment:
         The potential risk is in update_factor where kw.keys() are used,
         but callers use hardcoded keyword arguments.
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
         from qsearch.engine.zoo import AlphaZoo
         from qsearch.wq.validate import _write_to_db_a
 
@@ -185,7 +185,7 @@ class TestParameterizationUsage:
 
     def test_save_factor_parameterizes_values(self):
         """Verify save_factor uses ? placeholders for VALUES."""
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.save_factor)
 
@@ -194,7 +194,7 @@ class TestParameterizationUsage:
 
     def test_update_factor_parameterizes_values(self):
         """Verify update_factor uses ? placeholders for values."""
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.update_factor)
 
@@ -221,7 +221,7 @@ class TestVulnerabilityConfirmation:
         Could be vulnerable if kw could be controlled by user input.
         Currently safe because callers use hardcoded kwargs.
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.update_factor)
         assert 'f"{k} = ?"' in source or 'f"{k}=?"' in source
@@ -231,7 +231,7 @@ class TestVulnerabilityConfirmation:
 
         This means if a caller accepts user input for kw keys, there could be SQL injection.
         """
-        from qsearch.services.miner import MinerKB
+        from qsearch.services.offline.miner import MinerKB
 
         source = inspect.getsource(MinerKB.update_factor)
         assert 'for k in kw' in source

@@ -55,3 +55,9 @@ __all__ += ["MultiPoolPipeline", "EvalConfig", "MultiPoolResult", "PipelineRepor
 from qsearch.strategy._monitor import FactorMonitor, FactorHealth, MonitorReport
 
 __all__ += ["FactorMonitor", "FactorHealth", "MonitorReport"]
+
+
+# ── Tier Pipeline ──
+from qsearch.strategy._tier_pipeline import TierPipeline
+
+__all__ += ["TierPipeline"]
