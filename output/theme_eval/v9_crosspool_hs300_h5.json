@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-13T19:58:30.519023",
+  "generated_at": "2026-06-13T20:52:54.297765",
   "pool": "hs300",
   "horizon": 5,
   "n_factors": 35,
@@ -62,7 +62,7 @@
       "name": "cov_vr_15_gdhs",
       "expression": "rank(zscore(negate(ts_cov(volume, returns, 15))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
       "rank_ic": 0.008248,
-      "ic_ir": -0.1147,
+      "ic_ir": -0.1415,
       "sharpe": -0.4255,
       "turnover": 0.137,
       "metric_path": "full"

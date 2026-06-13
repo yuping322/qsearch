@@ -38,8 +38,8 @@ OUTPUT_DIR = REPO_ROOT / "output"
 # Skipped = excluded from daily_selection and working-count reporting
 # but still evaluated for completeness / tracking.
 _SKIP_FACTORS: set[int] = {
-    # market_cap: no total_share/total_mv in any cache
-    102, 104, 106, 108, 110,
+    # market_cap: no total_share/total_mv in price/fundamental/alt cache
+    102, 104, 106, 108, 110,  # L2 factors using market_cap in expression
     214, 216, 218, 220,
     577, 578, 580, 582, 584,
     8925, 9013, 9018, 9028,
@@ -55,8 +55,14 @@ _SKIP_FACTORS: set[int] = {
     328, 614,
     # fundamental fields not in parquet cache
     263, 297, 332, 674, 755, 9015,
-    # expression all NaN (time-series collapse)
-    38, 132, 311, 646, 709, 9020,
+    # expression all NaN — time-series collapse
+    # ID=38/132: csi1000-specific; same factor design works for hs300/csi500/csi2000.
+    # Root cause: csi1000 stocks have low rzye coverage (10.8% vs 23.7% for hs300),
+    # causing ts_cov/ts_corr over a 5-period window to collapse to all NaN.
+    38, 132,
+    # ID=311/646/709/9020: general expression collapse, likely due to sparse
+    # fundamental / alt-cache fields (rzye, roe, restricted_value, etc.)
+    311, 646, 709, 9020,
 }
 
 _SKIP_REASONS: dict[int, str] = {
