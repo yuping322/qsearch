@@ -1,0 +1,159 @@
+[
+  {
+    "name": "涨停封板与强势股动量(h=5)",
+    "hypothesis": "涨停封板资金(zt_sealing_funds)、炸板次数(zt_bomb_times)和强势股数据(strong_turnover/strong_vol_ratio)在h=5短周期有强信号。zt_bomb_times在csi1000_h5中IC=-0.2448，strong_turnover在csi1000_h5中IC=-0.3048。炸板次数少+封板资金大=短期强动量。强势股高换手(strong_turnover)预示短期回调风险。",
+    "target_operators": ["rank", "ts_delta", "ts_mean", "ts_std", "mul", "negate", "indneutralize", "ts_corr", "zscore"],
+    "target_dimensions": ["enhance_directional", "enhance_effectiveness", "enhance_diversity"],
+    "seed_hints": [
+      "rank(negate(zt_bomb_times))",
+      "rank(zt_sealing_funds)",
+      "rank(negate(strong_turnover))",
+      "rank(negate(strong_vol_ratio))",
+      "rank(mul(rank(zt_sealing_funds), rank(negate(zt_bomb_times))))",
+      "rank(mul(rank(zt_consecutive), rank(zt_sealing_funds)))",
+      "rank(mul(rank(negate(strong_turnover)), rank(net_mf_vol)))",
+      "rank(ts_mean(zt_sealing_funds, 5))",
+      "rank(ts_delta(zt_sealing_funds, 3))",
+      "rank(mul(rank(negate(zt_bomb_times)), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(zt_flag), rank(negate(zt_bomb_times))))",
+      "rank(mul(rank(negate(strong_turnover)), rank(negate(strong_vol_ratio))))",
+      "rank(ts_corr(zt_sealing_funds, returns, 5))",
+      "rank(negate(ts_delta(strong_turnover, 5)))",
+      "rank(mul(rank(zt_sealing_funds), rank(negate(volume_ratio))))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "zt_bomb_times在csi1000_h5中IC=-0.2448，strong_turnover在csi1000_h5中IC=-0.3048。涨停和强势股数据完全未被因子库使用。h=5短周期信号最强。"
+  },
+  {
+    "name": "事件驱动与限售解禁复合(h=5)",
+    "hypothesis": "个股事件(event_count/event_acquisition/event_pledge)和限售解禁(restricted_circ_pct)在h=5短周期有强信号。event_count在csi1000_h20中IC=0.2271，event_acquisition在csi1000_h5中IC=0.5387。解禁比例大预示短期抛压。事件+解禁复合可产生独特信号。",
+    "target_operators": ["rank", "ts_mean", "ts_std", "ts_delta", "mul", "negate", "indneutralize", "ts_corr"],
+    "target_dimensions": ["enhance_diversity", "enhance_directional", "enhance_effectiveness"],
+    "seed_hints": [
+      "rank(event_count)",
+      "rank(event_acquisition)",
+      "rank(negate(restricted_circ_pct))",
+      "rank(mul(rank(event_count), rank(negate(restricted_circ_pct))))",
+      "rank(mul(rank(event_acquisition), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(event_count), rank(net_mf_vol)))",
+      "rank(mul(rank(negate(restricted_circ_pct)), rank(negate(ts_delta(close, 5)))))",
+      "rank(mul(rank(event_pledge), rank(negate(ts_std(returns, 10)))))",
+      "rank(ts_delta(event_count, 5))",
+      "rank(mul(rank(event_restructuring), rank(net_mf_vol)))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "event_acquisition在csi1000_h5中IC=0.5387，event_count在csi1000_h20中IC=0.2271。事件驱动因子在因子库中完全不存在。"
+  },
+  {
+    "name": "业绩超预期与报表质量(h=5)",
+    "hypothesis": "业绩预告(yjyg_pred_value/yjyg_change_pct)和业绩报表(yjbb_roe/yjbb_gross_margin)在h=5有基本面信号。yjyg_pred_value在csi500_h5中IC=-0.2692，yjbb_roe在csi1000_h20中IC=-0.4228。超预期+高质量=短期超额。",
+    "target_operators": ["rank", "zscore", "ts_mean", "indneutralize", "mul", "ts_delta", "ts_std"],
+    "target_dimensions": ["enhance_effectiveness", "enhance_stability", "enhance_diversity"],
+    "seed_hints": [
+      "rank(yjyg_change_pct)",
+      "indneutralize(rank(yjbb_roe), industry)",
+      "rank(mul(rank(yjbb_gross_margin), rank(yjbb_revenue_yoy)))",
+      "rank(mul(rank(yjyg_change_pct), rank(yjbb_roe)))",
+      "rank(mul(rank(yjbb_roe), rank(negate(ts_std(returns, 10)))))",
+      "rank(zscore(yjbb_roe) + zscore(yjbb_gross_margin))",
+      "indneutralize(rank(yjbb_profit_yoy), industry)",
+      "rank(mul(rank(yjyg_pred_value), rank(net_mf_vol)))",
+      "rank(negate(yjyg_pred_value))",
+      "rank(mul(rank(yjbb_roe), rank(negate(yjyg_pred_value))))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "yjyg_pred_value在csi500_h5中IC=-0.2692，yjbb_roe在csi1000_h20中IC=-0.4228。业绩预告和报表数据比传统季报更及时。"
+  },
+  {
+    "name": "创新高与回购信号(h=5)",
+    "hypothesis": "创新高(cxg_year_flag)和股票回购(repurchase_shares/repurchase_amount)反映管理层信心。cxg字段与动量因子低相关可提供独特信号。repurchase_shares在csi500_h20中IC=0.3438。创新高+回购复合可捕捉管理层与市场共识共振。",
+    "target_operators": ["rank", "ts_mean", "ts_delta", "mul", "indneutralize", "ts_std"],
+    "target_dimensions": ["enhance_diversity", "enhance_directional", "enhance_effectiveness"],
+    "seed_hints": [
+      "rank(cxg_year_flag)",
+      "rank(mul(rank(cxg_year_flag), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(cxg_all_time_flag), rank(volume_ratio)))",
+      "rank(repurchase_shares)",
+      "rank(mul(rank(repurchase_shares), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(cxg_year_flag), rank(net_mf_vol)))",
+      "rank(mul(rank(repurchase_amount), rank(negate(market_cap))))",
+      "rank(ts_delta(repurchase_shares, 5))",
+      "rank(mul(rank(cxg_six_month_flag), rank(negate(ts_std(returns, 5)))))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "cxg和repurchase字段在unused_fields中有稳定信号(repurchase_shares在csi500_h20中IC=0.3438)。与现有因子低相关。"
+  },
+  {
+    "name": "多维度波动率结构(h=5)",
+    "hypothesis": "ts_av_diff(短期波动率-长期波动率)使用率0/30，可捕捉波动率结构变化。短期波动率上升快于长期波动率预示风险加剧(未来下跌)。结合资金流(net_mf_vol)和换手率(volume_ratio)可增强方向性。",
+    "target_operators": ["rank", "ts_av_diff", "ts_std", "ts_mean", "mul", "indneutralize", "sigmoid", "negate"],
+    "target_dimensions": ["enhance_directional", "enhance_effectiveness", "enhance_diversity"],
+    "seed_hints": [
+      "rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))",
+      "rank(mul(rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20)))), rank(net_mf_vol)))",
+      "indneutralize(rank(negate(ts_av_diff(ts_std(returns, 10), ts_std(returns, 40)))), industry)",
+      "rank(mul(rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20)))), rank(volume_ratio)))",
+      "rank(sigmoid(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))",
+      "rank(negate(ts_av_diff(ts_std(close, 5), ts_std(close, 20))))",
+      "rank(mul(rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20)))), rank(negate(strong_turnover))))",
+      "rank(negate(ts_av_diff(ts_std(returns, 3), ts_std(returns, 10))))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "ts_av_diff使用率0/30，波动率结构差异是未被探索的信号维度。与资金流复合可产生方向性信号。"
+  },
+  {
+    "name": "IPO与次新股效应(h=5)",
+    "hypothesis": "IPO中签率(ipo_lottery_rate)和首日涨幅(ipo_first_day_return)反映新股热度。ipo_lottery_rate在csi500_h20中IC=-0.2015。中签率低=申购热情高=后续可能有溢价。首日涨幅过高预示回调风险。",
+    "target_operators": ["rank", "ts_mean", "ts_delta", "mul", "negate", "indneutralize", "ts_std"],
+    "target_dimensions": ["enhance_diversity", "enhance_directional", "enhance_effectiveness"],
+    "seed_hints": [
+      "rank(negate(ipo_lottery_rate))",
+      "rank(ipo_opening_premium)",
+      "rank(mul(rank(negate(ipo_lottery_rate)), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(ipo_first_day_return), rank(negate(ts_std(returns, 10)))))",
+      "rank(mul(rank(negate(ipo_lottery_rate)), rank(net_mf_vol)))",
+      "indneutralize(rank(negate(ipo_lottery_rate)), industry)",
+      "rank(mul(rank(negate(ipo_lottery_rate)), rank(negate(market_cap))))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "ipo_lottery_rate在csi500_h20中IC=-0.2015。IPO数据从未被因子库使用。"
+  },
+  {
+    "name": "龙虎榜资金深度(h=5短周期)",
+    "hypothesis": "龙虎榜机构买卖数据(lhb_inst_buy/lhb_inst_sell/lhb_inst_net)在h=5短周期有更强信号。lhb_stat_inst_sell在hs300_h5中IC=0.5066。机构净买入与短期收益正相关。结合上榜频次(lhb_stat_appear_times)可过滤噪音。",
+    "target_operators": ["rank", "ts_delta", "ts_mean", "ts_std", "mul", "indneutralize", "ts_corr", "zscore"],
+    "target_dimensions": ["enhance_directional", "enhance_effectiveness", "enhance_diversity"],
+    "seed_hints": [
+      "rank(lhb_inst_net)",
+      "rank(lhb_stat_inst_sell)",
+      "rank(lhb_stat_inst_buy)",
+      "rank(mul(rank(lhb_inst_net), rank(north_net_inflow)))",
+      "indneutralize(rank(lhb_inst_net), industry)",
+      "rank(ts_mean(lhb_inst_net, 5))",
+      "rank(mul(rank(lhb_stat_appear_times), rank(lhb_inst_net)))",
+      "rank(mul(rank(lhb_inst_buy), rank(negate(lhb_inst_sell))))",
+      "rank(ts_delta(lhb_inst_net, 3) / ts_std(lhb_inst_net, 10))",
+      "rank(mul(rank(lhb_stat_1y_pct), rank(lhb_inst_net)))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "lhb字段在unused_fields中表现最强(lhb_stat_inst_sell IC=0.5066)。h=5短周期信号更强。"
+  },
+  {
+    "name": "跨域复合：zt+event+volatility(h=5)",
+    "hypothesis": "涨停(zt)、事件(event)和波动率(volatility)三个低相关域复合可产生高多样性信号。zt_bomb_times(炸板)与event_count(事件驱动)和ts_av_diff(波动率结构)组合，覆盖不同维度的市场微观结构。",
+    "target_operators": ["rank", "ts_av_diff", "ts_corr", "mul", "ts_mean", "ts_std", "indneutralize", "negate", "zscore"],
+    "target_dimensions": ["enhance_diversity", "enhance_directional", "enhance_effectiveness"],
+    "seed_hints": [
+      "rank(mul(rank(negate(zt_bomb_times)), rank(event_count)))",
+      "rank(mul(rank(zt_sealing_funds), rank(event_acquisition)))",
+      "rank(mul(rank(negate(zt_bomb_times)), rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))))",
+      "rank(mul(rank(event_count), rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))))",
+      "rank(mul(rank(zt_flag), rank(event_restructuring)))",
+      "rank(zscore(negate(zt_bomb_times)) + zscore(event_count))",
+      "rank(mul(rank(negate(strong_turnover)), rank(event_count)))",
+      "rank(mul(rank(zt_sealing_funds), rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "zt、event和volatility三个低相关域复合可产生高多样性信号。zt_bomb_times IC=-0.2448，event_acquisition IC=0.5387，ts_av_diff使用率0/30。"
+  }
+]

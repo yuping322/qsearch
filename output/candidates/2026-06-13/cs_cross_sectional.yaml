@@ -23,6 +23,26 @@ groups:
     sharpe: 0.7926
     turnover: 0.1134
     source_theme: continuous_search
+  - expression: rank(decay_linear(indneutralize(ts_corr(rank(close), rank(close),
+      20) - rank(close), industry), 10))
+    normalized_expr: rank(decay_linear(indneutralize(ts_corr(rank(close),rank(close),20)-rank(close),industry),10))
+    family: cross_sectional
+    operators:
+    - decay_linear
+    - indneutralize
+    - rank
+    - ts_corr
+    fields:
+    - close
+    - industry
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.051821
+    ic_mean: 0.033301
+    ic_ir: 0.2878
+    sharpe: 1.0291
+    turnover: 0.0024
+    source_theme: continuous_search
   - expression: rank(ts_corr(returns, margin_balance, 20))
     normalized_expr: rank(ts_corr(returns,margin_balance,20))
     family: cross_sectional
@@ -189,6 +209,26 @@ groups:
     ic_ir: 0.571
     sharpe: 1.5722
     turnover: 0.0389
+    source_theme: continuous_search
+  - expression: rank(decay_linear(indneutralize(ts_corr(rank(close), rank(99), 4)
+      - rank(close), industry), 44))
+    normalized_expr: rank(decay_linear(indneutralize(ts_corr(rank(close),rank(99),4)-rank(close),industry),44))
+    family: cross_sectional
+    operators:
+    - decay_linear
+    - indneutralize
+    - rank
+    - ts_corr
+    fields:
+    - close
+    - industry
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.030867
+    ic_mean: -0.045712
+    ic_ir: -0.1586
+    sharpe: 1.3071
+    turnover: 0.023
     source_theme: continuous_search
   - expression: zscore((adv20 - netprofit_margin) / sigmoid(low))
     normalized_expr: zscore((adv20-netprofit_margin)/sigmoid(low))
@@ -469,21 +509,6 @@ groups:
     family: cross_sectional
     operators:
     - scale
-    fields:
-    - high
-    pool: csi1000
-    horizon: 5
-    rank_ic: -0.047707
-    ic_mean: -0.047707
-    ic_ir: -0.029
-    sharpe: 0.0
-    turnover: 0.3
-    source_theme: continuous_search
-  - expression: zscore(high)
-    normalized_expr: zscore(high)
-    family: cross_sectional
-    operators:
-    - zscore
     fields:
     - high
     pool: csi1000

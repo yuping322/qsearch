@@ -38,6 +38,26 @@
   sharpe: 1.9949
   source_theme: continuous_search
   turnover: 0.1963
+- expression: rank(decay_linear(indneutralize(ts_corr(rank(close), rank(close), 20)
+    - rank(close), industry), 10))
+  family: cross_sectional
+  fields:
+  - close
+  - industry
+  horizon: 5
+  ic_ir: 0.2878
+  ic_mean: 0.033301
+  normalized_expr: rank(decay_linear(indneutralize(ts_corr(rank(close),rank(close),20)-rank(close),industry),10))
+  operators:
+  - decay_linear
+  - indneutralize
+  - rank
+  - ts_corr
+  pool: csi2000
+  rank_ic: 0.051821
+  sharpe: 1.0291
+  source_theme: continuous_search
+  turnover: 0.0024
 - expression: scale(high)
   family: cross_sectional
   fields:
@@ -48,35 +68,6 @@
   normalized_expr: scale(high)
   operators:
   - scale
-  pool: csi1000
-  rank_ic: -0.047707
-  sharpe: 0.0
-  source_theme: continuous_search
-  turnover: 0.3
-- expression: zscore(high)
-  family: cross_sectional
-  fields:
-  - high
-  horizon: 5
-  ic_ir: -0.029
-  ic_mean: -0.047707
-  normalized_expr: zscore(high)
-  operators:
-  - zscore
-  pool: csi1000
-  rank_ic: -0.047707
-  sharpe: 0.0
-  source_theme: continuous_search
-  turnover: 0.3
-- expression: (high)
-  family: field
-  fields:
-  - high
-  horizon: 5
-  ic_ir: -0.029
-  ic_mean: -0.047707
-  normalized_expr: (high)
-  operators: []
   pool: csi1000
   rank_ic: -0.047707
   sharpe: 0.0
@@ -612,6 +603,26 @@
   sharpe: 0.0
   source_theme: continuous_search
   turnover: 0.3
+- expression: rank(decay_linear(indneutralize(ts_corr(rank(close), rank(99), 4) -
+    rank(close), industry), 44))
+  family: cross_sectional
+  fields:
+  - close
+  - industry
+  horizon: 5
+  ic_ir: -0.1586
+  ic_mean: -0.045712
+  normalized_expr: rank(decay_linear(indneutralize(ts_corr(rank(close),rank(99),4)-rank(close),industry),44))
+  operators:
+  - decay_linear
+  - indneutralize
+  - rank
+  - ts_corr
+  pool: csi2000
+  rank_ic: -0.030867
+  sharpe: 1.3071
+  source_theme: continuous_search
+  turnover: 0.023
 - expression: ts_zscore(scale(ts_corr(ts_delta(margin_balance, 80), ts_sum(volume,
     80), 20)), 78)
   family: cross_sectional
