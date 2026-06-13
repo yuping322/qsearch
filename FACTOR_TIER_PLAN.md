@@ -318,3 +318,50 @@ python -m qsearch.pipeline.governor.main tier validate
 | 价值 (value) | ~60 | 3% | L3 |
 | 因子组合 (composite) | ~40 | 2% | L2/L3 |
 | 其他/未知 | ~1,370 | 60% | L4 |
+
+---
+
+## 附录 B: QuantGPT 最佳因子导入 (2026-06-13)
+
+### 导入概况
+
+从 QuantGPT 的 `all_best_factors.json` (共 1,115 个因子) 精选 **20 个最有潜力因子**，导入到 `factors_master.yaml` 和 `governor.db`。
+
+### 分层分配
+
+| 层级 | 数量 | 说明 |
+|------|------|------|
+| **L1** | 7 | MPC/资金流(3) + 质量/价值/盈利(3) + CSI500跨池最佳(1) — Sharpe 8.0-10.0 |
+| **L2** | 3 | 行业中性ROE成长 + 流动比率反转 + 价值/小盘/资金流 — Sharpe 3.6-9.8 |
+| **L3** | 7 | MPC×PE复合 + ROE/BPS动量 + 资金流反转 — Sharpe 3.1-9.9 |
+| **L4** | 3 | 涨跌停换手 + 价值低换手 + 低换手率 — Sharpe 1.7-2.7 |
+
+### 新增因子列表 (20个)
+
+| 因子名 | Tier | Sharpe | 风格 | 表达式 |
+|--------|------|--------|------|--------|
+| `qg_mpc_margin_mom_13` | L1 | 10.00 | MPC | `rank(-1 * ts_corr(ts_delta(margin_buy_amount,13), ts_sum(returns,13),10))` |
+| `qg_quality_val_combo` | L1 | 10.00 | 质量+价值 | `rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))` |
+| `qg_mpc_price_conv_5` | L1 | 9.57 | MPC | `rank(-1 * ts_corr(ts_delta(margin_buy_amount,5), ts_delta(close,5),8))` |
+| `qg_bps_val_mom` | L1 | 8.92 | 价值+成长 | `rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))` |
+| `qg_current_ratio_bps_csi500` | L1 | 8.85 | 质量 | CSI500跨池(流动比率+BPS) |
+| `qg_roe_mom_20` | L1 | 8.43 | 盈利动量 | `rank(-1 * ts_corr(ts_delta(roe,20), ts_sum(returns,20),5))` |
+| `qg_mpc_margin_mom_5` | L1 | 8.03 | MPC | 短周期MPC融资动量 |
+| `qg_current_ratio_rev` | L2 | 9.83 | 流动性反转 | `rank(-1 * ts_corr(ts_delta(current_ratio,10), ts_sum(returns,10),5))` |
+| `qg_roe_growth_combo` | L2 | 9.67 | 盈利+成长 | 行业中性ROE+净利润增速 |
+| `qg_val_size_mf` | L2 | 3.62 | 价值+资金流 | `rank(rank(-pb)*rank(-market_cap)*rank(net_mf_vol))` |
+| `qg_mpc_pe_combo` | L3 | 9.88 | MPC×估值 | `rank(rank((-1*ts_corr(...)) * rank(-pe))` |
+| `qg_roe_bps_mom_add` | L3 | 9.43 | ROE+BPS | ROE动量+BPS动量相加 |
+| `qg_indneut_current_ratio_bps` | L3 | 8.71 | 行业中性 | 流动比率+BPS行业中性化 |
+| `qg_roe_bps_mom_mul` | L3 | 7.50 | ROE×BPS | 相乘版本 |
+| `qg_roe_netprofit_combo` | L3 | 5.45 | 盈利+成长 | h=20长周期版本 |
+| `qg_fb_mf_reversal` | L3 | 3.48 | 资金流反转 | 净资金流×收益负值 |
+| `qg_pv_mf_price_div` | L3 | 3.10 | 资金流偏离 | 净资金流×价格下跌 |
+| `qg_lt_turnover` | L4 | 2.69 | 涨跌停 | 涨停×低换手 |
+| `qg_ac_low_turnover` | L4 | 1.83 | 低换手 | 纯低换手率因子 |
+| `qg_val_turnover` | L4 | 1.67 | 价值 | PB低估×低换手 |
+
+### 源文件
+
+- `factors_master.yaml` — 7 个新 group (`qg_mpc_margin`, `qg_quality_value_l1`, `qg_csi500_best`, `qg_roe_growth_l2`, `qg_composite_l3`, `qg_composite_l3_mul`, `qg_alt_factors`)
+- `governor.db` — `factor_definitions` + `factor_tier` 表已更新

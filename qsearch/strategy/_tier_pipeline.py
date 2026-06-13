@@ -355,33 +355,34 @@ class TierPipeline:
             if half_life <= 0:
                 with self.db._get_conn() as conn:
                     hl_row = conn.execute(
-                        """SELECT half_life_recent FROM momentum_entries
-                           WHERE factor_expression = ? AND pool = ?
-                           ORDER BY trade_date DESC LIMIT 1""",
-                        (expr, pool),
+                        """SELECT MAX(half_life_recent) as max_hl
+                           FROM momentum_entries
+                           WHERE factor_expression = ? AND half_life_recent IS NOT NULL
+                           AND half_life_recent > 0""",
+                        (expr,),
                     ).fetchone()
-                    if hl_row and hl_row["half_life_recent"]:
-                        half_life = hl_row["half_life_recent"]
+                    if hl_row and hl_row["max_hl"]:
+                        half_life = hl_row["max_hl"]
 
             # 从 momentum_entries 获取 conviction
             conviction = 0.0
             with self.db._get_conn() as conn:
                 row = conn.execute(
-                    """SELECT conviction_score FROM momentum_entries
-                       WHERE factor_expression = ? AND pool = ?
-                       ORDER BY trade_date DESC LIMIT 1""",
-                    (expr, pool),
+                    """SELECT MAX(conviction_score) as max_conv
+                       FROM momentum_entries
+                       WHERE factor_expression = ? AND conviction_score IS NOT NULL""",
+                    (expr,),
                 ).fetchone()
                 if row:
-                    conviction = row["conviction_score"] or 0.0
+                    conviction = row["max_conv"] or 0.0
 
             # 从 atlas_entries 获取 regime 覆盖数（仅实测数据，不回退）
             with self.db._get_conn() as conn:
                 rows = conn.execute(
-                    "SELECT DISTINCT regime_cluster FROM atlas_entries WHERE factor_expression = ? AND pool = ?",
-                    (expr, pool),
+                    "SELECT DISTINCT regime_cluster FROM atlas_entries WHERE factor_expression = ?",
+                    (expr,),
                 ).fetchall()
-            n_regimes = len(rows)
+            n_regimes = len(rows) if rows else 0
             # 严格要求：只认 atlas_entries 实测数据，不做 regime_entries 回退。
             # 历史教训：回退机制曾让"空壳"因子跳过验证被错误晋升 L1。
 

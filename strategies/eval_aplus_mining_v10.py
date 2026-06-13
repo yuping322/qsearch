@@ -1,98 +1,114 @@
 #!/usr/bin/env python3
-"""A+ Factor Mining v10 — Genuinely Untouched Operators & Fresh Field Combinations.
+"""A+ Factor Mining v10 — Offline-Minable Directions: Keyword Heat, MSCI ESG, HSGT, Block Trading
 
-Targets 10 operators that have NEVER appeared in any winning expression across
-V5-V9, plus cross-operator ensembles.
+Design Philosophy:
+- V1-V9 proved the G(sig) and H(sig_a, sig_b) pattern works across ALL pools
+- V10 targets the ONLY remaining untapped data fields with real data paths
+- Tier 1: Keyword Heat (proven composite IC=0.13 on csi500), MSCI ESG (IC=0.07 composite)
+- Tier 2: HSGT North-Bound (full data), Block Trading (ic_approx), ESG Ensemble
+- Tier 3: Cross-domain composites (keyword + ESG + HSGT)
+- All expressions use the proven G()/H() pattern with gdhs + smallcap core
 
-Zero-use operators targeted:
-  rsi, macd, Med (median), normalize, min, max, exp, tanh, sigmoid
-
-Design:
-- 7 families, ~33 expressions
-- All use the proven rank(zscore(core) + zscore(negate(gdhs_change_pct)) + 
-  zscore(negate(trade_count)) + zscore(negate(market_cap))) framework
+Why these directions:
+- Keyword Heat: proven IC=+0.1283 on csi500 with kw_neg_gdhs. negate(keyword_total_heat) 
+  means LOW attention = positive signal (contrarian). Completely orthogonal to V8/V9.
+- MSCI ESG: IC=+0.0692 on csi500 with msci_governance+roe. Untapped MSCI fields.
+  ESG+fundamental is the ONLY proved hs300-effective signal path.
+- HSGT North-Bound: IC=+0.0367 on csi500 with hsgt_add_gdhs. Full real data path.
+  Direct foreign institutional flow capture.
+- Block Trading: bts_mcap_ratio standalone IC=-0.0773 on csi500. 
+  High block trade concentration = potential distribution signal.
 """
 import sys, os, json, time, warnings
 from datetime import datetime
-
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ["QUANTGPT_EVAL_CACHE"] = "0"
-
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "theme_eval")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 def G(sig):
-    return (
-        "rank(zscore(" + sig + ") + zscore(negate(gdhs_change_pct)) "
-        "+ zscore(negate(trade_count)) + zscore(negate(market_cap)))"
-    )
+    return f"rank(zscore({sig}) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
 
-def H(sig_a, sig_b):
-    return (
-        "rank(zscore(" + sig_a + ") + zscore(" + sig_b + ") "
-        "+ zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) "
-        "+ zscore(negate(market_cap)))"
-    )
+def H(sig_a, sig_b, extra=None):
+    if extra:
+        return f"rank(zscore({sig_a}) + zscore({sig_b}) + zscore({extra}) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+    return f"rank(zscore({sig_a}) + zscore({sig_b}) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
 
 EXPRESSIONS = [
-    # Family 1: RSI-based (rsi — never used in V5-V9 winners)
-    ("rsi_14_gdhs",           G("negate(rsi(close, 14))")),
-    ("rsi_14_vwap_gdhs",      H("negate(rsi(close, 14))", "div(vwap, close)")),
-    ("rsi_14_boll_gdhs",      H("negate(rsi(close, 14))", "negate(div(close, boll_mid(close, 20)))")),
-    ("rsi_14_atr_gdhs",       H("negate(rsi(close, 14))", "negate(atr(14))")),
-    ("rsi_14_ema_gdhs",       H("negate(rsi(close, 14))", "negate(div(close, ema(close, 20)))")),
-    ("rsi_14_covvr_gdhs",     H("negate(rsi(close, 14))", "negate(ts_cov(volume, returns, 5))")),
+    # ===== Family 1: Keyword Heat (关键词热度反转) =====
+    # Proven on csi500: kw_neg_gdhs IC=+0.1283. Core logic: LOW heat = contrarian buy signal.
+    ("kw_neg_gdhs", G("negate(keyword_total_heat)")),
+    ("kw_max_neg_gdhs", G("negate(keyword_max_heat)")),
+    ("kw_cnt_neg_gdhs", G("negate(keyword_count)")),
+    ("kw_tot_vwap_gdhs", H("negate(keyword_total_heat)", "div(vwap, close)")),
+    ("kw_neg_delta5_gdhs", G("negate(ts_delta(keyword_total_heat, 5))")),
+    ("kw_max_delta5_gdhs", G("negate(ts_delta(keyword_max_heat, 5))")),
+    ("kw_esg_gdhs", H("negate(keyword_total_heat)", "esg_hz_score")),
+    ("kw_corr_ret_10_gdhs", G("negate(ts_corr(keyword_total_heat, returns, 10))")),
 
-    # Family 2: Median-based (Med — never used)
-    ("med_20_gdhs",           G("negate(div(close, Med(close, 20)))")),
-    ("med_10_gdhs",           G("negate(div(close, Med(close, 10)))")),
-    ("med_40_gdhs",           G("negate(div(close, Med(close, 40)))")),
-    ("med_20_vwap_gdhs",      H("negate(div(close, Med(close, 20)))", "div(vwap, close)")),
+    # ===== Family 2: MSCI ESG + Fundamental (MSCI ESG+基本面质量) =====
+    # Proven on csi500: msci_roe_gdhs IC=+0.0692. MSCI governance + ROE.
+    # Key insight: ESG+fundamental is the ONLY hs300-effective path.
+    ("msci_roe_gdhs", H("esg_msci_governance", "yjbb_roe")),
+    ("msci_roeps_gdhs", H("esg_msci_governance", "yjbb_roe", "yjbb_eps")),
+    ("msci_cfps_gdhs", H("esg_msci_governance", "yjbb_cfps")),
+    ("msci_env_roe_gdhs", H("esg_msci_environment", "yjbb_roe")),
+    ("msci_social_roe_gdhs", H("esg_msci_social", "yjbb_roe")),
+    ("msci_score_profit_gdhs", H("esg_msci_score", "yjbb_profit_yoy")),
+    ("msci_governance_rev_gdhs", H("esg_msci_governance", "yjbb_revenue_yoy")),
+    ("msci_all_profit_gdhs",
+     "rank(zscore(esg_msci_governance) + zscore(esg_msci_environment) + zscore(esg_msci_social) + "
+     "zscore(yjbb_roe) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"),
 
-    # Family 3: min/max extremum (min, max — never used)
-    ("min_20_gdhs",           G("negate(div(close, ts_min(close, 20)))")),
-    ("max_20_gdhs",           G("div(close, ts_max(close, 20))")),
-    ("range_20_gdhs",         G("div(sub(close, ts_min(close, 20)), sub(ts_max(close, 20), ts_min(close, 20)))")),
-    ("min_10_gdhs",           G("negate(div(close, ts_min(close, 10)))")),
-    ("max_10_gdhs",           G("div(close, ts_max(close, 10))")),
+    # ===== Family 3: Dual-Source ESG Ensemble (ESG双源集成) =====
+    # Combine Chinese ESG (esg_hz_score) with MSCI ESG. IC=+0.0587 on csi500.
+    ("esg_msci_gdhs", H("esg_hz_score", "esg_msci_score")),
+    ("esg_msci_gov_gdhs", H("esg_hz_score", "esg_msci_governance")),
+    ("esg_msci_env_gdhs", H("esg_hz_score", "esg_msci_environment")),
+    ("esg_msci_roe_gdhs", H("esg_hz_score", "esg_msci_governance", "yjbb_roe")),
+    ("esg_msci_gdhs_delta_gdhs", H("esg_hz_score", "esg_msci_score", "negate(ts_delta(gdhs_count_current, 5))")),
 
-    # Family 4: normalize bounded (normalize — never used)
-    ("norm_covvr_5_gdhs",     G("negate(normalize(ts_cov(volume, returns, 5)))")),
-    ("norm_atr_gdhs",         G("negate(normalize(atr(14)))")),
-    ("norm_boll_gdhs",        G("negate(normalize(div(close, boll_mid(close, 20))))")),
-    ("norm_vol_gdhs",         G("negate(normalize(sqrt(volume)))")),
+    # ===== Family 4: HSGT North-Bound Flow (北向资金流) =====
+    # Full real data. hsgt_add_gdhs IC=+0.0367. Foreign institutional flow signal.
+    ("hsgt_gdhs", G("hsgt_hold_pct")),
+    ("hsgt_add_gdhs", G("hsgt_daily_add_amount")),
+    ("hsgt_val_gdhs", G("hsgt_daily_value_change")),
+    ("hsgt_shares_gdhs", G("hsgt_daily_add_shares")),
+    ("hsgt_esg_gdhs", H("hsgt_hold_pct", "esg_hz_score")),
+    ("hsgt_val_vwap_gdhs", H("hsgt_daily_value_change", "div(vwap, close)")),
+    ("hsgt_add_roe_gdhs", H("hsgt_daily_add_amount", "yjbb_roe")),
+    ("hsgt_delta_hold_5_gdhs", G("ts_delta(hsgt_hold_pct, 5)")),
 
-    # Family 5: tanh / sigmoid / exp bounded (tanh, sigmoid, exp — never used)
-    ("tanh_covvr_5_gdhs",     G("tanh(negate(ts_cov(volume, returns, 5)))")),
-    ("sigmoid_covvr_5_gdhs",  G("sigmoid(negate(ts_cov(volume, returns, 5)))")),
-    ("tanh_ema_gdhs",         G("tanh(negate(div(close, ema(close, 20))))")),
-    ("exp_neg_ema_gdhs",      G("exp(negate(div(close, ema(close, 20))))")),
-    ("sigmoid_atr_gdhs",      G("negate(sigmoid(atr(14)))")),
+    # ===== Family 5: Cross-Domain Ensemble (跨领域集成) =====
+    # Combine signals from different families for orthogonal signal capture.
+    ("kw_msci_gdhs", H("negate(keyword_total_heat)", "esg_msci_governance")),
+    ("kw_hsgt_gdhs", H("negate(keyword_total_heat)", "hsgt_daily_value_change")),
+    ("kw_msci_roe_gdhs", H("negate(keyword_total_heat)", "esg_msci_governance", "yjbb_roe")),
+    ("kw_bts_gdhs", H("negate(keyword_total_heat)", "negate(bts_mcap_ratio)")),
+    ("hsgt_msci_gdhs", H("hsgt_daily_add_amount", "esg_msci_governance")),
+    ("esg_msci_kw_gdhs", H("esg_hz_score", "negate(keyword_total_heat)", "esg_msci_governance")),
+    ("triple_ensemble_gdhs",
+     "rank(zscore(negate(keyword_total_heat)) + zscore(esg_msci_governance) + zscore(hsgt_daily_value_change) + "
+     "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"),
 
-    # Family 6: MACD trend acceleration (macd — never used)
-    ("macd10_neg_gdhs",         G("negate(macd(close, 10))")),
-    ("macd10_vwap_gdhs",        H("negate(macd(close, 10))", "div(vwap, close)")),
-    ("macd10_boll_gdhs",        H("negate(macd(close, 10))", "negate(div(close, boll_mid(close, 20)))")),
-    ("macd20_neg_gdhs",       G("negate(macd(close, 20))")),
-    ("macd20_vwap_gdhs",      H("negate(macd(close, 20))", "div(vwap, close)")),
-    ("macd20_boll_gdhs",      H("negate(macd(close, 20))", "negate(div(close, boll_mid(close, 20)))")),
+    # ===== Family 6: Volume Ratio + Keyword (量比+关键词联动) =====
+    # volume_ratio standalone IC=-0.0141 (full data). Composite with keywords.
+    ("vr_kw_gdhs", H("negate(volume_ratio)", "negate(keyword_total_heat)")),
+    ("vr_kw_max_gdhs", H("negate(volume_ratio)", "negate(keyword_max_heat)")),
+    ("vr_bts_gdhs", H("negate(volume_ratio)", "negate(bts_mcap_ratio)")),
 
-    # Family 7: Cross-operator ensembles (operator families combined for 1st time)
-    ("rsi_med_gdhs",          H("negate(rsi(close, 14))", "negate(div(close, Med(close, 20)))")),
-    ("med_signp_gdhs",        H("negate(div(close, Med(close, 20)))", "negate(sign_power(returns, 2))")),
-    ("norm_vr_signp_gdhs",    H("negate(normalize(ts_cov(volume, returns, 5)))", "negate(sign_power(returns, 2))")),
-    ("tanh_ema_macd10_gdhs",    H("tanh(negate(div(close, ema(close, 20))))", "negate(macd(close, 10))")),
-    ("med_min_gdhs",          H("negate(div(close, Med(close, 20)))", "negate(div(close, ts_min(close, 20)))")),
-    ("tanh_cov_boll_gdhs",    H("tanh(negate(ts_cov(volume, returns, 5)))", "negate(div(close, boll_mid(close, 20)))")),
+    # ===== Family 7: Forecast Rating Spread (预测评级分布) =====
+    # forecast_rating_neutral full path IC=-0.0055. Distribution signal.
+    ("neural_forecast_gdhs", H("forecast_positive_ratio", "negate(forecast_rating_neutral)")),
+    ("fc_spread_gdhs", G("div(forecast_positive_ratio, add(forecast_rating_neutral, 0.01))")),
 ]
 
 
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pool", default="csi1000")
+    parser.add_argument("--pool", default="csi500")
     parser.add_argument("--horizon", type=int, default=5)
     parser.add_argument("--start", default="2024-01-01")
     parser.add_argument("--end", default="2025-06-01")
@@ -144,9 +160,9 @@ def main():
 
     output_results.sort(key=lambda r: -abs(r["rank_ic"]))
     print()
-    print("=" * 100)
+    print("=" * 80)
     print(f"  A+ Mining v10 Results: pool={args.pool} h={args.horizon}")
-    print("=" * 100)
+    print("=" * 80)
     print()
     print(f"  {'Factor':<38s} {'IC':<8s} {'IC_IR':<8s} {'Sharpe':<8s} {'TO':<8s} {'Path':<8s}")
     print(f"  {'─' * 80}")
@@ -154,40 +170,16 @@ def main():
         path_mark = "\u2713" if d["metric_path"] == "full" else "~"
         print(f"  {path_mark} {d['name'][:36]:<37s} {d['rank_ic']:>+7.4f} {d['ic_ir']:>+7.4f} {d['sharpe']:>+7.4f} {d['turnover']:>7.4f} {d['metric_path']:<8s}")
 
-    total = len(output_results)
-    full_pass = sum(1 for d in output_results if d["metric_path"] in ("full",) and abs(d["rank_ic"]) >= 0.02)
-    ic_only = sum(1 for d in output_results if d["metric_path"] == "ic_approx" and abs(d["rank_ic"]) >= 0.02)
-    tier1 = sum(1 for d in output_results if d["metric_path"] == "full" and abs(d["rank_ic"]) >= 0.15)
-    tier2 = sum(1 for d in output_results if d["metric_path"] == "full" and abs(d["rank_ic"]) >= 0.10)
-    fail = sum(1 for d in output_results if d["metric_path"] not in ("full", "ic_approx"))
+    full_pass = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.02)
+    ic_pass = sum(1 for d in output_results if "ic_approx" == d["metric_path"] and abs(d["rank_ic"]) >= 0.02)
+    tier1 = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.15)
+    tier2 = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.10)
     print()
-    print(f"  Full path evaluated: {full_pass}/{total}")
-    print(f"  ic_approx passed (|IC|>=0.02): {ic_only}/{total}")
-    print(f"  Full evaluation failures: {fail}/{total}")
-    print(f"  Tier 1 full (IC>=0.15): {tier1}")
-    print(f"  Tier 2 full (IC>=0.10): {tier2}")
+    print(f"  Full/ic_approx passed (|IC|>=0.02): {full_pass}/{len(output_results)}")
+    print(f"  ic_approx only (|IC|>=0.02): {ic_pass}/{len(output_results)}")
+    print(f"  Tier 1 (IC>=0.15): {tier1}")
+    print(f"  Tier 2 (IC>=0.10): {tier2}")
     print(f"  Saved: {out_path}")
-
-    # Per-family summary
-    print()
-    print(f"  {'─' * 80}")
-    print(f"  Per-family summary:")
-    family_map = {
-        "RSI":    [1, 2, 3, 4, 5, 6],
-        "MED":    [7, 8, 9, 10],
-        "MINMAX": [11, 12, 13, 14, 15],
-        "NORM":   [16, 17, 18, 19],
-        "TANH":   [20, 21, 22, 23, 24],
-        "MACD":   [25, 26, 27],
-        "ENSEMBLE": [28, 29, 30, 31, 32, 33],
-    }
-    for fam, indices in family_map.items():
-        fam_results = [output_results[i-1] for i in indices if i <= len(output_results)]
-        t1 = sum(1 for r in fam_results if r['metric_path'] == 'full' and abs(r['rank_ic']) >= 0.15)
-        t2 = sum(1 for r in fam_results if r['metric_path'] == 'full' and abs(r['rank_ic']) >= 0.10)
-        fail_ct = sum(1 for r in fam_results if r['metric_path'] not in ('full', 'ic_approx'))
-        print(f"  {fam:<12s} {len(fam_results):>2d} exp | Tier1={t1} Tier2={t2} Fail={fail_ct}")
-
 
 if __name__ == "__main__":
     main()
