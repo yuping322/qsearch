@@ -168,9 +168,9 @@ def main():
     print(f"\n  {'Rank':<5s} {'Robust':<7s} {'Factor':<33s} {'csi500':<9s} {'csi1000':<9s} {'hs300':<9s} {'csi2000':<9s}")
     print(f"  {'─'*85}")
 
-    with open(os.path.join(OUTPUT_DIR, 'aplus_mining_v9_csi500_h5.json')) as f:
+    with open(os.path.join(OUTPUT_DIR, 'v9_crosspool_csi500_h5.json')) as f:
         ref500 = {r['name']: r for r in json.load(f)['results']}
-    with open(os.path.join(OUTPUT_DIR, 'aplus_mining_v9_csi1000_h5.json')) as f:
+    with open(os.path.join(OUTPUT_DIR, 'v9_crosspool_csi1000_h5.json')) as f:
         ref1000 = {r['name']: r for r in json.load(f)['results']}
 
     ranked = []

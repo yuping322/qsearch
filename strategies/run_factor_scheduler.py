@@ -183,6 +183,76 @@ def run_quarterly():
         pipeline.save_report(str(OUTPUT_DIR / "pipeline_quarterly_report.json"))
     logger.info("Quarterly pipeline complete")
 
+def run_tier_pipeline():
+    """运行 TierPipeline 四层因子晋升/降级管道。
+    
+    执行顺序:
+      1. evaluate_pending()    — L4→L3 单 pool 快速评估
+      2. promote_watch()       — L3→L2 跨池验证
+      3. validate_candidate()  — L2→L1 regime + 时序验证
+      4. check_decay_and_demote() — 衰减监控与自动降级
+      5. clean_degenerate_factors() — 清理退化因子
+      6. report()              — 打印分层报告
+    """
+    from qsearch.strategy._tier_pipeline import TierPipeline
+
+    pipeline = TierPipeline()
+    try:
+        logger.info("=" * 60)
+        logger.info("TIER PIPELINE START")
+        logger.info("=" * 60)
+
+        # Step 1: L4 -> L3
+        logger.info("[Tier] Phase 1: evaluate_pending (L4→L3)")
+        n_promoted_to_l3 = 0
+        for pool in ["csi500", "hs300", "csi1000"]:
+            result = pipeline.evaluate_pending(pool=pool, batch_size=20, fast_mode=True)
+            n_promoted_to_l3 += len(result)
+        logger.info("[Tier] Phase 1 complete: %d promoted to L3", n_promoted_to_l3)
+
+        # Step 2: L3 -> L2 (cross-pool)
+        logger.info("[Tier] Phase 2: promote_watch (L3→L2)")
+        n_promoted_to_l2 = len(pipeline.promote_watch(fast_mode=True))
+        logger.info("[Tier] Phase 2 complete: %d promoted to L2", n_promoted_to_l2)
+
+        # Step 2b: also run on extended pools
+        n_promoted_to_l2_ext = len(pipeline.promote_watch(
+            pools=["csi2000", "sz50"], fast_mode=True))
+        logger.info("[Tier] Phase 2b (extended pools): %d promoted to L2", n_promoted_to_l2_ext)
+
+        # Step 3: L2 -> L1
+        logger.info("[Tier] Phase 3: validate_candidate (L2→L1)")
+        n_promoted_to_l1 = len(pipeline.validate_candidate())
+        logger.info("[Tier] Phase 3 complete: %d promoted to L1", n_promoted_to_l1)
+
+        # Step 4: decay check and demotion
+        logger.info("[Tier] Phase 4: check_decay_and_demote")
+        demotion_result = pipeline.check_decay_and_demote()
+        for key, names in demotion_result.items():
+            if names:
+                logger.info("[Tier]   %s: %s", key, names)
+        logger.info("[Tier] Phase 4 complete")
+
+        # Step 5: clean degenerate factors
+        logger.info("[Tier] Phase 5: clean_degenerate_factors")
+        n_cleaned = pipeline.clean_degenerate_factors()
+        logger.info("[Tier] Phase 5 complete: %d degenerate factors cleaned", n_cleaned)
+
+        # Step 6: report
+        logger.info("[Tier] Phase 6: report")
+        report = pipeline.report()
+        pipeline.save_report(str(OUTPUT_DIR / "tier_pipeline_report.json"))
+
+        logger.info("=" * 60)
+        logger.info("TIER PIPELINE COMPLETE")
+        logger.info("=" * 60)
+        return report
+    finally:
+        pipeline.close()
+
+
+
+
 
 def run_auto():
     """自动运行所有到期的任务。"""
@@ -269,6 +339,7 @@ if __name__ == "__main__":
     parser.add_argument("--weekly", action="store_true", help="每周分析")
     parser.add_argument("--monthly", action="store_true", help="每月大盘重建")
     parser.add_argument("--quarterly", action="store_true", help="全面重评估")
+    parser.add_argument("--tier", action="store_true", help="TierPipeline 四层因子晋升/降级")
     parser.add_argument("--auto", action="store_true", help="自动运行所有到期任务")
     parser.add_argument("--setup-cron", action="store_true", help="生成 crontab 配置")
     parser.add_argument("--daemon", action="store_true", help="持续守护模式（每30分钟检查）")
@@ -291,6 +362,8 @@ if __name__ == "__main__":
         run_weekly()
     elif args.monthly:
         run_monthly()
+    elif args.tier:
+        run_tier_pipeline()
     elif args.quarterly:
         run_quarterly()
     else:

@@ -51,12 +51,36 @@ class ConvictionFilter:
         self.db = db
         self.config = config or GovernorConfig()
 
-    def evaluate(self, pool: str) -> float:
+    def evaluate(self, pool: str, tier_boost: dict[str, float] | None = None) -> float:
         all_mom = self.db.get_all_latest_momentum(pool)
         if not all_mom:
             return 0.0
 
-        scores = [m.get("conviction_score", 0) for m in all_mom]
+        # 获取每个因子的 tier 层级进行加权
+        if tier_boost is None:
+            tier_boost = {"L1": 1.5, "L2": 1.2, "L3": 1.0, "L4": 0.5}
+
+        tier_map = {}
+        try:
+            with self.db._get_conn() as conn:
+                rows = conn.execute("""
+                    SELECT fd.expression, ft.tier
+                    FROM factor_definitions fd
+                    JOIN factor_tier ft ON ft.factor_id = fd.id
+                """).fetchall()
+                for r in rows:
+                    tier_map[r["expression"]] = r["tier"]
+        except Exception:
+            pass
+
+        scores = []
+        for m in all_mom:
+            expr = m.get("factor_expression", "")
+            tier = tier_map.get(expr, "L3")
+            boost = tier_boost.get(tier, 1.0)
+            raw = m.get("conviction_score", 0)
+            scores.append(raw * boost)
+
         if not scores:
             return 0.0
 
@@ -144,7 +168,9 @@ class PoisonGuard:
         if not all_mom:
             return False, ""
 
-        ic_20ds = [m.get("ic_20d", 0) for m in all_mom]
+        # Filter out stale factors (ic_velocity=0 = old qsearch factors never updated)
+        active_mom = [m for m in all_mom if m.get("ic_velocity", 0) != 0]
+        ic_20ds = [m.get("ic_20d", 0) for m in active_mom]
         if not ic_20ds:
             return False, ""
 
