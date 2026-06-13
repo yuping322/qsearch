@@ -217,16 +217,20 @@ def load_complete_data(
         df["volume_ratio"] = df["volume"] / df["adv20"].replace(0, np.nan)
         logger.info("  → Derived: volume_ratio")
 
-    # market_cap = close * total_share (requires total_share from fundamentals)
-    # total_share might be loaded via fundamental_cache
-    if "close" in df.columns and "total_share" in df.columns:
-        df["market_cap"] = df["close"] * df["total_share"]
-        logger.info("  → Derived: market_cap (= close × total_share)")
-    elif "cap" in df.columns:
-        df["market_cap"] = df["cap"]
-        logger.info("  → Alias: market_cap = cap")
+    # market_cap: 优先 close × total_share，其次 total_mv，最后 cap
+    # total_share/total_mv 现在来自 tushare daily_basic (data/tushare/daily_basic/)
+    if "market_cap" not in df.columns:
+        if "close" in df.columns and "total_share" in df.columns:
+            df["market_cap"] = df["close"] * df["total_share"]
+            logger.info("  → Derived: market_cap (= close × total_share)")
+        elif "total_mv" in df.columns:
+            df["market_cap"] = df["total_mv"]
+            logger.info("  → Alias: market_cap = total_mv (来自 daily_basic)")
+        elif "cap" in df.columns:
+            df["market_cap"] = df["cap"]
+            logger.info("  → Alias: market_cap = cap")
     else:
-        logger.warning("  → Cannot derive market_cap: need total_share (check fundamental data)")
+        logger.info("  → market_cap 已存在（来自 load_fundamental_data 派生）")
 
     logger.info(f"[Data] Final shape: {len(df)} rows × {len(df.columns)} cols")
     return df

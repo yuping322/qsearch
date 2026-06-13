@@ -1,28 +1,26 @@
 {
-  "generated_at": "2026-06-13T16:30:04.305678",
+  "generated_at": "2026-06-13T16:02:17.005450",
   "total": 1,
   "aplus_count": 0,
   "results": [
     {
-      "name": "CorrCV20",
-      "expression": "rank(negate(ts_corr(close, volume, 20)))",
-      "grade": "C",
-      "rank_ic": 0.065378,
-      "ic_ir": 0.2236,
-      "sharpe": 0.6499,
-      "turnover": 0.0572,
-      "annual_return": 0.0859,
-      "max_drawdown": 0.9472,
-      "ic_half_life": 0,
-      "ic_stability": 0,
-      "metric_path": "full",
+      "name": "volume_surge_ratio",
+      "expression": "rank(volume / ts_mean(volume, 5))",
+      "grade": "D (mock)",
+      "rank_ic": 0.037009,
+      "ic_ir": 0.4286,
+      "sharpe": 1.4872,
+      "turnover": 0.3974,
+      "annual_return": 0.185047,
+      "max_drawdown": -0.1158,
+      "ic_half_life": 15.0,
+      "ic_stability": 0.6974,
+      "metric_path": "mock",
       "operators": [
-        "negate",
         "rank",
-        "ts_corr"
+        "ts_mean"
       ],
       "fields": [
-        "close",
         "volume"
       ],
       "family": "cross_sectional",
