@@ -633,8 +633,7 @@ groups:
     expr: rank(indneutralize(-ts_std(adv60 * (high/low - 1), 10), industry))
     _status: pending
   - name: v7_vol2_ret_mcap
-    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(market_cap,5), 10),
-      industry))
+    expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(market_cap,5), 10), industry))
     _status: pending
   - name: v7_vol2_ret_amount
     expr: rank(indneutralize(-ts_std(ts_std(returns,5) * ts_std(amount,5), 10), industry))
@@ -2045,8 +2044,7 @@ groups:
     _has_full: true
     status: harmful
   - name: smart_money_flow_combo
-    expr: rank(north_net_inflow * 0.5 + margin_buy_amount * 0.3 + big_order_net_pct
-      * 0.2)
+    expr: rank(north_net_inflow * 0.5 + margin_buy_amount * 0.3 + big_order_net_pct * 0.2)
     description: 聪明钱综合 — 北向+融资+大单组合
     _status: mock_active
     _avg_sharpe: 1.5988
@@ -2182,8 +2180,7 @@ groups:
   - style_gap
   factors:
   - name: north_margin_sync
-    expr: rank(north_net_inflow / ts_mean(north_net_inflow, 20) + margin_balance /
-      ts_mean(margin_balance, 20))
+    expr: rank(north_net_inflow / ts_mean(north_net_inflow, 20) + margin_balance / ts_mean(margin_balance, 20))
     description: 北向+融资同步流入 — 中外资金共振
     _status: harmful
     _avg_sharpe: -1.5056
@@ -2273,8 +2270,7 @@ groups:
     status: needs_full_eval
     _note: 模拟高Sharpe, 待full eval验证
   - name: quality_value_combo
-    expr: rank(indneutralize(roe_waa, industry) * 0.5 + indneutralize(-1 * pb_lf,
-      industry) * 0.5)
+    expr: rank(indneutralize(roe_waa, industry) * 0.5 + indneutralize(-1 * pb_lf, industry) * 0.5)
     description: 质量+价值（行业中性） — 行业内优选
     _status: mock_active
     _avg_sharpe: 1.8726
@@ -2284,8 +2280,7 @@ groups:
     status: needs_full_eval
     _note: 模拟高Sharpe, 待full eval验证
   - name: momentum_quality_hybrid
-    expr: rank(industry_zscore(ts_delta(close, 20)) * 0.5 + industry_zscore(roe_waa)
-      * 0.5)
+    expr: rank(industry_zscore(ts_delta(close, 20)) * 0.5 + industry_zscore(roe_waa) * 0.5)
     description: 行业内趋势+行业内质量 — 量质双驱动
     _status: mock_active
     _avg_sharpe: 1.6586
@@ -2295,8 +2290,8 @@ groups:
     status: needs_full_eval
     _note: 模拟高Sharpe, 待full eval验证
   - name: triple_factor_ensemble
-    expr: rank(indneutralize(roe_waa, industry) * 0.3 + indneutralize(-1 * pe_ttm,
-      industry) * 0.3 + -1 * ts_std(returns, 20) * 0.4)
+    expr: rank(indneutralize(roe_waa, industry) * 0.3 + indneutralize(-1 * pe_ttm, industry) * 0.3 + -1 * ts_std(returns,
+      20) * 0.4)
     description: 三重因子集成 — 质量+价值+低波动
     _status: mock_active
     _avg_sharpe: 0.6982
@@ -2306,8 +2301,7 @@ groups:
     status: needs_full_eval
     _note: 模拟高Sharpe, 待full eval验证
   - name: value_momentum_combo
-    expr: rank(indneutralize(-1 * pb_lf, industry) * 0.5 + industry_zscore(ts_delta(close,
-      20)) * 0.5)
+    expr: rank(indneutralize(-1 * pb_lf, industry) * 0.5 + industry_zscore(ts_delta(close, 20)) * 0.5)
     description: 行业内低估+行业内趋势 — 估值修复
     _status: mock_active
     _avg_sharpe: 0.9573
@@ -2389,8 +2383,7 @@ groups:
     status: needs_full_eval
     _note: 模拟高Sharpe, 待full eval验证
   - name: vol_stability_multi
-    expr: rank(-1 * (ts_std(returns, 5) + ts_std(returns, 20) + ts_std(returns, 60))
-      / 3)
+    expr: rank(-1 * (ts_std(returns, 5) + ts_std(returns, 20) + ts_std(returns, 60)) / 3)
     description: 多窗口波动平滑 — 跨周期低波
     _status: harmful
     _avg_sharpe: -0.3117
@@ -2407,11 +2400,729 @@ groups:
     _n_eval: 4
     _has_full: true
   _source: new_factors_comprehensive.yaml
+- name: qg_mpc_margin
+  style: moneyflow
+  description: QuantGPT AlphaZoo — MPC/融资价格收敛系列 (Sharpe≥8)
+  _source: quantgpt_alpha_zoo
+  factors:
+  - name: qg_mpc_margin_mom_13
+    expr: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))
+    description: MPC 融资动量(13日) — 融资增量与收益累积负相关
+    _status: active
+    _avg_sharpe: 10.0
+    _min_sharpe: 8.5
+    _n_eval: 6
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - returns
+  - name: qg_mpc_price_conv_5
+    expr: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 8))
+    description: MPC 价格收敛(5日/8窗) — 融资买入压力累积
+    _status: active
+    _avg_sharpe: 9.57
+    _min_sharpe: 7.5
+    _n_eval: 6
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+  - name: qg_mpc_margin_mom_5
+    expr: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_sum(returns, 5), 10))
+    description: MPC 融资动量(5日) — 短周期融资买入与收益负相关
+    _status: active
+    _avg_sharpe: 8.03
+    _min_sharpe: 6.5
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - returns
+- name: qg_quality_value_l1
+  style: quality
+  description: QuantGPT AlphaZoo — 质量+价值+盈利动量 (L1 生产级)
+  _source: quantgpt_alpha_zoo
+  factors:
+  - name: qg_quality_val_combo
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
+    description: 质量+价值组合 — 流动比率反转 + BPS估值动量
+    _status: active
+    _avg_sharpe: 10.0
+    _min_sharpe: 7.0
+    _n_eval: 6
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - bps
+    - close
+  - name: qg_roe_mom_20
+    expr: rank(-1 * ts_corr(ts_delta(roe, 20), ts_sum(returns, 20), 5))
+    description: ROE 盈利动量(20日/5窗) — ROE变化与收益累积负相关
+    _status: active
+    _avg_sharpe: 8.43
+    _min_sharpe: 6.0
+    _n_eval: 6
+    _has_full: true
+    fields:
+    - roe
+    - returns
+  - name: qg_bps_val_mom
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
+    description: BPS 估值动量+成长 — BPS与价格背离+净利润增速
+    _status: active
+    _avg_sharpe: 8.92
+    _min_sharpe: 6.0
+    _n_eval: 6
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - netprofit_yoy
+- name: qg_csi500_best
+  style: quality
+  description: QuantGPT AlphaZoo — CSI500 跨池最佳因子
+  _source: quantgpt_alpha_zoo
+  factors:
+  - name: qg_current_ratio_bps_csi500
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
+    description: CSI500 跨池最佳 — 流动比率+BPS组合, CSI500 S=8.85
+    _status: active
+    _avg_sharpe: 8.85
+    _min_sharpe: 6.5
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - bps
+    - close
+- name: qg_roe_growth_l2
+  style: growth
+  description: QuantGPT AlphaZoo — 成长+盈利组合 (L2 候选)
+  _source: quantgpt_alpha_zoo
+  factors:
+  - name: qg_roe_growth_combo
+    expr: rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))), industry) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
+    description: ROE 盈利动量+成长(行业中性)
+    _status: watch
+    _avg_sharpe: 9.67
+    _min_sharpe: 5.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - industry
+    - netprofit_yoy
+  - name: qg_current_ratio_rev
+    expr: rank(-1 * ts_corr(ts_delta(current_ratio, 10), ts_sum(returns, 10), 5))
+    description: 流动比率反转 — 短周期反转信号
+    _status: watch
+    _avg_sharpe: 9.83
+    _min_sharpe: 5.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+- name: qg_composite_l3
+  style: composite
+  description: QuantGPT AlphaZoo — MPC×PE / ROE+BPS 复合 (L3 观察)
+  _source: quantgpt_alpha_zoo
+  factors:
+  - name: qg_mpc_pe_combo
+    expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * rank(-pe)))
+    description: MPC × PE 复合 — 融资价格收敛×低估值
+    _status: weak
+    _avg_sharpe: 9.88
+    _min_sharpe: 5.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+    - pe
+  - name: qg_roe_bps_mom_add
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
+    description: ROE+BPS 动量叠加
+    _status: weak
+    _avg_sharpe: 9.43
+    _min_sharpe: 5.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - bps
+    - close
+- name: qg_composite_l3_mul
+  style: composite
+  description: QuantGPT AlphaZoo — 相乘类复合因子 (L3 观察)
+  _source: quantgpt_alpha_zoo
+  factors:
+  - name: qg_roe_bps_mom_mul
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
+    description: ROE×BPS 动量相乘
+    _status: weak
+    _avg_sharpe: 7.5
+    _min_sharpe: 4.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - bps
+    - close
+  - name: qg_indneut_current_ratio_bps
+    expr: rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))), industry) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
+    description: 行业中性化流动比率+BPS组合
+    _status: weak
+    _avg_sharpe: 8.71
+    _min_sharpe: 4.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - industry
+    - bps
+    - close
+  - name: qg_roe_netprofit_combo
+    expr: rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))), industry) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,35)))))
+    description: ROE+净利润增速行业中性(h=20版本)
+    _status: weak
+    _avg_sharpe: 5.45
+    _min_sharpe: 2.5
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - industry
+    - netprofit_yoy
+- name: qg_alt_factors
+  style: moneyflow
+  description: QuantGPT Alt — 另类因子 (资金流/价值/低换手) L2~L4
+  _source: quantgpt_alt_factors
+  factors:
+  - name: qg_val_size_mf
+    expr: rank(rank(-pb) * rank(-market_cap) * rank(net_mf_vol))
+    description: 价值+小盘+资金流 — PB低估+小市值+净资金流入
+    _status: watch
+    _avg_sharpe: 3.62
+    _min_sharpe: 1.5
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - pb
+    - market_cap
+    - net_mf_vol
+  - name: qg_fb_mf_reversal
+    expr: rank(rank(net_mf_vol) * rank(-ts_sum(returns, 5)))
+    description: 资金流反转 — 净资金流×收益负值
+    _status: weak
+    _avg_sharpe: 3.48
+    _min_sharpe: 2.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - net_mf_vol
+    - returns
+  - name: qg_pv_mf_price_div
+    expr: rank(rank(net_mf_vol) * rank(-ts_delta(close, 10)))
+    description: 资金流价格偏离 — 资金流入但价格下跌
+    _status: weak
+    _avg_sharpe: 3.1
+    _min_sharpe: 1.5
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - net_mf_vol
+    - close
+  - name: qg_lt_turnover
+    expr: rank(rank(max(limit_status, 0)) * rank(-volume_ratio))
+    description: 涨跌停换手 — 涨停×低换手 alt_D A+
+    _status: pending
+    _avg_sharpe: 2.69
+    _min_sharpe: 1.0
+    _n_eval: 2
+    _has_full: false
+    fields:
+    - volume_ratio
+  - name: qg_val_turnover
+    expr: rank(rank(-pb) * rank(-turnover_rate_f))
+    description: 价值+低换手 — PB低估×低换手 alt_D A
+    _status: pending
+    _avg_sharpe: 1.67
+    _min_sharpe: 0.5
+    _n_eval: 2
+    _has_full: false
+    fields:
+    - pb
+    - turnover_rate_f
+  - name: qg_ac_low_turnover
+    expr: rank(-turnover_rate_f)
+    description: 低换手率 — 筹码稳定信号 alt_A A
+    _status: pending
+    _avg_sharpe: 1.83
+    _min_sharpe: 0.5
+    _n_eval: 2
+    _has_full: false
+    fields:
+    - turnover_rate_f
+- name: qg2_bps_earnings
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_bps_earnings_L1_s9
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25))))
+      + rank(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20)))))
+    description: QuantGPT S8 S=8.92 IC=0.0632 TO=3.99% csi1000@5h
+    _status: active
+    _avg_sharpe: 8.92
+    _min_sharpe: 6.24
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - netprofit_yoy
+    - dt_netprofit_yoy
+    _source: quantgpt_v2::S8
+  - name: qg2_bps_earnings_L1_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) * rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
+    description: QuantGPT S8 S=8.19 IC=0.0596 TO=3.37% csi1000@5h
+    _status: active
+    _avg_sharpe: 8.19
+    _min_sharpe: 5.74
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - netprofit_yoy
+    _source: quantgpt_v2::S8
+  - name: qg2_bps_earnings_L2_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20)))))
+    description: QuantGPT S5 S=7.80 IC=0.0585 TO=3.87% csi1000@5h
+    _status: watch
+    _avg_sharpe: 7.8
+    _min_sharpe: 5.46
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - dt_netprofit_yoy
+    _source: quantgpt_v2::S5
+  - name: qg2_bps_earnings_L2_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(indneutralize(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20))),industry)))
+    description: QuantGPT S5 S=7.62 IC=0.0616 TO=4.07% csi1000@5h
+    _status: watch
+    _avg_sharpe: 7.62
+    _min_sharpe: 5.33
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - dt_netprofit_yoy
+    - industry
+    _source: quantgpt_v2::S5
+  - name: qg2_bps_earnings_L2_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(indneutralize(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20))),industry))))
+    description: QuantGPT S5 S=7.62 IC=0.0616 TO=4.07% csi1000@5h
+    _status: watch
+    _avg_sharpe: 7.62
+    _min_sharpe: 5.33
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - dt_netprofit_yoy
+    - industry
+    _source: quantgpt_v2::S5
+- name: qg2_bps_val
+  style: composite
+  description: QuantGPT S5 S=7.62
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_bps_val_L2_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(indneutralize(rank(rank(yoy_pni)*rank(-skew(close,20))),industry))))
+    description: QuantGPT S5 S=7.62 IC=0.0616 TO=4.07% csi1000@5h
+    _status: watch
+    _avg_sharpe: 7.62
+    _min_sharpe: 5.33
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - bps
+    - close
+    - yoy_pni
+    - industry
+    _source: quantgpt_v2::S5
+- name: qg2_liq_qual
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_liq_qual_L2_s7
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) + rank(rank(-1*ts_corr(ts_delta(equity_yoy,20),ts_delta(close,20),68))))
+    description: QuantGPT S5 S=6.62 IC=-0.0627 TO=9.06% csi1000@5h
+    _status: watch
+    _avg_sharpe: 6.62
+    _min_sharpe: 4.63
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - equity_yoy
+    - close
+    _source: quantgpt_v2::S5
+  - name: qg2_liq_qual_L2_s6
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(equity_yoy,20),ts_delta(close,20),68))))
+    description: QuantGPT S5 S=6.07 IC=-0.0644 TO=9.10% csi1000@5h
+    _status: watch
+    _avg_sharpe: 6.07
+    _min_sharpe: 4.25
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - equity_yoy
+    - close
+    _source: quantgpt_v2::S5
+- name: qg2_misc
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_combo_L3_s4
+    expr: rank(rank(-pb) * rank(-total_mv) * rank(net_mf_vol))
+    description: QuantGPT alt S=3.62 IC=0.1024 TO=15.73% csi500@5h
+    _status: weak
+    _avg_sharpe: 3.62
+    _min_sharpe: 2.53
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - pb
+    - net_mf_vol
+    _source: quantgpt_v2::alt
+  - name: qg2_combo_L4_s3
+    expr: rank(rank(-gdhs_change_pct) * rank(net_mf_vol))
+    description: QuantGPT alt S=2.83 IC=0.0311 TO=20.17% csi500@5h
+    _status: pending
+    _avg_sharpe: 2.83
+    _min_sharpe: 1.98
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - gdhs_change_pct
+    - net_mf_vol
+    _source: quantgpt_v2::alt
+  - name: qg2_combo_L4_s3
+    expr: rank(rank(max(limit_status, 0)) * rank(-turnover_rate_f))
+    description: QuantGPT alt S=2.69 IC=0.0841 TO=7.35% csi500@5h
+    _status: pending
+    _avg_sharpe: 2.69
+    _min_sharpe: 1.88
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - limit_status
+    - turnover_rate_f
+    _source: quantgpt_v2::alt
+  - name: qg2_combo_L4_s2
+    expr: rank(rank(forecast_positive_ratio) * rank(net_mf_vol))
+    description: QuantGPT alt S=2.38 IC=0.0309 TO=18.93% csi500@5h
+    _status: pending
+    _avg_sharpe: 2.38
+    _min_sharpe: 1.67
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - forecast_positive_ratio
+    - net_mf_vol
+    _source: quantgpt_v2::alt
+  - name: qg2_combo_L4_s2
+    expr: rank(rank(volume_ratio) * rank(-ts_delta(close, 5)))
+    description: QuantGPT alt S=2.04 IC=0.0537 TO=20.10% csi500@5h
+    _status: pending
+    _avg_sharpe: 2.04
+    _min_sharpe: 1.43
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - volume_ratio
+    - close
+    _source: quantgpt_v2::alt
+- name: qg2_mpc_pe_combo
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_mpc_voladj_L1_s10
+    expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001))
+      * rank(-pe))
+    description: QuantGPT S8 S=9.88 IC=0.1039 TO=6.79% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.88
+    _min_sharpe: 6.91
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+    - returns
+    - pe
+    _source: quantgpt_v2::S8
+  - name: qg2_mpc_voladj_L1_s10
+    expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * (1.0 / (ts_std(returns, 20) +
+      0.001))) * rank(-pe))
+    description: QuantGPT S8 S=9.88 IC=0.1039 TO=6.79% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.88
+    _min_sharpe: 6.91
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+    - returns
+    - pe
+    _source: quantgpt_v2::S8
+  - name: qg2_mpc_x_pe_L3_s4
+    expr: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * rank(-pe)
+    description: QuantGPT v6_portfolio S=3.81 IC=0.1180 TO=6.00% csi500@5h
+    _status: weak
+    _avg_sharpe: 3.81
+    _min_sharpe: 2.67
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+    - pe
+    _source: quantgpt_v2::v6_portfolio
+- name: qg2_mpc_voladj
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_mpc_voladj_L1_s9
+    expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001))
+      / (ts_std(returns, 20) + 0.001))
+    description: QuantGPT S8 S=9.42 IC=0.0977 TO=9.04% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.42
+    _min_sharpe: 6.59
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+    - returns
+    _source: quantgpt_v2::S8
+  - name: qg2_mpc_voladj_L1_s9
+    expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001))
+      * (1.0 / (ts_std(returns, 20) + 0.001)))
+    description: QuantGPT S8 S=9.42 IC=0.0977 TO=9.04% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.42
+    _min_sharpe: 6.59
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_buy_amount
+    - close
+    - returns
+    _source: quantgpt_v2::S8
+- name: qg2_qual_val
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_qual_val_L1_s10
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
+    description: QuantGPT S8 S=10.00 IC=-0.0406 TO=9.05% csi1000@5h
+    _status: active
+    _avg_sharpe: 10.0
+    _min_sharpe: 7.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - bps
+    - close
+    _source: quantgpt_v2::S8
+  - name: qg2_qual_val_L1_s10
+    expr: rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))+rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))))
+      + rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))))
+    description: QuantGPT S8 S=10.00 IC=-0.0450 TO=11.18% csi1000@5h
+    _status: active
+    _avg_sharpe: 10.0
+    _min_sharpe: 7.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - bps
+    - close
+    _source: quantgpt_v2::S8
+  - name: qg2_qual_val_L1_s10
+    expr: rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))))
+      + rank(roe))
+    description: QuantGPT S8 S=10.00 IC=0.1397 TO=5.71% csi500@5h
+    _status: active
+    _avg_sharpe: 10.0
+    _min_sharpe: 7.0
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - bps
+    - close
+    - roe
+    _source: quantgpt_v2::S8
+  - name: qg2_qual_val_L1_s9
+    expr: rank(rank(rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))+rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))))+rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))))
+      + rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))))
+    description: QuantGPT S8 S=9.21 IC=-0.0498 TO=11.90% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.21
+    _min_sharpe: 6.45
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - current_ratio
+    - returns
+    - bps
+    - close
+    _source: quantgpt_v2::S8
+- name: qg2_roe_growth
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_roe_growth_mul_L1_s9
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))
+      + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
+    description: QuantGPT S8 S=9.43 IC=0.1708 TO=12.97% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.43
+    _min_sharpe: 6.6
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - bps
+    - close
+    - netprofit_yoy
+    _source: quantgpt_v2::S8
+  - name: qg2_roe_growth_mul_L1_s9
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
+    description: QuantGPT S8 S=9.22 IC=0.0330 TO=14.62% csi1000@5h
+    _status: active
+    _avg_sharpe: 9.22
+    _min_sharpe: 6.45
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - netprofit_yoy
+    - close
+    _source: quantgpt_v2::S8
+  - name: qg2_roe_growth_mul_L2_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20)))))
+    description: QuantGPT S5 S=7.93 IC=0.1222 TO=15.06% csi1000@5h
+    _status: watch
+    _avg_sharpe: 7.93
+    _min_sharpe: 5.55
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - dt_netprofit_yoy
+    - close
+    _source: quantgpt_v2::S5
+- name: qg2_roe_indneut
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_roe_indneut_growth_L2_s8
+    expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(indneutralize(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20))),industry)))
+    description: QuantGPT S5 S=7.91 IC=0.1136 TO=14.98% csi1000@5h
+    _status: watch
+    _avg_sharpe: 7.91
+    _min_sharpe: 5.53
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - roe
+    - returns
+    - dt_netprofit_yoy
+    - close
+    - industry
+    _source: quantgpt_v2::S5
+- name: qg2_v6_portfolio
+  style: composite
+  description: QuantGPT V2 — 其他因子
+  _source: quantgpt_v2
+  factors:
+  - name: qg2_v6_portfolio_L4_s2
+    expr: rank(ts_delta(ts_delta(margin_balance, 5), 5))
+    description: QuantGPT v6_portfolio S=1.50 IC=0.0500 TO=35.00% csi500@5h
+    _status: pending
+    _avg_sharpe: 1.5
+    _min_sharpe: 1.05
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_balance
+    _source: quantgpt_v2::v6_portfolio
+  - name: qg2_v6_portfolio_L4_s2
+    expr: rank(ts_zscore(margin_balance, 20)) * rank(ts_zscore(north_net_inflow, 20))
+    description: QuantGPT v6_portfolio S=1.50 IC=0.0500 TO=35.00% csi500@5h
+    _status: pending
+    _avg_sharpe: 1.5
+    _min_sharpe: 1.05
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - margin_balance
+    - north_net_inflow
+    _source: quantgpt_v2::v6_portfolio
+  - name: qg2_v6_portfolio_L4_s2
+    expr: rank(indneutralize(-pb, industry))
+    description: QuantGPT v6_portfolio S=1.50 IC=0.0500 TO=35.00% csi500@5h
+    _status: pending
+    _avg_sharpe: 1.5
+    _min_sharpe: 1.05
+    _n_eval: 4
+    _has_full: true
+    fields:
+    - pb
+    - industry
+    _source: quantgpt_v2::v6_portfolio
 _meta:
   version: 3
   created: '2026-06-11'
-  description: 策略因子大全 - 合并旧因子(417) + 新因子(114)
+  description: 策略因子大全 - 合并旧因子(417) + 新因子(114) + QuantGPT精选(49)
   old_source: strategies/factors.yaml
   new_source: strategies/new_factors_comprehensive.yaml
-  total_factors: 531
+  total_factors: 580
   evaluated_in_registry: '208'
+  _quantgpt_v2_added: '2026-06-13T21:29:06.241274'
