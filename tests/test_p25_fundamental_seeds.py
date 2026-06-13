@@ -14,7 +14,7 @@ This test verifies the 4 changes that unlock these fields:
 """
 import pytest
 
-from qsearch.services.expression import (
+from qsearch.lib.expression import (
     parse_expression, validate_expression_syntax,
 )
 
@@ -149,7 +149,7 @@ def test_money_flow_registry_includes_zero_use_fields():
 def test_extended_fields_includes_money_flow():
     """Regression guard: _WQ_EXTENDED_FIELDS must union
     _WQ_MONEYFLOW_FIELDS, otherwise wq mode rejects them."""
-    from qsearch.services.expression import (
+    from qsearch.lib.expression import (
         _WQ_MONEYFLOW_FIELDS, _WQ_EXTENDED_FIELDS,
     )
     for field in ("big_order_net_pct", "margin_sell_amount", "industry"):

@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from qsearch.data.provider import DataProvider
-from qsearch.services.backtest import enable_api_context, api_context, run_factor_backtest
+from qsearch.services.offline.backtest import enable_api_context, api_context, run_factor_backtest
 
 enable_api_context()
 OUT_DIR = "output/ultra_v2"

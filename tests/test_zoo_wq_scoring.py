@@ -454,7 +454,7 @@ class TestWriteEntriesToZooWQ:
     def test_write_ic_results_to_zoo_wq(self):
         """Same wiring works for write_ic_results_to_zoo (L0 batch path)."""
         from qsearch.pipeline.io import write_ic_results_to_zoo
-        from qsearch.services.batch_ic import ICSummary
+        from qsearch.services.offline.batch_ic import ICSummary
 
         db_path = _temp_db_path()
         try:

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from qsearch.services.expression import (
+from qsearch.lib.expression import (
     extract_components,
     normalize_expression,
     parse_expression,

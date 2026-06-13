@@ -1,0 +1,52 @@
+{
+  "last_daily": "2026-06-12T15:44:36.705047",
+  "last_weekly": "2026-06-12T15:44:58.880580",
+  "last_monthly": "2026-06-12T16:00:42.564927",
+  "pool_states": {
+    "hs300": {
+      "last_run": "2026-06-12T16:00:42.564977",
+      "momentum_status": "OK",
+      "ensemble_status": "OK",
+      "portfolio_status": "SKIPPED",
+      "close_loop_status": "OK",
+      "lifecycle_status": "OK",
+      "frontier_status": "OK",
+      "atlas_status": "OK",
+      "proposer_status": "OK"
+    },
+    "csi500": {
+      "last_run": "2026-06-12T16:00:42.564987",
+      "momentum_status": "OK",
+      "ensemble_status": "OK",
+      "portfolio_status": "SKIPPED",
+      "close_loop_status": "OK",
+      "lifecycle_status": "OK",
+      "frontier_status": "OK",
+      "atlas_status": "OK",
+      "proposer_status": "OK"
+    },
+    "csi1000": {
+      "last_run": "2026-06-12T16:00:42.564991",
+      "momentum_status": "OK",
+      "ensemble_status": "OK",
+      "portfolio_status": "SKIPPED",
+      "close_loop_status": "OK",
+      "lifecycle_status": "OK",
+      "frontier_status": "OK",
+      "atlas_status": "OK",
+      "proposer_status": "OK"
+    },
+    "csi2000": {
+      "last_run": "2026-06-12T16:00:42.564994",
+      "momentum_status": "OK",
+      "ensemble_status": "OK",
+      "portfolio_status": "SKIPPED",
+      "close_loop_status": "OK",
+      "lifecycle_status": "OK",
+      "frontier_status": "OK",
+      "atlas_status": "OK",
+      "proposer_status": "OK"
+    }
+  },
+  "version": 2
+}

@@ -13,7 +13,7 @@ import time
 import threading
 from datetime import datetime
 from pathlib import Path
-from qsearch.pipeline._single_instance import resource_lock, try_resource_lock
+from qsearch.infra.resource_lock import resource_lock, try_resource_lock
 from typing import Optional
 
 logger = logging.getLogger(__name__)

@@ -22,8 +22,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from qsearch.core.logging import setup_logging
 
-from qsearch.services.expression import __doc__ as _expr_module_doc
-from qsearch.services.expression import parse_expression
+from qsearch.lib.expression import __doc__ as _expr_module_doc
+from qsearch.lib.expression import parse_expression
 from qsearch.data.fundamentals import ALL_FUNDAMENTAL_NAMES
 from qsearch.data.market import BENCHMARK_CODES, UNIVERSES, MarketDataFetcher, fetch_benchmark_returns, get_universe
 from qsearch.api.mcp_task_helper import complete_mcp_task, start_mcp_task
@@ -329,7 +329,7 @@ async def score_factor(
         return json.dumps({"error": f"n_groups must be in [2, 20], got {n_groups}"})
     if not (1 <= int(holding_period) <= 60):
         return json.dumps({"error": f"holding_period must be in [1, 60], got {holding_period}"})
-    from qsearch.services.iteration import compute_factor_score
+    from qsearch.services.offline.iteration import compute_factor_score
 
     task_id = await start_mcp_task("score", expression, {
         "universe": universe, "start_date": start_date, "end_date": end_date,
@@ -958,8 +958,8 @@ async def compute_factor_values(
     """
     import numpy as np
 
-    from qsearch.services.backtest import api_context
-    from qsearch.services.expression import parse_expression
+    from qsearch.services.offline.backtest import api_context
+    from qsearch.lib.expression import parse_expression
     from qsearch.data.market import MarketDataFetcher, get_universe
 
     try:

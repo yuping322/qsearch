@@ -141,9 +141,9 @@ def compute_factor_values(expression: str, universe: str) -> list[dict] | None:
     over [START_DATE, END_DATE]. Returns list of {date, values: {symbol: float}}.
     """
     from qsearch.data.market import MarketDataFetcher, get_universe
-    from qsearch.services.expression import parse_expression
+    from qsearch.lib.expression import parse_expression
     from qsearch.data.fundamentals import detect_fundamental_vars, enrich_market_data
-    from qsearch.services.backtest import api_context
+    from qsearch.services.offline.backtest import api_context
 
     try:
         with api_context():
@@ -565,9 +565,9 @@ class PushService:
         for u, fs in by_universe.items():
             try:
                 from qsearch.data.market import MarketDataFetcher, get_universe
-                from qsearch.services.expression import parse_expression
+                from qsearch.lib.expression import parse_expression
                 from qsearch.data.fundamentals import detect_fundamental_vars, enrich_market_data
-                from qsearch.services.backtest import api_context
+                from qsearch.services.offline.backtest import api_context
 
                 with api_context():
                     fetcher = MarketDataFetcher()

@@ -561,7 +561,7 @@ class TestBugIcDirZero:
         (15% of total). All three sub-scores must be 0.
         """
         try:
-            from qsearch.services.iteration import compute_factor_score
+            from qsearch.services.offline.iteration import compute_factor_score
         except Exception as e:  # pragma: no cover
             self.skipTest(f"iteration.compute_factor_score not importable: {e}")
         # backtest_summary with all direction-defining metrics at 0.
@@ -595,7 +595,7 @@ class TestBugIcDirZero:
         score higher than the zero case.
         """
         try:
-            from qsearch.services.iteration import compute_factor_score
+            from qsearch.services.offline.iteration import compute_factor_score
         except Exception as e:  # pragma: no cover
             self.skipTest(f"iteration.compute_factor_score not importable: {e}")
         zero_summary = {

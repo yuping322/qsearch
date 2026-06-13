@@ -1,0 +1,225 @@
+[
+  {
+    "name": "资金流微观结构冲击",
+    "hypothesis": "大单资金流(net_mf_vol/buy_lg_vol/sell_lg_vol)对短期价格有显著冲击效应。大单净流入率与未来收益正相关，且与成交量波动结合可过滤噪声。money_flow数据已缓存但因子库中几乎没有探索。结合量比(volume_ratio)可增强信号。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "ts_corr",
+      "indneutralize",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(net_mf_vol)",
+      "rank(ts_delta(net_mf_vol, 5) / ts_std(net_mf_vol, 20))",
+      "rank(ts_corr(net_mf_vol, returns, 10))",
+      "rank(ts_mean(buy_lg_vol, 5) / (ts_mean(sell_lg_vol, 5) + 0.001))",
+      "indneutralize(rank(ts_delta(net_mf_amount, 5)), industry)",
+      "rank(mul(rank(net_mf_vol), rank(-ts_std(returns, 10))))",
+      "rank(mul(rank(volume_ratio), rank(net_mf_vol)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "大单资金流字段(net_mf_vol/buy_lg_vol/sell_lg_vol/net_mf_amount)已缓存但未被任何现有因子使用。这是最大的未开发信号源之一。Alt-D因子val_size_mf(A+)和lt_turnover(A+)证明资金流复合因子有效。"
+  },
+  {
+    "name": "融资融券多维信号",
+    "hypothesis": "融资融券明细数据(rzye/rzmre)与已缓存的margin_balance/margin_buy_amount互补。融资余额变化率(rzye)与价格动量的背离、融资买入额(rzmre)与成交量的关系可产生与MPC低相关的互补信号。特别关注rzye的ts_cov与returns的组合。",
+    "target_operators": [
+      "rank",
+      "ts_corr",
+      "ts_delta",
+      "ts_std",
+      "ts_mean",
+      "mul",
+      "indneutralize",
+      "ts_cov"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_diversity",
+      "enhance_effectiveness"
+    ],
+    "seed_hints": [
+      "rank(ts_corr(ts_delta(rzye, 5), ts_delta(close, 5), 10))",
+      "rank(ts_delta(rzye, 10) / ts_std(rzye, 20))",
+      "rank(mul(ts_delta(rzye, 5), ts_delta(close, 5)))",
+      "indneutralize(rank(ts_delta(rzmre, 5) / ts_mean(rzmre, 20)), industry)",
+      "rank(ts_corr(rzye, volume, 20))",
+      "rank(negate(ts_cov(rzye, returns, 10)))",
+      "rank(mul(rank(ts_delta(rzye, 5)), rank(-ts_std(returns, 10))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "现有因子主要使用margin_buy_amount做MPC。rzye/rzmre字段可产生互补信号。MPC家族Sharpe高达4.51，但仅用了margin_buy_amount×close的ts_corr。rzye的ts_cov与returns组合可能产生新信号。"
+  },
+  {
+    "name": "多窗口量价协方差增强",
+    "hypothesis": "量价协方差(ts_cov of amount/volume vs returns)在多个时间窗口上同时有效时信号更强。Round 2的A级因子combine了10d+40d窗口，扩展为3窗口(5d+20d+60d)组合可进一步提升稳定性。使用amount和volume双字段避免单一字段噪声。",
+    "target_operators": [
+      "ts_cov",
+      "ts_corr",
+      "rank",
+      "indneutralize",
+      "add",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(add(indneutralize(ts_cov(amount, returns, 10), industry), indneutralize(ts_cov(amount, returns, 40), industry)))",
+      "rank(add(indneutralize(ts_cov(volume, returns, 10), industry), indneutralize(ts_cov(volume, returns, 40), industry)))",
+      "rank(add(indneutralize(ts_cov(amount, returns, 5), industry), add(indneutralize(ts_cov(amount, returns, 20), industry), indneutralize(ts_cov(amount, returns, 60), industry))))",
+      "rank(mul(indneutralize(ts_cov(volume, returns, 10), industry), indneutralize(ts_cov(amount, returns, 20), industry)))",
+      "rank(ts_cov(ts_delta(volume, 5), returns, 20))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "量价协方差在Round 2产生了A级因子(OOS_IR=-0.3647)，但仅用了2窗口组合。扩展为3窗口+双字段可提升信号稳定性。"
+  },
+  {
+    "name": "非线性波动率调整",
+    "hypothesis": "波动率因子(ts_std of returns)在Round 1产生了A级因子(OOS_IR=+0.3467)。但现有因子仅使用线性变换。sigmoid/tanh/power等非线性变换可增强极端波动率区域的信号区分度。同时，波动率与资金流的交叉组合几乎未被探索。",
+    "target_operators": [
+      "ts_std",
+      "rank",
+      "indneutralize",
+      "sigmoid",
+      "tanh",
+      "power",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(negate(indneutralize(ts_std(returns, 40), industry)))",
+      "rank(negate(indneutralize(sigmoid(ts_std(returns, 20)), industry)))",
+      "rank(negate(indneutralize(power(ts_std(returns, 20), 0.5), industry)))",
+      "rank(negate(indneutralize(tanh(ts_std(returns, 10)), industry)))",
+      "rank(mul(rank(negate(ts_std(returns, 20))), rank(net_mf_vol)))",
+      "rank(mul(rank(negate(ts_std(returns, 10))), rank(volume_ratio)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "Round 1的A级因子使用indneutralize(ts_std(returns, 40))。非线性变换(sigmoid/tanh/power)可增强极端区域的信号区分度。与资金流交叉可产生互补信号。"
+  },
+  {
+    "name": "基本面-技术面复合",
+    "hypothesis": "基本面因子(ROE/EPS/毛利率)与技术面因子(动量/波动率/资金流)的交叉组合在现有因子库中几乎不存在。基本面信号提供长期方向，技术面信号提供短期择时，两者复合可产生低相关的多样化信号。特别关注roe_waa × ts_std组合和eps × momentum组合。",
+    "target_operators": [
+      "rank",
+      "indneutralize",
+      "mul",
+      "ts_mean",
+      "ts_std",
+      "ts_delta",
+      "zscore"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_diversity",
+      "enhance_stability"
+    ],
+    "seed_hints": [
+      "rank(mul(indneutralize(rank(roe_waa), industry), indneutralize(rank(negate(ts_std(returns, 20))), industry)))",
+      "rank(mul(rank(eps), rank(negate(ts_std(returns, 10)))))",
+      "indneutralize(rank(mul(zscore(roe_waa), zscore(negate(ts_std(returns, 40))))), industry)",
+      "rank(mul(rank(grossprofit_margin), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(indneutralize(rank(roe_waa), industry), ts_delta(close, 20) / ts_std(close, 20)))",
+      "rank(mul(rank(netprofit_margin), rank(negate(ts_std(returns, 20)))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "基本面×技术面复合因子在现有因子库中几乎不存在。Round 1的A级因子bps和Round 2的roe/sign(netprofit_margin)证明基本面字段直接有效。与技术面复合可提升多样性。"
+  },
+  {
+    "name": "限价盘与换手率复合",
+    "hypothesis": "限价状态(limit_status)与换手率(turnover_rate_f/turnover_rate)的复合在Alt-D中产生了最强因子lt_turnover(A+, IC=+8.41%, S=2.69)。扩展为多窗口组合：限价状态×换手率变化率、限价状态×成交量波动、限价状态×资金流净额。同时探索limit_status与volume_ratio的交互。",
+    "target_operators": [
+      "rank",
+      "mul",
+      "ts_delta",
+      "ts_std",
+      "ts_mean",
+      "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_diversity",
+      "enhance_directional"
+    ],
+    "seed_hints": [
+      "rank(mul(rank(max(limit_status, 0)), rank(-turnover_rate_f)))",
+      "rank(mul(rank(max(limit_status, 0)), rank(-ts_std(volume, 10))))",
+      "rank(mul(rank(max(limit_status, 0)), rank(net_mf_vol)))",
+      "rank(mul(rank(max(limit_status, 0)), rank(-ts_delta(close, 5))))",
+      "rank(mul(rank(volume_ratio), rank(max(limit_status, 0))))",
+      "rank(mul(rank(max(limit_status, 0)), mul(rank(-turnover_rate_f), rank(net_mf_vol))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "lt_turnover(A+, IC=+8.41%, S=2.69)是Alt-D最强因子。扩展限价盘与更多维度的组合可发现更多A级因子。limit_status×turnover_rate_f×net_mf_vol三因子复合是自然扩展。"
+  },
+  {
+    "name": "北向资金与市值复合",
+    "hypothesis": "北向资金(north_net_inflow/north_avg_inflow_5d)与市值(total_mv/circ_mv)的复合可捕捉聪明钱选股信号。北向资金偏好大市值股票，但市值中性化后的北向资金信号可能更强。结合换手率可过滤噪声。Alt-D因子val_size_mf(A+)证明市值×资金流复合有效。",
+    "target_operators": [
+      "rank",
+      "indneutralize",
+      "mul",
+      "ts_delta",
+      "ts_mean",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "indneutralize(rank(north_net_inflow), industry)",
+      "rank(mul(rank(north_net_inflow), rank(-total_mv)))",
+      "rank(mul(rank(north_avg_inflow_5d), rank(-turnover_rate_f)))",
+      "rank(ts_delta(north_net_inflow, 5) / ts_std(north_net_inflow, 20))",
+      "indneutralize(rank(ts_mean(north_net_inflow, 5)), industry)",
+      "rank(mul(rank(north_net_inflow), rank(-circ_mv)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "北向资金字段已缓存但未被充分探索。val_size_mf(A+)使用net_mf_vol×total_mv。北向资金作为聪明钱代表，与市值/换手率复合可产生新信号。"
+  }
+]

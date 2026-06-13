@@ -31,7 +31,7 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from qsearch.data.provider import DataProvider
-from qsearch.services.backtest import enable_api_context, api_context, run_factor_backtest
+from qsearch.services.offline.backtest import enable_api_context, api_context, run_factor_backtest
 
 enable_api_context()
 

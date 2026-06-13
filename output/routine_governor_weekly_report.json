@@ -1,0 +1,914 @@
+{
+  "type": "governor_weekly",
+  "timestamp": "2026-06-12T23:16:30.809495",
+  "mode": "full",
+  "pools": {
+    "hs300": {
+      "momentum": {
+        "pool": "hs300",
+        "n_factors": 100,
+        "n_decay_alerts": 0,
+        "n_ranked": 0,
+        "decay_alerts": [],
+        "top_rankings": []
+      },
+      "factor_selection": {
+        "n_scored": 50,
+        "top_factors": [
+          {
+            "id": 575,
+            "score": 0.7666,
+            "family": "technical"
+          },
+          {
+            "id": 570,
+            "score": 0.7617,
+            "family": "technical"
+          },
+          {
+            "id": 569,
+            "score": 0.761,
+            "family": "technical"
+          },
+          {
+            "id": 579,
+            "score": 0.7561,
+            "family": "technical"
+          },
+          {
+            "id": 573,
+            "score": 0.7528,
+            "family": "technical"
+          },
+          {
+            "id": 96,
+            "score": 0.7383,
+            "family": "cross_sectional"
+          },
+          {
+            "id": 80,
+            "score": 0.7383,
+            "family": "cross_sectional"
+          },
+          {
+            "id": 4,
+            "score": 0.7377,
+            "family": "momentum"
+          },
+          {
+            "id": 8,
+            "score": 0.7351,
+            "family": "momentum"
+          },
+          {
+            "id": 77,
+            "score": 0.7338,
+            "family": "cross_sectional"
+          }
+        ]
+      },
+      "ensemble": {
+        "pool": "hs300",
+        "conviction_score": 0.0,
+        "poison": {
+          "is_broken": true,
+          "reason": "HIGH_IC_VOL: 0.2185",
+          "recent_poison": true
+        },
+        "signal": {
+          "status": "POISON_MODE: HIGH_IC_VOL: 0.2185",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: POISON_MODE: HIGH_IC_VOL: 0.2185",
+          "factors_used": []
+        }
+      },
+      "lifecycle": {
+        "pool": "hs300",
+        "total_factors": 556,
+        "by_stage": {
+          "discovery": 556,
+          "growth": 0,
+          "prime": 0,
+          "decaying": 0,
+          "retired": 0,
+          "resurrect": 0
+        },
+        "retired_count": 0,
+        "resurrected_count": 0
+      },
+      "frontier": {
+        "pool": "hs300",
+        "n_gaps": 4,
+        "gaps": [
+          {
+            "type": "regime",
+            "description": "Pool hs300 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi500 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi1000 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi2000 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          }
+        ]
+      }
+    },
+    "csi500": {
+      "momentum": {
+        "pool": "csi500",
+        "n_factors": 91,
+        "n_decay_alerts": 97,
+        "n_ranked": 20,
+        "decay_alerts": [
+          {
+            "factor": "rank((close - low) / (high - low + 0.001))",
+            "severity": "warning",
+            "ic_velocity": 0.002650363234922043,
+            "cusum_stat": 3.3734972047540004
+          },
+          {
+            "factor": "rank(ts_delta(close / ts_shift(close, 10), 5))",
+            "severity": "warning",
+            "ic_velocity": -0.002014833745837724,
+            "cusum_stat": 2.7505730784748463
+          },
+          {
+            "factor": "rank(close / ts_max(ts_shift(close, 1), 19))",
+            "severity": "critical",
+            "ic_velocity": 0.007171114876270918,
+            "cusum_stat": 5.35985872443297
+          },
+          {
+            "factor": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+            "severity": "critical",
+            "ic_velocity": 0.007004054661636489,
+            "cusum_stat": 5.147988742915001
+          },
+          {
+            "factor": "rank(close / open)",
+            "severity": "critical",
+            "ic_velocity": 0.0017329644307817415,
+            "cusum_stat": 5.870325151036351
+          },
+          {
+            "factor": "rank(-1 * atr(close, 14))",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          },
+          {
+            "factor": "rank(-1 * debt_to_assets)",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          },
+          {
+            "factor": "rank(-1 * market_cap * ts_rank(close, 20))",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          },
+          {
+            "factor": "rank(-1 * market_cap)",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          },
+          {
+            "factor": "rank(-1 * mid_order_net_pct)",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          }
+        ],
+        "top_rankings": [
+          {
+            "rank": 1,
+            "factor": "rank((close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20) + 0.001))",
+            "ic_20d": 0.4165770335699861,
+            "conviction_score": 0.6109428626697888,
+            "status": "FLAT"
+          },
+          {
+            "rank": 2,
+            "factor": "rank(ema(ts_delta(close, 1) * volume, 13))",
+            "ic_20d": 0.3408281156585094,
+            "conviction_score": 0.6037520508076931,
+            "status": "FLAT"
+          },
+          {
+            "rank": 3,
+            "factor": "rank((close / ema(close, 20) - 1))",
+            "ic_20d": 0.38200156807239494,
+            "conviction_score": 0.54610261885209,
+            "status": "FLAT"
+          },
+          {
+            "rank": 4,
+            "factor": "rank(ts_sum(log(close / ts_shift(close, 1)), 20))",
+            "ic_20d": 0.24383439147967384,
+            "conviction_score": 0.5073456131988575,
+            "status": "FLAT"
+          },
+          {
+            "rank": 5,
+            "factor": "rank((close - low) / (high - low + 0.001))",
+            "ic_20d": 0.6821639301919273,
+            "conviction_score": 0.4988538175719107,
+            "status": "FLAT"
+          },
+          {
+            "rank": 6,
+            "factor": "rank(ts_delta(close / ts_shift(close, 10), 5))",
+            "ic_20d": 0.2705090176966044,
+            "conviction_score": 0.4732778266872469,
+            "status": "FLAT"
+          },
+          {
+            "rank": 7,
+            "factor": "rank(close / ts_max(ts_shift(close, 1), 19))",
+            "ic_20d": 0.46139239943616744,
+            "conviction_score": 0.4500169087889142,
+            "status": "FLAT"
+          },
+          {
+            "rank": 8,
+            "factor": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+            "ic_20d": 0.451643160549581,
+            "conviction_score": 0.4444843686990979,
+            "status": "FLAT"
+          },
+          {
+            "rank": 9,
+            "factor": "rank((volume - ts_mean(volume, 20)) / (ts_stddev(volume, 20) + 0.001))",
+            "ic_20d": 0.1947180949075144,
+            "conviction_score": 0.3729066455162131,
+            "status": "FLAT"
+          },
+          {
+            "rank": 10,
+            "factor": "rank(close / open)",
+            "ic_20d": 0.9145212864303615,
+            "conviction_score": 0.3668909557633284,
+            "status": "FLAT"
+          }
+        ]
+      },
+      "factor_selection": {
+        "n_scored": 19,
+        "top_factors": [
+          {
+            "id": 666,
+            "score": 0.7326,
+            "family": "momentum"
+          },
+          {
+            "id": 636,
+            "score": 0.7323,
+            "family": "smoothing"
+          },
+          {
+            "id": 660,
+            "score": 0.7228,
+            "family": "smoothing"
+          },
+          {
+            "id": 627,
+            "score": 0.7226,
+            "family": "smoothing"
+          },
+          {
+            "id": 615,
+            "score": 0.721,
+            "family": "momentum"
+          },
+          {
+            "id": 678,
+            "score": 0.7209,
+            "family": "smoothing"
+          },
+          {
+            "id": 687,
+            "score": 0.7189,
+            "family": "momentum"
+          },
+          {
+            "id": 630,
+            "score": 0.7178,
+            "family": "smoothing"
+          },
+          {
+            "id": 699,
+            "score": 0.6781,
+            "family": "momentum"
+          },
+          {
+            "id": 633,
+            "score": 0.6306,
+            "family": "volatility"
+          }
+        ]
+      },
+      "ensemble": {
+        "pool": "csi500",
+        "conviction_score": 0.44954136572524256,
+        "poison": {
+          "is_broken": true,
+          "reason": "HIGH_IC_VOL: 0.1461",
+          "recent_poison": true
+        },
+        "signal": {
+          "status": "POISON_MODE: HIGH_IC_VOL: 0.1461",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: POISON_MODE: HIGH_IC_VOL: 0.1461",
+          "factors_used": []
+        }
+      },
+      "lifecycle": {
+        "pool": "csi500",
+        "total_factors": 556,
+        "by_stage": {
+          "discovery": 556,
+          "growth": 0,
+          "prime": 0,
+          "decaying": 0,
+          "retired": 0,
+          "resurrect": 0
+        },
+        "retired_count": 0,
+        "resurrected_count": 0
+      },
+      "frontier": {
+        "pool": "csi500",
+        "n_gaps": 4,
+        "gaps": [
+          {
+            "type": "regime",
+            "description": "Pool hs300 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi500 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi1000 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi2000 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          }
+        ]
+      }
+    },
+    "csi1000": {
+      "momentum": {
+        "pool": "csi1000",
+        "n_factors": 105,
+        "n_decay_alerts": 116,
+        "n_ranked": 20,
+        "decay_alerts": [
+          {
+            "factor": "rank((close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20) + 0.001))",
+            "severity": "warning",
+            "ic_velocity": 0.004962631769934472,
+            "cusum_stat": 3.964236309152458
+          },
+          {
+            "factor": "rank(ema(ts_delta(close, 1) * volume, 13))",
+            "severity": "warning",
+            "ic_velocity": 0.0033048331742680905,
+            "cusum_stat": 3.8760733363046995
+          },
+          {
+            "factor": "rank(close / ts_max(ts_shift(close, 1), 19))",
+            "severity": "warning",
+            "ic_velocity": 0.008020807675039746,
+            "cusum_stat": 3.4584337231765447
+          },
+          {
+            "factor": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+            "severity": "warning",
+            "ic_velocity": 0.007715610224149671,
+            "cusum_stat": 3.3120611987648347
+          },
+          {
+            "factor": "rank((close / ema(close, 20) - 1))",
+            "severity": "warning",
+            "ic_velocity": 0.0016232741272278277,
+            "cusum_stat": 3.59725236906797
+          },
+          {
+            "factor": "rank(close / open)",
+            "severity": "warning",
+            "ic_velocity": 0.0005113226742864518,
+            "cusum_stat": 3.810505085950938
+          },
+          {
+            "factor": "rank(ts_delta(close / ts_shift(close, 10), 5))",
+            "severity": "warning",
+            "ic_velocity": -0.0023590245115621715,
+            "cusum_stat": 3.211675146954697
+          },
+          {
+            "factor": "rank(ts_sum(log(close / ts_shift(close, 1)), 20))",
+            "severity": "warning",
+            "ic_velocity": 0.0037059869156290297,
+            "cusum_stat": 3.7937437358265322
+          },
+          {
+            "factor": "rank((close - low) / (high - low + 0.001))",
+            "severity": "critical",
+            "ic_velocity": 0.0006670609299113339,
+            "cusum_stat": 6.93014079866058
+          },
+          {
+            "factor": "rank((volume - ts_mean(volume, 20)) / (ts_stddev(volume, 20) + 0.001))",
+            "severity": "critical",
+            "ic_velocity": -0.00021502182662270776,
+            "cusum_stat": 4.300770422555806
+          }
+        ],
+        "top_rankings": [
+          {
+            "rank": 1,
+            "factor": "rank((close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20) + 0.001))",
+            "ic_20d": 0.4124061868945336,
+            "conviction_score": 0.5809476746921891,
+            "status": "FLAT"
+          },
+          {
+            "rank": 2,
+            "factor": "rank(ema(ts_delta(close, 1) * volume, 13))",
+            "ic_20d": 0.3695613935405263,
+            "conviction_score": 0.5648565240152301,
+            "status": "FLAT"
+          },
+          {
+            "rank": 3,
+            "factor": "rank(close / ts_max(ts_shift(close, 1), 19))",
+            "ic_20d": 0.46002120809780067,
+            "conviction_score": 0.5269754902918549,
+            "status": "FLAT"
+          },
+          {
+            "rank": 4,
+            "factor": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+            "ic_20d": 0.4514276663191822,
+            "conviction_score": 0.5252663446535516,
+            "status": "FLAT"
+          },
+          {
+            "rank": 5,
+            "factor": "rank((close / ema(close, 20) - 1))",
+            "ic_20d": 0.3942108461298814,
+            "conviction_score": 0.5196964426520245,
+            "status": "FLAT"
+          },
+          {
+            "rank": 6,
+            "factor": "rank(close / open)",
+            "ic_20d": 0.8878175573375175,
+            "conviction_score": 0.4886942412730036,
+            "status": "FLAT"
+          },
+          {
+            "rank": 7,
+            "factor": "rank(ts_delta(close / ts_shift(close, 10), 5))",
+            "ic_20d": 0.26395751022446695,
+            "conviction_score": 0.48491278928270587,
+            "status": "FLAT"
+          },
+          {
+            "rank": 8,
+            "factor": "rank(ts_sum(log(close / ts_shift(close, 1)), 20))",
+            "ic_20d": 0.23428710777963596,
+            "conviction_score": 0.46540235810360203,
+            "status": "FLAT"
+          },
+          {
+            "rank": 9,
+            "factor": "rank((close - low) / (high - low + 0.001))",
+            "ic_20d": 0.6999609579515875,
+            "conviction_score": 0.4362358934647657,
+            "status": "FLAT"
+          },
+          {
+            "rank": 10,
+            "factor": "rank((volume - ts_mean(volume, 20)) / (ts_stddev(volume, 20) + 0.001))",
+            "ic_20d": 0.16256925987093407,
+            "conviction_score": 0.33857018768211317,
+            "status": "FLAT"
+          }
+        ]
+      },
+      "factor_selection": {
+        "n_scored": 23,
+        "top_factors": [
+          {
+            "id": 667,
+            "score": 0.7326,
+            "family": "momentum"
+          },
+          {
+            "id": 637,
+            "score": 0.7323,
+            "family": "smoothing"
+          },
+          {
+            "id": 885,
+            "score": 0.7228,
+            "family": "arithmetic"
+          },
+          {
+            "id": 661,
+            "score": 0.7228,
+            "family": "smoothing"
+          },
+          {
+            "id": 628,
+            "score": 0.7226,
+            "family": "smoothing"
+          },
+          {
+            "id": 616,
+            "score": 0.721,
+            "family": "momentum"
+          },
+          {
+            "id": 679,
+            "score": 0.7209,
+            "family": "smoothing"
+          },
+          {
+            "id": 688,
+            "score": 0.7189,
+            "family": "momentum"
+          },
+          {
+            "id": 631,
+            "score": 0.7178,
+            "family": "smoothing"
+          },
+          {
+            "id": 700,
+            "score": 0.6781,
+            "family": "momentum"
+          }
+        ]
+      },
+      "ensemble": {
+        "pool": "csi1000",
+        "conviction_score": 0.46186792372305885,
+        "poison": {
+          "is_broken": true,
+          "reason": "HIGH_IC_VOL: 0.1373",
+          "recent_poison": true
+        },
+        "signal": {
+          "status": "POISON_MODE: HIGH_IC_VOL: 0.1373",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: POISON_MODE: HIGH_IC_VOL: 0.1373",
+          "factors_used": []
+        }
+      },
+      "lifecycle": {
+        "pool": "csi1000",
+        "total_factors": 556,
+        "by_stage": {
+          "discovery": 556,
+          "growth": 0,
+          "prime": 0,
+          "decaying": 0,
+          "retired": 0,
+          "resurrect": 0
+        },
+        "retired_count": 0,
+        "resurrected_count": 0
+      },
+      "frontier": {
+        "pool": "csi1000",
+        "n_gaps": 4,
+        "gaps": [
+          {
+            "type": "regime",
+            "description": "Pool hs300 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi500 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi1000 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi2000 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          }
+        ]
+      }
+    },
+    "csi2000": {
+      "momentum": {
+        "pool": "csi2000",
+        "n_factors": 127,
+        "n_decay_alerts": 136,
+        "n_ranked": 20,
+        "decay_alerts": [
+          {
+            "factor": "rank((close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20) + 0.001))",
+            "severity": "warning",
+            "ic_velocity": 0.004401925155737443,
+            "cusum_stat": 3.2151132531867006
+          },
+          {
+            "factor": "rank(close / ts_max(ts_shift(close, 1), 19))",
+            "severity": "critical",
+            "ic_velocity": 0.006840260801562944,
+            "cusum_stat": 5.374861759589953
+          },
+          {
+            "factor": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+            "severity": "critical",
+            "ic_velocity": 0.00653696955979442,
+            "cusum_stat": 5.074328693734732
+          },
+          {
+            "factor": "rank((close - low) / (high - low + 0.001))",
+            "severity": "critical",
+            "ic_velocity": 0.0016843185963276775,
+            "cusum_stat": 6.498618739214028
+          },
+          {
+            "factor": "rank(close / open)",
+            "severity": "critical",
+            "ic_velocity": 0.0003324711813874337,
+            "cusum_stat": 5.875727798671554
+          },
+          {
+            "factor": "rank((volume - ts_mean(volume, 20)) / (ts_stddev(volume, 20) + 0.001))",
+            "severity": "critical",
+            "ic_velocity": -1.496516261113856e-05,
+            "cusum_stat": 5.161980774781911
+          },
+          {
+            "factor": "rank(sqrt(ts_mean(power(log(high / low), 2), 20) / (4 * log(2))))",
+            "severity": "warning",
+            "ic_velocity": 0.002865763724296617,
+            "cusum_stat": 3.768655644748483
+          },
+          {
+            "factor": "rank(ts_delta(close / ts_shift(close, 10), 5))",
+            "severity": "critical",
+            "ic_velocity": -0.0016235244208999313,
+            "cusum_stat": 4.139127170874749
+          },
+          {
+            "factor": "(((volume - netprofit_margin) / sigmoid(adv20 - netprofit_margin)) / sigmoid(abs",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          },
+          {
+            "factor": "((volume - dt_eps) / sigmoid(adv20 - netprofit_margin))",
+            "severity": "critical",
+            "ic_velocity": -0.0005500406085799345,
+            "cusum_stat": 4.27219001961679
+          }
+        ],
+        "top_rankings": [
+          {
+            "rank": 1,
+            "factor": "rank((close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20) + 0.001))",
+            "ic_20d": 0.42341552327174287,
+            "conviction_score": 0.486378411311232,
+            "status": "FLAT"
+          },
+          {
+            "rank": 2,
+            "factor": "rank((close / ema(close, 20) - 1))",
+            "ic_20d": 0.39664544992849154,
+            "conviction_score": 0.466665904735304,
+            "status": "FLAT"
+          },
+          {
+            "rank": 3,
+            "factor": "rank(ema(ts_delta(close, 1) * volume, 13))",
+            "ic_20d": 0.3661580043419687,
+            "conviction_score": 0.4660003288072664,
+            "status": "FLAT"
+          },
+          {
+            "rank": 4,
+            "factor": "rank(close / ts_max(ts_shift(close, 1), 19))",
+            "ic_20d": 0.47514158790166244,
+            "conviction_score": 0.4487820101557267,
+            "status": "FLAT"
+          },
+          {
+            "rank": 5,
+            "factor": "rank((close - ts_max(close, 20)) / ts_max(close, 20))",
+            "ic_20d": 0.46357555568464637,
+            "conviction_score": 0.4447058474030323,
+            "status": "FLAT"
+          },
+          {
+            "rank": 6,
+            "factor": "rank(ts_sum(log(close / ts_shift(close, 1)), 20))",
+            "ic_20d": 0.2444615669045626,
+            "conviction_score": 0.44027578404605416,
+            "status": "FLAT"
+          },
+          {
+            "rank": 7,
+            "factor": "rank((close - low) / (high - low + 0.001))",
+            "ic_20d": 0.6972380534018355,
+            "conviction_score": 0.3752052192496358,
+            "status": "FLAT"
+          },
+          {
+            "rank": 8,
+            "factor": "rank(close / open)",
+            "ic_20d": 0.8935077616833672,
+            "conviction_score": 0.35498660839163787,
+            "status": "FLAT"
+          },
+          {
+            "rank": 9,
+            "factor": "rank((volume - ts_mean(volume, 20)) / (ts_stddev(volume, 20) + 0.001))",
+            "ic_20d": 0.19687032584384562,
+            "conviction_score": 0.3058088329925031,
+            "status": "FLAT"
+          },
+          {
+            "rank": 10,
+            "factor": "rank(sqrt(ts_mean(power(log(high / low), 2), 20) / (4 * log(2))))",
+            "ic_20d": 0.04429095048592777,
+            "conviction_score": 0.24194843404374833,
+            "status": "FLAT"
+          }
+        ]
+      },
+      "factor_selection": {
+        "n_scored": 29,
+        "top_factors": [
+          {
+            "id": 668,
+            "score": 0.7326,
+            "family": "momentum"
+          },
+          {
+            "id": 638,
+            "score": 0.7323,
+            "family": "smoothing"
+          },
+          {
+            "id": 662,
+            "score": 0.7228,
+            "family": "smoothing"
+          },
+          {
+            "id": 629,
+            "score": 0.7226,
+            "family": "smoothing"
+          },
+          {
+            "id": 617,
+            "score": 0.721,
+            "family": "momentum"
+          },
+          {
+            "id": 680,
+            "score": 0.7209,
+            "family": "smoothing"
+          },
+          {
+            "id": 689,
+            "score": 0.7189,
+            "family": "momentum"
+          },
+          {
+            "id": 632,
+            "score": 0.7178,
+            "family": "smoothing"
+          },
+          {
+            "id": 701,
+            "score": 0.6781,
+            "family": "momentum"
+          },
+          {
+            "id": 891,
+            "score": 0.6622,
+            "family": "arithmetic"
+          }
+        ]
+      },
+      "ensemble": {
+        "pool": "csi2000",
+        "conviction_score": 0.3583960154235611,
+        "poison": {
+          "is_broken": true,
+          "reason": "HIGH_IC_VOL: 0.1267",
+          "recent_poison": true
+        },
+        "signal": {
+          "status": "POISON_MODE: HIGH_IC_VOL: 0.1267",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: POISON_MODE: HIGH_IC_VOL: 0.1267",
+          "factors_used": []
+        }
+      },
+      "lifecycle": {
+        "pool": "csi2000",
+        "total_factors": 556,
+        "by_stage": {
+          "discovery": 556,
+          "growth": 0,
+          "prime": 0,
+          "decaying": 0,
+          "retired": 0,
+          "resurrect": 0
+        },
+        "retired_count": 0,
+        "resurrected_count": 0
+      },
+      "frontier": {
+        "pool": "csi2000",
+        "n_gaps": 4,
+        "gaps": [
+          {
+            "type": "regime",
+            "description": "Pool hs300 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi500 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi1000 regime cluster 4 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "analyst_consensus"
+          },
+          {
+            "type": "regime",
+            "description": "Pool csi2000 regime cluster 8 \u7f3a\u5c11\u6709\u6548\u56e0\u5b50 (\u4ec5 0 \u4e2a)",
+            "severity": 1.0,
+            "suggested_dimension": "money_flow_bbd"
+          }
+        ]
+      }
+    }
+  },
+  "elapsed_seconds": 10.0,
+  "summary": {
+    "status": "OK",
+    "n_pools": 4,
+    "n_errors": 0,
+    "elapsed_seconds": 10.0
+  }
+}

@@ -103,7 +103,7 @@ class TestR15VerifyFormulaRepairSlot:
         def boom(_formula, mode="local"):
             raise ValueError("mocked parse failure")
 
-        monkeypatch.setattr("qsearch.services.expression.parse_expression", boom)
+        monkeypatch.setattr("qsearch.lib.expression.parse_expression", boom)
 
         valid, returned = snap_mod.verify_formula(
             "completely_unknown_construct(close)", verbose=False,
@@ -119,7 +119,7 @@ class TestR15VerifyFormulaRepairSlot:
         from qsearch.engine.diff import snap as snap_mod
 
         monkeypatch.setattr(
-            "qsearch.services.expression.parse_expression",
+            "qsearch.lib.expression.parse_expression",
             lambda _formula, mode="local": MagicMock(),
         )
         valid, returned = snap_mod.verify_formula("rank(close)", verbose=False)
@@ -139,7 +139,7 @@ class TestR15SnapFormulaThreeTuple:
 
         # Mock the parser to accept; skip the trainer
         monkeypatch.setattr(
-            "qsearch.services.expression.parse_expression",
+            "qsearch.lib.expression.parse_expression",
             lambda _formula, mode="local": MagicMock(),
         )
         # Bypass _format_formula — return a known string
@@ -170,7 +170,7 @@ class TestR15SnapFormulaThreeTuple:
             return MagicMock()  # accept on re-parse
 
         monkeypatch.setattr(
-            "qsearch.services.expression.parse_expression", maybe_reject
+            "qsearch.lib.expression.parse_expression", maybe_reject
         )
         tree = MagicMock()
         with patch.object(snap_mod, "_format_formula", return_value="atr(close, 20)"):
@@ -190,7 +190,7 @@ class TestR15SnapFormulaThreeTuple:
         from qsearch.engine.diff import snap as snap_mod
 
         monkeypatch.setattr(
-            "qsearch.services.expression.parse_expression",
+            "qsearch.lib.expression.parse_expression",
             lambda _formula, mode="local": (_ for _ in ()).throw(
                 ValueError("mocked reject")
             ),

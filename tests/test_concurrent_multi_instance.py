@@ -69,7 +69,7 @@ def _resource_lock_test_worker(
     result_flag: "Value",
 ):
     """Worker: acquire resource_lock, write to output_file, hold and release."""
-    from qsearch.pipeline._single_instance import resource_lock
+    from qsearch.infra.resource_lock import resource_lock
 
     try:
         with resource_lock(lock_name, timeout_s=timeout_s):

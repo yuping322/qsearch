@@ -12,12 +12,12 @@ import time
 import numpy as np
 import pandas as pd
 
-from qsearch.services.batch_ic import lightweight_filter
-from qsearch.services.expression import parse_expression
-from qsearch.services.meta_evolution import EvolutionStrategy, select_strategy
+from qsearch.lib._ic_utils import lightweight_filter
+from qsearch.lib.expression import parse_expression
+from qsearch.lib._evolution import EvolutionStrategy, select_strategy
 from qsearch.pipeline.io import write_ic_results_to_zoo
 from qsearch.infra.rust_bridge import eval_batch, batch_rank_ic_optimized
-from qsearch.services.trajectory import analyze_trajectory
+from qsearch.lib._trajectory import analyze_trajectory
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +143,7 @@ def _validate_expression(expr: str) -> bool:
     if depth != 0:
         return False
     try:
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
         fn = parse_expression(expr)
         dummy = pd.DataFrame({
             "open": [1.0, 2.0, 3.0], "high": [1.1, 2.1, 3.1],

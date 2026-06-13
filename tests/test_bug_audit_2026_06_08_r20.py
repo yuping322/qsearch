@@ -241,7 +241,7 @@ class TestBugR20_01_FactorScoreNoneCoalesce:
         import the module (pydantic may be missing) so we
         dispatch via importlib with a stub or skip cleanly."""
         try:
-            from qsearch.services.iteration import compute_factor_score
+            from qsearch.services.offline.iteration import compute_factor_score
         except Exception as e:
             pytest.skip(f"iteration module not importable: {e}")
         # A summary with every previously-fragile field set to None

@@ -1,0 +1,496 @@
+groups:
+- name: continuous_search_cross_sectional
+  factors:
+  - expression: rank(ts_corr(ts_mean(indneutralize(lhb_inst_net, industry), 99), zscore(volume),
+      99))
+    normalized_expr: rank(ts_corr(ts_mean(indneutralize(lhb_inst_net,industry),99),zscore(volume),99))
+    family: cross_sectional
+    operators:
+    - indneutralize
+    - rank
+    - ts_corr
+    - ts_mean
+    - zscore
+    fields:
+    - industry
+    - lhb_inst_net
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.289519
+    ic_mean: 0.243737
+    ic_ir: 0.9718
+    sharpe: 0.7926
+    turnover: 0.1134
+    source_theme: continuous_search
+  - expression: rank(ts_corr(returns, margin_balance, 20))
+    normalized_expr: rank(ts_corr(returns,margin_balance,20))
+    family: cross_sectional
+    operators:
+    - rank
+    - ts_corr
+    fields:
+    - margin_balance
+    - returns
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.006978
+    ic_mean: 0.007316
+    ic_ir: 0.1429
+    sharpe: 0.4506
+    turnover: 0.0511
+    source_theme: continuous_search
+  - expression: indneutralize(ts_rank(ts_cov(returns, netprofit_margin, 67), 16),
+      79)
+    normalized_expr: indneutralize(ts_rank(ts_cov(returns,netprofit_margin,67),16),79)
+    family: cross_sectional
+    operators:
+    - indneutralize
+    - ts_cov
+    - ts_rank
+    fields:
+    - netprofit_margin
+    - returns
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.006744
+    ic_mean: 0.008201
+    ic_ir: 0.2006
+    sharpe: 0.9287
+    turnover: 0.1764
+    source_theme: continuous_search
+  - expression: rank(negate(abs(sqrt(scale(ts_corr(returns, margin_balance, 40))))))
+    normalized_expr: rank(negate(abs(sqrt(scale(ts_corr(returns,margin_balance,40))))))
+    family: cross_sectional
+    operators:
+    - abs
+    - negate
+    - rank
+    - scale
+    - sqrt
+    - ts_corr
+    fields:
+    - margin_balance
+    - returns
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.006709
+    ic_mean: 0.005765
+    ic_ir: 0.1215
+    sharpe: 0.1985
+    turnover: 0.0347
+    source_theme: continuous_search
+  - expression: rank(ts_corr(rank(ts_delta(margin_balance, 80)), scale(volume - netprofit_margin),
+      20))
+    normalized_expr: rank(ts_corr(rank(ts_delta(margin_balance,80)),scale(volume-netprofit_margin),20))
+    family: cross_sectional
+    operators:
+    - rank
+    - scale
+    - ts_corr
+    - ts_delta
+    fields:
+    - margin_balance
+    - netprofit_margin
+    - volume
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.006125
+    ic_mean: -0.010531
+    ic_ir: -0.118
+    sharpe: 0.6187
+    turnover: 0.0469
+    source_theme: continuous_search
+  - expression: indneutralize(rank(ts_corr(returns, margin_balance, 80)), 20)
+    normalized_expr: indneutralize(rank(ts_corr(returns,margin_balance,80)),20)
+    family: cross_sectional
+    operators:
+    - indneutralize
+    - rank
+    - ts_corr
+    fields:
+    - margin_balance
+    - returns
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.011376
+    ic_mean: -0.007673
+    ic_ir: -0.1399
+    sharpe: -0.4181
+    turnover: 0.0231
+    source_theme: continuous_search
+  - expression: scale(returns)
+    normalized_expr: scale(returns)
+    family: cross_sectional
+    operators:
+    - scale
+    fields:
+    - returns
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.016627
+    ic_mean: -0.016627
+    ic_ir: -0.0024
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: rank(mul(lhb_inst_net, ts_mean(lhb_stat_appear_times, 5)))
+    normalized_expr: rank(mul(lhb_inst_net,ts_mean(lhb_stat_appear_times,5)))
+    family: cross_sectional
+    operators:
+    - mul
+    - rank
+    - ts_mean
+    fields:
+    - lhb_inst_net
+    - lhb_stat_appear_times
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.022325
+    ic_mean: -0.03669
+    ic_ir: -0.0815
+    sharpe: -0.1825
+    turnover: 0.1851
+    source_theme: continuous_search
+  - expression: scale(rank(pe) * market_cap)
+    normalized_expr: scale(rank(pe)*market_cap)
+    family: cross_sectional
+    operators:
+    - rank
+    - scale
+    fields:
+    - market_cap
+    - pe
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.02981
+    ic_mean: -0.02981
+    ic_ir: -0.0292
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: ts_zscore(scale(ts_corr(ts_delta(margin_balance, 80), ts_sum(volume,
+      80), 20)), 78)
+    normalized_expr: ts_zscore(scale(ts_corr(ts_delta(margin_balance,80),ts_sum(volume,80),20)),78)
+    family: cross_sectional
+    operators:
+    - scale
+    - ts_corr
+    - ts_delta
+    - ts_sum
+    - ts_zscore
+    fields:
+    - margin_balance
+    - volume
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.030408
+    ic_mean: 0.046802
+    ic_ir: 0.571
+    sharpe: 1.5722
+    turnover: 0.0389
+    source_theme: continuous_search
+  - expression: zscore((adv20 - netprofit_margin) / sigmoid(low))
+    normalized_expr: zscore((adv20-netprofit_margin)/sigmoid(low))
+    family: cross_sectional
+    operators:
+    - sigmoid
+    - zscore
+    fields:
+    - adv20
+    - low
+    - netprofit_margin
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.034714
+    ic_mean: -0.034714
+    ic_ir: -0.0255
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: (rank((rank(netprofit_margin + ps) * market_cap) / sigmoid(adv20 -
+      netprofit_margin)) * market_cap)
+    normalized_expr: (rank((rank(netprofit_margin+ps)*market_cap)/sigmoid(adv20-netprofit_margin))*market_cap)
+    family: cross_sectional
+    operators:
+    - rank
+    - sigmoid
+    fields:
+    - adv20
+    - market_cap
+    - netprofit_margin
+    - ps
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.034967
+    ic_mean: -0.034967
+    ic_ir: -0.0223
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: zscore(adv20 - netprofit_margin)
+    normalized_expr: zscore(adv20-netprofit_margin)
+    family: cross_sectional
+    operators:
+    - zscore
+    fields:
+    - adv20
+    - netprofit_margin
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.035885
+    ic_mean: -0.035885
+    ic_ir: -0.0263
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale(pb)
+    normalized_expr: scale(pb)
+    family: cross_sectional
+    operators:
+    - scale
+    fields:
+    - pb
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.040857
+    ic_mean: -0.040857
+    ic_ir: -0.0306
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale((volume - netprofit_margin) / sigmoid(returns))
+    normalized_expr: scale((volume-netprofit_margin)/sigmoid(returns))
+    family: cross_sectional
+    operators:
+    - scale
+    - sigmoid
+    fields:
+    - netprofit_margin
+    - returns
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.041155
+    ic_mean: -0.041155
+    ic_ir: -0.0689
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale((volume - netprofit_margin) / sigmoid(netprofit_margin + amount))
+    normalized_expr: scale((volume-netprofit_margin)/sigmoid(netprofit_margin+amount))
+    family: cross_sectional
+    operators:
+    - scale
+    - sigmoid
+    fields:
+    - amount
+    - netprofit_margin
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.041217
+    ic_mean: -0.041217
+    ic_ir: -0.0688
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale(volume - netprofit_margin)
+    normalized_expr: scale(volume-netprofit_margin)
+    family: cross_sectional
+    operators:
+    - scale
+    fields:
+    - netprofit_margin
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.041234
+    ic_mean: -0.041234
+    ic_ir: -0.0688
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale((volume - netprofit_margin) / sigmoid(adv20 - netprofit_margin))
+    normalized_expr: scale((volume-netprofit_margin)/sigmoid(adv20-netprofit_margin))
+    family: cross_sectional
+    operators:
+    - scale
+    - sigmoid
+    fields:
+    - adv20
+    - netprofit_margin
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.041234
+    ic_mean: -0.041234
+    ic_ir: -0.0688
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale((volume - netprofit_margin) / sigmoid(volume - netprofit_margin))
+    normalized_expr: scale((volume-netprofit_margin)/sigmoid(volume-netprofit_margin))
+    family: cross_sectional
+    operators:
+    - scale
+    - sigmoid
+    fields:
+    - netprofit_margin
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.041234
+    ic_mean: -0.041234
+    ic_ir: -0.0688
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: zscore(market_cap - netprofit_margin)
+    normalized_expr: zscore(market_cap-netprofit_margin)
+    family: cross_sectional
+    operators:
+    - zscore
+    fields:
+    - market_cap
+    - netprofit_margin
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.042222
+    ic_mean: -0.042222
+    ic_ir: -0.0202
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale(market_cap)
+    normalized_expr: scale(market_cap)
+    family: cross_sectional
+    operators:
+    - scale
+    fields:
+    - market_cap
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.042222
+    ic_mean: -0.042222
+    ic_ir: -0.0202
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: ((rank(market_cap) * market_cap) / sigmoid(close))
+    normalized_expr: ((rank(market_cap)*market_cap)/sigmoid(close))
+    family: cross_sectional
+    operators:
+    - rank
+    - sigmoid
+    fields:
+    - close
+    - market_cap
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045076
+    ic_mean: -0.045076
+    ic_ir: -0.0289
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale(market_cap)
+    normalized_expr: scale(market_cap)
+    family: cross_sectional
+    operators:
+    - scale
+    fields:
+    - market_cap
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045295
+    ic_mean: -0.045295
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: (rank(market_cap) * market_cap)
+    normalized_expr: (rank(market_cap)*market_cap)
+    family: cross_sectional
+    operators:
+    - rank
+    fields:
+    - market_cap
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045295
+    ic_mean: -0.045295
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: sqrt(abs(rank((market_cap) / sigmoid(adv20 - netprofit_margin)) *
+      market_cap))
+    normalized_expr: sqrt(abs(rank((market_cap)/sigmoid(adv20-netprofit_margin))*market_cap))
+    family: cross_sectional
+    operators:
+    - abs
+    - rank
+    - sigmoid
+    - sqrt
+    fields:
+    - adv20
+    - market_cap
+    - netprofit_margin
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045295
+    ic_mean: -0.045295
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale(abs((volume - netprofit_margin) / sigmoid(market_cap)))
+    normalized_expr: scale(abs((volume-netprofit_margin)/sigmoid(market_cap)))
+    family: cross_sectional
+    operators:
+    - abs
+    - scale
+    - sigmoid
+    fields:
+    - market_cap
+    - netprofit_margin
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045621
+    ic_mean: -0.045621
+    ic_ir: -0.0719
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: scale(high)
+    normalized_expr: scale(high)
+    family: cross_sectional
+    operators:
+    - scale
+    fields:
+    - high
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.047707
+    ic_mean: -0.047707
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: zscore(high)
+    normalized_expr: zscore(high)
+    family: cross_sectional
+    operators:
+    - zscore
+    fields:
+    - high
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.047707
+    ic_mean: -0.047707
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search

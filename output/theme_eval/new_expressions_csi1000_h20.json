@@ -1,0 +1,598 @@
+{
+  "generated_at": "2026-06-13T08:13:37.410284",
+  "config": {
+    "pool": "csi1000",
+    "horizon": 20,
+    "start": "2024-01-01",
+    "end": "2025-06-01",
+    "workers": 4
+  },
+  "n_factors": 65,
+  "results": [
+    {
+      "name": "gdhs_lowvol_smallcap",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), mul(rank(negate(ts_std(returns, 20))), rank(negate(market_cap)))))",
+      "rank_ic": 0.119509,
+      "ic_ir": 0.7477,
+      "sharpe": 2.4543,
+      "turnover": 0.0238,
+      "metric_path": "full"
+    },
+    {
+      "name": "gdhs_indneutral",
+      "expression": "indneutralize(rank(negate(gdhs_change_pct)), industry)",
+      "rank_ic": 0.005295,
+      "ic_ir": 0.0242,
+      "sharpe": 0.3505,
+      "turnover": 0.0004,
+      "metric_path": "full"
+    },
+    {
+      "name": "gdhs_volume_quiet",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(negate(volume_ratio))))",
+      "rank_ic": 0.033793,
+      "ic_ir": 0.114,
+      "sharpe": 1.1492,
+      "turnover": 0.1637,
+      "metric_path": "full"
+    },
+    {
+      "name": "gdhs_momentum_filter",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(ts_mean(returns, 5))))",
+      "rank_ic": -0.024077,
+      "ic_ir": -0.1461,
+      "sharpe": -0.7195,
+      "turnover": 0.0989,
+      "metric_path": "full"
+    },
+    {
+      "name": "gdhs_acceleration",
+      "expression": "rank(negate(ts_delta(gdhs_change_pct, 5)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "gdhs_north",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(north_net_inflow)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "gdhs_zscore_composite",
+      "expression": "rank(zscore(negate(gdhs_change_pct)) + zscore(negate(ts_std(returns, 20))) + zscore(negate(market_cap)))",
+      "rank_ic": 0.125093,
+      "ic_ir": 0.6862,
+      "sharpe": 2.6637,
+      "turnover": 0.0245,
+      "metric_path": "full"
+    },
+    {
+      "name": "roe_gross_margin",
+      "expression": "rank(zscore(yjbb_roe) + zscore(yjbb_gross_margin))",
+      "rank_ic": 0.007061,
+      "ic_ir": -0.0142,
+      "sharpe": 0.0772,
+      "turnover": 0.0002,
+      "metric_path": "full"
+    },
+    {
+      "name": "roe_lowvol_indneutral",
+      "expression": "indneutralize(rank(mul(rank(yjbb_roe), rank(negate(ts_std(returns, 20))))), industry)",
+      "rank_ic": 0.056106,
+      "ic_ir": 0.1194,
+      "sharpe": 0.1825,
+      "turnover": 0.0258,
+      "metric_path": "full"
+    },
+    {
+      "name": "revenue_profit_growth",
+      "expression": "rank(mul(rank(yjbb_revenue_yoy), rank(yjbb_profit_yoy)))",
+      "rank_ic": 0.003181,
+      "ic_ir": 0.1805,
+      "sharpe": 0.3883,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "roe_stability",
+      "expression": "rank(mul(rank(yjbb_roe), rank(negate(ts_std(yjbb_roe, 4)))))",
+      "rank_ic": 0.043959,
+      "ic_ir": 0.2005,
+      "sharpe": 0.5485,
+      "turnover": 0.0002,
+      "metric_path": "full"
+    },
+    {
+      "name": "earnings_surprise_roe",
+      "expression": "rank(mul(rank(yjyg_change_pct), rank(yjbb_roe)))",
+      "rank_ic": 0.04543480911977468,
+      "ic_ir": 0.6269383009444166,
+      "sharpe": 1.819795096833211,
+      "turnover": 0.46395901936664224,
+      "metric_path": "mock"
+    },
+    {
+      "name": "roe_momentum",
+      "expression": "rank(mul(rank(yjbb_roe), rank(ts_mean(returns, 20))))",
+      "rank_ic": -0.027492,
+      "ic_ir": -0.0667,
+      "sharpe": -0.6594,
+      "turnover": 0.052,
+      "metric_path": "full"
+    },
+    {
+      "name": "revenue_growth_lowvol",
+      "expression": "rank(mul(rank(yjbb_revenue_yoy), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.047883,
+      "ic_ir": 0.1805,
+      "sharpe": 0.2143,
+      "turnover": 0.0259,
+      "metric_path": "full"
+    },
+    {
+      "name": "repurchase_ratio",
+      "expression": "rank(repurchase_amount / market_cap)",
+      "rank_ic": 0.056376,
+      "ic_ir": 0.2833,
+      "sharpe": -0.5032,
+      "turnover": 0.0084,
+      "metric_path": "full"
+    },
+    {
+      "name": "repurchase_cxg",
+      "expression": "rank(mul(rank(repurchase_amount), rank(cxg_year_flag)))",
+      "rank_ic": 0.025154616190389407,
+      "ic_ir": 0.21285184974171756,
+      "sharpe": 1.019261165410108,
+      "turnover": 0.30385223308202164,
+      "metric_path": "mock"
+    },
+    {
+      "name": "cxg_lowvol",
+      "expression": "rank(mul(rank(cxg_year_flag), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.014743191404441185,
+      "ic_ir": 0.08435895595238861,
+      "sharpe": 0.6082838712279415,
+      "turnover": 0.2216567742455883,
+      "metric_path": "mock"
+    },
+    {
+      "name": "cxg_volume_surge",
+      "expression": "rank(mul(rank(cxg_year_flag), rank(volume / ts_mean(volume, 20))))",
+      "rank_ic": 0.030872995862009235,
+      "ic_ir": 0.30769811698150107,
+      "sharpe": 1.2449866787635224,
+      "turnover": 0.34899733575270453,
+      "metric_path": "mock"
+    },
+    {
+      "name": "repurchase_momentum",
+      "expression": "rank(mul(rank(repurchase_amount), rank(ts_mean(returns, 20))))",
+      "rank_ic": -0.039715,
+      "ic_ir": -0.1591,
+      "sharpe": -0.7732,
+      "turnover": 0.0574,
+      "metric_path": "full"
+    },
+    {
+      "name": "cxg_north",
+      "expression": "rank(mul(rank(cxg_year_flag), rank(north_net_inflow)))",
+      "rank_ic": 0.037995423451996274,
+      "ic_ir": 0.44990004406854794,
+      "sharpe": 1.526135136263011,
+      "turnover": 0.4052270272526022,
+      "metric_path": "mock"
+    },
+    {
+      "name": "cxg_alltime",
+      "expression": "rank(cxg_all_time_flag)",
+      "rank_ic": 0.043306061655587064,
+      "ic_ir": 0.5733045809754258,
+      "sharpe": 1.7357655916679104,
+      "turnover": 0.4471531183335821,
+      "metric_path": "mock"
+    },
+    {
+      "name": "repurchase_indneutral",
+      "expression": "indneutralize(rank(repurchase_amount), industry)",
+      "rank_ic": 0.022958,
+      "ic_ir": 0.1768,
+      "sharpe": 0.155,
+      "turnover": 1.0,
+      "metric_path": "full"
+    },
+    {
+      "name": "restricted_momentum_reversal",
+      "expression": "rank(mul(rank(negate(restricted_circ_pct)), rank(negate(ts_mean(returns, 20)))))",
+      "rank_ic": 0.04780760689960038,
+      "ic_ir": 0.689531717306295,
+      "sharpe": 1.9134581670894888,
+      "turnover": 0.4826916334178978,
+      "metric_path": "mock"
+    },
+    {
+      "name": "restricted_events",
+      "expression": "rank(mul(rank(negate(restricted_circ_pct)), rank(event_count)))",
+      "rank_ic": 0.04880529660470907,
+      "ic_ir": 0.7167352770806816,
+      "sharpe": 1.9528406554490423,
+      "turnover": 0.49056813108980846,
+      "metric_path": "mock"
+    },
+    {
+      "name": "restricted_value_mcap",
+      "expression": "rank(mul(rank(negate(restricted_value)), rank(negate(market_cap))))",
+      "rank_ic": 0.0476749230277899,
+      "ic_ir": 0.6859533544474267,
+      "sharpe": 1.9082206458338118,
+      "turnover": 0.48164412916676236,
+      "metric_path": "mock"
+    },
+    {
+      "name": "restricted_lowvol",
+      "expression": "rank(mul(rank(negate(restricted_circ_pct)), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.03500149552128312,
+      "ic_ir": 0.3868724098356275,
+      "sharpe": 1.4079537705769654,
+      "turnover": 0.3815907541153931,
+      "metric_path": "mock"
+    },
+    {
+      "name": "restricted_indneutral",
+      "expression": "indneutralize(rank(negate(restricted_circ_pct)), industry)",
+      "rank_ic": 0.015746033939939466,
+      "ic_ir": 0.09425258484665838,
+      "sharpe": 0.6478697607870841,
+      "turnover": 0.22957395215741686,
+      "metric_path": "mock"
+    },
+    {
+      "name": "lhb_inst_lowvol",
+      "expression": "rank(mul(rank(lhb_inst_net), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.047022,
+      "ic_ir": 0.1442,
+      "sharpe": 0.4019,
+      "turnover": 0.0225,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_inst_spread",
+      "expression": "rank(lhb_inst_buy - lhb_inst_sell)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "lhb_momentum",
+      "expression": "rank(mul(rank(lhb_inst_net), rank(ts_mean(returns, 5))))",
+      "rank_ic": -0.054831,
+      "ic_ir": -0.1436,
+      "sharpe": -0.5157,
+      "turnover": 0.1186,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_appear_net",
+      "expression": "rank(mul(rank(lhb_stat_appear_times), rank(lhb_inst_net)))",
+      "rank_ic": 0.001379,
+      "ic_ir": -0.0029,
+      "sharpe": 0.0115,
+      "turnover": 0.0004,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "lhb_indneutral",
+      "expression": "indneutralize(rank(lhb_inst_net), industry)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "zt_sealing_lowvol",
+      "expression": "rank(mul(rank(zt_sealing_funds), rank(negate(ts_std(returns, 10)))))",
+      "rank_ic": 0.030575400661345432,
+      "ic_ir": 0.30233761321874225,
+      "sharpe": 1.2332394997899512,
+      "turnover": 0.3466478999579903,
+      "metric_path": "mock"
+    },
+    {
+      "name": "zt_bomb_momentum",
+      "expression": "rank(mul(rank(negate(zt_bomb_times)), rank(ts_mean(returns, 5))))",
+      "rank_ic": 0.03685349352258572,
+      "ic_ir": 0.4253037998624651,
+      "sharpe": 1.48105895483891,
+      "turnover": 0.39621179096778203,
+      "metric_path": "mock"
+    },
+    {
+      "name": "zt_consecutive_sealing",
+      "expression": "rank(mul(rank(zt_consecutive), rank(zt_sealing_funds)))",
+      "rank_ic": 0.018421549792965303,
+      "ic_ir": 0.1232379856119624,
+      "sharpe": 0.753482228669683,
+      "turnover": 0.2506964457339366,
+      "metric_path": "mock"
+    },
+    {
+      "name": "strong_low_turnover",
+      "expression": "rank(negate(strong_turnover))",
+      "rank_ic": 0.0333103615835566,
+      "ic_ir": 0.35335597892425774,
+      "sharpe": 1.3411984835614448,
+      "turnover": 0.36823969671228896,
+      "metric_path": "mock"
+    },
+    {
+      "name": "strong_low_volratio",
+      "expression": "rank(negate(strong_vol_ratio))",
+      "rank_ic": 0.02602015644312374,
+      "ic_ir": 0.22610253590171056,
+      "sharpe": 1.0534272280180423,
+      "turnover": 0.3106854456036085,
+      "metric_path": "mock"
+    },
+    {
+      "name": "zt_flag_bomb",
+      "expression": "rank(mul(rank(zt_flag), rank(negate(zt_bomb_times))))",
+      "rank_ic": 0.035763622060828754,
+      "ic_ir": 0.40246895193042065,
+      "sharpe": 1.4380377129274509,
+      "turnover": 0.3876075425854902,
+      "metric_path": "mock"
+    },
+    {
+      "name": "dzjy_lowvol",
+      "expression": "rank(mul(rank(dzjy_flag), rank(negate(ts_std(returns, 10)))))",
+      "rank_ic": 0.04521674264111014,
+      "ic_ir": 0.6213344772526735,
+      "sharpe": 1.811187209517506,
+      "turnover": 0.4622374419035012,
+      "metric_path": "mock"
+    },
+    {
+      "name": "dzjy_amount_lhb",
+      "expression": "rank(mul(rank(dzjy_amount), rank(lhb_inst_net)))",
+      "rank_ic": 0.013105181977410145,
+      "ic_ir": 0.06933738644813334,
+      "sharpe": 0.5436256043714531,
+      "turnover": 0.20872512087429063,
+      "metric_path": "mock"
+    },
+    {
+      "name": "dzjy_volume_ratio",
+      "expression": "rank(mul(rank(dzjy_volume), rank(negate(volume_ratio))))",
+      "rank_ic": 0.041157468007215633,
+      "ic_ir": 0.5215893286356548,
+      "sharpe": 1.6509526844953542,
+      "turnover": 0.43019053689907083,
+      "metric_path": "mock"
+    },
+    {
+      "name": "vol_ratio_5_20",
+      "expression": "rank(negate(ts_std(returns, 5) / ts_std(returns, 20)))",
+      "rank_ic": 0.025267,
+      "ic_ir": 0.1787,
+      "sharpe": 0.939,
+      "turnover": 0.1373,
+      "metric_path": "full"
+    },
+    {
+      "name": "vol_ratio_moneyflow",
+      "expression": "rank(mul(rank(negate(ts_std(returns, 5) / ts_std(returns, 20))), rank(net_mf_vol)))",
+      "rank_ic": 0.040293,
+      "ic_ir": 0.1592,
+      "sharpe": 0.5742,
+      "turnover": 0.3096,
+      "metric_path": "full"
+    },
+    {
+      "name": "vol_term_indneutral",
+      "expression": "indneutralize(rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20)))), industry)",
+      "rank_ic": 0.03165468720664612,
+      "ic_ir": 0.32200053489398117,
+      "sharpe": 1.2758429160518205,
+      "turnover": 0.35516858321036415,
+      "metric_path": "mock"
+    },
+    {
+      "name": "vol_of_vol",
+      "expression": "rank(negate(ts_std(ts_std(returns, 5), 20)))",
+      "rank_ic": 0.052749,
+      "ic_ir": 0.1626,
+      "sharpe": 0.1919,
+      "turnover": 0.035,
+      "metric_path": "full"
+    },
+    {
+      "name": "close_vol_term",
+      "expression": "rank(negate(ts_std(close, 5) / ts_std(close, 20)))",
+      "rank_ic": 0.033887,
+      "ic_ir": 0.0772,
+      "sharpe": 0.9065,
+      "turnover": 0.1354,
+      "metric_path": "full"
+    },
+    {
+      "name": "gdhs_repurchase",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(repurchase_amount)))",
+      "rank_ic": 0.023448,
+      "ic_ir": 0.1046,
+      "sharpe": 0.1345,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "roe_repurchase",
+      "expression": "rank(mul(rank(yjbb_roe), rank(repurchase_amount)))",
+      "rank_ic": 0.041297,
+      "ic_ir": 0.1367,
+      "sharpe": 0.3958,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "gdhs_roe",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(yjbb_roe)))",
+      "rank_ic": 0.034604,
+      "ic_ir": 0.2187,
+      "sharpe": 0.4658,
+      "turnover": 0.0004,
+      "metric_path": "full"
+    },
+    {
+      "name": "cxg_roe",
+      "expression": "rank(mul(rank(cxg_year_flag), rank(yjbb_roe)))",
+      "rank_ic": 0.017711130693953282,
+      "ic_ir": 0.11517422771472817,
+      "sharpe": 0.7254393694981558,
+      "turnover": 0.2450878738996312,
+      "metric_path": "mock"
+    },
+    {
+      "name": "restricted_repurchase",
+      "expression": "rank(mul(rank(negate(restricted_circ_pct)), rank(repurchase_amount)))",
+      "rank_ic": 0.03202853020467528,
+      "ic_ir": 0.32895433118540107,
+      "sharpe": 1.2905998765003401,
+      "turnover": 0.358119975300068,
+      "metric_path": "mock"
+    },
+    {
+      "name": "lhb_zt",
+      "expression": "rank(mul(rank(lhb_inst_net), rank(zt_sealing_funds)))",
+      "rank_ic": 0.028808014927154412,
+      "ic_ir": 0.27146258645611376,
+      "sharpe": 1.1634742734403059,
+      "turnover": 0.33269485468806115,
+      "metric_path": "mock"
+    },
+    {
+      "name": "gdhs_lhb",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(lhb_inst_net)))",
+      "rank_ic": -0.028433,
+      "ic_ir": -0.1097,
+      "sharpe": -0.3026,
+      "turnover": 0.0003,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "tsrank_returns_5",
+      "expression": "rank(ts_rank(returns, 5))",
+      "rank_ic": -0.012124,
+      "ic_ir": -0.0438,
+      "sharpe": -0.1568,
+      "turnover": 0.3076,
+      "metric_path": "full"
+    },
+    {
+      "name": "tsrank_returns_20",
+      "expression": "rank(ts_rank(returns, 20))",
+      "rank_ic": -0.011583,
+      "ic_ir": -0.0638,
+      "sharpe": -0.2784,
+      "turnover": 0.3194,
+      "metric_path": "full"
+    },
+    {
+      "name": "sigmoid_gdhs",
+      "expression": "rank(sigmoid(ts_zscore(gdhs_change_pct, 20)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "sigmoid_roe",
+      "expression": "rank(sigmoid(ts_zscore(yjbb_roe, 20)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "tanh_gdhs",
+      "expression": "rank(tanh(ts_zscore(gdhs_change_pct, 20)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "group_zscore_gdhs",
+      "expression": "rank(group_zscore(negate(gdhs_change_pct), industry))",
+      "rank_ic": 0.014494,
+      "ic_ir": 0.1486,
+      "sharpe": 1.1366,
+      "turnover": 0.0002,
+      "metric_path": "full"
+    },
+    {
+      "name": "group_zscore_roe",
+      "expression": "rank(group_zscore(yjbb_roe, industry))",
+      "rank_ic": 0.019392,
+      "ic_ir": 0.0995,
+      "sharpe": -0.0562,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "corr_gdhs_returns",
+      "expression": "rank(negate(ts_corr(gdhs_change_pct, returns, 20)))",
+      "rank_ic": 0.005239,
+      "ic_ir": 0.0873,
+      "sharpe": -0.1765,
+      "turnover": 0.0611,
+      "metric_path": "full"
+    },
+    {
+      "name": "corr_roe_returns",
+      "expression": "rank(ts_corr(yjbb_roe, returns, 20))",
+      "rank_ic": 0.022092,
+      "ic_ir": 0.146,
+      "sharpe": -0.4614,
+      "turnover": 0.0642,
+      "metric_path": "full"
+    },
+    {
+      "name": "quality_composite",
+      "expression": "rank(zscore(yjbb_roe) + zscore(yjbb_gross_margin) + zscore(yjbb_revenue_yoy))",
+      "rank_ic": 0.00706,
+      "ic_ir": -0.0202,
+      "sharpe": 0.0211,
+      "turnover": 0.0002,
+      "metric_path": "full"
+    },
+    {
+      "name": "smart_money_composite",
+      "expression": "rank(zscore(negate(gdhs_change_pct)) + zscore(repurchase_amount) + zscore(north_net_inflow))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "lowvol_quality_composite",
+      "expression": "rank(zscore(negate(ts_std(returns, 20))) + zscore(yjbb_roe) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": 0.067194,
+      "ic_ir": 0.1961,
+      "sharpe": 0.2416,
+      "turnover": 0.0222,
+      "metric_path": "full"
+    }
+  ]
+}

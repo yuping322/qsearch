@@ -201,3 +201,86 @@ class FactorTier:
             upgradeable=self.upgrade_candidates(),
             style_coverage={},
         )
+
+
+# ── DB-backed Tier Query (替代 YAML 模式) ──
+
+class DBTierQuery:
+    """从 governor.db 读取分层数据的查询引擎。
+
+    替代 FactorTier（基于 YAML），直接从 factor_definitions + factor_tier 表查询。
+    """
+
+    def __init__(self, db_path: str = "governor.db"):
+        from qsearch.governor.governor_db import GovernorDB
+        self.db = GovernorDB(db_path)
+        self.db.init_schema()
+
+    def get_factors(self, tier: str | None = None, style: str | None = None,
+                    limit: int = 200) -> list[dict]:
+        """查询因子，支持按层级和风格过滤。"""
+        where = []
+        params = []
+        if tier:
+            where.append("ft.tier = ?")
+            params.append(tier)
+        if style:
+            where.append("fd.style = ?")
+            params.append(style)
+
+        where_sql = " AND ".join(where) if where else "1=1"
+        with self.db._get_conn() as conn:
+            rows = conn.execute(
+                f"""SELECT fd.id, fd.name, fd.expression, fd.style, fd.family,
+                           fd.operators, fd.fields, fd.source_file, fd.source_group,
+                           ft.tier, ft.reason, ft.best_sharpe, ft.best_ic,
+                           ft.cross_pool_sharpe_mean, ft.cross_pool_sharpe_std,
+                           ft.avg_turnover, ft.ic_half_life, ft.n_pools_evaluated,
+                           ft.promoted_at, ft.demoted_at, ft.last_evaluated_at
+                    FROM factor_definitions fd
+                    JOIN factor_tier ft ON ft.factor_id = fd.id
+                    WHERE {where_sql}
+                    ORDER BY
+                        CASE ft.tier
+                            WHEN 'L1' THEN 1
+                            WHEN 'L2' THEN 2
+                            WHEN 'L3' THEN 3
+                            WHEN 'L4' THEN 4
+                            ELSE 5
+                        END,
+                        ft.best_sharpe DESC
+                    LIMIT ?""",
+                (*params, limit),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def summary(self) -> dict:
+        """分层统计摘要。"""
+        with self.db._get_conn() as conn:
+            rows = conn.execute(
+                "SELECT tier, COUNT(*) as cnt FROM factor_tier GROUP BY tier"
+            ).fetchall()
+        tiers = {r["tier"]: r["cnt"] for r in rows}
+        tiers["total"] = sum(tiers.values())
+        return tiers
+
+    def by_style(self, style: str) -> list[dict]:
+        """按风格查询。"""
+        return self.get_factors(style=style)
+
+    def upgrade_candidates(self, min_sharpe: float = 0.3) -> list[dict]:
+        """L2→L1 升级候选。"""
+        with self.db._get_conn() as conn:
+            rows = conn.execute(
+                """SELECT fd.*, ft.*
+                   FROM factor_definitions fd
+                   JOIN factor_tier ft ON ft.factor_id = fd.id
+                   WHERE ft.tier = 'L2'
+                     AND ft.best_sharpe >= ?
+                   ORDER BY ft.best_sharpe DESC""",
+                (min_sharpe,),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def close(self):
+        self.db.close()

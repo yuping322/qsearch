@@ -1,0 +1,171 @@
+groups:
+- name: continuous_search_arithmetic
+  factors:
+  - expression: mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_delta(ts_mean(adv20, 10),
+      1)))
+    normalized_expr: mul(rank(ts_delta(net_mf_vol,1)),rank(ts_delta(ts_mean(adv20,10),1)))
+    family: arithmetic
+    operators:
+    - mul
+    - rank
+    - ts_delta
+    - ts_mean
+    fields:
+    - adv20
+    - net_mf_vol
+    pool: csi1000
+    horizon: 5
+    rank_ic: 0.070708
+    ic_mean: 0.073899
+    ic_ir: 0.2743
+    sharpe: 0.8497
+    turnover: 0.3084
+    source_theme: continuous_search
+  - expression: mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_mean(indneutralize(zscore(sub(net_mf_vol,
+      sell_lg_vol)), industry), 5)))
+    normalized_expr: mul(rank(ts_delta(net_mf_vol,1)),rank(ts_mean(indneutralize(zscore(sub(net_mf_vol,sell_lg_vol)),industry),5)))
+    family: arithmetic
+    operators:
+    - indneutralize
+    - mul
+    - rank
+    - sub
+    - ts_delta
+    - ts_mean
+    - zscore
+    fields:
+    - industry
+    - net_mf_vol
+    - sell_lg_vol
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.060797
+    ic_mean: 0.032136
+    ic_ir: 0.4413
+    sharpe: 1.5474
+    turnover: 0.2706
+    source_theme: continuous_search
+  - expression: sub(0, mul(rank(ts_corr(rzye, returns, 3)), scale(zscore(ts_std(rzye,
+      5)))))
+    normalized_expr: sub(0,mul(rank(ts_corr(rzye,returns,3)),scale(zscore(ts_std(rzye,5)))))
+    family: arithmetic
+    operators:
+    - mul
+    - rank
+    - scale
+    - sub
+    - ts_corr
+    - ts_std
+    - zscore
+    fields:
+    - returns
+    - rzye
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.058794
+    ic_mean: 0.034358
+    ic_ir: 0.2706
+    sharpe: 0.6643
+    turnover: 0.147
+    source_theme: continuous_search
+  - expression: mul(rank(ts_std(indneutralize(net_mf_vol, industry), 2)), sub(sigmoid(ts_zscore(volume_ratio,
+      100)), rank(ts_std(adv20, 6))))
+    normalized_expr: mul(rank(ts_std(indneutralize(net_mf_vol,industry),2)),sub(sigmoid(ts_zscore(volume_ratio,100)),rank(ts_std(adv20,6))))
+    family: arithmetic
+    operators:
+    - indneutralize
+    - mul
+    - rank
+    - sigmoid
+    - sub
+    - ts_std
+    - ts_zscore
+    fields:
+    - adv20
+    - industry
+    - net_mf_vol
+    - volume_ratio
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.05604
+    ic_mean: 0.04907
+    ic_ir: 0.7432
+    sharpe: 2.7612
+    turnover: 0.2188
+    source_theme: continuous_search
+  - expression: mul(rank(industry_zscore(net_mf_vol)), rank(volume_ratio))
+    normalized_expr: mul(rank(industry_zscore(net_mf_vol)),rank(volume_ratio))
+    family: arithmetic
+    operators:
+    - industry_zscore
+    - mul
+    - rank
+    fields:
+    - net_mf_vol
+    - volume_ratio
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.033953
+    ic_mean: 0.009805
+    ic_ir: 0.1837
+    sharpe: 0.7131
+    turnover: 0.3158
+    source_theme: continuous_search
+  - expression: mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_delta(volume_ratio, 1)))
+    normalized_expr: mul(rank(ts_delta(net_mf_vol,1)),rank(ts_delta(volume_ratio,1)))
+    family: arithmetic
+    operators:
+    - mul
+    - rank
+    - ts_delta
+    fields:
+    - net_mf_vol
+    - volume_ratio
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.01398
+    ic_mean: 0.012171
+    ic_ir: 0.1305
+    sharpe: -0.0451
+    turnover: 0.3257
+    source_theme: continuous_search
+  - expression: mul(rank(div(rzmre, volume)), rank(ts_delta(ts_mean(div(rzmre, volume),
+      5), 1)))
+    normalized_expr: mul(rank(div(rzmre,volume)),rank(ts_delta(ts_mean(div(rzmre,volume),5),1)))
+    family: arithmetic
+    operators:
+    - div
+    - mul
+    - rank
+    - ts_delta
+    - ts_mean
+    fields:
+    - rzmre
+    - volume
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.02056
+    ic_mean: -0.004303
+    ic_ir: -0.0554
+    sharpe: -0.0213
+    turnover: 0.2831
+    source_theme: continuous_search
+  - expression: mul(rank(ts_std(margin_balance, 10)), rank(ts_delta(returns, 1)))
+    normalized_expr: mul(rank(ts_std(margin_balance,10)),rank(ts_delta(returns,1)))
+    family: arithmetic
+    operators:
+    - mul
+    - rank
+    - ts_delta
+    - ts_std
+    fields:
+    - margin_balance
+    - returns
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.027193
+    ic_mean: -0.016335
+    ic_ir: -0.1639
+    sharpe: -0.3462
+    turnover: 0.289
+    source_theme: continuous_search

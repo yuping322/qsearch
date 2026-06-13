@@ -27,7 +27,7 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-from qsearch.engine._monthly_rebalance import _to_wide
+from qsearch.lib._dataframe import to_wide as _to_wide
 
 logger = logging.getLogger(__name__)
 

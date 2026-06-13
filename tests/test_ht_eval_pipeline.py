@@ -60,7 +60,7 @@ class TestHtEvalScript:
 
     def test_valid_expressions_parse(self):
         """All 10 spec expressions are syntactically valid operators."""
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
         from scripts import ht_eval
 
         for eid, expr, name in ht_eval.SPECS:

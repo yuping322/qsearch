@@ -195,7 +195,7 @@ def run_ga_stage(ctx, stock_pools: list[str], themes: Optional[list] = None,
                     "[GA] Trying parse_expression fallback for each expression..."
                 )
                 # Fallback: use Python expression parser (same pattern as llm_adapter.py)
-                from qsearch.services.expression import parse_expression
+                from qsearch.lib.expression import parse_expression
                 for expr in expressions:
                     try:
                         fn = parse_expression(expr)

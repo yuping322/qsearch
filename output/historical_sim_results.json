@@ -1,0 +1,3731 @@
+{
+  "summary": {
+    "n_days": 58,
+    "n_errors": 0,
+    "regime_distribution": {
+      "\u9707\u8361\u5e02": 42,
+      "\u9ad8\u6ce2\u52a8": 11,
+      "\u8d8b\u52bf\u5e02": 5
+    },
+    "signal_direction_distribution": {
+      "\u8f6c\u5f3a": 113,
+      "\u6301\u5e73": 64,
+      "\u8f6c\u5f31": 113
+    },
+    "avg_signals_per_day": 5.0
+  },
+  "results": [
+    {
+      "date": "2024-01-02",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.33
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 50.0,
+          "zscore_20d": -0.06
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.31
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.61
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.15
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 1.08
+    },
+    {
+      "date": "2024-01-03",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.53
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 35.0,
+          "zscore_20d": -0.61
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.91
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.68
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.75
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.52
+    },
+    {
+      "date": "2024-01-04",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.5
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.87
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.9
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.34
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.7
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "volatility",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-01-05",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.04
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.38
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.91
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 40.0,
+          "zscore_20d": -0.36
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.45
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-01-08",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 30.0,
+          "zscore_20d": -0.68
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.62
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.75
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.62
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.37
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.31
+    },
+    {
+      "date": "2024-01-09",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.2
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 40.0,
+          "zscore_20d": -0.41
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.45
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.58
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.42
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u52a8\u91cf\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.31
+    },
+    {
+      "date": "2024-01-10",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.33
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.09
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.7
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.89
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.74
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "liquidity",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-01-11",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.36
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 30.0,
+          "zscore_20d": -0.55
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.42
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 50.0,
+          "zscore_20d": 0.37
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.16
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-01-12",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.26
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.63
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.58
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": 0.02
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.54
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u53cd\u8f6c\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "liquidity",
+        "headline": "\u5c0f\u76d8\u53cd\u8f6c\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-01-15",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.62
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.77
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.58
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.7
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.21
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-01-16",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.59
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.52
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.77
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 35.0,
+          "zscore_20d": -0.33
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 35.0,
+          "zscore_20d": -0.58
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5927\u76d8 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u52a8\u91cf\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.28
+    },
+    {
+      "date": "2024-01-17",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.76
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.46
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.16
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 50.0,
+          "zscore_20d": 0.31
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.8
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-01-18",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.12
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 3.55
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.02
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 85.0,
+          "zscore_20d": 1.01
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.41
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.26
+    },
+    {
+      "date": "2024-01-19",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.24
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 60.0,
+          "zscore_20d": -0.03
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.94
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 85.0,
+          "zscore_20d": 1.01
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.89
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u53cd\u8f6c\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "liquidity",
+        "headline": "\u5747\u8861\u53cd\u8f6c\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-01-22",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.97
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 2.3
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.55
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.56
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.79
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.31
+    },
+    {
+      "date": "2024-01-23",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 10.0,
+          "zscore_20d": -2.09
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.26
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.65
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.93
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.44
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-01-24",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -0.9
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.7
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.16
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.45
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.62
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "liquidity",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-01-25",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.77
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.96
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.66
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.0
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.39
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-01-26",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.13
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.48
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 95.0,
+          "zscore_20d": 2.18
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.35
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.36
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.32
+    },
+    {
+      "date": "2024-01-29",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.45
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 75.0,
+          "zscore_20d": 1.03
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.01
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.98
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.78
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u53cd\u8f6c\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u53cd\u8f6c\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.36
+    },
+    {
+      "date": "2024-01-30",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 30.0,
+          "zscore_20d": -0.45
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.16
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.89
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.06
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.65
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "volatility",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-01-31",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.6
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 1.13
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.98
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.55
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.99
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-02-01",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.8
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.46
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.77
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.84
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.62
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-02-02",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.24
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.36
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.74
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.34
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.4
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.32
+    },
+    {
+      "date": "2024-02-05",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.78
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.41
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.07
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.52
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.75
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.32
+    },
+    {
+      "date": "2024-02-06",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.82
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.74
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.16
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.54
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.47
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-02-07",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.45
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.59
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.06
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.9
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.92
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.28
+    },
+    {
+      "date": "2024-02-08",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 35.0,
+          "zscore_20d": -0.45
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.31
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.1
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 65.0,
+          "zscore_20d": -0.08
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.48
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-02-19",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 55.0,
+          "zscore_20d": 0.27
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 40.0,
+          "zscore_20d": -0.06
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.99
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.02
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.63
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-02-20",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.64
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.79
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.77
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.89
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 30.0,
+          "zscore_20d": -0.6
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-02-21",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.11
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.81
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.64
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.66
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.42
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u52a8\u91cf\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-02-22",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.43
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.8
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.48
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.67
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 30.0,
+          "zscore_20d": -0.65
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.26
+    },
+    {
+      "date": "2024-02-23",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.69
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.38
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.4
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.25
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.71
+        }
+      ],
+      "regime": {
+        "regime": "\u8d8b\u52bf\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u52a8\u91cf\u9a71\u52a8\u8d8b\u52bf\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-02-26",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.6
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 20.0,
+          "zscore_20d": -1.17
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.31
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.89
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 35.0,
+          "zscore_20d": -0.72
+        }
+      ],
+      "regime": {
+        "regime": "\u8d8b\u52bf\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u52a8\u91cf\u9a71\u52a8\u8d8b\u52bf\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-02-27",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 1.7
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.54
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.98
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.9
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.2
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.27
+    },
+    {
+      "date": "2024-02-28",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.81
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 55.0,
+          "zscore_20d": 0.15
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.09
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 60.0,
+          "zscore_20d": -0.2
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.76
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "volatility",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.29
+    },
+    {
+      "date": "2024-02-29",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.23
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -1.07
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.01
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.32
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.44
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.53
+    },
+    {
+      "date": "2024-03-01",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.23
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.36
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.75
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": -0.13
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.01
+        }
+      ],
+      "regime": {
+        "regime": "\u8d8b\u52bf\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "liquidity",
+        "headline": "\u5927\u76d8\u52a8\u91cf\u9a71\u52a8\u8d8b\u52bf\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-03-04",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.22
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 25.0,
+          "zscore_20d": -1.03
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.66
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": -0.11
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.44
+        }
+      ],
+      "regime": {
+        "regime": "\u8d8b\u52bf\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u52a8\u91cf\u9a71\u52a8\u8d8b\u52bf\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.35
+    },
+    {
+      "date": "2024-03-05",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 85.0,
+          "zscore_20d": 1.04
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.08
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 45.0,
+          "zscore_20d": 0.53
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.16
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 45.0,
+          "zscore_20d": -0.54
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.37
+    },
+    {
+      "date": "2024-03-06",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.03
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.3
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 40.0,
+          "zscore_20d": 0.36
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 40.0,
+          "zscore_20d": -0.38
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 40.0,
+          "zscore_20d": -0.68
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4f4e",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u98ce\u9669\u53ef\u63a7"
+      },
+      "status": "ok",
+      "elapsed": 0.37
+    },
+    {
+      "date": "2024-03-07",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.89
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.84
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 30.0,
+          "zscore_20d": 0.03
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": -0.01
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.01
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.33
+    },
+    {
+      "date": "2024-03-08",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.84
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.29
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.21
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.02
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.12
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "liquidity",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-03-11",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 0.87
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -0.84
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.85
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 60.0,
+          "zscore_20d": -0.03
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.81
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-03-12",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 100.0,
+          "zscore_20d": 0.85
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 70.0,
+          "zscore_20d": -0.12
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.54
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 35.0,
+          "zscore_20d": -0.17
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.52
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5747\u8861 \u00b7 \u53cd\u8f6c\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5747\u8861\u53cd\u8f6c\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.39
+    },
+    {
+      "date": "2024-03-13",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.61
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 50.0,
+          "zscore_20d": -0.43
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.87
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 50.0,
+          "zscore_20d": 0.09
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 50.0,
+          "zscore_20d": -0.41
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "volatility",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.54
+    },
+    {
+      "date": "2024-03-14",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": 0.34
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 50.0,
+          "zscore_20d": -0.35
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.81
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 50.0,
+          "zscore_20d": 0.24
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.86
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5747\u8861 \u00b7 \u53cd\u8f6c\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "volatility",
+        "headline": "\u5747\u8861\u53cd\u8f6c\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.32
+    },
+    {
+      "date": "2024-03-15",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.52
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.26
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.52
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 35.0,
+          "zscore_20d": 0.11
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.12
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.33
+    },
+    {
+      "date": "2024-03-18",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 85.0,
+          "zscore_20d": 0.78
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 90.0,
+          "zscore_20d": 0.8
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -2.21
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 35.0,
+          "zscore_20d": 0.11
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.46
+        }
+      ],
+      "regime": {
+        "regime": "\u8d8b\u52bf\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u52a8\u91cf\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "volatility",
+        "headline": "\u5927\u76d8\u52a8\u91cf\u9a71\u52a8\u8d8b\u52bf\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.34
+    },
+    {
+      "date": "2024-03-19",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 45.0,
+          "zscore_20d": 0.25
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.39
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.87
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 65.0,
+          "zscore_20d": 0.41
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.46
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "liquidity",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.33
+    },
+    {
+      "date": "2024-03-20",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.7
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 50.0,
+          "zscore_20d": -0.19
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.65
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.1
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.72
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-03-21",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.5
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.56
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.46
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 20.0,
+          "zscore_20d": -0.41
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.37
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5747\u8861 \u00b7 \u53cd\u8f6c\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5747\u8861\u53cd\u8f6c\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.36
+    },
+    {
+      "date": "2024-03-22",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 15.0,
+          "zscore_20d": -0.83
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 0.8
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.31
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 70.0,
+          "zscore_20d": 0.48
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.02
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.31
+    },
+    {
+      "date": "2024-03-25",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 10.0,
+          "zscore_20d": -2.2
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 90.0,
+          "zscore_20d": 0.79
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 30.0,
+          "zscore_20d": -1.12
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 2,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.69
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 75.0,
+          "zscore_20d": 0.32
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.32
+    },
+    {
+      "date": "2024-03-26",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.59
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 55.0,
+          "zscore_20d": -0.06
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 30.0,
+          "zscore_20d": -1.03
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -1,
+          "percentile_20d": 90.0,
+          "zscore_20d": 1.26
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 25.0,
+          "zscore_20d": -0.95
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "liquidity",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.3
+    },
+    {
+      "date": "2024-03-27",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -3.11
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 60.0,
+          "zscore_20d": 0.44
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.18
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 100.0,
+          "zscore_20d": 2.54
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.33
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5c0f\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "trend",
+        "headline": "\u5c0f\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.36
+    },
+    {
+      "date": "2024-03-28",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 1,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.91
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u9ad8\u5206\u5316",
+          "signal_strength": 2,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.94
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.17
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 95.0,
+          "zscore_20d": 1.73
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": -2,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.55
+        }
+      ],
+      "regime": {
+        "regime": "\u9ad8\u6ce2\u52a8",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u9ad8",
+        "dominant_category": "liquidity",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9ad8\u6ce2\u52a8\uff0c\u591a\u56e0\u5b50\u5171\u632f\u9884\u8b66"
+      },
+      "status": "ok",
+      "elapsed": 0.33
+    },
+    {
+      "date": "2024-03-29",
+      "signals": [
+        {
+          "factor_id": "mom_20d",
+          "factor_name": "20\u65e5\u52a8\u91cf",
+          "category": "trend",
+          "direction": "\u8f6c\u5f3a",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 1,
+          "percentile_20d": 15.0,
+          "zscore_20d": -1.32
+        },
+        {
+          "factor_id": "vol_ratio",
+          "factor_name": "\u6210\u4ea4\u91cf\u6bd4\u7387",
+          "category": "liquidity",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 55.0,
+          "zscore_20d": 0.22
+        },
+        {
+          "factor_id": "volatility_20d",
+          "factor_name": "20\u65e5\u6ce2\u52a8\u7387",
+          "category": "volatility",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": 0,
+          "percentile_20d": 10.0,
+          "zscore_20d": -1.02
+        },
+        {
+          "factor_id": "reversal_5d",
+          "factor_name": "5\u65e5\u53cd\u8f6c",
+          "category": "trend",
+          "direction": "\u8f6c\u5f31",
+          "dispersion": "\u4e2d\u7b49",
+          "signal_strength": -1,
+          "percentile_20d": 80.0,
+          "zscore_20d": 0.8
+        },
+        {
+          "factor_id": "turnover_ratio",
+          "factor_name": "\u6362\u624b\u7387",
+          "category": "liquidity",
+          "direction": "\u6301\u5e73",
+          "dispersion": "\u4f4e\u5206\u5316",
+          "signal_strength": 0,
+          "percentile_20d": 5.0,
+          "zscore_20d": -1.67
+        }
+      ],
+      "regime": {
+        "regime": "\u9707\u8361\u5e02",
+        "style": "\u5927\u76d8 \u00b7 \u5747\u8861\u9a71\u52a8",
+        "risk_level": "\u4e2d",
+        "dominant_category": "trend",
+        "headline": "\u5927\u76d8\u5747\u8861\u9a71\u52a8\u9707\u8361\u5e02\uff0c\u77ed\u671f\u6ce2\u52a8\u98ce\u9669\u4e0a\u5347"
+      },
+      "status": "ok",
+      "elapsed": 0.33
+    }
+  ]
+}

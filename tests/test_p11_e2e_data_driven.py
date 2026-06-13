@@ -82,7 +82,7 @@ def test_p11_batch_ic_against_real_data():
     sample). The test pins the relaxation contract.
     """
     from qsearch.core.thresholds import adjusted_ir_threshold, L0_IR_MIN
-    from qsearch.services.batch_ic import lightweight_filter, ICSummary
+    from qsearch.services.offline.batch_ic import lightweight_filter, ICSummary
 
     # 1) Threshold relaxation contract: n=2 < 1000 → strictly relaxed.
     eff_ir_min = adjusted_ir_threshold(2, 0.3)  # 0.3 = L0_IR_MIN

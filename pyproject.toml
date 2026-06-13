@@ -36,7 +36,7 @@ qsearch-prewarm = "qsearch.cli.prewarm:main"
 qsearch-universes = "qsearch.cli.universes:main"
 pipeline-run = "qsearch.pipeline.runner:main"
 psmart = "qsearch.pipeline.runner:psmart_main"
-factor-governor = "qsearch.pipeline.governor.main:main"
+factor-governor = "qsearch.governor.main:main"
 
 [project.optional-dependencies]
 postgresql = ["asyncpg>=0.29"]

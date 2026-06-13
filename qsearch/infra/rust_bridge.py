@@ -90,7 +90,7 @@ def eval_factor_expression(df: pd.DataFrame, expression: str) -> pd.Series:
     Falls back to Python expression_parser if Rust is unavailable.
     """
     if not _is_rust_enabled():
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
         fn = parse_expression(expression)
         return fn(df)
 
@@ -148,7 +148,7 @@ def eval_factor_expression(df: pd.DataFrame, expression: str) -> pd.Series:
         return pd.Series(result, index=df.index, name="factor_value")
     except Exception as e:
         logger.debug(f"Rust eval_expression failed ({e}), falling back to Python")
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
         fn = parse_expression(expression)
         return fn(df)
 
@@ -527,7 +527,7 @@ def _eval_batch_rust(df: pd.DataFrame, expressions: list[str]) -> dict[str, pd.S
     _invalid_exprs: list[tuple[str, str]] = []
     for expr in expressions:
         try:
-            from qsearch.services.expression import validate_expression_syntax  # fmt: skip
+            from qsearch.lib.expression import validate_expression_syntax  # fmt: skip
             _valid, _reason = validate_expression_syntax(expr)
             if _valid:
                 _valid_exprs.append(expr)
@@ -667,7 +667,7 @@ def batch_rank_ic_optimized(
     if not factor_values_dict:
         return []
     try:
-        from qsearch.services.batch_ic import batch_rank_ic_fast, batch_rank_ic
+        from qsearch.services.offline.batch_ic import batch_rank_ic_fast, batch_rank_ic
 
         sorted_df = market_df.sort_values(
             ["stock_code", "trade_date"]
@@ -688,7 +688,7 @@ def batch_rank_ic_optimized(
             half_life=half_life,
         )
     except Exception:
-        from qsearch.services.batch_ic import batch_rank_ic
+        from qsearch.services.offline.batch_ic import batch_rank_ic
         return batch_rank_ic(
             factor_values_dict, market_df,
             holding_period=holding_period,

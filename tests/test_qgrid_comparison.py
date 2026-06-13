@@ -210,7 +210,7 @@ class TestPipelineSurface:
         assert callable(main)
 
     def test_governor_config_import(self):
-        from qsearch.pipeline.governor import GovernorConfig
+        from qsearch.governor import GovernorConfig
         assert GovernorConfig is not None
 
     def test_zoo_admin_imports(self):

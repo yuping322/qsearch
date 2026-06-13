@@ -242,7 +242,7 @@ def _get_ab_factors(db_path: str, threshold: float = 0.60) -> list[dict]:
 
 
 def _eval_one_factor(factor: dict, df: pd.DataFrame, all_dates: list) -> dict:
-    from qsearch.services.expression import parse_expression
+    from qsearch.lib.expression import parse_expression
     from qsearch.wq.simulate import wq_simulate
     from qsearch.wq.validate import build_work_df
 

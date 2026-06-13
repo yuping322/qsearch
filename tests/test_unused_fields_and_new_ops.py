@@ -472,7 +472,7 @@ class TestNewOperators:
 
     @staticmethod
     def _local_ops() -> set[str]:
-        from qsearch.services.expression import (
+        from qsearch.lib.expression import (
             _LOCAL_ONLY_OPERATORS,
             _WQ_OPERATORS,
             _WQ_REMOTE_ONLY_OPS,
@@ -502,7 +502,7 @@ class TestNewOperators:
         been replaced with a positive smoke test: confirm it parses
         and runs end-to-end on real data.
         """
-        from qsearch.services.expression import (
+        from qsearch.lib.expression import (
             _LOCAL_ONLY_OPERATORS,
             ExpressionParser,
         )
@@ -529,7 +529,7 @@ class TestNewOperators:
         The 3-arg form is validated at expression.py:679-702 (window
         must be int, q must be float in [0, 1]).
         """
-        from qsearch.services.expression import (
+        from qsearch.lib.expression import (
             _LOCAL_ONLY_OPERATORS,
             _WQ_REMOTE_ONLY_OPS,
             ExpressionParser,
@@ -575,7 +575,7 @@ class TestNewOperators:
         17 new expressions being evaluated by
         scripts/eval_unused_fields.py.
         """
-        from qsearch.services.expression import ExpressionParser
+        from qsearch.lib.expression import ExpressionParser
 
         all_known = ExpressionParser._ALL_KNOWN_OP_NAMES
         # Operator IS loosely registered.
@@ -603,7 +603,7 @@ class TestNewOperators:
         ``new_operators`` key). The candidate ``industry_zscore(roe)``
         is one of the 17 new expressions being evaluated.
         """
-        from qsearch.services.expression import ExpressionParser
+        from qsearch.lib.expression import ExpressionParser
 
         all_known = ExpressionParser._ALL_KNOWN_OP_NAMES
         # Operator IS loosely registered.
@@ -624,7 +624,7 @@ class TestNewOperators:
         ``macd`` as a 1-arg time-series function (col, N). No parquet
         has a ``macd`` column. This test pins the distinction.
         """
-        from qsearch.services.expression import ExpressionParser
+        from qsearch.lib.expression import ExpressionParser
 
         # macd IS in the operator registry.
         assert "macd" in ExpressionParser._TS_OPS, (

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from qsearch.pipeline._single_instance import (
+from qsearch.infra.resource_lock import (
     LOCK_FILENAME,
     single_instance_lock,
 )

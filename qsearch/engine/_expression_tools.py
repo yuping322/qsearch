@@ -41,9 +41,8 @@ FUNDAMENTAL_FIELDS = {
 # 符号参数模式 (大写字母开头, 如 W1, N, WINDOW)
 SYMBOLIC_PARAM = re.compile(r'\b([A-Z][A-Za-z0-9]*)\b')
 
-# 分组/中性化字段 (用于 indneutralize, group_rank 等)
-DEFAULT_INDUSTRY_COL = "industry"
-GROUP_KEYS = {"industry", "sector", "sub_industry"}
+from qsearch.core.constants import DEFAULT_INDUSTRY_COL, GROUP_KEYS
+
 
 # ── LLM 幻觉算子别名映射 (auto-correct) ──
 # Aliases defined in core.operators.OPERATOR_ALIASES; extend here if needed.

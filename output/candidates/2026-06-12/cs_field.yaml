@@ -1,0 +1,48 @@
+groups:
+- name: continuous_search_field
+  factors:
+  - expression: revenue_yoy
+    normalized_expr: revenue_yoy
+    family: field
+    operators: []
+    fields:
+    - revenue_yoy
+    pool: csi1000
+    horizon: 5
+    rank_ic: 0.012182
+    ic_mean: 0.012182
+    ic_ir: 0.0104
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: eps_growth
+    normalized_expr: eps_growth
+    family: field
+    operators: []
+    fields:
+    - eps_growth
+    pool: csi2000
+    horizon: 5
+    rank_ic: 0.008903
+    ic_mean: 0.008903
+    ic_ir: 0.0155
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: log(power(bps, high))
+    normalized_expr: log(power(bps,high))
+    family: field
+    operators:
+    - log
+    - power
+    fields:
+    - bps
+    - high
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.018752
+    ic_mean: -0.018752
+    ic_ir: -0.011
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search

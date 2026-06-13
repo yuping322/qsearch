@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 def test_half_life_function():
     """Test _estimate_half_life_from_ic_series directly."""
-    from qsearch.services.batch_ic import _estimate_half_life_from_ic_series
+    from qsearch.services.offline.batch_ic import _estimate_half_life_from_ic_series
 
     # White noise → no meaningful half-life
     np.random.seed(42)
@@ -53,7 +53,7 @@ def test_half_life_function():
 def test_decay_adjusted_ir_auto():
     """Verify that decay_adjusted_ir with half_life=None matches
     half_life-explicit mode for random data."""
-    from qsearch.services.batch_ic import decay_adjusted_ir
+    from qsearch.services.offline.batch_ic import decay_adjusted_ir
 
     np.random.seed(42)
     ic = np.random.randn(300) * 0.01 + 0.008
@@ -101,7 +101,7 @@ def test_ga_vs_evaluator_ir_consistency():
     produce IR values within 5x of each other for the same formula."""
     from qsearch.infra.rust_bridge import eval_factor_expression
     from qsearch.infra.rust_bridge import batch_rank_ic_optimized
-    from qsearch.services.batch_ic import decay_adjusted_ir, _estimate_half_life_from_ic_series
+    from qsearch.services.offline.batch_ic import decay_adjusted_ir, _estimate_half_life_from_ic_series
 
     market = _synthetic_market_data(20, 60)
     formulas = [

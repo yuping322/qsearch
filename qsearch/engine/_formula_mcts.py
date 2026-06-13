@@ -180,7 +180,7 @@ def _restore_entries(node: MCTSNode, zoo: 'AlphaZoo'):
 class CrossThemeSimilarity:
     @staticmethod
     def calc(formula_a: str, formula_b: str) -> float:
-        from qsearch.services.expression import extract_components
+        from qsearch.lib.expression import extract_components
         comps_a = extract_components(formula_a)
         comps_b = extract_components(formula_b)
         ops_a = comps_a.get("operators", set())

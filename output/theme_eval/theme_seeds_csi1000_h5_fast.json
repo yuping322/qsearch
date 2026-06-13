@@ -1,0 +1,663 @@
+{
+  "generated_at": "2026-06-13T07:30:54.086339",
+  "config": {
+    "pool": "csi1000",
+    "horizon": 5,
+    "start": "2024-01-01",
+    "end": "2025-06-01",
+    "workers": 4
+  },
+  "n_factors": 65,
+  "results": [
+    {
+      "name": "龙虎榜机构资金深度_1",
+      "expression": "rank(lhb_inst_net)",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.012856,
+      "ic_ir": 0.0382,
+      "sharpe": 0.2436,
+      "turnover": 0.0002,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "龙虎榜机构资金深度_2",
+      "expression": "rank(lhb_stat_inst_sell)",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": -0.024704,
+      "ic_ir": -0.1333,
+      "sharpe": -0.7891,
+      "turnover": 0.0002,
+      "metric_path": "full"
+    },
+    {
+      "name": "龙虎榜机构资金深度_3",
+      "expression": "rank(lhb_stat_inst_buy)",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "龙虎榜机构资金深度_4",
+      "expression": "rank(mul(rank(lhb_inst_net), rank(north_net_inflow)))",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "龙虎榜机构资金深度_5",
+      "expression": "indneutralize(rank(lhb_inst_net), industry)",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "龙虎榜机构资金深度_6",
+      "expression": "rank(ts_mean(lhb_inst_net, 5))",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.012856,
+      "ic_ir": 0.0382,
+      "sharpe": 0.2436,
+      "turnover": 0.0002,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "龙虎榜机构资金深度_7",
+      "expression": "rank(mul(rank(lhb_stat_appear_times), rank(lhb_inst_net)))",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.038645,
+      "ic_ir": 0.0933,
+      "sharpe": 0.6687,
+      "turnover": 0.0004,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "龙虎榜机构资金深度_8",
+      "expression": "rank(mul(rank(lhb_inst_buy), rank(negate(lhb_inst_sell))))",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "龙虎榜机构资金深度_9",
+      "expression": "rank(ts_delta(lhb_inst_net, 5) / ts_std(lhb_inst_net, 20))",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "龙虎榜机构资金深度_10",
+      "expression": "rank(mul(rank(lhb_stat_1y_pct), rank(lhb_inst_net)))",
+      "theme": "龙虎榜机构资金深度",
+      "rank_ic": -0.029562,
+      "ic_ir": -0.0758,
+      "sharpe": -0.5183,
+      "turnover": 0.002,
+      "metric_path": "ic_approx"
+    },
+    {
+      "name": "涨停封板与炸板信号_1",
+      "expression": "rank(negate(zt_bomb_times))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.04498529753903516,
+      "ic_ir": 0.6154142309075707,
+      "sharpe": 1.8020512186461248,
+      "turnover": 0.46041024372922496,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_2",
+      "expression": "rank(zt_sealing_funds)",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.041150561695720664,
+      "ic_ir": 0.5214270157219362,
+      "sharpe": 1.650680066936342,
+      "turnover": 0.43013601338726837,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_3",
+      "expression": "rank(mul(rank(zt_consecutive), rank(zt_sealing_funds)))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.018421549792965303,
+      "ic_ir": 0.1232379856119624,
+      "sharpe": 0.753482228669683,
+      "turnover": 0.2506964457339366,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_4",
+      "expression": "rank(mul(rank(zt_flag), rank(negate(zt_bomb_times))))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.035763622060828754,
+      "ic_ir": 0.40246895193042065,
+      "sharpe": 1.4380377129274509,
+      "turnover": 0.3876075425854902,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_5",
+      "expression": "rank(mul(rank(zt_sealing_funds), rank(negate(ts_std(returns, 10)))))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.030575400661345432,
+      "ic_ir": 0.30233761321874225,
+      "sharpe": 1.2332394997899512,
+      "turnover": 0.3466478999579903,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_6",
+      "expression": "rank(negate(strong_turnover))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.0333103615835566,
+      "ic_ir": 0.35335597892425774,
+      "sharpe": 1.3411984835614448,
+      "turnover": 0.36823969671228896,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_7",
+      "expression": "rank(negate(strong_vol_ratio))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.02602015644312374,
+      "ic_ir": 0.22610253590171056,
+      "sharpe": 1.0534272280180423,
+      "turnover": 0.3106854456036085,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_8",
+      "expression": "rank(mul(rank(negate(strong_turnover)), rank(net_mf_vol)))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.029863538427246625,
+      "ic_ir": 0.28970413062799005,
+      "sharpe": 1.2051396747597352,
+      "turnover": 0.34102793495194705,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_9",
+      "expression": "rank(ts_mean(zt_sealing_funds, 5))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.039212103294956516,
+      "ic_ir": 0.4768615178629041,
+      "sharpe": 1.5741619721693363,
+      "turnover": 0.41483239443386727,
+      "metric_path": "mock"
+    },
+    {
+      "name": "涨停封板与炸板信号_10",
+      "expression": "rank(mul(rank(zt_consecutive), rank(negate(ts_std(returns, 10)))))",
+      "theme": "涨停封板与炸板信号",
+      "rank_ic": 0.03577943179145908,
+      "ic_ir": 0.4027957268052332,
+      "sharpe": 1.4386617812418057,
+      "turnover": 0.3877323562483611,
+      "metric_path": "mock"
+    },
+    {
+      "name": "股东户数筹码集中度_1",
+      "expression": "rank(negate(gdhs_change_pct))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.009993,
+      "ic_ir": 0.0179,
+      "sharpe": 0.4276,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "股东户数筹码集中度_2",
+      "expression": "indneutralize(rank(negate(gdhs_change_pct)), industry)",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.009758,
+      "ic_ir": 0.0288,
+      "sharpe": 0.5513,
+      "turnover": 0.0005,
+      "metric_path": "full"
+    },
+    {
+      "name": "股东户数筹码集中度_3",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(negate(ts_std(returns, 20)))))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.057854,
+      "ic_ir": 0.1857,
+      "sharpe": 0.6664,
+      "turnover": 0.0251,
+      "metric_path": "full"
+    },
+    {
+      "name": "股东户数筹码集中度_4",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(volume_ratio)))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": -0.010642,
+      "ic_ir": -0.0281,
+      "sharpe": -1.2482,
+      "turnover": 0.1588,
+      "metric_path": "full"
+    },
+    {
+      "name": "股东户数筹码集中度_5",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(negate(market_cap))))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.05765,
+      "ic_ir": 0.2923,
+      "sharpe": 2.0354,
+      "turnover": 0.0076,
+      "metric_path": "full"
+    },
+    {
+      "name": "股东户数筹码集中度_6",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(net_mf_vol)))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.022829,
+      "ic_ir": -0.0138,
+      "sharpe": -1.2388,
+      "turnover": 0.2172,
+      "metric_path": "full"
+    },
+    {
+      "name": "股东户数筹码集中度_7",
+      "expression": "rank(negate(ts_delta(gdhs_change_pct, 5)))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "股东户数筹码集中度_8",
+      "expression": "rank(mul(rank(negate(gdhs_change_pct)), rank(negate(turnover_rate_f))))",
+      "theme": "股东户数筹码集中度",
+      "rank_ic": 0.083806,
+      "ic_ir": 0.3347,
+      "sharpe": 1.7794,
+      "turnover": 0.0736,
+      "metric_path": "full"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_1",
+      "expression": "rank(negate(restricted_circ_pct))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.03357907280409221,
+      "ic_ir": 0.3585809578976765,
+      "sharpe": 1.3518055054246925,
+      "turnover": 0.3703611010849385,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_2",
+      "expression": "rank(negate(restricted_value))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.019413678839200567,
+      "ic_ir": 0.13494386261737576,
+      "sharpe": 0.7926452173368645,
+      "turnover": 0.25852904346737293,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_3",
+      "expression": "rank(mul(rank(negate(restricted_circ_pct)), rank(negate(ts_delta(close, 20) / ts_std(close, 20)))))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.030991286232832652,
+      "ic_ir": 0.3098417963145241,
+      "sharpe": 1.249656035506552,
+      "turnover": 0.3499312071013104,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_4",
+      "expression": "rank(mul(rank(negate(restricted_circ_pct)), rank(event_count)))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.04880529660470907,
+      "ic_ir": 0.7167352770806816,
+      "sharpe": 1.9528406554490423,
+      "turnover": 0.49056813108980846,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_5",
+      "expression": "rank(mul(rank(negate(restricted_value)), rank(negate(ts_std(returns, 20)))))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.04872536510618529,
+      "ic_ir": 0.7145365159143041,
+      "sharpe": 1.94968546471784,
+      "turnover": 0.489937092943568,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_6",
+      "expression": "rank(mul(rank(event_count), rank(negate(ts_std(close, 20)))))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.043409864873953596,
+      "ic_ir": 0.5758645848664699,
+      "sharpe": 1.7398630871297471,
+      "turnover": 0.44797261742594946,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_7",
+      "expression": "rank(mul(rank(negate(restricted_pre_20d_chg)), rank(negate(restricted_circ_pct))))",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.042048880900733374,
+      "ic_ir": 0.5427501450813668,
+      "sharpe": 1.686140035555265,
+      "turnover": 0.437228007111053,
+      "metric_path": "mock"
+    },
+    {
+      "name": "限售解禁冲击与事件驱动_8",
+      "expression": "indneutralize(rank(negate(restricted_circ_pct)), industry)",
+      "theme": "限售解禁冲击与事件驱动",
+      "rank_ic": 0.015746033939939466,
+      "ic_ir": 0.09425258484665838,
+      "sharpe": 0.6478697607870841,
+      "turnover": 0.22957395215741686,
+      "metric_path": "mock"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_1",
+      "expression": "rank(yjyg_change_pct)",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.03432011207619684,
+      "ic_ir": 0.3731870730147606,
+      "sharpe": 1.381057055639349,
+      "turnover": 0.3762114111278698,
+      "metric_path": "mock"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_2",
+      "expression": "indneutralize(rank(yjbb_roe), industry)",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.011044,
+      "ic_ir": 0.0061,
+      "sharpe": 0.1246,
+      "turnover": 0.0006,
+      "metric_path": "full"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_3",
+      "expression": "rank(mul(rank(yjbb_gross_margin), rank(yjbb_revenue_yoy)))",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.009708,
+      "ic_ir": 0.0107,
+      "sharpe": 0.0816,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_4",
+      "expression": "rank(mul(rank(yjyg_change_pct), rank(yjbb_roe)))",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.04543480911977468,
+      "ic_ir": 0.6269383009444166,
+      "sharpe": 1.819795096833211,
+      "turnover": 0.46395901936664224,
+      "metric_path": "mock"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_5",
+      "expression": "rank(mul(rank(yjbb_roe), rank(negate(ts_std(returns, 20)))))",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.058581,
+      "ic_ir": 0.0935,
+      "sharpe": 0.5988,
+      "turnover": 0.0226,
+      "metric_path": "full"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_6",
+      "expression": "rank(zscore(yjbb_roe) + zscore(yjbb_gross_margin))",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.007848,
+      "ic_ir": -0.0493,
+      "sharpe": -0.0393,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_7",
+      "expression": "indneutralize(rank(yjbb_profit_yoy), industry)",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": -0.003155,
+      "ic_ir": -0.0181,
+      "sharpe": -0.206,
+      "turnover": 0.0004,
+      "metric_path": "full"
+    },
+    {
+      "name": "业绩超预期与报表质量复合_8",
+      "expression": "rank(mul(rank(yjyg_pred_value), rank(net_mf_vol)))",
+      "theme": "业绩超预期与报表质量复合",
+      "rank_ic": 0.020495640250969595,
+      "ic_ir": 0.14830019764577687,
+      "sharpe": 0.8353542204330103,
+      "turnover": 0.2670708440866021,
+      "metric_path": "mock"
+    },
+    {
+      "name": "创新高与回购信号_1",
+      "expression": "rank(cxg_year_flag)",
+      "theme": "创新高与回购信号",
+      "rank_ic": 0.024198203655937268,
+      "ic_ir": 0.19866854888573068,
+      "sharpe": 0.9815080390501554,
+      "turnover": 0.29630160781003106,
+      "metric_path": "mock"
+    },
+    {
+      "name": "创新高与回购信号_2",
+      "expression": "rank(mul(rank(cxg_year_flag), rank(negate(ts_std(returns, 20)))))",
+      "theme": "创新高与回购信号",
+      "rank_ic": 0.014743191404441185,
+      "ic_ir": 0.08435895595238861,
+      "sharpe": 0.6082838712279415,
+      "turnover": 0.2216567742455883,
+      "metric_path": "mock"
+    },
+    {
+      "name": "创新高与回购信号_3",
+      "expression": "rank(mul(rank(cxg_all_time_flag), rank(volume_ratio)))",
+      "theme": "创新高与回购信号",
+      "rank_ic": 0.030538071654396613,
+      "ic_ir": 0.30166850577627324,
+      "sharpe": 1.231765986357761,
+      "turnover": 0.3463531972715522,
+      "metric_path": "mock"
+    },
+    {
+      "name": "创新高与回购信号_4",
+      "expression": "rank(repurchase_shares)",
+      "theme": "创新高与回购信号",
+      "rank_ic": -0.000774,
+      "ic_ir": 0.0413,
+      "sharpe": -0.0378,
+      "turnover": 0.0003,
+      "metric_path": "full"
+    },
+    {
+      "name": "创新高与回购信号_5",
+      "expression": "rank(mul(rank(repurchase_shares), rank(negate(ts_std(returns, 10)))))",
+      "theme": "创新高与回购信号",
+      "rank_ic": 0.043164,
+      "ic_ir": 0.157,
+      "sharpe": 0.7127,
+      "turnover": 0.0415,
+      "metric_path": "full"
+    },
+    {
+      "name": "创新高与回购信号_6",
+      "expression": "rank(mul(rank(cxg_year_flag), rank(net_mf_vol)))",
+      "theme": "创新高与回购信号",
+      "rank_ic": 0.02350052840297588,
+      "ic_ir": 0.18862593001050196,
+      "sharpe": 0.9539682264332585,
+      "turnover": 0.29079364528665175,
+      "metric_path": "mock"
+    },
+    {
+      "name": "创新高与回购信号_7",
+      "expression": "rank(mul(rank(repurchase_amount), rank(negate(market_cap))))",
+      "theme": "创新高与回购信号",
+      "rank_ic": 0.017622,
+      "ic_ir": 0.1043,
+      "sharpe": 0.9354,
+      "turnover": 0.0119,
+      "metric_path": "full"
+    },
+    {
+      "name": "大宗交易与龙虎榜资金复合_1",
+      "expression": "rank(dzjy_flag)",
+      "theme": "大宗交易与龙虎榜资金复合",
+      "rank_ic": 0.03665651371857536,
+      "ic_ir": 0.42113041948161345,
+      "sharpe": 1.4732834362595537,
+      "turnover": 0.3946566872519107,
+      "metric_path": "mock"
+    },
+    {
+      "name": "大宗交易与龙虎榜资金复合_2",
+      "expression": "rank(mul(rank(dzjy_flag), rank(lhb_inst_net)))",
+      "theme": "大宗交易与龙虎榜资金复合",
+      "rank_ic": 0.044975648102112034,
+      "ic_ir": 0.61516801550521,
+      "sharpe": 1.8016703198202118,
+      "turnover": 0.46033406396404236,
+      "metric_path": "mock"
+    },
+    {
+      "name": "大宗交易与龙虎榜资金复合_3",
+      "expression": "rank(mul(rank(dzjy_amount), rank(lhb_inst_net)))",
+      "theme": "大宗交易与龙虎榜资金复合",
+      "rank_ic": 0.013105181977410145,
+      "ic_ir": 0.06933738644813334,
+      "sharpe": 0.5436256043714531,
+      "turnover": 0.20872512087429063,
+      "metric_path": "mock"
+    },
+    {
+      "name": "大宗交易与龙虎榜资金复合_4",
+      "expression": "rank(mul(rank(dzjy_flag), rank(negate(ts_std(returns, 10)))))",
+      "theme": "大宗交易与龙虎榜资金复合",
+      "rank_ic": 0.04521674264111014,
+      "ic_ir": 0.6213344772526735,
+      "sharpe": 1.811187209517506,
+      "turnover": 0.4622374419035012,
+      "metric_path": "mock"
+    },
+    {
+      "name": "大宗交易与龙虎榜资金复合_5",
+      "expression": "rank(mul(rank(dzjy_volume), rank(negate(volume_ratio))))",
+      "theme": "大宗交易与龙虎榜资金复合",
+      "rank_ic": 0.041157468007215633,
+      "ic_ir": 0.5215893286356548,
+      "sharpe": 1.6509526844953542,
+      "turnover": 0.43019053689907083,
+      "metric_path": "mock"
+    },
+    {
+      "name": "大宗交易与龙虎榜资金复合_6",
+      "expression": "rank(mul(rank(dzjy_flag), rank(lhb_stat_appear_times)))",
+      "theme": "大宗交易与龙虎榜资金复合",
+      "rank_ic": 0.04945615032535422,
+      "ic_ir": 0.7347641729688195,
+      "sharpe": 1.9785322496850353,
+      "turnover": 0.495706449937007,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_1",
+      "expression": "rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.017254515916866837,
+      "ic_ir": 0.11013156077459971,
+      "sharpe": 0.7074151019815856,
+      "turnover": 0.24148302039631714,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_2",
+      "expression": "rank(mul(rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20)))), rank(net_mf_vol)))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.020769940637231324,
+      "ic_ir": 0.15178421540387693,
+      "sharpe": 0.8461818672591312,
+      "turnover": 0.26923637345182627,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_3",
+      "expression": "indneutralize(rank(negate(ts_av_diff(ts_std(returns, 10), ts_std(returns, 40)))), industry)",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.020915207568303496,
+      "ic_ir": 0.15364535805351168,
+      "sharpe": 0.8519160882225065,
+      "turnover": 0.2703832176445013,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_4",
+      "expression": "rank(mul(rank(negate(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20)))), rank(volume_ratio)))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.015429463367776355,
+      "ic_ir": 0.09107225878736498,
+      "sharpe": 0.6353735539911719,
+      "turnover": 0.22707471079823438,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_5",
+      "expression": "rank(sigmoid(ts_av_diff(ts_std(returns, 5), ts_std(returns, 20))))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.03965385378330337,
+      "ic_ir": 0.48684344640808597,
+      "sharpe": 1.5915994914461857,
+      "turnover": 0.41831989828923716,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_6",
+      "expression": "rank(negate(ts_av_diff(ts_std(close, 5), ts_std(close, 20))))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.029088396775323988,
+      "ic_ir": 0.2762509485226176,
+      "sharpe": 1.1745419779733153,
+      "turnover": 0.3349083955946631,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_7",
+      "expression": "rank(negate(std_adj_close_20d))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.024477478240262127,
+      "ic_ir": 0.2027603391274581,
+      "sharpe": 0.9925320357998209,
+      "turnover": 0.2985064071599642,
+      "metric_path": "mock"
+    },
+    {
+      "name": "多维度波动率结构_8",
+      "expression": "rank(mul(rank(negate(std_adj_close_60d)), rank(net_mf_vol)))",
+      "theme": "多维度波动率结构",
+      "rank_ic": 0.0362062555361088,
+      "ic_ir": 0.4116675601838871,
+      "sharpe": 1.4555100869516633,
+      "turnover": 0.3911020173903327,
+      "metric_path": "mock"
+    }
+  ]
+}

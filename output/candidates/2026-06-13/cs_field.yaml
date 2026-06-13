@@ -1,0 +1,91 @@
+groups:
+- name: continuous_search_field
+  factors:
+  - expression: vwap
+    normalized_expr: vwap
+    family: field
+    operators: []
+    fields:
+    - vwap
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.028567
+    ic_mean: -0.028567
+    ic_ir: -0.0158
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: sqrt(returns)
+    normalized_expr: sqrt(returns)
+    family: field
+    operators:
+    - sqrt
+    fields:
+    - returns
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.031644
+    ic_mean: -0.031644
+    ic_ir: -0.002
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: abs(pb)
+    normalized_expr: abs(pb)
+    family: field
+    operators:
+    - abs
+    fields:
+    - pb
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.040857
+    ic_mean: -0.040857
+    ic_ir: -0.0306
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: abs(market_cap)
+    normalized_expr: abs(market_cap)
+    family: field
+    operators:
+    - abs
+    fields:
+    - market_cap
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045295
+    ic_mean: -0.045295
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: sqrt(market_cap)
+    normalized_expr: sqrt(market_cap)
+    family: field
+    operators:
+    - sqrt
+    fields:
+    - market_cap
+    pool: csi2000
+    horizon: 5
+    rank_ic: -0.045295
+    ic_mean: -0.045295
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: (high)
+    normalized_expr: (high)
+    family: field
+    operators: []
+    fields:
+    - high
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.047707
+    ic_mean: -0.047707
+    ic_ir: -0.029
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search

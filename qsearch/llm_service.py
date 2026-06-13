@@ -5,7 +5,7 @@ import logging
 import os
 import re
 
-from qsearch.services.expression import __doc__ as _expr_module_doc
+from qsearch.lib.expression import __doc__ as _expr_module_doc
 from qsearch.core.operators import to_prompt_text as _ops_prompt
 
 logger = logging.getLogger(__name__)

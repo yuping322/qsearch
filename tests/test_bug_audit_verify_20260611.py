@@ -225,7 +225,7 @@ class TestDataLeakageFixes:
 
     def test_backtest_searchsorted_side_left(self):
         """Backtest rebalance lookup must use side='left'."""
-        from qsearch.services.backtest import run_factor_backtest
+        from qsearch.services.offline.backtest import run_factor_backtest
         source = inspect.getsource(run_factor_backtest)
         assert 'side="left"' in source, (
             "searchsorted must use side='left' to prevent look-ahead bias"
@@ -616,7 +616,7 @@ class TestICDecayConsistency:
 
     def test_decay_adjusted_ir_constant_series_zero(self):
         """decay_adjusted_ir must return 0.0 for constant IC series."""
-        from qsearch.services.batch_ic import decay_adjusted_ir
+        from qsearch.services.offline.batch_ic import decay_adjusted_ir
         const_series = np.ones(100) * 0.03
         result = decay_adjusted_ir(const_series)
         assert result == 0.0, (
@@ -625,7 +625,7 @@ class TestICDecayConsistency:
 
     def test_decay_adjusted_ir_short_series_zero(self):
         """decay_adjusted_ir must return 0.0 for very short series."""
-        from qsearch.services.batch_ic import decay_adjusted_ir
+        from qsearch.services.offline.batch_ic import decay_adjusted_ir
         short_series = np.array([0.01, 0.02, 0.01])
         result = decay_adjusted_ir(short_series, min_dates_for_ir=5)
         assert result == 0.0, (
@@ -634,7 +634,7 @@ class TestICDecayConsistency:
 
     def test_decay_adjusted_ir_constant_series_logs_warning(self):
         """decay_adjusted_ir must log warning for constant non-zero IC."""
-        from qsearch.services.batch_ic import decay_adjusted_ir
+        from qsearch.services.offline.batch_ic import decay_adjusted_ir
         import logging as _logging
         with _logging.getLogger('qsearch.services.batch_ic').handlers:
             # Cannot easily capture log in pytest, but verify function
@@ -645,7 +645,7 @@ class TestICDecayConsistency:
 
     def test_estimate_half_life_short_series_zero(self):
         """_estimate_half_life_from_ic_series must return 0.0 for short series."""
-        from qsearch.services.batch_ic import _estimate_half_life_from_ic_series
+        from qsearch.services.offline.batch_ic import _estimate_half_life_from_ic_series
         short_series = np.array([0.01, 0.02, 0.03, 0.04, 0.05])
         result = _estimate_half_life_from_ic_series(short_series)
         assert result == 0.0, (

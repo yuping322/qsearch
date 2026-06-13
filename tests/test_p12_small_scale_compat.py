@@ -31,7 +31,7 @@ from qsearch.pipeline.seed_utils import (
     pool_size_aware_min_stocks,
     pool_size_aware_min_dates,
 )
-from qsearch.services.batch_ic import ICSummary, lightweight_filter
+from qsearch.services.offline.batch_ic import ICSummary, lightweight_filter
 
 
 # ─────────────────────────────────────────────────────────────────────

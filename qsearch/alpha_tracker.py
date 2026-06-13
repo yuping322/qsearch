@@ -37,7 +37,7 @@ async def record_submitted_alpha(
     tag: str | None = None,
 ):
     from qsearch.infra.db import _get_session_factory
-    from qsearch.services.expression import normalize_expression
+    from qsearch.lib.expression import normalize_expression
     from qsearch.infra.models import SubmittedAlpha
 
     normalized = normalize_expression(expression)
@@ -140,7 +140,7 @@ def update_submitted_alpha_status_sync(alpha_id: str, new_status: str):
 
 
 def compute_similarity(expr_a: str, expr_b: str) -> dict:
-    from qsearch.services.expression import extract_components, normalize_expression
+    from qsearch.lib.expression import extract_components, normalize_expression
 
     norm_a = normalize_expression(expr_a)
     norm_b = normalize_expression(expr_b)
@@ -174,7 +174,7 @@ async def check_self_correlation(
     threshold: float = 0.85,
     session=None,
 ) -> dict:
-    from qsearch.services.expression import normalize_expression
+    from qsearch.lib.expression import normalize_expression
     from qsearch.infra.models import SubmittedAlpha
 
     uid = _uuid.UUID(user_id) if isinstance(user_id, str) else user_id

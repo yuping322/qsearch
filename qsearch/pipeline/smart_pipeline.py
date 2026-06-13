@@ -23,8 +23,9 @@ from qsearch.core.thresholds import AUTO_ADOPT_IC, L0_IC_MIN
 from qsearch.engine._expression_tools import ExpressionTools
 from qsearch.engine._search_state import CheckpointManager
 from qsearch.engine._time_tracker import get_tracker as _tt
-from qsearch.pipeline.knowledge_loader import KnowledgeLoader, SeedManager, StructuredKnowledge
-from qsearch.pipeline._single_instance import resource_lock, try_resource_lock
+from qsearch.pipeline.knowledge_loader import KnowledgeLoader, StructuredKnowledge
+from qsearch.engine._seed_manager import SeedManager
+from qsearch.infra.resource_lock import resource_lock, try_resource_lock
 from qsearch.pipeline import theme_generator as _theme_mod
 from qsearch.pipeline.theme_generator import ThemeGenerator, SearchTheme
 from qsearch.pipeline.theme_validator import ThemeValidator, ValidatedTheme
@@ -430,7 +431,7 @@ class SmartPipeline:
         P3 (MCTS), and P4 (GA) via SearchBiasAdjuster.
         """
         try:
-            from qsearch.pipeline.governor.governor_db import GovernorDB
+            from qsearch.governor.governor_db import GovernorDB
             gov_db = GovernorDB()
             gov_db.init_schema()
             bias = gov_db.load_latest_search_bias()
@@ -700,7 +701,7 @@ class SmartPipeline:
                         f"trying direct seed evaluation (relaxed IR≥{relaxed_ir})"
                     )
                     from qsearch.infra.rust_bridge import eval_factor_expression
-                    from qsearch.services.batch_ic import single_factor_ic
+                    from qsearch.services.offline.batch_ic import single_factor_ic
                     direct_passed: list = []
                     for seed_expr in kb_seeds:
                         try:
@@ -1173,6 +1174,7 @@ class SmartPipeline:
         _tt().record("phase2.5:total", elapsed)
 
     def _phase3_themed_mcts(self):
+        gc.collect()
         t0 = time.time()
         pools = self.ctx.cfg.stock_pools
         # v3.2 BUG-FIX (BUG #8): 之前 _is_pool_actionable 只在 _pool_for_round 里
@@ -1655,7 +1657,7 @@ class SmartPipeline:
             return
 
         from qsearch.infra.rust_bridge import eval_batch as _eval_batch
-        from qsearch.services.batch_ic import batch_rank_ic as _batch_rank_ic
+        from qsearch.services.offline.batch_ic import batch_rank_ic as _batch_rank_ic
         from qsearch.pipeline.io import write_ic_results_to_zoo as _write_ic
 
         try:
@@ -1691,6 +1693,7 @@ class SmartPipeline:
 
 
     def _phase5_targeted_diffsearch(self):
+        gc.collect()
         t0 = time.time()
         logger.info("[%s] Phase 5: Targeted DiffSearch (refining best from MCTS+GA)...", self._elapsed())
        # P5 默认跳过已由 MCTS 内部 diff_optimize 优化的输出, 避免重复优化.
@@ -2264,10 +2267,90 @@ class SmartPipeline:
             self._prune_seeds(max_keep=getattr(self.cfg, 'seed_max_keep', 200))
             _tt().record("phase6:seed_writeback", time.time() - t_seed)
 
+            # ── YAML 候选因子导出 ──
+            # 将 P6 通过的因子写入 output/candidates/YYYY-MM-DD/ 供在线系统消费
+            if writer_candidates:
+                self._export_candidates_yaml(writer_candidates, top_factors)
+
+
         elapsed = time.time() - t0
         self._phase_times["P6"] = elapsed
         _tt().record("phase6:total", elapsed)
         logger.info("[%s] Phase 6 done (%.1fs)", self._elapsed(), elapsed)
+
+
+    def _export_candidates_yaml(self, writer_candidates: list, all_candidates: list) -> None:
+        """将 P6 通过的因子导出为 YAML 文件，供在线系统消费。
+
+        写入 output/candidates/YYYY-MM-DD/ 目录，按 theme/source 分组。
+        每个因子包含 expression, normalized_expr, family, operators, fields,
+        pool, horizon, rank_ic, ic_ir, sharpe, turnover, source_theme。
+        """
+        import yaml
+        from datetime import date
+
+        today = date.today().isoformat()
+        out_dir = Path("output") / "candidates" / today
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        # 按 source_theme 分组
+        from collections import defaultdict
+        theme_groups: dict[str, list] = defaultdict(list)
+
+        for entry in writer_candidates:
+            expr = getattr(entry, "expression", "") or ""
+            if not expr:
+                continue
+            metrics = getattr(entry, "metrics", {}) or {}
+            theme = getattr(entry, "source_theme", None) or self._expr_to_theme.get(expr, "general")
+            if not isinstance(theme, str):
+                theme = "general"
+
+            factor_entry = {
+                "expression": expr,
+                "normalized_expr": re.sub(r"\s+", "", expr).lower(),
+                "family": getattr(entry, "operator_family", "unknown") or "unknown",
+                "operators": list(getattr(entry, "operators", set()) or set()),
+                "fields": list(getattr(entry, "fields", set()) or set()),
+                "pool": getattr(entry, "stock_pool", "hs300") or "hs300",
+                "horizon": getattr(entry, "holding_period", 5) or 5,
+                "rank_ic": round(float(metrics.get("rank_ic", 0) or 0), 6),
+                "ic_ir": round(float(metrics.get("ic_ir", 0) or 0), 4),
+                "sharpe": round(float(metrics.get("sharpe", 0) or 0), 4),
+                "turnover": round(float(metrics.get("turnover", 0) or 0), 4),
+                "source_theme": theme,
+            }
+            theme_groups[theme].append(factor_entry)
+
+        # 写入每个 theme 一个文件
+        for theme, factors in theme_groups.items():
+            safe_theme = re.sub(r"[^\w\-]", "_", theme)
+            filepath = out_dir / f"{safe_theme}.yaml"
+            with open(filepath, "w", encoding="utf-8") as fh:
+                yaml.dump(
+                    {"groups": [{"name": theme, "factors": factors}]},
+                    fh,
+                    default_flow_style=False,
+                    allow_unicode=True,
+                    sort_keys=False,
+                )
+            logger.info(
+                "[YAML Export] %s: %d factors -> %s",
+                theme, len(factors), filepath,
+            )
+
+        # 同时写一个总览文件
+        all_path = out_dir / "all_factors.yaml"
+        all_entries = []
+        for factors in theme_groups.values():
+            all_entries.extend(factors)
+        all_entries.sort(key=lambda x: -abs(x["rank_ic"]))
+        with open(all_path, "w", encoding="utf-8") as fh:
+            yaml.dump(all_entries, fh, default_flow_style=False, allow_unicode=True)
+        logger.info(
+            "[YAML Export] Total %d factors -> %s",
+            len(all_entries), all_path,
+        )
 
     def _phase7_hypothesis_feedback(self):
         """Phase 7: Feed back P3-P6 real factor results to HypothesisZoo.

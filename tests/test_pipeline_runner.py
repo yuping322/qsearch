@@ -128,18 +128,18 @@ class TestMainCLI:
         cfg = self._run_main(["prog"])
         assert cfg.mode == "mock"
         assert cfg.llm_type == "mock"
-        assert cfg.stock_pools == ["small_scale"]
+        assert cfg.stock_pools == ["csi500"]
 
     def test_default_mock_overrides(self):
         cfg = self._run_main(["prog"])
         assert cfg.llm_type == "mock"
-        assert cfg.stock_pools == ["small_scale"]
+        assert cfg.stock_pools == ["csi500"]
         assert cfg.smart_n_themes == 1
-        assert cfg.smart_mcts_probe_iters == 5
-        assert cfg.smart_mcts_deep_iters == 10
+        assert cfg.smart_mcts_probe_iters == 2
+        assert cfg.smart_mcts_deep_iters == 1
         assert cfg.smart_mcts_max_rounds == 1
-        assert cfg.smart_diff_iters == 10
-        assert cfg.smart_diff_harden == 5
+        assert cfg.smart_diff_iters == 2
+        assert cfg.smart_diff_harden == 1
         assert cfg.smart_ga_population == 10
         assert cfg.smart_ga_generations == 2
 

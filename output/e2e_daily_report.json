@@ -1,0 +1,173 @@
+{
+  "type": "daily",
+  "timestamp": "2026-06-12T15:44:35.749416",
+  "mode": "full",
+  "trade_date": "2026-06-12",
+  "pools": {
+    "hs300": {
+      "momentum": {
+        "pool": "hs300",
+        "n_factors": 0,
+        "n_decay_alerts": 0,
+        "n_ranked": 0,
+        "decay_alerts": [],
+        "top_rankings": []
+      },
+      "ensemble": {
+        "pool": "hs300",
+        "conviction_score": 0.0,
+        "poison": {
+          "is_broken": false,
+          "reason": "",
+          "recent_poison": false
+        },
+        "signal": {
+          "status": "LOW_CONVICTION: 0.00",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: LOW_CONVICTION: 0.00",
+          "factors_used": []
+        }
+      },
+      "portfolio": {
+        "pool": "hs300",
+        "status": "SKIPPED",
+        "reason": "Signal not OK: LOW_CONVICTION: 0.00"
+      },
+      "close_loop": {
+        "pool": "hs300",
+        "status": "OK",
+        "performance": {
+          "note": "No real P&L data available"
+        }
+      }
+    },
+    "csi500": {
+      "momentum": {
+        "pool": "csi500",
+        "n_factors": 0,
+        "n_decay_alerts": 0,
+        "n_ranked": 0,
+        "decay_alerts": [],
+        "top_rankings": []
+      },
+      "ensemble": {
+        "pool": "csi500",
+        "conviction_score": 0.0,
+        "poison": {
+          "is_broken": false,
+          "reason": "",
+          "recent_poison": false
+        },
+        "signal": {
+          "status": "LOW_CONVICTION: 0.00",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: LOW_CONVICTION: 0.00",
+          "factors_used": []
+        }
+      },
+      "portfolio": {
+        "pool": "csi500",
+        "status": "SKIPPED",
+        "reason": "Signal not OK: LOW_CONVICTION: 0.00"
+      },
+      "close_loop": {
+        "pool": "csi500",
+        "status": "OK",
+        "performance": {
+          "note": "No real P&L data available"
+        }
+      }
+    },
+    "csi1000": {
+      "momentum": {
+        "pool": "csi1000",
+        "n_factors": 0,
+        "n_decay_alerts": 0,
+        "n_ranked": 0,
+        "decay_alerts": [],
+        "top_rankings": []
+      },
+      "ensemble": {
+        "pool": "csi1000",
+        "conviction_score": 0.0,
+        "poison": {
+          "is_broken": false,
+          "reason": "",
+          "recent_poison": false
+        },
+        "signal": {
+          "status": "LOW_CONVICTION: 0.00",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: LOW_CONVICTION: 0.00",
+          "factors_used": []
+        }
+      },
+      "portfolio": {
+        "pool": "csi1000",
+        "status": "SKIPPED",
+        "reason": "Signal not OK: LOW_CONVICTION: 0.00"
+      },
+      "close_loop": {
+        "pool": "csi1000",
+        "status": "OK",
+        "performance": {
+          "note": "No real P&L data available"
+        }
+      }
+    },
+    "csi2000": {
+      "momentum": {
+        "pool": "csi2000",
+        "n_factors": 0,
+        "n_decay_alerts": 0,
+        "n_ranked": 0,
+        "decay_alerts": [],
+        "top_rankings": []
+      },
+      "ensemble": {
+        "pool": "csi2000",
+        "conviction_score": 0.0,
+        "poison": {
+          "is_broken": false,
+          "reason": "",
+          "recent_poison": false
+        },
+        "signal": {
+          "status": "LOW_CONVICTION: 0.00",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: LOW_CONVICTION: 0.00",
+          "factors_used": []
+        }
+      },
+      "portfolio": {
+        "pool": "csi2000",
+        "status": "SKIPPED",
+        "reason": "Signal not OK: LOW_CONVICTION: 0.00"
+      },
+      "close_loop": {
+        "pool": "csi2000",
+        "status": "OK",
+        "performance": {
+          "note": "No real P&L data available"
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 11.4,
+  "summary": {
+    "status": "OK",
+    "n_pools": 4,
+    "n_ok": 12,
+    "n_errors": 0,
+    "n_skipped": 4,
+    "elapsed_seconds": 11.4
+  }
+}

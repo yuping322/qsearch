@@ -132,7 +132,7 @@ class TestDiffSearchConfig:
 
 class TestExpressionServiceMoneyFlowVars:
     def test_big_order_net_pct_registered(self):
-        from qsearch.services.expression import ExpressionParser
+        from qsearch.lib.expression import ExpressionParser
         from qsearch.data.fundamentals import ALL_FUNDAMENTAL_NAMES
         names = set(ALL_FUNDAMENTAL_NAMES) | {"big_order_net_pct"}
         with pytest.MonkeyPatch.context() as mp:
@@ -142,7 +142,7 @@ class TestExpressionServiceMoneyFlowVars:
             assert callable(fn)
 
     def test_margin_balance_registered(self):
-        from qsearch.services.expression import ExpressionParser
+        from qsearch.lib.expression import ExpressionParser
         from qsearch.data.fundamentals import ALL_FUNDAMENTAL_NAMES
         names = set(ALL_FUNDAMENTAL_NAMES) | {"margin_balance"}
         with pytest.MonkeyPatch.context() as mp:

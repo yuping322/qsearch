@@ -53,7 +53,7 @@ from qsearch.engine.research_loop import (  # noqa: E402
 )
 
 # Module-level helper for expression parsing
-from qsearch.services.expression import ExpressionParser
+from qsearch.lib.expression import ExpressionParser
 
 
 # ══════════════════════════════════════════════════════════════

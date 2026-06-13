@@ -20,7 +20,7 @@ os.environ["QUANTGPT_DEV_AUTH"] = "1"
 # reliable.
 os.environ["QUANTGPT_EVAL_CACHE"] = "0"
 
-from qsearch.services.backtest import api_context
+from qsearch.services.offline.backtest import api_context
 from qsearch.infra.models import Base, User
 
 
@@ -169,13 +169,13 @@ def temp_db():
 
 @pytest.fixture
 def config():
-    from qsearch.pipeline.governor.config import GovernorConfig
+    from qsearch.governor.config import GovernorConfig
     return GovernorConfig()
 
 
 @pytest.fixture
 def governor_db(temp_db):
-    from qsearch.pipeline.governor.governor_db import GovernorDB
+    from qsearch.governor.governor_db import GovernorDB
     db = GovernorDB(temp_db)
     db.init_schema()
     return db
@@ -184,7 +184,7 @@ def governor_db(temp_db):
 @pytest.fixture
 def empty_db(temp_db):
     """Alias for ``governor_db`` — the deleted suite used both names."""
-    from qsearch.pipeline.governor.governor_db import GovernorDB
+    from qsearch.governor.governor_db import GovernorDB
     db = GovernorDB(temp_db)
     db.init_schema()
     return db
@@ -192,21 +192,21 @@ def empty_db(temp_db):
 
 @pytest.fixture
 def mock_provider():
-    from qsearch.pipeline.governor.data_provider import GovernorDataProvider
+    from qsearch.governor.data_provider import GovernorDataProvider
     return GovernorDataProvider(data_dir="data")
 
 
 @pytest.fixture
 def mock_expr_utils():
-    from qsearch.pipeline.governor.expression_utils import ExpressionUtils
-    return ExpressionUtils()
+    from qsearch.lib.expression import parse_expression, normalize_expression, extract_components as _extract_components
+    return None  # ExpressionUtils removed
 
 
 @pytest.fixture
 def populated_momentum_db(temp_db):
     """DB with 8 factors each having 120 days of momentum data."""
     from datetime import datetime, timedelta
-    from qsearch.pipeline.governor.governor_db import GovernorDB
+    from qsearch.governor.governor_db import GovernorDB
     db = GovernorDB(temp_db)
     db.init_schema()
 
@@ -232,20 +232,20 @@ def populated_momentum_db(temp_db):
 
 @pytest.fixture
 def populated_atlas_db(temp_db):
-    """DB with atlas entries across multiple regime clusters."""
-    from qsearch.pipeline.governor.governor_db import GovernorDB
+    """DB with atlas entries across multiple regime clusters (60+ per factor)."""
+    from qsearch.governor.governor_db import GovernorDB
     db = GovernorDB(temp_db)
     db.init_schema()
 
     for i in range(10):
-        for cluster in range(5):
+        for cluster in range(60):
             db.insert_atlas_entry(
                 f"factor_{i}", "hs300", cluster,
-                ic_mean=0.01 + i * 0.004 + cluster * 0.005,
-                ic_ir=0.2 + i * 0.05 + cluster * 0.04,
-                ic_win_rate=0.50 + i * 0.015 + cluster * 0.02,
+                ic_mean=0.01 + i * 0.004 + cluster * 0.001,
+                ic_ir=0.2 + i * 0.05 + cluster * 0.01,
+                ic_win_rate=0.50 + i * 0.015 + cluster * 0.005,
                 n_observations=50 + i * 5,
-                ic_stability=0.03 + cluster * 0.005,
+                ic_stability=0.03 + cluster * 0.002,
             )
 
     for i in range(3):

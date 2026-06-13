@@ -142,7 +142,7 @@ def _lock_contention_worker(
     lock_type: "hard" → resource_lock (blocks until timeout, then raises)
                "try"  → try_resource_lock (yields False on timeout)
     """
-    from qsearch.pipeline._single_instance import resource_lock, try_resource_lock
+    from qsearch.infra.resource_lock import resource_lock, try_resource_lock
 
     try:
         if lock_type == "hard":

@@ -17,10 +17,10 @@ import re as _re
 import numpy as np
 import pandas as pd
 
-from qsearch.services.expression import parse_expression
+from qsearch.lib.expression import parse_expression
 
 from qsearch.core.operators import ALL_OPS as _ALL_CORE
-from qsearch.engine._expression_tools import GROUP_KEYS
+from qsearch.core.constants import GROUP_KEYS
 
 logger = logging.getLogger(__name__)
 

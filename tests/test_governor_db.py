@@ -8,7 +8,7 @@ from datetime import datetime
 import numpy as np
 import pytest
 
-from qsearch.pipeline.governor.governor_db import GovernorDB, _numpy_encoder
+from qsearch.governor.governor_db import GovernorDB, _numpy_encoder
 
 
 # ─── _numpy_encoder ──────────────────────────────────────────────────

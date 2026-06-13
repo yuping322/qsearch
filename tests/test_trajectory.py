@@ -2,7 +2,7 @@
 
 import pytest
 
-from qsearch.services.trajectory import TrajectoryMetrics, analyze_trajectory
+from qsearch.services.offline.trajectory import TrajectoryMetrics, analyze_trajectory
 
 
 class TestAnalyzeTrajectory:

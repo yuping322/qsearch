@@ -12,7 +12,7 @@ try:
     from qsearch.data.universe import HistoricalUniverse, get_universe
 except ModuleNotFoundError:
     pytest.skip("Skipped: data.universe (deleted)", allow_module_level=True)
-from qsearch.services.decay_monitor import DecayAlert, DecayMonitor, DecayReport
+from qsearch.services.online.decay_monitor import DecayAlert, DecayMonitor, DecayReport
 from qsearch.pipeline.context import PipelineConfig
 
 

@@ -25,6 +25,7 @@ import logging
 import random
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Optional
 
 import numpy as np
@@ -41,8 +42,8 @@ GA_UNARY_OPS = OperatorRegistry.names(engine="ga", category="unary")
 GA_BINARY_OPS = OperatorRegistry.names(engine="ga", category="binary")
 GA_TS_OPS = OperatorRegistry.names(engine="ga", category="ts")
 GA_TS_DUAL_OPS = OperatorRegistry.names(engine="ga", category="ts_dual")
-from qsearch.services.batch_ic import ICSummary, lightweight_filter
-from qsearch.services.expression import parse_expression
+from qsearch.lib._ic_utils import ICSummary, lightweight_filter
+from qsearch.lib.expression import validate_expression_syntax
 
 logger = logging.getLogger(__name__)
 
@@ -156,7 +157,38 @@ def random_expr(cfg: Optional[SearchSpaceConfig] = None) -> str:
     depth = random.randint(1, 4)
     return _random_expr(depth, UNARY_OPS, BINARY_OPS, TS_OPS, TS_DUAL_OPS, BASE_FACTORS, WINDOWS)
 
+
+@lru_cache(maxsize=4096)
+def _cached_validate(expr: str) -> bool:
+    """Cached syntax + semantic validation for GA-generated expressions."""
+    if not expr or not isinstance(expr, str):
+        return False
+    ok, _ = validate_expression_syntax(expr)
+    if not ok:
+        return False
+    if not _validate_expression(expr):
+        return False
+    return True
+
 def _random_expr(
+    max_depth: int,
+    unary: list[str] = UNARY_OPS,
+    binary: list[str] = BINARY_OPS,
+    ts: list[str] = TS_OPS,
+    ts_dual: list[str] = TS_DUAL_OPS,
+    base: list[str] = BASE_FACTORS,
+    windows: list[int] = WINDOWS,
+) -> str:
+    # Retry loop: generate a valid expression within retry budget
+    for _attempt in range(20):
+        expr = _try_generate_expr(max_depth, unary, binary, ts, ts_dual, base, windows)
+        if _cached_validate(expr):
+            return expr
+    # Fallback: return a base factor
+    return random.choice(base)
+
+
+def _try_generate_expr(
     max_depth: int,
     unary: list[str] = UNARY_OPS,
     binary: list[str] = BINARY_OPS,
@@ -177,7 +209,7 @@ def _random_expr(
     # Build a weighted list of (prob_threshold, items, callable) pairs.
     # Probabilities are cumulative; a category with empty items is skipped.
     categories = []
-    cum = 0.15  # first 15% already consumed by base-factor branch
+    cum = 0.15
 
     if unary:
         cum += 0.25  # 0.15..0.40
@@ -198,7 +230,7 @@ def _random_expr(
     # Choose a category based on cumulative probability
     for threshold, items, _, cat in categories:
         if choice < threshold:
-            if cat == 'unary':
+            if cat == 'unary' and items:
                 op = random.choice(items)
                 child = _random_expr(max_depth - 1, unary, binary, ts, ts_dual, base, windows)
                 if op == "negate":
@@ -209,9 +241,6 @@ def _random_expr(
                 left = _random_expr(max_depth - 1, unary, binary, ts, ts_dual, base, windows)
                 right = _random_expr(max_depth - 1, unary, binary, ts, ts_dual, base, windows)
                 # Symbolic ops (+, -, *, /) emit infix; everything else is a function call.
-                # NOTE: the WQ-compatible expression parser does NOT recognise Python's
-                # `**` operator — it expects `power(a, b)` instead. Keep the symbolic
-                # set limited to the four arithmetic operators.
                 infix = {"add": "+", "sub": "-", "mul": "*", "div": "/"}
                 if op in infix:
                     return f"({left} {infix[op]} {right})"
@@ -219,13 +248,13 @@ def _random_expr(
             elif cat == 'ts':
                 op = random.choice(items)
                 child = _random_expr(max_depth - 1, unary, binary, ts, ts_dual, base, windows)
-                window = random.choice(windows)
+                window = random.choice(windows) if windows else 5
                 return f"{op}({child}, {window})"
             elif cat == 'ts_dual':
                 op = random.choice(items)
                 left = _random_expr(max_depth - 1, unary, binary, ts, ts_dual, base, windows)
                 right = _random_expr(max_depth - 1, unary, binary, ts, ts_dual, base, windows)
-                window = random.choice(windows)
+                window = random.choice(windows) if windows else 5
                 return f"{op}({left}, {right}, {window})"
 
     # Fallback: base factor

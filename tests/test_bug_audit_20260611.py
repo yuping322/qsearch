@@ -109,7 +109,7 @@ class TestArithmeticAssociativity:
     def test_subtraction_left_to_right(self):
         """close - open - low = (close - open) - low (not close - (open - low))."""
         import numpy as np
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
 
         df = self._make_mock_df()
         fn = parse_expression("close - open - low")
@@ -122,7 +122,7 @@ class TestArithmeticAssociativity:
     def test_division_left_to_right(self):
         """close / open / low = (close / open) / low (not close / (open / low))."""
         import numpy as np
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
 
         df = self._make_mock_df()
         fn = parse_expression("close / open / low")
@@ -136,7 +136,7 @@ class TestArithmeticAssociativity:
     def test_mixed_add_sub(self):
         """Mixed +/-: close + open - low = (close + open) - low."""
         import numpy as np
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
 
         df = self._make_mock_df()
         fn = parse_expression("close + open - low")
@@ -149,7 +149,7 @@ class TestArithmeticAssociativity:
     def test_mixed_mul_div(self):
         """Mixed */: close * open / low = (close * open) / low."""
         import numpy as np
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
 
         df = self._make_mock_df()
         fn = parse_expression("close * open / low")
@@ -162,7 +162,7 @@ class TestArithmeticAssociativity:
     def test_three_level_subtraction(self):
         """close - open - low - high = ((close - open) - low) - high."""
         import numpy as np
-        from qsearch.services.expression import parse_expression
+        from qsearch.lib.expression import parse_expression
 
         df = self._make_mock_df()
         fn = parse_expression("close - open - low - high")
@@ -405,7 +405,7 @@ class TestSingleInstanceLock:
 
     def test_stale_lock_cleaned(self, tmp_path):
         """A lock file with a dead pid must be removed."""
-        from qsearch.pipeline._single_instance import _clean_stale_lock
+        from qsearch.infra.resource_lock import _clean_stale_lock
 
         lock_path = tmp_path / "test.lock"
         # Use a high but valid pid value that won't overflow os.kill
@@ -420,7 +420,7 @@ class TestSingleInstanceLock:
 
     def test_garbage_lock_cleaned(self, tmp_path):
         """A lock file with garbage content must be removed."""
-        from qsearch.pipeline._single_instance import _clean_stale_lock
+        from qsearch.infra.resource_lock import _clean_stale_lock
         from pathlib import Path
 
         lock_path = tmp_path / "garbage.lock"
@@ -600,7 +600,7 @@ class TestTernaryConversion:
     """_convert_ternary_operators must handle nested parens in branches."""
 
     def _convert(self, expr: str) -> str:
-        from qsearch.services.expression import ExpressionParser
+        from qsearch.lib.expression import ExpressionParser
         return ExpressionParser._convert_ternary_operators(expr)
 
     def test_basic_ternary(self):

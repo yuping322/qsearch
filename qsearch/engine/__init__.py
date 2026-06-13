@@ -35,7 +35,7 @@ from qsearch.engine._factor_selector import (
 from qsearch.engine._forward_ic import ForwardICConfig, ForwardICResult, forward_ic
 from qsearch.engine._long_only_backtest import LongOnlyConfig, LongOnlyResult, long_only_backtest
 from qsearch.engine._monthly_rebalance import RebalanceConfig, RebalanceResult, monthly_rebalance_backtest
-from qsearch.engine._neutralize import (
+from qsearch.lib._neutralize_core import (
     cap_neutralize, industry_neutralize, neutralize,
 )
 from qsearch.engine._formula_mcts import FormulaMCTS, MCTSConfig, MCTSNode

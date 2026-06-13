@@ -341,7 +341,7 @@ def _derive_default_operators() -> list[str]:
     hard-coded list if the parser cannot be loaded.
     """
     try:
-        from qsearch.services.expression import _WQ_OPERATORS
+        from qsearch.lib.expression import _WQ_OPERATORS
     except Exception:
         return list(DEFAULT_OPERATORS)
     candidates = [

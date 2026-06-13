@@ -1,0 +1,56 @@
+{
+  "type": "daily",
+  "timestamp": "2026-06-12T18:15:10.772387",
+  "mode": "full",
+  "trade_date": "2026-06-12",
+  "pools": {
+    "hs300": {
+      "momentum": {
+        "pool": "hs300",
+        "n_factors": 0,
+        "n_decay_alerts": 0,
+        "n_ranked": 0,
+        "decay_alerts": [],
+        "top_rankings": []
+      },
+      "ensemble": {
+        "pool": "hs300",
+        "conviction_score": 0.0,
+        "poison": {
+          "is_broken": false,
+          "reason": "",
+          "recent_poison": false
+        },
+        "signal": {
+          "status": "LOW_CONVICTION: 0.00",
+          "conviction": 0.0,
+          "n_factors_used": 0,
+          "n_stocks": 0,
+          "message": "No signal generated: LOW_CONVICTION: 0.00",
+          "factors_used": []
+        }
+      },
+      "portfolio": {
+        "pool": "hs300",
+        "status": "SKIPPED",
+        "reason": "Signal not OK: LOW_CONVICTION: 0.00"
+      },
+      "close_loop": {
+        "pool": "hs300",
+        "status": "OK",
+        "performance": {
+          "note": "No real P&L data available"
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 5.4,
+  "summary": {
+    "status": "OK",
+    "n_pools": 1,
+    "n_ok": 3,
+    "n_errors": 0,
+    "n_skipped": 1,
+    "elapsed_seconds": 5.4
+  }
+}
