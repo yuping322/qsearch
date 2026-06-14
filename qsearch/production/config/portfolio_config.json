@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "generated_at": "2026-06-14",
+    "version": "train_202606_v106_optimized",
+    "description": "v106-v108 优化版: 剔除死因子(7个), 削减低波/逆Beta(减17%), 添加AmountStd/VolCorr(v106核心)",
+    "v106_improvements": [
+      "剔除4个负Sharpe因子(动量趋势_h5/反转事件_h5/均价信号_h5/自相关反转_h5)",
+      "剔除3个Sharpe<0.3因子(偏度反转/布林带/动量趋势_h20)",
+      "大幅削减低波防御(10.9%→3%, v106证据:2024后死亡)",
+      "削减对抗Beta(6%→1.5%, v106证据:2024后衰减)",
+      "新增AmountStd(10%权重, v106唯一存活因子)",
+      "新增VolCorr(10%权重, Mom10+VolCorr → CSI500 +94%)",
+      "权重集中到Sharpe>0.7的顶级因子(资金流/跨资产/量价换手/RSI)"
+    ]
+  },
+  "portfolio": [
+    {
+      "name": "资金流质量_h20",
+      "style": "资金流",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(indneutralize(-margin_balance, industry))",
+      "weight": 0.17,
+      "sharpe": 3.5738,
+      "ann_ret_pct": 111.11,
+      "v106_note": "最强因子, 权重从15%→17%"
+    },
+    {
+      "name": "跨资产信号_h20",
+      "style": "跨资产",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(ts_mean(north_net_inflow, 20) + ts_mean(-margin_balance, 20))",
+      "weight": 0.17,
+      "sharpe": 2.3194,
+      "ann_ret_pct": 54.69,
+      "v106_note": "第二强, 权重从15%→17%"
+    },
+    {
+      "name": "量价换手_h5",
+      "style": "量价",
+      "pool": "hs300",
+      "horizon": 5,
+      "expr": "rank(turnover_rate / ts_std(volume, 20))",
+      "weight": 0.105,
+      "sharpe": 2.3909,
+      "ann_ret_pct": 80.25,
+      "v106_note": "第三强, 权重从9.6%→10.5%"
+    },
+    {
+      "name": "RSI反转_h60",
+      "style": "技术",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(-1 * rsi(close, 21) + 50)",
+      "weight": 0.08,
+      "sharpe": 1.0023,
+      "ann_ret_pct": 21.14,
+      "v106_note": "Sharpe>1, 保持权重"
+    },
+    {
+      "name": "基本面防御_h60",
+      "style": "基本面",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(indneutralize(rank(-1 * ts_std(close, 20)), industry))",
+      "weight": 0.06,
+      "sharpe": 0.8399,
+      "ann_ret_pct": 16.84,
+      "v106_note": "Sharpe>0.8, 保持"
+    },
+    {
+      "name": "OBV能量潮_h20",
+      "style": "量能",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(ts_delta(obv(close, volume), 10))",
+      "weight": 0.05,
+      "sharpe": 0.7388,
+      "ann_ret_pct": 15.16,
+      "v106_note": "Sharpe>0.7, 保持"
+    },
+    {
+      "name": "技术趋势_h20",
+      "style": "技术",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(ts_delta(macd(close, 12), 1))",
+      "weight": 0.03,
+      "sharpe": 0.5649,
+      "ann_ret_pct": 16.36,
+      "v106_note": "保持"
+    },
+    {
+      "name": "量能动力学_h60",
+      "style": "量能",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(-1 * ts_std(log(volume + 1), 60))",
+      "weight": 0.03,
+      "sharpe": 0.5598,
+      "ann_ret_pct": 9.79,
+      "v106_note": "保持"
+    },
+    {
+      "name": "质量组合_h20",
+      "style": "质量",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(-turnover_rate) * rank(indneutralize(-1 * ts_std(close, 20), industry))",
+      "weight": 0.03,
+      "sharpe": 0.4808,
+      "ann_ret_pct": 9.45,
+      "v106_note": "保持"
+    },
+    {
+      "name": "价格结构_h5",
+      "style": "价格结构",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * (high - low) / (close + 0.01))",
+      "weight": 0.03,
+      "sharpe": 0.438,
+      "ann_ret_pct": 7.03,
+      "v106_note": "保持"
+    },
+    {
+      "name": "低波防御_h20",
+      "style": "低波",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-1 * ts_std(returns, 60))",
+      "weight": 0.02,
+      "sharpe": 0.7899,
+      "ann_ret_pct": 12.84,
+      "v106_note": "⚠ v106: LowVol全系2024后死亡, 权重从6.4%→2%"
+    },
+    {
+      "name": "低波防御_h5",
+      "style": "低波",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_std(returns, 20))",
+      "weight": 0.01,
+      "sharpe": 0.5643,
+      "ann_ret_pct": 8.85,
+      "v106_note": "⚠ v106: 低波死亡, 权重从4.5%→1%"
+    },
+    {
+      "name": "对抗市场_h20",
+      "style": "对抗Beta",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20)) * rank(-1 * ts_std(returns, 20))",
+      "weight": 0.01,
+      "sharpe": 0.431,
+      "ann_ret_pct": 7.83,
+      "v106_note": "⚠ v106: 逆Beta因子2024后衰减, 权重从3.6%→1%"
+    },
+    {
+      "name": "对抗市场_h5",
+      "style": "对抗Beta",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20))",
+      "weight": 0.005,
+      "sharpe": 0.3401,
+      "ann_ret_pct": 7.1,
+      "v106_note": "⚠ v106: 衰减, 权重从2.4%→0.5%"
+    },
+    {
+      "name": "成交量波动_AmountStd",
+      "style": "量价波动",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-ts_std(rank(amount), 20))",
+      "weight": 0.1,
+      "sharpe": 0.587,
+      "ann_ret_pct": 5.87,
+      "v106_note": "⭐ v106: 2026唯一存活因子, CSI500超额+5.87%, 与所有因子正交(|r|<0.17)"
+    },
+    {
+      "name": "收益量相关性_VolCorr",
+      "style": "量价关系",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(ts_corr(returns, volume, 20))",
+      "weight": 0.1,
+      "sharpe": 0.752,
+      "ann_ret_pct": 7.52,
+      "v106_note": "⭐ v106: 唯一正超额量价因子, Mom10+VolCorr K=10 → CSI500 +94.37%"
+    }
+  ],
+  "parameters": {
+    "target_ann_vol": 0.1,
+    "max_single_weight": 0.15,
+    "dd_cash_start": -0.05,
+    "dd_cash_peak": -0.12,
+    "max_cash_ratio": 0.5
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "generated_at": "2026-06-13T20:55:16.999239",
+    "source": "factor_refinery + hybrid_v6 合并",
+    "n_selected": 22,
+    "description": "23个核心因子: hybrid_v6 已验证的21风格 + registry L1 补充",
+    "strategy": "v4_final_calendar (Sharpe=2.69, MDD=-10.5%) + v6_final_calendar (S=2.37, MDD=-10.0%)"
+  },
+  "factors": [
+    {
+      "name": "动量趋势_h5",
+      "style": "动量",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(ts_sum(returns, 20))"
+    },
+    {
+      "name": "动量趋势_h20",
+      "style": "动量",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(close / ts_max(close, 252))"
+    },
+    {
+      "name": "对抗市场_h5",
+      "style": "对抗Beta",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20))"
+    },
+    {
+      "name": "对抗市场_h20",
+      "style": "对抗Beta",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20)) * rank(-1 * ts_std(returns, 20))"
+    },
+    {
+      "name": "低波防御_h5",
+      "style": "低波",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_std(returns, 20))"
+    },
+    {
+      "name": "低波防御_h20",
+      "style": "低波",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-1 * ts_std(returns, 60))"
+    },
+    {
+      "name": "资金流质量_h20",
+      "style": "资金流",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(indneutralize(-margin_balance, industry))"
+    },
+    {
+      "name": "量价换手_h5",
+      "style": "量价",
+      "pool": "hs300",
+      "horizon": 5,
+      "expr": "rank(turnover_rate / ts_std(volume, 20))"
+    },
+    {
+      "name": "反转事件_h5",
+      "style": "反转",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_sum(returns, 5))"
+    },
+    {
+      "name": "量能动力学_h60",
+      "style": "量能",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(-1 * ts_std(log(volume + 1), 60))"
+    },
+    {
+      "name": "均价信号_h5",
+      "style": "均价",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(close / vwap - 1)"
+    },
+    {
+      "name": "跨资产信号_h20",
+      "style": "跨资产",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(ts_mean(north_net_inflow, 20) + ts_mean(-margin_balance, 20))"
+    },
+    {
+      "name": "增长价值_h5",
+      "style": "价值增长",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-pe) * rank(ts_sum(returns, 20))"
+    },
+    {
+      "name": "质量组合_h20",
+      "style": "质量",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(-turnover_rate) * rank(indneutralize(-1 * ts_std(close, 20), industry))"
+    },
+    {
+      "name": "价格结构_h5",
+      "style": "价格结构",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * (high - low) / (close + 0.01))"
+    },
+    {
+      "name": "技术趋势_h20",
+      "style": "技术",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(ts_delta(macd(close, 12), 1))"
+    },
+    {
+      "name": "RSI反转_h60",
+      "style": "技术",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(-1 * rsi(close, 21) + 50)"
+    },
+    {
+      "name": "布林带_h20",
+      "style": "技术",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank((close - boll_mid(close, 20)) / (boll_upper(close, 20) - boll_lower(close, 20) + 0.01))"
+    },
+    {
+      "name": "基本面防御_h60",
+      "style": "基本面",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(indneutralize(rank(-1 * ts_std(close, 20)), industry))"
+    },
+    {
+      "name": "自相关反转_h5",
+      "style": "技术",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * autocorr(returns, 5))"
+    },
+    {
+      "name": "偏度反转_h5",
+      "style": "技术",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * skew(returns, 5))"
+    },
+    {
+      "name": "OBV能量潮_h20",
+      "style": "量能",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(ts_delta(obv(close, volume), 10))"
+    }
+  ]
+}

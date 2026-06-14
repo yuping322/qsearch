@@ -185,3 +185,17 @@ SQLite 持久化的因子注册表/仓库，支持百分位排名评分、Few-Sh
 
 **services/**（顶层）：
 旧 services 目录（services/attribution.py, services/backtest.py 等），已全部迁移至 services/online/ 和 services/offline/。
+
+## Hybrid 层 (qsearch/hybrid/)
+
+因子合成与深度分析工具包。提供因子分组回测、Deflated Sharpe Ratio (DSR)、因子归因 (Shapley)、压力测试、日历效应、Purged Walk-Forward CV、Markowitz 优化等分析能力。
+
+- `_group_backtest.py` — 分组回测引擎，替代 QuantGPT 的 `run_factor_backtest`。使用 full-panel 表达式计算优化。依赖 `qsearch.lib.expression.parse_expression` 和 `qsearch.data.provider.DataProvider`。
+- `_deflated_sharpe.py` — Bailey & Lopez de Prado (2014) DSR + 多重假设检验校正
+- `_attribution.py` — 因子 Shapley 近似值 (MC 采样) + Leave-One-Out 归因
+- `_stress_test.py` — 压力测试场景 (2018熊市/2022震荡/COVID冲击/2024微盘股)
+- `_calendar_effect.py` — 日历效应独立回测 (月末/节前)
+- `_purged_cv.py` — Purged Walk-Forward Cross-Validation
+- `_markowitz.py` — Markowitz Mean-Variance + L2 正则优化
+
+`strategies/hybrid_mixed_strategy_v7.py` — 基于上述模块的完整复合策略回测脚本，迁移自 QuantGPT。

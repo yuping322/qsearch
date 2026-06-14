@@ -287,6 +287,81 @@ def _print_json(obj):
 
     print(json.dumps(obj, indent=2, ensure_ascii=False, cls=Encoder))
 
+# ── tier subcommand ──
+
+def cmd_tier_status(args):
+    from qsearch.strategy._tier_pipeline import TierPipeline
+    pipeline = TierPipeline(db_path=args.db_path)
+    pipeline.report()
+    pipeline.close()
+    return 0
+
+
+def cmd_tier_evaluate(args):
+    from qsearch.strategy._tier_pipeline import TierPipeline
+    pipeline = TierPipeline(db_path=args.db_path)
+    promoted = pipeline.evaluate_pending(
+        pool=args.pool,
+        batch_size=args.batch_size,
+        fast_mode=not args.full_eval,
+    )
+    print(f"\nPromoted to L3: {len(promoted)} factors")
+    for name in promoted:
+        print(f"  + {name}")
+    pipeline.close()
+    return 0
+
+
+def cmd_tier_promote(args):
+    from qsearch.strategy._tier_pipeline import TierPipeline
+    pipeline = TierPipeline(db_path=args.db_path)
+    pools = args.pools.split(",") if args.pools else None
+    promoted = pipeline.promote_watch(pools=pools)
+    print(f"\nPromoted to L2: {len(promoted)} factors")
+    for name in promoted:
+        print(f"  + {name}")
+    pipeline.close()
+    return 0
+
+
+def cmd_tier_validate(args):
+    from qsearch.strategy._tier_pipeline import TierPipeline
+    pipeline = TierPipeline(db_path=args.db_path)
+    promoted = pipeline.validate_candidate(pool=args.pool)
+    print(f"\nPromoted to L1: {len(promoted)} factors")
+    for name in promoted:
+        print(f"  + {name}")
+    pipeline.close()
+    return 0
+
+
+def cmd_tier_demote(args):
+    from qsearch.strategy._tier_pipeline import TierPipeline
+    pipeline = TierPipeline(db_path=args.db_path)
+    result = pipeline.check_decay_and_demote(pool=args.pool)
+    print(f"\nDemotion results:")
+    for key, names in result.items():
+        print(f"  {key}: {len(names)}")
+        for name in names:
+            print(f"  - {name}")
+    pipeline.close()
+    return 0
+
+
+def cmd_tier_rebuild(args):
+    """Rebuild all factor tiers from real momentum_entries data."""
+    import os, sys
+    _root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+    from scripts.rebuild_tiers import rebuild
+    result = rebuild(db_path=args.db_path, dry_run=args.dry_run)
+    print(f"\nTier rebuild complete:")
+    for tier, count in sorted(result.items()):
+        print(f"  {tier}: {count}")
+    print()
+    return 0
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -364,6 +439,35 @@ def build_parser() -> argparse.ArgumentParser:
     ens_bt.add_argument("--version", type=int, default=2, choices=[1, 2, 3, 4])
     ens_bt.add_argument("--hold-days", type=int, default=10)
     ens_bt.set_defaults(func=cmd_ensemble_backtest)
+
+    # tier
+    tier = sub.add_parser("tier", help="因子分层生命周期管理")
+    tier_sub = tier.add_subparsers(dest="tier_cmd")
+
+    ts = tier_sub.add_parser("status", help="查看分层状态")
+    ts.set_defaults(func=cmd_tier_status)
+
+    te = tier_sub.add_parser("evaluate", help="评估 L4 库存因子")
+    te.add_argument("--pool", default="csi500")
+    te.add_argument("--batch-size", type=int, default=50)
+    te.add_argument("--full-eval", action="store_true")
+    te.set_defaults(func=cmd_tier_evaluate)
+
+    tp = tier_sub.add_parser("promote", help="跨池验证 L3→L2")
+    tp.add_argument("--pools", default=None)
+    tp.set_defaults(func=cmd_tier_promote)
+
+    tv = tier_sub.add_parser("validate", help="Regime+时序验证 L2→L1")
+    tv.add_argument("--pool", default="hs300")
+    tv.set_defaults(func=cmd_tier_validate)
+
+    td = tier_sub.add_parser("demote", help="检查衰减并自动降级")
+    td.add_argument("--pool", default="hs300")
+    td.set_defaults(func=cmd_tier_demote)
+
+    tr = tier_sub.add_parser("rebuild", help="从 momentum_entries 重建因子分层")
+    tr.add_argument("--dry-run", action="store_true", help="仅预览，不写入数据库")
+    tr.set_defaults(func=cmd_tier_rebuild)
 
     return parser
 

@@ -16,6 +16,7 @@ SUBCOMMANDS = {
     "backtest": ("qsearch.cli.backtest", "main"),
     "factors": ("qsearch.cli.factors", "main"),
     "fundamentals": ("qsearch.cli.fundamentals", "main"),
+    "tier": ("qsearch.cli.tier", "main"),
     "market": ("qsearch.cli.market", "main"),
     "prewarm": ("qsearch.cli.prewarm", "main"),
     "universes": ("qsearch.cli.universes", "main"),
