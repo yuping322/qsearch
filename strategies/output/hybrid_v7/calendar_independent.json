@@ -1,0 +1,18 @@
+{
+  "calendar_independent": {
+    "sharpe": 1.166,
+    "ann_ret_pct": 16.27,
+    "ann_vol_pct": 12.2,
+    "mdd_pct": -12.49,
+    "calmar": 1.303,
+    "sortino": 0.925,
+    "win_rate": 0.168,
+    "n_days": 1556,
+    "label": "calendar_independent",
+    "mean_ic": 0.000623,
+    "ic_sharpe": 1.223,
+    "n_signal_days": 468,
+    "signal_freq": 0.3008,
+    "pool": "hs300"
+  }
+}

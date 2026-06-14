@@ -22,8 +22,12 @@ from __future__ import annotations
 import json
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
+
+import numpy as np
+from qsearch.data.provider import DataProvider
+from qsearch.lib.expression import compute_factor_values
 
 from qsearch.routine._base import (
     REPO_ROOT, OUTPUT_DIR, STATE_PATH, GOVERNOR_DB_PATH,
@@ -283,6 +287,28 @@ class OnlineRoutine:
             logger.error("[Online] Report failed: %s", e)
             results["report"] = {"error": str(e)}
 
+        # Step 4: Compute factor exposures
+        if not _shutdown_requested:
+            try:
+                exposure_results = self.compute_exposures()
+                results["exposures"] = exposure_results
+            except Exception as e:
+                logger.error("[Online] compute_exposures failed: %s", e)
+                results["exposures"] = {"error": str(e)}
+
+        if _shutdown_requested:
+            results["summary"] = {"status": "SHUTDOWN"}
+            return results
+
+        # Step 5: Daily stock selection
+        if not _shutdown_requested:
+            try:
+                selection_results = self.daily_selection()
+                results["selections"] = selection_results
+            except Exception as e:
+                logger.error("[Online] daily_selection failed: %s", e)
+                results["selections"] = {"error": str(e)}
+
         elapsed = time.time() - start_time
         results["elapsed_seconds"] = round(elapsed, 1)
 
@@ -301,6 +327,326 @@ class OnlineRoutine:
         logger.info("ONLINE DAILY ROUTINE COMPLETE (%s, %.1fs)",
                      results["summary"]["status"], elapsed)
         logger.info("=" * 60)
+        return results
+
+    # ── Step 4: 计算因子暴露 ──
+
+    def compute_exposures(self, lookback_days: int = 252) -> dict:
+        """Compute factor exposures for L1 factors.
+
+        For each pool:
+          1. Load 252+ days of price data via DataProvider
+          2. For each active L1 factor: evaluate expression, extract latest cross-section
+          3. Save exposure BLOB to factor_exposures table
+
+        Returns per-pool statistics.
+        """
+        manager = self._get_manager()
+        provider = DataProvider()
+
+        today = datetime.now()
+        trade_date = today.strftime("%Y-%m-%d")
+        start_date = (today - timedelta(days=lookback_days + 30)).strftime("%Y-%m-%d")
+
+        results = {}
+
+        for pool in self.pools:
+            pool_start = time.time()
+            logger.info("[Exposure] Pool=%s: starting (lookback=%d)", pool, lookback_days)
+
+            # 1. Load price data
+            try:
+                df = provider.load_price_data(pool, start_date, trade_date)
+            except Exception as e:
+                logger.error("[Exposure] Pool=%s: load_price_data failed: %s", pool, e)
+                results[pool] = {"error": str(e)}
+                continue
+
+            if df.empty:
+                logger.warning("[Exposure] Pool=%s: empty price data", pool)
+                results[pool] = {"error": "empty_price_data"}
+                continue
+
+            # 2. Get L1 factors for this pool
+            factors = manager.list_factors(
+                status="active",
+                pool=pool,
+                tier="L1",
+                limit=5000,
+            )
+
+            if not factors:
+                logger.info("[Exposure] Pool=%s: no L1 factors", pool)
+                results[pool] = {"n_factors": 0, "n_ok": 0, "n_err": 0, "elapsed_seconds": 0}
+                continue
+
+            # 3. Save pool universe
+            stock_codes = df["stock_code"].unique().tolist()
+            latest_date = df["trade_date"].max()
+            latest_df = df[df["trade_date"] == latest_date].sort_values("stock_code")
+            ordered_codes = latest_df["stock_code"].tolist()
+            try:
+                self._init_db()
+                with self._db._get_conn() as conn:
+                    conn.execute(
+                        """INSERT OR REPLACE INTO pool_universe
+                           (pool, trade_date, stock_codes, n_stocks, computed_at)
+                           VALUES (?, ?, ?, ?, ?)""",
+                        (pool, str(latest_date),
+                         json.dumps(ordered_codes),
+                         len(ordered_codes),
+                         datetime.now().isoformat()),
+                    )
+                    conn.commit()
+            except Exception as e:
+                logger.debug("[Exposure] Pool=%s: pool_universe save failed: %s", pool, e)
+
+            # 4. Compute exposure for each factor
+            n_ok = 0
+            n_err = 0
+
+            # Load fundamental fields needed by L1 factors
+            fund_fields = [
+                "margin_buy_amount", "amount", "current_ratio", "bps",
+                "roe", "netprofit_yoy", "total_share",
+                # 资金流
+                "net_mf_vol", "sell_lg_vol",
+                # 量价基础
+                "volume_ratio", "turnover_rate_f",
+                # 财务补充
+                "ocfps", "dt_eps",
+            ]
+            try:
+                df = provider.load_fundamental_data(df, fund_fields)
+            except Exception:
+                pass
+            for factor in factors:
+                if _shutdown_requested:
+                    break
+
+                fid = factor["id"]
+                expr = factor["expression"]
+
+                try:
+                    values = compute_factor_values(expr, df)
+                    if values is None:
+                        logger.debug("[Exposure] Pool=%s factor=%d: compute returned None", pool, fid)
+                        n_err += 1
+                        continue
+
+                    # Extract latest day's cross-section
+                    mask = df["trade_date"] == latest_date
+                    latest_values = values[mask]
+                    arr = latest_values.dropna().values.astype(np.float32)
+
+                    if len(arr) == 0:
+                        logger.debug("[Exposure] Pool=%s factor=%d: all NaN", pool, fid)
+                        n_err += 1
+                        continue
+
+                    manager.save_exposure(
+                        factor_id=fid,
+                        trade_date=str(latest_date),
+                        exposure=arr,
+                        n_stocks=len(arr),
+                        n_days=lookback_days,
+                    )
+                    n_ok += 1
+
+                except Exception as e:
+                    logger.debug("[Exposure] Pool=%s factor %d (%s): %s", pool, fid, expr[:40], e)
+                    n_err += 1
+                    continue
+
+            elapsed = time.time() - pool_start
+            results[pool] = {
+                "n_factors": len(factors),
+                "n_ok": n_ok,
+                "n_err": n_err,
+                "latest_date": str(latest_date),
+                "universe_size": len(ordered_codes),
+                "elapsed_seconds": round(elapsed, 1),
+            }
+            logger.info(
+                "[Exposure] Pool=%s: %d/%d OK, %d errors (%.1fs)",
+                pool, n_ok, len(factors), n_err, elapsed,
+            )
+
+        return results
+
+    # ── Step 5: 每日选股 ──
+
+    def daily_selection(self) -> dict:
+        """每日选股: IC 加权 rank 归一化组合评分 -> 选前 10% -> DB + JSON."""
+        manager = self._get_manager()
+        today = datetime.now().strftime("%Y-%m-%d")
+
+        results = {}
+
+        for pool in self.pools:
+            pool_start = time.time()
+            logger.info("[Selection] Pool=%s: starting", pool)
+
+            # 1. Load L1 factors with their IC weights
+            factors = manager.list_factors(
+                status="active",
+                pool=pool,
+                tier="L1",
+                limit=5000,
+            )
+
+            if not factors:
+                logger.info("[Selection] Pool=%s: no L1 factors", pool)
+                results[pool] = {"error": "no_factors"}
+                continue
+
+            # 2. Load latest exposure for each factor
+            exposure_map = {}
+            stock_count = None
+
+            for factor in factors:
+                fid = factor["id"]
+                ic = factor.get("offline_rank_ic", 0.035) or 0.035
+
+                exposure = manager.get_exposure(fid)
+                if exposure is None or len(exposure) == 0:
+                    continue
+
+                if stock_count is None:
+                    stock_count = len(exposure)
+                    exposure_map[fid] = (exposure, ic)
+                elif stock_count != len(exposure):
+                    logger.debug("[Selection] Pool=%s: skip factor %d: exposure length mismatch", pool, fid, stock_count, len(exposure))
+                    continue
+                else:
+                    exposure_map[fid] = (exposure, ic)
+
+            if not exposure_map:
+                logger.warning("[Selection] Pool=%s: no exposures available", pool)
+                results[pool] = {"error": "no_exposures", "n_factors": len(factors)}
+                continue
+
+            if stock_count is None or stock_count == 0:
+                results[pool] = {"error": "empty_exposures"}
+                continue
+
+            # 3. Rank-normalize each factor, compute composite score
+            n_stocks = stock_count
+            scores = np.zeros(n_stocks, dtype=np.float64)
+            total_abs_ic = 0.0
+
+            for fid, (raw, ic) in exposure_map.items():
+                if len(raw) != n_stocks:
+                    continue
+
+                nan_mask = np.isnan(raw)
+                valid = raw[~nan_mask]
+                if len(valid) == 0:
+                    continue
+
+                order = np.argsort(valid, kind="stable")
+                ranks = np.empty_like(valid)
+                ranks[order] = np.arange(1, len(valid) + 1)
+
+                score_full = np.zeros(n_stocks, dtype=np.float64)
+                score_full[~nan_mask] = ranks / len(valid)
+
+                scores += score_full * abs(ic)
+                total_abs_ic += abs(ic)
+
+            if total_abs_ic <= 0:
+                logger.warning("[Selection] Pool=%s: total_abs_ic=0", pool)
+                results[pool] = {"error": "zero_ic"}
+                continue
+
+            scores /= total_abs_ic
+
+            # 4. Select top 10%
+            n_selected = max(1, int(n_stocks * 0.1))
+            top_indices = np.argsort(scores)[-n_selected:][::-1]
+
+            # 5. Map positions back to stock codes
+            stock_codes = []
+            try:
+                self._init_db()
+                with self._db._get_conn() as conn:
+                    row = conn.execute(
+                        "SELECT stock_codes FROM pool_universe WHERE pool = ? ORDER BY computed_at DESC LIMIT 1",
+                        (pool,),
+                    ).fetchone()
+                if row:
+                    stock_codes = json.loads(row["stock_codes"])
+            except Exception as e:
+                logger.warning("[Selection] Pool=%s: failed to load pool_universe: %s", pool, e)
+
+            selected_stocks = []
+            selected_scores = {}
+            if stock_codes and len(stock_codes) == n_stocks:
+                for idx in top_indices:
+                    code = stock_codes[idx]
+                    selected_stocks.append(code)
+                    selected_scores[code] = round(float(scores[idx]), 6)
+            else:
+                selected_stocks = [str(int(idx)) for idx in top_indices]
+                selected_scores = {str(int(idx)): round(float(scores[idx]), 6) for idx in top_indices}
+
+            selection_data = {
+                "pool": pool,
+                "trade_date": today,
+                "method": "ic_weighted_rank",
+                "n_total": n_stocks,
+                "n_selected": n_selected,
+                "selected_stocks": selected_stocks,
+                "top_scores": dict(list(selected_scores.items())[:20]),
+            }
+
+            # 6. Save to DB
+            try:
+                self._init_db()
+                with self._db._get_conn() as conn:
+                    conn.execute(
+                        """INSERT OR REPLACE INTO stock_selections
+                           (pool, trade_date, selected_stocks, n_selected, n_total, scores_json, method, created_at)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (pool, today, json.dumps(selected_stocks), n_selected,
+                         n_stocks if stock_codes and len(stock_codes) == n_stocks else n_stocks,
+                         json.dumps(selected_scores), "ic_weighted_rank",
+                         datetime.now().isoformat()),
+                    )
+                    conn.commit()
+            except Exception as e:
+                logger.error("[Selection] Pool=%s: DB write failed: %s", pool, e)
+
+            # 7. Save JSON
+            try:
+                ensure_output_dir()
+                json_path = OUTPUT_DIR / f"online_selection_{today}.json"
+                existing = {}
+                if json_path.exists():
+                    try:
+                        with open(json_path) as f:
+                            existing = json.load(f)
+                    except Exception:
+                        pass
+                existing[pool] = selection_data
+                with open(json_path, "w") as f:
+                    json.dump(existing, f, indent=2, ensure_ascii=False)
+            except Exception as e:
+                logger.error("[Selection] Pool=%s: JSON write failed: %s", pool, e)
+
+            elapsed = time.time() - pool_start
+            results[pool] = {
+                "n_factors_used": len(exposure_map),
+                "n_total": n_stocks,
+                "n_selected": n_selected,
+                "top_score": round(float(scores[top_indices[0]]), 6),
+                "elapsed_seconds": round(elapsed, 1),
+            }
+            logger.info(
+                "[Selection] Pool=%s: %d/%d selected from %d factors (%.1fs)",
+                pool, n_selected, n_stocks, len(exposure_map), elapsed,
+            )
+
         return results
 
     # ── 每周例行 ──

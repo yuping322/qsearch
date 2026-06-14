@@ -2676,7 +2676,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_bps_earnings_L1_s9
+  - name: qg2_bpsval_L1_csi1000h5_s9_1
     expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25))))
       + rank(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20)))))
     description: QuantGPT S8 S=8.92 IC=0.0632 TO=3.99% csi1000@5h
@@ -2691,7 +2691,7 @@ groups:
     - netprofit_yoy
     - dt_netprofit_yoy
     _source: quantgpt_v2::S8
-  - name: qg2_bps_earnings_L1_s8
+  - name: qg2_bpsval_L1_csi1000h5_s8_2
     expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) * rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
     description: QuantGPT S8 S=8.19 IC=0.0596 TO=3.37% csi1000@5h
     _status: active
@@ -2704,7 +2704,7 @@ groups:
     - close
     - netprofit_yoy
     _source: quantgpt_v2::S8
-  - name: qg2_bps_earnings_L2_s8
+  - name: qg2_bpsval_L2_csi1000h5_s8_3
     expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20)))))
     description: QuantGPT S5 S=7.80 IC=0.0585 TO=3.87% csi1000@5h
     _status: watch
@@ -2717,7 +2717,7 @@ groups:
     - close
     - dt_netprofit_yoy
     _source: quantgpt_v2::S5
-  - name: qg2_bps_earnings_L2_s8
+  - name: qg2_bpsval_L2_csi1000h5_s8_4
     expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(indneutralize(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20))),industry)))
     description: QuantGPT S5 S=7.62 IC=0.0616 TO=4.07% csi1000@5h
     _status: watch
@@ -2731,7 +2731,7 @@ groups:
     - dt_netprofit_yoy
     - industry
     _source: quantgpt_v2::S5
-  - name: qg2_bps_earnings_L2_s8
+  - name: qg2_bpsval_L2_csi1000h5_s8_5
     expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(indneutralize(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20))),industry))))
     description: QuantGPT S5 S=7.62 IC=0.0616 TO=4.07% csi1000@5h
     _status: watch
@@ -2750,7 +2750,7 @@ groups:
   description: QuantGPT S5 S=7.62
   _source: quantgpt_v2
   factors:
-  - name: qg2_bps_val_L2_s8
+  - name: qg2_bpsval_L2_csi1000h5_s8_1
     expr: rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(indneutralize(rank(rank(yoy_pni)*rank(-skew(close,20))),industry))))
     description: QuantGPT S5 S=7.62 IC=0.0616 TO=4.07% csi1000@5h
     _status: watch
@@ -2769,7 +2769,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_liq_qual_L2_s7
+  - name: qg2_liqqual_L2_csi1000h5_s7_1
     expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) + rank(rank(-1*ts_corr(ts_delta(equity_yoy,20),ts_delta(close,20),68))))
     description: QuantGPT S5 S=6.62 IC=-0.0627 TO=9.06% csi1000@5h
     _status: watch
@@ -2783,7 +2783,7 @@ groups:
     - equity_yoy
     - close
     _source: quantgpt_v2::S5
-  - name: qg2_liq_qual_L2_s6
+  - name: qg2_liqqual_L2_csi1000h5_s6_2
     expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(equity_yoy,20),ts_delta(close,20),68))))
     description: QuantGPT S5 S=6.07 IC=-0.0644 TO=9.10% csi1000@5h
     _status: watch
@@ -2802,7 +2802,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_combo_L3_s4
+  - name: qg2_mf_L3_csi500h5_s4_1
     expr: rank(rank(-pb) * rank(-total_mv) * rank(net_mf_vol))
     description: QuantGPT alt S=3.62 IC=0.1024 TO=15.73% csi500@5h
     _status: weak
@@ -2814,7 +2814,7 @@ groups:
     - pb
     - net_mf_vol
     _source: quantgpt_v2::alt
-  - name: qg2_combo_L4_s3
+  - name: qg2_mf_L4_csi500h5_s3_2
     expr: rank(rank(-gdhs_change_pct) * rank(net_mf_vol))
     description: QuantGPT alt S=2.83 IC=0.0311 TO=20.17% csi500@5h
     _status: pending
@@ -2826,7 +2826,7 @@ groups:
     - gdhs_change_pct
     - net_mf_vol
     _source: quantgpt_v2::alt
-  - name: qg2_combo_L4_s3
+  - name: qg2_cmb_L4_csi500h5_s3_3
     expr: rank(rank(max(limit_status, 0)) * rank(-turnover_rate_f))
     description: QuantGPT alt S=2.69 IC=0.0841 TO=7.35% csi500@5h
     _status: pending
@@ -2838,7 +2838,7 @@ groups:
     - limit_status
     - turnover_rate_f
     _source: quantgpt_v2::alt
-  - name: qg2_combo_L4_s2
+  - name: qg2_mf_L4_csi500h5_s2_4
     expr: rank(rank(forecast_positive_ratio) * rank(net_mf_vol))
     description: QuantGPT alt S=2.38 IC=0.0309 TO=18.93% csi500@5h
     _status: pending
@@ -2850,7 +2850,7 @@ groups:
     - forecast_positive_ratio
     - net_mf_vol
     _source: quantgpt_v2::alt
-  - name: qg2_combo_L4_s2
+  - name: qg2_cmb_L4_csi500h5_s2_5
     expr: rank(rank(volume_ratio) * rank(-ts_delta(close, 5)))
     description: QuantGPT alt S=2.04 IC=0.0537 TO=20.10% csi500@5h
     _status: pending
@@ -2867,7 +2867,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_mpc_voladj_L1_s10
+  - name: qg2_mpc_L1_csi1000h5_s10_1
     expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001))
       * rank(-pe))
     description: QuantGPT S8 S=9.88 IC=0.1039 TO=6.79% csi1000@5h
@@ -2882,7 +2882,7 @@ groups:
     - returns
     - pe
     _source: quantgpt_v2::S8
-  - name: qg2_mpc_voladj_L1_s10
+  - name: qg2_mpc_L1_csi1000h5_s10_2
     expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * (1.0 / (ts_std(returns, 20) +
       0.001))) * rank(-pe))
     description: QuantGPT S8 S=9.88 IC=0.1039 TO=6.79% csi1000@5h
@@ -2897,7 +2897,7 @@ groups:
     - returns
     - pe
     _source: quantgpt_v2::S8
-  - name: qg2_mpc_x_pe_L3_s4
+  - name: qg2_mpc_L3_csi500h5_s4_3
     expr: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * rank(-pe)
     description: QuantGPT v6_portfolio S=3.81 IC=0.1180 TO=6.00% csi500@5h
     _status: weak
@@ -2915,7 +2915,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_mpc_voladj_L1_s9
+  - name: qg2_mpc_L1_csi1000h5_s9_1
     expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001))
       / (ts_std(returns, 20) + 0.001))
     description: QuantGPT S8 S=9.42 IC=0.0977 TO=9.04% csi1000@5h
@@ -2929,7 +2929,7 @@ groups:
     - close
     - returns
     _source: quantgpt_v2::S8
-  - name: qg2_mpc_voladj_L1_s9
+  - name: qg2_mpc_L1_csi1000h5_s9_2
     expr: rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001))
       * (1.0 / (ts_std(returns, 20) + 0.001)))
     description: QuantGPT S8 S=9.42 IC=0.0977 TO=9.04% csi1000@5h
@@ -2948,7 +2948,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_qual_val_L1_s10
+  - name: qg2_qualval_L1_csi1000h5_s10_1
     expr: rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))))
     description: QuantGPT S8 S=10.00 IC=-0.0406 TO=9.05% csi1000@5h
     _status: active
@@ -2962,7 +2962,7 @@ groups:
     - bps
     - close
     _source: quantgpt_v2::S8
-  - name: qg2_qual_val_L1_s10
+  - name: qg2_qualval_L1_csi1000h5_s10_2
     expr: rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))+rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))))
       + rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))))
     description: QuantGPT S8 S=10.00 IC=-0.0450 TO=11.18% csi1000@5h
@@ -2977,7 +2977,7 @@ groups:
     - bps
     - close
     _source: quantgpt_v2::S8
-  - name: qg2_qual_val_L1_s10
+  - name: qg2_qualval_L1_csi500h5_s10_3
     expr: rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))))
       + rank(roe))
     description: QuantGPT S8 S=10.00 IC=0.1397 TO=5.71% csi500@5h
@@ -2993,7 +2993,7 @@ groups:
     - close
     - roe
     _source: quantgpt_v2::S8
-  - name: qg2_qual_val_L1_s9
+  - name: qg2_qualval_L1_csi1000h5_s9_4
     expr: rank(rank(rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))+rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))))+rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))))
       + rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))))
     description: QuantGPT S8 S=9.21 IC=-0.0498 TO=11.90% csi1000@5h
@@ -3013,7 +3013,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_roe_growth_mul_L1_s9
+  - name: qg2_roeret_L1_csi1000h5_s9_1
     expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60)))
       + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
     description: QuantGPT S8 S=9.43 IC=0.1708 TO=12.97% csi1000@5h
@@ -3029,7 +3029,7 @@ groups:
     - close
     - netprofit_yoy
     _source: quantgpt_v2::S8
-  - name: qg2_roe_growth_mul_L1_s9
+  - name: qg2_roeret_L1_csi1000h5_s9_2
     expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)))))
     description: QuantGPT S8 S=9.22 IC=0.0330 TO=14.62% csi1000@5h
     _status: active
@@ -3043,7 +3043,7 @@ groups:
     - netprofit_yoy
     - close
     _source: quantgpt_v2::S8
-  - name: qg2_roe_growth_mul_L2_s8
+  - name: qg2_roeret_L2_csi1000h5_s8_3
     expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20)))))
     description: QuantGPT S5 S=7.93 IC=0.1222 TO=15.06% csi1000@5h
     _status: watch
@@ -3062,7 +3062,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_roe_indneut_growth_L2_s8
+  - name: qg2_roeret_L2_csi1000h5_s8_1
     expr: rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(indneutralize(rank(rank(dt_netprofit_yoy)*rank(-skew(close,20))),industry)))
     description: QuantGPT S5 S=7.91 IC=0.1136 TO=14.98% csi1000@5h
     _status: watch
@@ -3082,7 +3082,7 @@ groups:
   description: QuantGPT V2 — 其他因子
   _source: quantgpt_v2
   factors:
-  - name: qg2_v6_portfolio_L4_s2
+  - name: qg2_v6pf_L4_csi500h5_s2_1
     expr: rank(ts_delta(ts_delta(margin_balance, 5), 5))
     description: QuantGPT v6_portfolio S=1.50 IC=0.0500 TO=35.00% csi500@5h
     _status: pending
@@ -3093,7 +3093,7 @@ groups:
     fields:
     - margin_balance
     _source: quantgpt_v2::v6_portfolio
-  - name: qg2_v6_portfolio_L4_s2
+  - name: qg2_v6pf_L4_csi500h5_s2_2
     expr: rank(ts_zscore(margin_balance, 20)) * rank(ts_zscore(north_net_inflow, 20))
     description: QuantGPT v6_portfolio S=1.50 IC=0.0500 TO=35.00% csi500@5h
     _status: pending
@@ -3105,7 +3105,7 @@ groups:
     - margin_balance
     - north_net_inflow
     _source: quantgpt_v2::v6_portfolio
-  - name: qg2_v6_portfolio_L4_s2
+  - name: qg2_v6pf_L4_csi500h5_s2_3
     expr: rank(indneutralize(-pb, industry))
     description: QuantGPT v6_portfolio S=1.50 IC=0.0500 TO=35.00% csi500@5h
     _status: pending

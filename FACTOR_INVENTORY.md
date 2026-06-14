@@ -1,183 +1,283 @@
 # 因子库存报告 (FACTOR_INVENTORY)
 
-> 生成时间: 2026-06-13T22:12:58.401259
+生成时间: 2026-06-14T02:49:15
+
+---
 
 ## 分层总览
 
 | 层级 | 数量 | 占比 | 说明 |
 |------|------|------|------|
-| L1 | 17 | 2.9% | 生产，实盘在用，持续监控 |
-| L2 | 30 | 5.2% | 候选，跨池验证通过，可升级 |
-| L3 | 50 | 8.6% | 观察，有初步信号，需进一步验证 |
-| L4 | 465 | 80.3% | 库存，定义存在但未评估/已失效 |
-| L5 | 17 | 2.9% | 废弃，确认有害，不再评估 |
-| **合计** | **579** | **100%** | |
+| L1 | 146 | 3.2% | 实盘在用，持续监控 |
+| L2 | 42 | 0.9% | 跨池验证通过，可升级 |
+| L3 | 377 | 8.3% | 有初步信号，需进一步验证 |
+| L4 | 3675 | 80.9% | 定义存在但未评估/已失效 |
+| DEPRECATED | 305 | 6.7% | 确认有害，不再评估 |
+| **合计** | **4545** | **100%** | |
 
-来源: governor.db（2026-06-13 22:12）
+## L1 因子全景
 
-## L1 生产因子 (17)
+**总计: 146 因子**
 
-| 名称 | 风格 | 家族 | Best IC | Best Sharpe | 池数 | 表达式 |
-|------|------|------|------|------|------|------|
-| atr_vol_breakout | lowvol | smoothing | 0.05729 | 0.453 | 1 | `rank(atr(close, 14) / ts_mean(atr(close, 14), 60))` |
-| c15_macd_20 | tech | cross_sectional | 0.05729 | 0.453 | 2 | `rank(macd(close, 20))` |
-| c18_obv | tech | cross_sectional | 0.05729 | 0.453 | 2 | `rank(obv(close, volume))` |
-| dt_eps_growth_trend | value | smoothing | 0.05729 | 0.453 | 1 | `rank(dt_eps / ts_mean(dt_eps, 4) - 1)` |
-| eps_ttm_ind_neut | value | value | 0.05729 | 0.453 | 1 | `rank(indneutralize(eps_ttm, industry))` |
-| growth_value_combo | value | value | 0.05729 | 0.453 | 1 | `rank(indneutralize(roe_waa, industry) * 0.5 + rank` |
-| market_cap_industry_adj | size | value | 0.05729 | 0.453 | 1 | `rank(indneutralize(-1 * market_cap, industry))` |
-| power_03_momentum | momentum | momentum | 0.05729 | 0.453 | 1 | `rank(sign_power(ts_delta(close, 20), 0.3))` |
-| return_20d_momentum | momentum | smoothing | 0.05729 | 0.453 | 1 | `rank(ts_mean(returns, 20))` |
-| revenue_yoy_growth | growth | value | 0.05729 | 0.453 | 1 | `rank(indneutralize(revenue_yoy, industry))` |
-| roa_effect | quality | cross_sectional | 0.05729 | 0.453 | 2 | `rank(roa)` |
-| roe_waa_industry_adj | quality | value | 0.05729 | 0.453 | 1 | `rank(indneutralize(roe_waa, industry))` |
-| roe_waa_stability | quality | volatility | 0.05729 | 0.453 | 1 | `rank(-1 * ts_std(roe_waa, 4))` |
-| short_term_reversal | momentum | cross_sectional | 0.05729 | 0.453 | 2 | `rank(-ts_sum(returns, 5))` |
-| v8r2_zs_close_20 | tech | cross_sectional | 0.05729 | 0.453 | 2 | `rank(ts_zscore(close, 20))` |
-| vol_of_vol_20 | lowvol | volatility | 0.05729 | 0.453 | 1 | `rank(-1 * ts_std(ts_std(returns, 5), 20))` |
-| vol_std_reversal | lowvol | volatility | 0.05729 | 0.453 | 1 | `rank(-1 * ts_std(close, 20))` |
+池子: csi1000=35=csi2000=42=csi500=35=hs300=34
+风格: cross_sectional=44=momentum=22=value=21=smoothing=18=quantgpt=18=volatility=12=unknown=8=reversal=3
+周期: 5d=137=20d=9
+来源: FACTOR_INVENTORY_L1
 
-## L2 候选因子 (30)
+## L1 生产因子详情
 
-| 名称 | 风格 | 家族 | Best IC | Best Sharpe | 池数 | 表达式 |
-|------|------|------|------|------|------|------|
-| asset_growth_momentum | growth | cross_sectional | 0.05729 | 0.453 | 2 | `rank(ts_sum(returns, 20)) * rank(-assets_yoy)` |
-| atr_vol_low | lowvol | cross_sectional | 0.05729 | 0.453 | 1 | `rank(-1 * atr(close, 14))` |
-| bps_book_value | value | cross_sectional | 0.05729 | 0.453 | 1 | `rank(bps)` |
-| debt_to_assets_risk | lowvol | cross_sectional | 0.05729 | 0.453 | 1 | `rank(-1 * debt_to_assets)` |
-| dt_eps_quality | quality | cross_sectional | 0.05729 | 0.453 | 1 | `rank(dt_eps)` |
-| dt_netprofit_yoy_growth | growth | cross_sectional | 0.05729 | 0.453 | 1 | `rank(dt_netprofit_yoy)` |
-| ema_20d_60d_trend | tech | smoothing | 0.05729 | 0.453 | 1 | `rank(ema(close, 20) / ema(close, 60) - 1)` |
-| ema_5d_20d_cross | tech | smoothing | 0.05729 | 0.453 | 1 | `rank(ema(close, 5) - ema(close, 20))` |
-| eps_ttm_growth | value | cross_sectional | 0.05729 | 0.453 | 1 | `rank(eps_ttm)` |
-| grossprofit_margin_ind_neut | quality | value | 0.05729 | 0.453 | 1 | `rank(indneutralize(grossprofit_margin, industry))` |
-| grossprofit_margin_quality | quality | cross_sectional | 0.05729 | 0.453 | 1 | `rank(grossprofit_margin)` |
-| industry_zscore_momentum | momentum | momentum | 0.05729 | 0.453 | 1 | `rank(industry_zscore(ts_delta(close, 20)))` |
-| industry_zscore_pe | value | cross_sectional | 0.05729 | 0.453 | 1 | `rank(industry_zscore(-1 * pe))` |
-| industry_zscore_roe | quality | cross_sectional | 0.05729 | 0.453 | 1 | `rank(industry_zscore(roe))` |
-| macd_bar_delta | tech | momentum | 0.05729 | 0.453 | 1 | `rank(ts_delta(macd(close, 20), 5))` |
-| market_cap_momentum | size | cross_sectional | 0.05729 | 0.453 | 1 | `rank(-1 * market_cap * ts_rank(close, 20))` |
-| market_cap_small | size | cross_sectional | 0.05729 | 0.453 | 1 | `rank(-1 * market_cap)` |
-| np_yoy_growth | growth | cross_sectional | 0.05729 | 0.453 | 1 | `rank(netprofit_yoy)` |
-| pb_lf_value | value | cross_sectional | 0.05729 | 0.453 | 1 | `rank(-1 * pb_lf)` |
-| pe_ttm_value | value | cross_sectional | 0.05729 | 0.453 | 1 | `rank(-1 * pe_ttm)` |
-| power_05_return_vol | lowvol | cross_sectional | 0.05729 | 0.453 | 1 | `rank(sign_power(returns, 0.5))` |
-| roe_waa_quality | quality | cross_sectional | 0.05729 | 0.453 | 1 | `rank(roe_waa)` |
-| rsi_14d_oversold | tech | cross_sectional | 0.05729 | 0.453 | 1 | `rank(rsi(close, 14) - 50)` |
-| sigmoid_volatility | lowvol | cross_sectional | 0.05729 | 0.453 | 1 | `rank(sigmoid(ts_zscore(close, 20)))` |
-| tanh_normalized_vol | lowvol | cross_sectional | 0.05729 | 0.453 | 1 | `rank(tanh(ts_zscore(close, 60)))` |
-| ts_decay_ret_momentum | momentum | smoothing | 0.05729 | 0.453 | 1 | `rank(ts_decay_linear(returns, 10))` |
-| ts_rank_momentum20 | momentum | cross_sectional | 0.05729 | 0.453 | 1 | `rank(ts_rank(close, 20))` |
-| ts_rank_momentum5 | momentum | cross_sectional | 0.05729 | 0.453 | 1 | `rank(ts_rank(close, 5))` |
-| ts_rank_momentum60 | momentum | cross_sectional | 0.05729 | 0.453 | 1 | `rank(ts_rank(close, 60))` |
-| volume_surge_ratio | tech | smoothing | 0.05729 | 0.453 | 1 | `rank(volume / ts_mean(volume, 5))` |
+### csi1000
 
-## L3 观察因子 (50)
+**35 因子**
 
-| 名称 | 风格 | 家族 | Best IC | 来源 | 表达式 |
-|------|------|------|------|------|------|
-| atr_vol_normalized | lowvol | cross_sectional | 0.05729 | factors_master.yaml | `rank(-1 * ts_zscore(atr(close, 14), 20))` |
-| big_order_signal | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(big_order_net_pct)` |
-| bollinger_upper_breakout | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(close / boll_mid(close, 20) - 1)` |
-| current_ratio_liquidity | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(current_ratio)` |
-| downside_vol_ratio | lowvol | volatility | 0.05729 | factors_master.yaml | `rank(ts_mean(returns, 20) / ts_std(returns, 2` |
-| eps_growth_momentum | value | cross_sectional | 0.05729 | factors_master.yaml | `rank(eps_growth)` |
-| eps_surprise | quality | smoothing | 0.05729 | factors_master.yaml | `rank(eps / ts_mean(eps, 4) - 1)` |
-| grossprofit_margin_trend | quality | momentum | 0.05729 | factors_master.yaml | `rank(ts_delta(grossprofit_margin, 4))` |
-| group_zscore_close | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(group_zscore(close, industry))` |
-| group_zscore_returns | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(group_zscore(returns, industry))` |
-| group_zscore_volume | tech | smoothing | 0.05729 | factors_master.yaml | `rank(group_zscore(volume / ts_mean(volume, 5)` |
-| industry_zscore_close | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(industry_zscore(close))` |
-| industry_zscore_returns | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(industry_zscore(returns))` |
-| kurt_tail_risk_60 | lowvol | cross_sectional | 0.05729 | factors_master.yaml | `rank(-1 * ts_kurtosis(close, 60))` |
-| lowvol_quality_combo | quality | volatility | 0.05729 | factors_master.yaml | `rank(-1 * ts_std(returns, 20) * 0.5 + rank(ro` |
-| lowvol_value_combo | value | volatility | 0.05729 | factors_master.yaml | `rank(-1 * ts_std(returns, 20) + rank(-1 * pe_` |
-| macd_ema_hybrid | tech | smoothing | 0.05729 | factors_master.yaml | `rank(ema(close, 12) / ema(close, 26) - 1)` |
-| margin_balance_slope | quality | cross_sectional | 0.05729 | factors_master.yaml | `rank(ts_zscore(margin_balance, 20))` |
-| margin_buy_intensity | quality | cross_sectional | 0.05729 | factors_master.yaml | `rank(margin_buy_amount / amount)` |
-| margin_buy_momentum | momentum | momentum | 0.05729 | factors_master.yaml | `rank(ts_delta(margin_buy_amount, 5))` |
-| mid_order_reversal | momentum | cross_sectional | 0.05729 | factors_master.yaml | `rank(-1 * mid_order_net_pct)` |
-| momentum_quality_hybrid | momentum | momentum | 0.05729 | factors_master.yaml | `rank(industry_zscore(ts_delta(close, 20)) * 0` |
-| netprofit_margin_quality | quality | cross_sectional | 0.05729 | factors_master.yaml | `rank(netprofit_margin)` |
-| north_avg_flow_5d_trend | momentum | momentum | 0.05729 | factors_master.yaml | `rank(ts_delta(north_avg_inflow_5d, 5))` |
-| north_flow_intensity | tech | cross_sectional | 0.05729 | factors_master.yaml | `rank(north_net_inflow / amount)` |
-| north_flow_momentum | tech | momentum | 0.05729 | factors_master.yaml | `rank(ts_delta(north_net_inflow, 5))` |
-| north_flow_trend | tech | smoothing | 0.05729 | factors_master.yaml | `rank(ts_mean(north_net_inflow, 5))` |
-| nprofit_margin_trend | quality | momentum | 0.05729 | factors_master.yaml | `rank(ts_delta(netprofit_margin, 4))` |
-| ocf_quality | quality | cross_sectional | 0.05729 | factors_master.yaml | `rank(ocf_to_profit)` |
-| ocf_turn_positive_signal | quality | cross_sectional | 0.05729 | factors_master.yaml | `rank(ocf_turn_positive)` |
-| ... | ... | ... | ... | ... | *共 50 个，仅显示前 30* |
+| 名称 | 风格 | 周期 | 表达式 |
+|------|------|------|--------|
+| VolCorr | cross_sectional | 5d | `rank(ts_corr(returns, volume, 20))` |
+| bollinger_upper_breakout | cross_sectional | 5d | `rank(close / boll_mid(close, 20) - 1)` |
+| c18_obv | cross_sectional | 5d | `rank(obv(close, volume))` |
+| margin_buy_intensity | cross_sectional | 5d | `rank(margin_buy_amount / amount)` |
+| rsi_14d_oversold | cross_sectional | 5d | `rank(rsi(close, 14) - 50)` |
+| sigmoid_volatility | cross_sectional | 5d | `rank(sigmoid(ts_zscore(close, 20)))` |
+| tanh_normalized_vol | cross_sectional | 5d | `rank(tanh(ts_zscore(close, 60)))` |
+| ts_rank_momentum20 | cross_sectional | 5d | `rank(ts_rank(close, 20))` |
+| ts_rank_momentum5 | cross_sectional | 5d | `rank(ts_rank(close, 5))` |
+| ts_rank_momentum60 | cross_sectional | 5d | `rank(ts_rank(close, 60))` |
+| v8r2_zs_close_20 | cross_sectional | 5d | `rank(ts_zscore(close, 20))` |
+| f15 | momentum | 20d | `ts_zscore(scale(ts_corr(ts_delta(margin_balance, 80), ts_sum(volume, 80), 20)), 78)` |
+| Mom10 | momentum | 5d | `ts_mean(returns, 10)` |
+| mcts_indneutralize_mul_industry_2 | momentum | 5d | `mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_mean(indneutralize(zscore(sub(net_mf_vol, sell_lg_vol)...` |
+| power_03_momentum | momentum | 5d | `rank(sign_power(ts_delta(close, 20), 0.3))` |
+| ts_cov_return_volume | momentum | 5d | `rank(ts_cov(returns, volume, 20))` |
+| qg_bps_val_mom | quantgpt | 5d | `rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yo...` |
+| qg_mpc_margin_mom_13 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))` |
+| qg_mpc_margin_mom_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_sum(returns, 5), 10))` |
+| qg_mpc_price_conv_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 8))` |
+| f60 | reversal | 20d | `rank(negate(ts_mean(gdhs_change_pct, 10)))` |
+| return_20d_momentum | smoothing | 5d | `rank(ts_mean(returns, 20))` |
+| sqrt_volume_surge | smoothing | 5d | `rank(sqrt(volume / ts_mean(volume, 20)))` |
+| ts_decay_ret_momentum | smoothing | 5d | `rank(ts_decay_linear(returns, 10))` |
+| volume_20d_mean_ratio | smoothing | 5d | `rank(volume / ts_mean(volume, 20))` |
+| Mom5 | unknown | 5d | `ts_mean(returns, 5)` |
+| Mom60 | unknown | 5d | `ts_mean(returns, 60)` |
+| mcts_indneutralize_mul_adv20_5 | value | 5d | `mul(rank(ts_std(indneutralize(net_mf_vol, industry), 2)), sub(sigmoid(ts_zscore(volume_ratio, 100...` |
+| mcts_indneutralize_rank_industry_13 | value | 5d | `indneutralize(rank(ts_mean(net_mf_vol * volume_ratio, 5)), industry)` |
+| mcts_indneutralize_rank_industry_9 | value | 5d | `rank(ts_mean(indneutralize(rank(net_mf_vol), industry), 5))` |
+| mcts_indneutralize_sub_industry_7 | value | 5d | `indneutralize(sub(zscore(ts_mean(net_mf_vol, 80)), zscore(ts_std(volume_ratio, 22))), industry)` |
+| mcts_indneutralize_ts_mean_industry_10 | value | 5d | `indneutralize(zscore(ts_mean(net_mf_vol, 3)) - zscore(ts_std(volume_ratio, 5)), industry)` |
+| AmountStd | volatility | 5d | `rank(-ts_std(rank(amount), 20))` |
+| VolStd10 | volatility | 5d | `rank(volume/ts_mean(volume, 10))` |
+| downside_vol_ratio | volatility | 5d | `rank(ts_mean(returns, 20) / ts_std(returns, 20))` |
 
-## L4 库存因子 (465)
+### csi2000
 
-| 名称 | 风格 | 来源 | Best IC | 表达式 |
-|------|------|------|------|------|
-| L10_adv60_corr_60h | tech | factors.yaml | -0.01381 | `rank(negate(ts_corr(close, adv60, 20)))` |
-| L7_eps_corr_60h | tech | factors.yaml | -0.01381 | `rank(negate(ts_corr(close, eps, 20)))` |
-| L9_adv20_corr_60h | tech | factors.yaml | -0.01381 | `rank(negate(ts_corr(close, adv20, 20)))` |
-| a2_mcap_vol_20 | size | factors.yaml | -0.01381 | `-1 * rank(ts_std(market_cap, 20))` |
-| a8_mcap_argmin20 | size | factors.yaml | -0.01381 | `rank(ts_argmin(market_cap, 20))` |
-| a9_mcap_av_diff20 | size | factors.yaml | -0.01381 | `-1 * rank(ts_av_diff(market_cap, 20))` |
-| amount_momentum | momentum | factors.yaml | -0.01381 | `rank(ts_delta(amount, 10) / ts_std(amount, 20` |
-| anti_beta | tech | factors.yaml | -0.01381 | `rank(-ts_corr(close, ts_mean(close, 252), 60)` |
-| anti_beta_market_corr | tech | research_factors.yam | -0.01381 | `rank(-1 * ts_corr(returns, ts_mean(returns, 2` |
-| anti_beta_vol_adjusted | lowvol | research_factors.yam | -0.01381 | `rank(-1 * ts_corr(returns, ts_mean(returns, 2` |
-| asset_growth | growth | factors.yaml | -0.01381 | `rank(-assets_yoy)` |
-| asset_growth_and_quality | quality | factor_templates_gap | -0.01381 | `rank(asset_growth_ind_neutral + roa_effect_ra` |
-| asset_growth_effect | growth | research_factors.yam | -0.01381 | `rank(-1 * assets_yoy)` |
-| asset_growth_ind_neutral | growth | research_factors.yam | -0.01381 | `rank(indneutralize(-assets_yoy, industry))` |
-| asset_growth_momentum_refined | momentum | research_factors.yam | -0.01381 | `rank(-1 * assets_yoy) * rank(ts_delta(close, ` |
-| atr_volatility_adj | lowvol | factor_templates_gap | -0.01381 | `rank(-1 * atr(close, 14) / close)` |
-| autocorr_reversal | tech | factor_templates_gap | -0.01381 | `rank(-1 * autocorr(returns, 10))` |
-| b10_adv20_argmax | tech | factors.yaml | -0.01381 | `-1 * rank(ts_argmax(adv20, 20))` |
-| b11_adv20_zscore | tech | factors.yaml | -0.01381 | `-1 * rank(ts_zscore(adv20, 30))` |
-| b2_turn_vol_20 | lowvol | factors.yaml | -0.01381 | `-1 * rank(ts_std(turnover_rate, 20))` |
-| ... | ... | ... | ... | *共 465 个，仅显示前 20* |
+**42 因子**
 
-## L5 废弃因子 (17)
+| 名称 | 风格 | 周期 | 表达式 |
+|------|------|------|--------|
+| VolCorr | cross_sectional | 5d | `rank(ts_corr(returns, volume, 20))` |
+| bollinger_upper_breakout | cross_sectional | 5d | `rank(close / boll_mid(close, 20) - 1)` |
+| c18_obv | cross_sectional | 5d | `rank(obv(close, volume))` |
+| margin_buy_intensity | cross_sectional | 5d | `rank(margin_buy_amount / amount)` |
+| rsi_14d_oversold | cross_sectional | 5d | `rank(rsi(close, 14) - 50)` |
+| sigmoid_volatility | cross_sectional | 5d | `rank(sigmoid(ts_zscore(close, 20)))` |
+| tanh_normalized_vol | cross_sectional | 5d | `rank(tanh(ts_zscore(close, 60)))` |
+| ts_rank_momentum20 | cross_sectional | 5d | `rank(ts_rank(close, 20))` |
+| ts_rank_momentum5 | cross_sectional | 5d | `rank(ts_rank(close, 5))` |
+| ts_rank_momentum60 | cross_sectional | 5d | `rank(ts_rank(close, 60))` |
+| v8r2_zs_close_20 | cross_sectional | 5d | `rank(ts_zscore(close, 20))` |
+| f1 | momentum | 20d | `mul(rank(ts_mean(negate(indneutralize(lhb_inst_sell, industry)), 80)), ts_mean(ts_delta(log(close...` |
+| f12 | momentum | 20d | `ts_corr(rank(ts_zscore(lhb_inst_net, 5)), rank(ts_zscore(volume, 5)), 10)` |
+| Mom10 | momentum | 5d | `ts_mean(returns, 10)` |
+| mcts_indneutralize_mul_industry_2 | momentum | 5d | `mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_mean(indneutralize(zscore(sub(net_mf_vol, sell_lg_vol)...` |
+| mcts_rank_ts_cov_returns_6 | momentum | 5d | `rank(ts_cov(ts_delta(rzye, 5), returns, 5))` |
+| power_03_momentum | momentum | 5d | `rank(sign_power(ts_delta(close, 20), 0.3))` |
+| ts_cov_return_volume | momentum | 5d | `rank(ts_cov(returns, volume, 20))` |
+| qg_bps_val_mom | quantgpt | 5d | `rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yo...` |
+| qg_mpc_margin_mom_13 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))` |
+| qg_mpc_margin_mom_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_sum(returns, 5), 10))` |
+| qg_mpc_price_conv_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 8))` |
+| qg_roe_mom_20 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(roe, 20), ts_sum(returns, 20), 5))` |
+| f13 | reversal | 20d | `negate(rank(ts_mean(ts_av_diff(ts_std(returns, 20), 60), 3)))` |
+| f14 | reversal | 20d | `rank(indneutralize(ts_mean(mul(restricted_circ_pct, negate(adv20)), 5), industry))` |
+| f24 | smoothing | 20d | `rank(ts_mean(mul(lhb_stat_appear_times, zscore(lhb_inst_net)), 10))` |
+| f33 | smoothing | 20d | `zscore(mul(ts_mean(lhb_inst_net, 5), ts_mean(lhb_stat_appear_times, 5)))` |
+| return_20d_momentum | smoothing | 5d | `rank(ts_mean(returns, 20))` |
+| sqrt_volume_surge | smoothing | 5d | `rank(sqrt(volume / ts_mean(volume, 20)))` |
+| ts_decay_ret_momentum | smoothing | 5d | `rank(ts_decay_linear(returns, 10))` |
+| volume_20d_mean_ratio | smoothing | 5d | `rank(volume / ts_mean(volume, 20))` |
+| Mom5 | unknown | 5d | `ts_mean(returns, 5)` |
+| Mom60 | unknown | 5d | `ts_mean(returns, 60)` |
+| f50 | value | 20d | `rank(ts_mean(scale(indneutralize(lhb_inst_net, industry)) * ts_mean(indneutralize(lhb_stat_appear...` |
+| mcts_indneutralize_mul_adv20_5 | value | 5d | `mul(rank(ts_std(indneutralize(net_mf_vol, industry), 2)), sub(sigmoid(ts_zscore(volume_ratio, 100...` |
+| mcts_indneutralize_rank_industry_13 | value | 5d | `indneutralize(rank(ts_mean(net_mf_vol * volume_ratio, 5)), industry)` |
+| mcts_indneutralize_rank_industry_9 | value | 5d | `rank(ts_mean(indneutralize(rank(net_mf_vol), industry), 5))` |
+| mcts_indneutralize_sub_industry_7 | value | 5d | `indneutralize(sub(zscore(ts_mean(net_mf_vol, 80)), zscore(ts_std(volume_ratio, 22))), industry)` |
+| mcts_indneutralize_ts_mean_industry_10 | value | 5d | `indneutralize(zscore(ts_mean(net_mf_vol, 3)) - zscore(ts_std(volume_ratio, 5)), industry)` |
+| AmountStd | volatility | 5d | `rank(-ts_std(rank(amount), 20))` |
+| VolStd10 | volatility | 5d | `rank(volume/ts_mean(volume, 10))` |
+| downside_vol_ratio | volatility | 5d | `rank(ts_mean(returns, 20) / ts_std(returns, 20))` |
 
-| 名称 | 风格 | 来源 | 原因 |
-|------|------|------|------|
-| bollinger_lower_reversal | tech | factors_master.yaml | DEPRECATED |
-| group_rank_close | tech | factors_master.yaml | DEPRECATED |
-| group_rank_returns | tech | factors_master.yaml | DEPRECATED |
-| group_rank_volume_surge | tech | factors_master.yaml | DEPRECATED |
-| margin_balance_trend | momentum | factors_master.yaml | DEPRECATED |
-| north_margin_combo | quality | factors_master.yaml | DEPRECATED |
-| north_margin_converge | quality | factors_master.yaml | DEPRECATED |
-| north_margin_sync | quality | factors_master.yaml | DEPRECATED |
-| return_60d_momentum_adj | momentum | factors_master.yaml | DEPRECATED |
-| rsi_20d_divergence | tech | factors_master.yaml | DEPRECATED |
-| skew_close_60 | tech | factors_master.yaml | DEPRECATED |
-| skew_risk_return | lowvol | factors_master.yaml | DEPRECATED |
-| sma_trend_reversal | momentum | factors_master.yaml | DEPRECATED |
-| tanh_margin_balance | quality | factors_master.yaml | DEPRECATED |
-| turnover_stability | tech | factors_master.yaml | DEPRECATED |
-| vol_normalized_power | lowvol | factors_master.yaml | DEPRECATED |
-| vol_stability_multi | lowvol | factors_master.yaml | DEPRECATED |
+### csi500
+
+**35 因子**
+
+| 名称 | 风格 | 周期 | 表达式 |
+|------|------|------|--------|
+| VolCorr | cross_sectional | 5d | `rank(ts_corr(returns, volume, 20))` |
+| bollinger_upper_breakout | cross_sectional | 5d | `rank(close / boll_mid(close, 20) - 1)` |
+| c18_obv | cross_sectional | 5d | `rank(obv(close, volume))` |
+| margin_buy_intensity | cross_sectional | 5d | `rank(margin_buy_amount / amount)` |
+| rsi_14d_oversold | cross_sectional | 5d | `rank(rsi(close, 14) - 50)` |
+| sigmoid_volatility | cross_sectional | 5d | `rank(sigmoid(ts_zscore(close, 20)))` |
+| tanh_normalized_vol | cross_sectional | 5d | `rank(tanh(ts_zscore(close, 60)))` |
+| ts_rank_momentum20 | cross_sectional | 5d | `rank(ts_rank(close, 20))` |
+| ts_rank_momentum5 | cross_sectional | 5d | `rank(ts_rank(close, 5))` |
+| ts_rank_momentum60 | cross_sectional | 5d | `rank(ts_rank(close, 60))` |
+| v8r2_zs_close_20 | cross_sectional | 5d | `rank(ts_zscore(close, 20))` |
+| Mom10 | momentum | 5d | `ts_mean(returns, 10)` |
+| mcts_indneutralize_mul_industry_2 | momentum | 5d | `mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_mean(indneutralize(zscore(sub(net_mf_vol, sell_lg_vol)...` |
+| mcts_rank_ts_cov_returns_6 | momentum | 5d | `rank(ts_cov(ts_delta(rzye, 5), returns, 5))` |
+| power_03_momentum | momentum | 5d | `rank(sign_power(ts_delta(close, 20), 0.3))` |
+| ts_cov_return_volume | momentum | 5d | `rank(ts_cov(returns, volume, 20))` |
+| qg_bps_val_mom | quantgpt | 5d | `rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yo...` |
+| qg_mpc_margin_mom_13 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))` |
+| qg_mpc_margin_mom_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_sum(returns, 5), 10))` |
+| qg_mpc_price_conv_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 8))` |
+| qg_roe_mom_20 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(roe, 20), ts_sum(returns, 20), 5))` |
+| return_20d_momentum | smoothing | 5d | `rank(ts_mean(returns, 20))` |
+| sqrt_volume_surge | smoothing | 5d | `rank(sqrt(volume / ts_mean(volume, 20)))` |
+| ts_decay_ret_momentum | smoothing | 5d | `rank(ts_decay_linear(returns, 10))` |
+| volume_20d_mean_ratio | smoothing | 5d | `rank(volume / ts_mean(volume, 20))` |
+| Mom5 | unknown | 5d | `ts_mean(returns, 5)` |
+| Mom60 | unknown | 5d | `ts_mean(returns, 60)` |
+| mcts_indneutralize_mul_adv20_5 | value | 5d | `mul(rank(ts_std(indneutralize(net_mf_vol, industry), 2)), sub(sigmoid(ts_zscore(volume_ratio, 100...` |
+| mcts_indneutralize_rank_industry_13 | value | 5d | `indneutralize(rank(ts_mean(net_mf_vol * volume_ratio, 5)), industry)` |
+| mcts_indneutralize_rank_industry_9 | value | 5d | `rank(ts_mean(indneutralize(rank(net_mf_vol), industry), 5))` |
+| mcts_indneutralize_sub_industry_7 | value | 5d | `indneutralize(sub(zscore(ts_mean(net_mf_vol, 80)), zscore(ts_std(volume_ratio, 22))), industry)` |
+| mcts_indneutralize_ts_mean_industry_10 | value | 5d | `indneutralize(zscore(ts_mean(net_mf_vol, 3)) - zscore(ts_std(volume_ratio, 5)), industry)` |
+| AmountStd | volatility | 5d | `rank(-ts_std(rank(amount), 20))` |
+| VolStd10 | volatility | 5d | `rank(volume/ts_mean(volume, 10))` |
+| downside_vol_ratio | volatility | 5d | `rank(ts_mean(returns, 20) / ts_std(returns, 20))` |
+
+### hs300
+
+**34 因子**
+
+| 名称 | 风格 | 周期 | 表达式 |
+|------|------|------|--------|
+| VolCorr | cross_sectional | 5d | `rank(ts_corr(returns, volume, 20))` |
+| bollinger_upper_breakout | cross_sectional | 5d | `rank(close / boll_mid(close, 20) - 1)` |
+| c18_obv | cross_sectional | 5d | `rank(obv(close, volume))` |
+| margin_buy_intensity | cross_sectional | 5d | `rank(margin_buy_amount / amount)` |
+| rsi_14d_oversold | cross_sectional | 5d | `rank(rsi(close, 14) - 50)` |
+| sigmoid_volatility | cross_sectional | 5d | `rank(sigmoid(ts_zscore(close, 20)))` |
+| tanh_normalized_vol | cross_sectional | 5d | `rank(tanh(ts_zscore(close, 60)))` |
+| ts_rank_momentum20 | cross_sectional | 5d | `rank(ts_rank(close, 20))` |
+| ts_rank_momentum5 | cross_sectional | 5d | `rank(ts_rank(close, 5))` |
+| ts_rank_momentum60 | cross_sectional | 5d | `rank(ts_rank(close, 60))` |
+| v8r2_zs_close_20 | cross_sectional | 5d | `rank(ts_zscore(close, 20))` |
+| Mom10 | momentum | 5d | `ts_mean(returns, 10)` |
+| mcts_indneutralize_mul_industry_2 | momentum | 5d | `mul(rank(ts_delta(net_mf_vol, 1)), rank(ts_mean(indneutralize(zscore(sub(net_mf_vol, sell_lg_vol)...` |
+| mcts_rank_ts_cov_returns_6 | momentum | 5d | `rank(ts_cov(ts_delta(rzye, 5), returns, 5))` |
+| power_03_momentum | momentum | 5d | `rank(sign_power(ts_delta(close, 20), 0.3))` |
+| ts_cov_return_volume | momentum | 5d | `rank(ts_cov(returns, volume, 20))` |
+| qg_bps_val_mom | quantgpt | 5d | `rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yo...` |
+| qg_mpc_margin_mom_13 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))` |
+| qg_mpc_margin_mom_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_sum(returns, 5), 10))` |
+| qg_mpc_price_conv_5 | quantgpt | 5d | `rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 8))` |
+| return_20d_momentum | smoothing | 5d | `rank(ts_mean(returns, 20))` |
+| sqrt_volume_surge | smoothing | 5d | `rank(sqrt(volume / ts_mean(volume, 20)))` |
+| ts_decay_ret_momentum | smoothing | 5d | `rank(ts_decay_linear(returns, 10))` |
+| volume_20d_mean_ratio | smoothing | 5d | `rank(volume / ts_mean(volume, 20))` |
+| Mom5 | unknown | 5d | `ts_mean(returns, 5)` |
+| Mom60 | unknown | 5d | `ts_mean(returns, 60)` |
+| mcts_indneutralize_mul_adv20_5 | value | 5d | `mul(rank(ts_std(indneutralize(net_mf_vol, industry), 2)), sub(sigmoid(ts_zscore(volume_ratio, 100...` |
+| mcts_indneutralize_rank_industry_13 | value | 5d | `indneutralize(rank(ts_mean(net_mf_vol * volume_ratio, 5)), industry)` |
+| mcts_indneutralize_rank_industry_9 | value | 5d | `rank(ts_mean(indneutralize(rank(net_mf_vol), industry), 5))` |
+| mcts_indneutralize_sub_industry_7 | value | 5d | `indneutralize(sub(zscore(ts_mean(net_mf_vol, 80)), zscore(ts_std(volume_ratio, 22))), industry)` |
+| mcts_indneutralize_ts_mean_industry_10 | value | 5d | `indneutralize(zscore(ts_mean(net_mf_vol, 3)) - zscore(ts_std(volume_ratio, 5)), industry)` |
+| AmountStd | volatility | 5d | `rank(-ts_std(rank(amount), 20))` |
+| VolStd10 | volatility | 5d | `rank(volume/ts_mean(volume, 10))` |
+| downside_vol_ratio | volatility | 5d | `rank(ts_mean(returns, 20) / ts_std(returns, 20))` |
+
+## L2 候选因子
+
+| 名称 | 风格 | 池子 | Sharpe | IC | Turnover | 表达式 |
+|------|------|------|--------|------|----------|--------|
+| asset_growth_and_quality | cross_sectional | csi1000 | 0.8206 | +0.02012 | 0.2641 | `rank(asset_growth_ind_neutral + roa_effect_raw) * 0.5` |
+| mcts_div_indneutralize_industry_17 | value | csi1000 | 0.7021 | +0.02631 | 0.1006 | `indneutralize(rank(sub(indneutralize(div(net_mf_vol, volume), industry), indn...` |
+| Mom20 | momentum | csi1000 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 20)` |
+| Mom40 | momentum | csi1000 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 40)` |
+| mcts_mul_rank_returns_4 | momentum | csi1000 | 0.6643 | +0.05879 | 0.1470 | `sub(0, mul(rank(ts_corr(rzye, returns, 3)), scale(zscore(ts_std(rzye, 5)))))` |
+| mcts_indneutralize_power_adv20_12 | value | csi1000 | 0.6080 | +0.03055 | 0.0821 | `rank(indneutralize(power(dt_eps + 1, -1) * volume * adv20, industry)) * rank(...` |
+| mcts_indneutralize_mul_close_18 | momentum | csi1000 | 0.5834 | +0.02501 | 0.1509 | `indneutralize(scale(rank(mul(negate(ts_std(rzye, 10)), ts_delta(close, 5)))),...` |
+| CorrCV10 | momentum | csi1000 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| v5_pv_corr_10 | momentum | csi1000 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| asset_growth_and_quality | cross_sectional | csi2000 | 0.8206 | +0.02012 | 0.2641 | `rank(asset_growth_ind_neutral + roa_effect_raw) * 0.5` |
+| f102 | momentum | csi2000 | 0.8034 | +0.12982 | 0.1271 | `mul(rank(ts_corr(rank(negate(ts_mean(gdhs_change_pct, 5))), rank(ts_mean(lhb_...` |
+| f103 | momentum | csi2000 | 0.7624 | +0.05254 | 0.2082 | `mul(rank(ts_mean(negate(ts_delta(close,5)),31)), rank(ts_delta(returns, 13)))` |
+| mcts_div_indneutralize_industry_17 | value | csi2000 | 0.7021 | +0.02631 | 0.1006 | `indneutralize(rank(sub(indneutralize(div(net_mf_vol, volume), industry), indn...` |
+| Mom20 | momentum | csi2000 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 20)` |
+| Mom40 | momentum | csi2000 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 40)` |
+| mcts_mul_rank_returns_4 | momentum | csi2000 | 0.6643 | +0.05879 | 0.1470 | `sub(0, mul(rank(ts_corr(rzye, returns, 3)), scale(zscore(ts_std(rzye, 5)))))` |
+| f136 | value | csi2000 | 0.6355 | +0.08507 | 0.1595 | `rank(decay_linear(indneutralize(mul(rank(decay_linear(indneutralize(close, in...` |
+| mcts_indneutralize_power_adv20_12 | value | csi2000 | 0.6080 | +0.03055 | 0.0821 | `rank(indneutralize(power(dt_eps + 1, -1) * volume * adv20, industry)) * rank(...` |
+| f145 | momentum | csi2000 | 0.5874 | -0.05130 | 0.0949 | `rank(add(power(rank(ts_corr(rank(repurchase_shares), rank(returns), 80)), 20)...` |
+| mcts_indneutralize_mul_close_18 | momentum | csi2000 | 0.5834 | +0.02501 | 0.1509 | `indneutralize(scale(rank(mul(negate(ts_std(rzye, 10)), ts_delta(close, 5)))),...` |
+| f154 | momentum | csi2000 | 0.5547 | +0.07377 | 0.2333 | `add(rank(zscore(yjbb_roe)), rank(ts_std(ts_delta(zscore(yjbb_gross_margin), 1...` |
+| zoo_add_rank_yjyg_change_pct_csi2000h20 | cross_sectional | csi2000 | 0.5455 | +0.07257 | 0.2252 | `add(rank(zscore(yjbb_revenue_yoy)), rank(zscore(yjyg_change_pct)))` |
+| f156 | reversal | csi2000 | 0.5322 | -0.11027 | 0.0555 | `add(scale(negate(ts_std(gdhs_change_pct, 30))), zscore(volume))` |
+| CorrCV10 | momentum | csi2000 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| v5_pv_corr_10 | momentum | csi2000 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| asset_growth_and_quality | cross_sectional | csi500 | 0.8206 | +0.02012 | 0.2641 | `rank(asset_growth_ind_neutral + roa_effect_raw) * 0.5` |
+| mcts_div_indneutralize_industry_17 | value | csi500 | 0.7021 | +0.02631 | 0.1006 | `indneutralize(rank(sub(indneutralize(div(net_mf_vol, volume), industry), indn...` |
+| Mom20 | momentum | csi500 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 20)` |
+| Mom40 | momentum | csi500 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 40)` |
+| mcts_mul_rank_returns_4 | momentum | csi500 | 0.6643 | +0.05879 | 0.1470 | `sub(0, mul(rank(ts_corr(rzye, returns, 3)), scale(zscore(ts_std(rzye, 5)))))` |
+| mcts_indneutralize_power_adv20_12 | value | csi500 | 0.6080 | +0.03055 | 0.0821 | `rank(indneutralize(power(dt_eps + 1, -1) * volume * adv20, industry)) * rank(...` |
+| mcts_indneutralize_mul_close_18 | momentum | csi500 | 0.5834 | +0.02501 | 0.1509 | `indneutralize(scale(rank(mul(negate(ts_std(rzye, 10)), ts_delta(close, 5)))),...` |
+| CorrCV10 | momentum | csi500 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| v5_pv_corr_10 | momentum | csi500 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| asset_growth_and_quality | cross_sectional | hs300 | 0.8206 | +0.02012 | 0.2641 | `rank(asset_growth_ind_neutral + roa_effect_raw) * 0.5` |
+| mcts_div_indneutralize_industry_17 | value | hs300 | 0.7021 | +0.02631 | 0.1006 | `indneutralize(rank(sub(indneutralize(div(net_mf_vol, volume), industry), indn...` |
+| Mom20 | momentum | hs300 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 20)` |
+| Mom40 | momentum | hs300 | 0.7000 | +0.02500 | 1.0000 | `ts_mean(returns, 40)` |
+| mcts_mul_rank_returns_4 | momentum | hs300 | 0.6643 | +0.05879 | 0.1470 | `sub(0, mul(rank(ts_corr(rzye, returns, 3)), scale(zscore(ts_std(rzye, 5)))))` |
+| mcts_indneutralize_power_adv20_12 | value | hs300 | 0.6080 | +0.03055 | 0.0821 | `rank(indneutralize(power(dt_eps + 1, -1) * volume * adv20, industry)) * rank(...` |
+| mcts_indneutralize_mul_close_18 | momentum | hs300 | 0.5834 | +0.02501 | 0.1509 | `indneutralize(scale(rank(mul(negate(ts_std(rzye, 10)), ts_delta(close, 5)))),...` |
+| CorrCV10 | momentum | hs300 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| v5_pv_corr_10 | momentum | hs300 | 0.5000 | +0.03100 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| Mom20 | momentum | sz50 | 0.7000 | +0.02500 | 0.2000 | `ts_mean(returns, 20)` |
+| Mom40 | momentum | sz50 | 0.7000 | +0.02500 | 0.2000 | `ts_mean(returns, 40)` |
+| CorrCV10 | momentum | sz50 | 0.5000 | +0.01800 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
+| v5_pv_corr_10 | momentum | sz50 | 0.5000 | +0.01800 | 0.2500 | `rank(negate(ts_corr(close, volume, 10)))` |
 
 ## 风格分布
 
-| 风格 | L1 | L2 | L3 | L4 | L5 | 合计 |
-|------|----|----|----|----|----|------|
-| value | 3 | 5 | 4 | 27 | 0 | 39 |
-| momentum | 3 | 5 | 7 | 50 | 3 | 68 |
-| quality | 3 | 5 | 11 | 41 | 4 | 64 |
-| lowvol | 3 | 5 | 3 | 62 | 3 | 76 |
-| size | 1 | 2 | 0 | 33 | 0 | 36 |
-| growth | 1 | 3 | 0 | 7 | 0 | 11 |
-| tech | 3 | 5 | 25 | 243 | 7 | 283 |
-| crossasset | 0 | 0 | 0 | 2 | 0 | 2 |
+| 风格 | L1 | L2 | L3 | L4 | DEPRECATED | 合计 |
+|------|----|----|----|----|------------|------|
+| cross_sectional | 44 | 5 | 131 | 1211 | 71 | 1462 |
+| momentum | 22 | 27 | 60 | 673 | 84 | 866 |
+| value | 21 | 9 | 23 | 241 | 15 | 309 |
+| smoothing | 18 | 0 | 18 | 183 | 20 | 239 |
+| quantgpt | 18 | 0 | 6 | 0 | 0 | 24 |
+| volatility | 12 | 0 | 55 | 348 | 13 | 428 |
+| unknown | 8 | 0 | 4 | 31 | 0 | 43 |
+| reversal | 3 | 1 | 71 | 986 | 102 | 1163 |
+| arithmetic | 0 | 0 | 5 | 0 | 0 | 5 |
+| field | 0 | 0 | 2 | 0 | 0 | 2 |
+| transform | 0 | 0 | 1 | 0 | 0 | 1 |
+| volume | 0 | 0 | 1 | 0 | 0 | 1 |
+| technical | 0 | 0 | 0 | 2 | 0 | 2 |
 
 ## 晋升/降级阈值
 
 | 方向 | 条件 |
 |------|------|
-| L5→L4 | 重新评估后确认有信号（Sharpe ≥ 0） |
 | L4→L3 | 任一 pool full 评估，Sharpe ≥ 0.3 或 |IC| ≥ 0.02 |
 | L3→L2 | 3+ pool 验证，Sharpe ≥ 0.5，跨池 std < 0.3，TO < 0.5 |
-| L2→L1 | 60 天 IC half-life > 20，3+ regime 有效，conviction ≥ 0.6 |
+| L2→L1 | 60 天 IC half-life > 20，3+ regime 有效，conviction > 0.6 |
 | L1→L2 | IC 连续 20 天衰减或 conviction < 0.3 |
 | L2→L3 | 跨池 Sharpe 降至 < 0.3 或 turnover 飙升 |
 | L3→L4 | 连续 60 天无 positive 信号或 Sharpe < 0 |
-| 任何→L5 | 确认有害（Sharpe < -0.3）或 IC 持续为负 |
+| 任何→DEPRECATED | 确认有害（Sharpe < -0.3）或 IC 持续为负 |
