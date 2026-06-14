@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-06-13T21:56:28",
+  "version": "best_signal_v1",
+  "description": "v6 35精选因子 × 动量加权 + 目标波动12% + 日历12bps",
+  "v6_reference": {
+    "sharpe": 2.374,
+    "ann_ret_pct": 21.12,
+    "ann_vol_pct": 8.1,
+    "mdd_pct": -10.0,
+    "calmar": 2.112,
+    "sortino": 3.641,
+    "win_rate": 0.574,
+    "n_days": 1476,
+    "label": "v6_final_calendar"
+  },
+  "result": {
+    "sharpe": 2.625,
+    "ann_ret_pct": 33.07,
+    "ann_vol_pct": 11.8,
+    "mdd_pct": -11.0,
+    "calmar": 2.998,
+    "sortino": 3.471,
+    "win_rate": 0.588,
+    "n_days": 1495,
+    "label": "最终信号"
+  },
+  "intermediate": {
+    "momentum_weighted_raw": {
+      "sharpe": 2.253,
+      "ann_ret_pct": 38.8,
+      "ann_vol_pct": 16.3,
+      "mdd_pct": -16.9,
+      "calmar": 2.294,
+      "sortino": 2.928,
+      "win_rate": 0.569,
+      "n_days": 1495,
+      "label": "动量加权"
+    },
+    "after_risk_control": {
+      "sharpe": 2.131,
+      "ann_ret_pct": 27.16,
+      "ann_vol_pct": 11.8,
+      "mdd_pct": -12.0,
+      "calmar": 2.269,
+      "sortino": 2.822,
+      "win_rate": 0.569,
+      "n_days": 1495,
+      "label": "RC后"
+    }
+  },
+  "n_factors": {
+    "selected": 35,
+    "available": 35
+  },
+  "factor_list": [
+    "csi2000_margin_flow_h20",
+    "csi500_cross_asset_h20",
+    "hs300_cross_asset_h20",
+    "csi1000_margin_flow_h20",
+    "hs300_turnover_quality_h20",
+    "csi500_margin_flow_h20",
+    "hs300_volprice_h5",
+    "hs300_volume_dynamics_h60",
+    "hs300_momentum_h20",
+    "csi500_vwap_signals_h60",
+    "hs300_quality_combo_h60",
+    "hs300_fundamental_h60",
+    "hs300_momentum_h5",
+    "hs300_volprice_h20",
+    "hs300_turnover_quality_h60",
+    "hs300_obv_flow_h20",
+    "hs300_rsi_reversal_h60",
+    "csi1000_fundamental_h60",
+    "hs300_vwap_signals_h60",
+    "hs300_bollinger_h60",
+    "csi2000_fundamental_h60",
+    "csi1000_amount_flow_h20",
+    "csi1000_volprice_h20",
+    "csi1000_vwap_signals_h60",
+    "hs300_amount_flow_h20",
+    "csi1000_bollinger_h60",
+    "hs300_macd_trend_h60",
+    "csi500_fundamental_h60",
+    "csi1000_volume_dynamics_h60",
+    "hs300_turnover_quality_h5",
+    "hs300_autocorr_h60",
+    "csi1000_rsi_reversal_h60",
+    "hs300_amount_flow_h60",
+    "csi1000_lowvol_h20",
+    "csi1000_antimarket_h20"
+  ],
+  "config": {
+    "target_ann_vol": 0.12,
+    "dd_cash_range": "8%~15%",
+    "max_cash_ratio": 0.4,
+    "momentum_window": 120,
+    "calendar_boost_bps": 12
+  },
+  "yearly": {
+    "2020": {
+      "sharpe": 4.667,
+      "ann_ret_pct": 63.86,
+      "ann_vol_pct": 13.3,
+      "mdd_pct": -4.9,
+      "calmar": 12.906,
+      "sortino": 7.0,
+      "win_rate": 0.626,
+      "n_days": 182,
+      "label": "2020"
+    },
+    "2021": {
+      "sharpe": 3.449,
+      "ann_ret_pct": 37.58,
+      "ann_vol_pct": 10.3,
+      "mdd_pct": -6.2,
+      "calmar": 6.078,
+      "sortino": 5.142,
+      "win_rate": 0.601,
+      "n_days": 243,
+      "label": "2021"
+    },
+    "2022": {
+      "sharpe": 0.448,
+      "ann_ret_pct": 7.79,
+      "ann_vol_pct": 12.9,
+      "mdd_pct": -11.0,
+      "calmar": 0.706,
+      "sortino": 0.51,
+      "win_rate": 0.566,
+      "n_days": 242,
+      "label": "2022"
+    },
+    "2023": {
+      "sharpe": 2.196,
+      "ann_ret_pct": 21.66,
+      "ann_vol_pct": 9.0,
+      "mdd_pct": -6.7,
+      "calmar": 3.214,
+      "sortino": 3.4,
+      "win_rate": 0.554,
+      "n_days": 242,
+      "label": "2023"
+    },
+    "2024": {
+      "sharpe": 2.939,
+      "ann_ret_pct": 46.65,
+      "ann_vol_pct": 15.2,
+      "mdd_pct": -6.1,
+      "calmar": 7.608,
+      "sortino": 4.539,
+      "win_rate": 0.545,
+      "n_days": 242,
+      "label": "2024"
+    },
+    "2025": {
+      "sharpe": 3.409,
+      "ann_ret_pct": 36.38,
+      "ann_vol_pct": 10.1,
+      "mdd_pct": -5.9,
+      "calmar": 6.169,
+      "sortino": 3.353,
+      "win_rate": 0.646,
+      "n_days": 243,
+      "label": "2025"
+    },
+    "2026": {
+      "sharpe": 2.617,
+      "ann_ret_pct": 29.4,
+      "ann_vol_pct": 10.5,
+      "mdd_pct": -4.3,
+      "calmar": 6.839,
+      "sortino": 3.853,
+      "win_rate": 0.584,
+      "n_days": 101,
+      "label": "2026"
+    }
+  }
+}

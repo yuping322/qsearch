@@ -606,7 +606,7 @@ class ExpressionParser:
         return self._build_arithmetic(expression)
 
     @staticmethod
-    def _match_function_call(expression: str) -> tuple | None:
+    def _match_function_call(expression: str) -> "tuple | None":
         """Match a function call at the start of expression.
 
         Returns (func_name, args_str, remainder) or None.
