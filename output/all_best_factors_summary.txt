@@ -1,0 +1,571 @@
+================================================================================
+QuantGPT — 全源最好因子统一汇总 (Consolidated Best Factors)
+生成时间: 2026-06-13
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 1: alpha_zoo.db (SQLite 数据库) — 共 1,115 个因子
+────────────────────────────────────────────────────────────────────────────────
+
+总量: 1115
+  Sharpe≥8: 35
+  Sharpe≥5: 156
+  Sharpe≥3: 446
+  Sharpe≥2: 801
+
+各池×周期分布:
+  csi1000 @ h=5: 971 factors
+  csi500 @ h=5: 72 factors
+  hs300 @ h=5: 48 factors
+  hs300 @ h=20: 13 factors
+  csi500 @ h=20: 8 factors
+  csi1000 @ h=20: 3 factors
+
+Top 20 — Sharpe≥5 & rank_IC>0.02 (含表达式):
+  S=10.00 | IC=0.1178 | TO=12.66% | csi1000@h5 | iterative_miner_p5
+    → rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))
+  S=10.00 | IC=0.1397 | TO=5.71% | csi500@h5 | iterative_miner_p23
+    → rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-1*ts_corr(ts_delta(b
+  S=9.88 | IC=0.1039 | TO=6.79% | csi1000@h5 | iterative_miner_p4
+    → rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001)) * rank
+  S=9.88 | IC=0.1039 | TO=6.79% | csi1000@h5 | iterative_miner_p4
+    → rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * (1.0 / (ts_std(returns, 20) + 0.001))
+  S=9.67 | IC=0.0260 | TO=14.58% | csi1000@h5 | iterative_miner_p21
+    → rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))), industry) + rank(rank(rank(netprofit_y
+  S=9.57 | IC=0.1029 | TO=10.43% | csi1000@h5 | iterative_miner_p5
+    → rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 8))
+  S=9.43 | IC=0.1708 | TO=12.97% | csi1000@h5 | iterative_miner_p21
+    → rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) + rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(clos
+  S=9.42 | IC=0.0977 | TO=9.04% | csi1000@h5 | iterative_miner_p4
+    → rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001)) / (ts_
+  S=9.42 | IC=0.0977 | TO=9.04% | csi1000@h5 | iterative_miner_p4
+    → rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) / (ts_std(returns, 20) + 0.001)) * (1.0
+  S=9.42 | IC=0.0977 | TO=9.04% | csi1000@h5 | iterative_miner_p4
+    → rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * (1.0 / (ts_std(returns, 20) + 0.001))
+  S=9.42 | IC=0.0977 | TO=9.04% | csi1000@h5 | iterative_miner_p4
+    → rank(rank((-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * (1.0 / (ts_std(returns, 20) + 0.001))
+  S=9.36 | IC=0.0968 | TO=9.55% | csi1000@h5 | iterative_miner_p4
+    → rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10))
+  S=9.22 | IC=0.0330 | TO=14.62% | csi1000@h5 | iterative_miner_p21
+    → rank(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))) * rank(rank(rank(netprofit_yoy)*rank(-skew(close,25))
+  S=9.21 | IC=0.0760 | TO=10.63% | csi1000@h5 | iterative_miner_p5
+    → rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_delta(close, 13), 13))
+  S=8.92 | IC=0.0632 | TO=3.99% | csi1000@h5 | iterative_miner_p21
+    → rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)
+  S=8.85 | IC=0.0738 | TO=8.55% | csi500@h5 | iterative_miner_p20
+    → rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))+rank(rank(-1*ts_corr(ts_delta(bps,20),ts_de
+  S=8.71 | IC=0.1875 | TO=11.26% | csi1000@h5 | iterative_miner_p21
+    → rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))), industry) + rank(rank(-1*ts_
+  S=8.45 | IC=0.0962 | TO=18.91% | csi1000@h5 | iterative_miner_p21
+    → rank(rank(rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))),industry)+rank(rank(rank(netp
+  S=8.43 | IC=0.2336 | TO=11.55% | csi1000@h5 | iterative_miner_p9
+    → rank(-1 * ts_corr(ts_delta(roe, 20), ts_sum(returns, 20), 5))
+  S=8.29 | IC=0.0618 | TO=3.35% | csi1000@h5 | iterative_miner_p21
+    → rank(rank(rank(-1*ts_corr(ts_delta(bps,20),ts_delta(close,20),60))) + rank(rank(rank(netprofit_yoy)*rank(-skew(close,25)
+
+各池最佳因子 (最高Sharpe):
+  csi1000@20: S=5.45 IC=0.0864 TO=18.29%
+    → rank(rank(rank(indneutralize(rank(rank(-1*ts_corr(ts_delta(roe,20),ts_sum(returns,20),5))),industry)
+  csi1000@5: S=10.00 IC=0.1178 TO=12.66%
+    → rank(-1 * ts_corr(ts_delta(margin_buy_amount, 13), ts_sum(returns, 13), 10))
+  csi500@20: S=6.61 IC=0.0444 TO=11.44%
+    → rank(rank(rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5)))+ran
+  csi500@5: S=10.00 IC=0.1397 TO=5.71%
+    → rank(rank(rank(rank(rank(-1*ts_corr(ts_delta(current_ratio,10),ts_sum(returns,10),5))) * rank(rank(-
+  hs300@5: S=3.76 IC=0.0535 TO=1.76%
+    → rank(rank(rank(rank(rank(rank(roe) * rank(-skew(close, 20)))) + rank(roe))) + rank(roe))
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 2: 另类因子 (mine_alt_A~D)
+────────────────────────────────────────────────────────────────────────────────
+
+  alt_A — alt_A_factors_2026_results.json
+    S≥2.0: 2 factors
+      fb_mf_reversal: S=3.48 IC=0.0903 TO=29.66% fam=rank
+        → rank(rank(net_mf_vol) * rank(-ts_sum(returns, 5)))
+      pv_mf_price_div: S=3.10 IC=0.0871 TO=29.52% fam=rank
+        → rank(rank(net_mf_vol) * rank(-ts_delta(close, 10)))
+
+  alt_B — alt_B_factors_2026_results.json
+    S≥2.0: 1 factors
+      goodwill_np_yoy: S=3.17 IC=0.0237 TO=0.02% fam=goodwill
+        → rank(goodwill_net_profit_yoy)
+
+  alt_C — alt_C_factors_2026_results.json
+    S≥2.0: 0 factors
+
+  alt_D — alt_D_factors_2026_results.json
+    S≥2.0: 5 factors
+      val_size_mf: S=3.62 IC=0.1024 TO=15.73% fam=val
+        → rank(rank(-pb) * rank(-total_mv) * rank(net_mf_vol))
+      gdhs_mf: S=2.83 IC=0.0311 TO=20.17% fam=gdhs
+        → rank(rank(-gdhs_change_pct) * rank(net_mf_vol))
+      lt_turnover: S=2.69 IC=0.0841 TO=7.35% fam=lt
+        → rank(rank(max(limit_status, 0)) * rank(-turnover_rate_f))
+      fcst_mf: S=2.38 IC=0.0309 TO=18.93% fam=fcst
+        → rank(rank(forecast_positive_ratio) * rank(net_mf_vol))
+      pv_volratio_close: S=2.04 IC=0.0537 TO=20.10% fam=pv
+        → rank(rank(volume_ratio) * rank(-ts_delta(close, 5)))
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 3: hybrid_v6 组合因子 (final_alpha_portfolio_v6.yaml)
+────────────────────────────────────────────────────────────────────────────────
+
+组合名称: QuantGPT Final Alpha Portfolio v6
+池: CSI500 @ h=5
+
+L1 — 核心因子:
+  mpc_x_pe: w=25%
+    expr: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * rank(-pe)
+    note: Core alpha v2: MPC × PE. IC=+0.118, to=6.1%, 综合最优
+  margin_repayment_accel: w=10%
+    expr: rank(ts_delta(ts_delta(margin_balance, 5), 5))
+    note: Margin repayment acceleration. S=1.398, uncorrelated with MPC.
+  margin_north_divergence: w=10%
+    expr: rank(ts_zscore(margin_balance, 20)) * rank(ts_zscore(north_net_inflow, 20))
+    note: Margin-North divergence. Negative IC sign inverts the logic.
+  value_pb_ind_neutral: w=5%
+    expr: rank(indneutralize(-pb, industry))
+    note: Industry-neutral PB value. 0.7% daily turnover, low baseline exposure.
+
+L2 — 日历覆盖:
+  month_end_effect: {"name": "month_end_effect", "weight": 0.15, "description": "月末效应: 每月最后3天 + 前3天做多 CSI500 ETF. S=0.581 | AR=10.87% | 剔除节日前重叠日 (约降频15%) 逻辑: 日历效应 + A股独有的S/T资金回流. 成本: 每月交易1-2次, 年化周转~24x, 成本~1.2%/yr. Imple
+  pre_holiday_effect: {"name": "pre_holiday_effect", "weight": 0.05, "description": "节前效应(保守版): 仅做国庆+春节前4天. S(国庆)=2.626 | S(春节)=1.131 | 合并S=1.40. 逻辑: 假期不确定性定价偏差 → 节前收盘修复. NOTE: 剔除了端午(-2.36)和其他小节日. 成本: 每年~5次交易, 成本~0.5%/yr. 
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 4: v70 最佳组合 (v70_best_combo.json)
+────────────────────────────────────────────────────────────────────────────────
+
+  csi500 (csi500): 4 个配置
+    K=10: S=0.84 excess_S=0.35 avg_IC={}
+      factors: ['Mom20', 'LowVol20']
+    K=15: S=1.00 excess_S=0.50 avg_IC={}
+      factors: ['Mom20', 'LowVol20']
+    K=20: S=0.78 excess_S=0.21 avg_IC={}
+      factors: ['Mom20', 'LowVol20']
+    K=30: S=0.81 excess_S=0.23 avg_IC={}
+      factors: ['Mom20', 'LowVol20']
+
+  hs300 (hs300): 4 个配置
+    K=10: S=0.70 excess_S=0.49 avg_IC={'H02_CloseVwap': 0.0015, 'H03_AssetTurn': -0.0208, 'H04_DivYield': 0.0375, 'H05_Momentum250': 0.0064, 'H07_DivDebt': -0.0079, 'H09_CfoToNp': -0.2422, 'H11_CfoZscore': -0.5727, 'H12_CfoVolume': -0.3, 'H13_Rev50': -0.0168, 'H14_DivCorr': 0.0126, 'H15_ShortRev': -0.0242}
+      factors: ['H02_CloseVwap', 'H03_AssetTurn', 'H04_DivYield', 'H05_Momentum250', 'H06_RoaEps', 'H07_DivDebt', 'H09_CfoToNp', 'H11_CfoZscore', 'H12_CfoVolume', 'H13_Rev50', 'H14_DivCorr', 'H15_ShortRev']
+    K=15: S=0.52 excess_S=0.17 avg_IC={'H02_CloseVwap': 0.0015, 'H03_AssetTurn': -0.0208, 'H04_DivYield': 0.0375, 'H05_Momentum250': 0.0064, 'H07_DivDebt': -0.0079, 'H13_Rev50': -0.0168, 'H14_DivCorr': 0.0126, 'H15_ShortRev': -0.0242}
+      factors: ['H02_CloseVwap', 'H03_AssetTurn', 'H04_DivYield', 'H05_Momentum250', 'H06_RoaEps', 'H07_DivDebt', 'H09_CfoToNp', 'H11_CfoZscore', 'H12_CfoVolume', 'H13_Rev50', 'H14_DivCorr', 'H15_ShortRev']
+    K=20: S=0.48 excess_S=0.09 avg_IC={'H02_CloseVwap': 0.0015, 'H03_AssetTurn': -0.0208, 'H04_DivYield': 0.0375, 'H05_Momentum250': 0.0064, 'H07_DivDebt': -0.0079, 'H13_Rev50': -0.0168, 'H14_DivCorr': 0.0126, 'H15_ShortRev': -0.0242}
+      factors: ['H02_CloseVwap', 'H03_AssetTurn', 'H04_DivYield', 'H05_Momentum250', 'H06_RoaEps', 'H07_DivDebt', 'H09_CfoToNp', 'H11_CfoZscore', 'H12_CfoVolume', 'H13_Rev50', 'H14_DivCorr', 'H15_ShortRev']
+    K=30: S=0.42 excess_S=-0.08 avg_IC={'H02_CloseVwap': 0.0015, 'H03_AssetTurn': -0.0188, 'H04_DivYield': 0.0375, 'H05_Momentum250': 0.0064, 'H07_DivDebt': -0.0069, 'H13_Rev50': -0.0168, 'H14_DivCorr': 0.0126, 'H15_ShortRev': -0.0242}
+      factors: ['H02_CloseVwap', 'H03_AssetTurn', 'H04_DivYield', 'H05_Momentum250', 'H06_RoaEps', 'H07_DivDebt', 'H09_CfoToNp', 'H11_CfoZscore', 'H12_CfoVolume', 'H13_Rev50', 'H14_DivCorr', 'H15_ShortRev']
+
+  sz50 (sz50): 4 个配置
+    K=10: S=0.56 excess_S=0.57 avg_IC={'S01_CorrRev': 0.0131, 'S02_TurnMom': -0.0302, 'S03_AssetTurn': -0.0339, 'S04_AssetInd': 0.0061, 'S05_RevClose': 0.0077, 'S07_TurnClose': 0.0163, 'S08_AssetExp': -0.0339, 'S09_DivNorth': 0.0102, 'S10_CorrDelta': 0.0104}
+      factors: ['S01_CorrRev', 'S02_TurnMom', 'S03_AssetTurn', 'S04_AssetInd', 'S05_RevClose', 'S06_CfoToNp', 'S07_TurnClose', 'S08_AssetExp', 'S09_DivNorth', 'S10_CorrDelta']
+    K=15: S=0.53 excess_S=0.56 avg_IC={'S01_CorrRev': 0.0131, 'S02_TurnMom': -0.0302, 'S03_AssetTurn': -0.0339, 'S04_AssetInd': 0.0061, 'S05_RevClose': 0.0077, 'S07_TurnClose': 0.0163, 'S08_AssetExp': -0.0339, 'S09_DivNorth': 0.0102, 'S10_CorrDelta': 0.0104}
+      factors: ['S01_CorrRev', 'S02_TurnMom', 'S03_AssetTurn', 'S04_AssetInd', 'S05_RevClose', 'S06_CfoToNp', 'S07_TurnClose', 'S08_AssetExp', 'S09_DivNorth', 'S10_CorrDelta']
+    K=20: S=0.48 excess_S=0.47 avg_IC={'S01_CorrRev': 0.0151, 'S02_TurnMom': -0.0302, 'S03_AssetTurn': -0.0349, 'S04_AssetInd': 0.0074, 'S05_RevClose': 0.0064, 'S07_TurnClose': 0.0163, 'S08_AssetExp': -0.0349, 'S09_DivNorth': 0.0131, 'S10_CorrDelta': 0.0104}
+      factors: ['S01_CorrRev', 'S02_TurnMom', 'S03_AssetTurn', 'S04_AssetInd', 'S05_RevClose', 'S06_CfoToNp', 'S07_TurnClose', 'S08_AssetExp', 'S09_DivNorth', 'S10_CorrDelta']
+    K=30: S=0.55 excess_S=0.65 avg_IC={'S01_CorrRev': 0.0151, 'S02_TurnMom': -0.0302, 'S03_AssetTurn': -0.0349, 'S04_AssetInd': 0.0074, 'S05_RevClose': 0.0064, 'S07_TurnClose': 0.0163, 'S08_AssetExp': -0.0349, 'S10_CorrDelta': 0.0104}
+      factors: ['S01_CorrRev', 'S02_TurnMom', 'S03_AssetTurn', 'S04_AssetInd', 'S05_RevClose', 'S06_CfoToNp', 'S07_TurnClose', 'S08_AssetExp', 'S09_DivNorth', 'S10_CorrDelta']
+
+  csi1000 (csi1000): 4 个配置
+    K=10: S=0.68 excess_S=0.30 avg_IC={'V01_LowVol5': 0.0414, 'V02_RevRaw20': 0.0145, 'V03_CorrCV14': 0.031, 'V04_StdRet15': 0.0552, 'V05_CorrVol20': 0.0486, 'V06_LowVol10': 0.0417, 'V07_LowVol14': 0.0416, 'V09_StdRet13': 0.0537, 'V10_CorrCV10': 0.0256, 'C01_VolAmt': 0.0347, 'C02_CorrDelta': 0.0246, 'C03_RetStd5': 0.0303, 'C04_VolCorr': 0.0204, 'C05_Mom20': -0.0115, 'C06_ShortRev5': 0.0125, 'C07_VolStd': -0.0117, 'C08_AmountStd': 0.0383}
+      factors: ['V01_LowVol5', 'V02_RevRaw20', 'V03_CorrCV14', 'V04_StdRet15', 'V05_CorrVol20', 'V06_LowVol10', 'V07_LowVol14', 'V09_StdRet13', 'V10_CorrCV10', 'C01_VolAmt', 'C02_CorrDelta', 'C03_RetStd5', 'C04_VolCorr', 'C05_Mom20', 'C06_ShortRev5', 'C07_VolStd', 'C08_AmountStd']
+    K=15: S=0.74 excess_S=0.41 avg_IC={'V01_LowVol5': 0.0414, 'V02_RevRaw20': 0.0145, 'V03_CorrCV14': 0.031, 'V04_StdRet15': 0.0552, 'V05_CorrVol20': 0.0486, 'V06_LowVol10': 0.0417, 'V07_LowVol14': 0.0416, 'V09_StdRet13': 0.0537, 'V10_CorrCV10': 0.0256, 'C01_VolAmt': 0.0347, 'C02_CorrDelta': 0.0246, 'C03_RetStd5': 0.0303, 'C04_VolCorr': 0.0204, 'C05_Mom20': -0.0115, 'C06_ShortRev5': 0.0125, 'C07_VolStd': -0.0117, 'C08_AmountStd': 0.0383}
+      factors: ['V01_LowVol5', 'V02_RevRaw20', 'V03_CorrCV14', 'V04_StdRet15', 'V05_CorrVol20', 'V06_LowVol10', 'V07_LowVol14', 'V09_StdRet13', 'V10_CorrCV10', 'C01_VolAmt', 'C02_CorrDelta', 'C03_RetStd5', 'C04_VolCorr', 'C05_Mom20', 'C06_ShortRev5', 'C07_VolStd', 'C08_AmountStd']
+    K=20: S=0.78 excess_S=0.45 avg_IC={'V01_LowVol5': 0.0414, 'V02_RevRaw20': 0.0145, 'V03_CorrCV14': 0.031, 'V04_StdRet15': 0.0552, 'V05_CorrVol20': 0.0486, 'V06_LowVol10': 0.0417, 'V07_LowVol14': 0.0416, 'V09_StdRet13': 0.0537, 'V10_CorrCV10': 0.0256, 'C01_VolAmt': 0.0347, 'C02_CorrDelta': 0.0246, 'C03_RetStd5': 0.0303, 'C04_VolCorr': 0.0204, 'C05_Mom20': -0.0115, 'C06_ShortRev5': 0.0125, 'C07_VolStd': -0.0117, 'C08_AmountStd': 0.0383}
+      factors: ['V01_LowVol5', 'V02_RevRaw20', 'V03_CorrCV14', 'V04_StdRet15', 'V05_CorrVol20', 'V06_LowVol10', 'V07_LowVol14', 'V09_StdRet13', 'V10_CorrCV10', 'C01_VolAmt', 'C02_CorrDelta', 'C03_RetStd5', 'C04_VolCorr', 'C05_Mom20', 'C06_ShortRev5', 'C07_VolStd', 'C08_AmountStd']
+    K=30: S=0.80 excess_S=0.48 avg_IC={'V01_LowVol5': 0.0414, 'V02_RevRaw20': 0.0145, 'V03_CorrCV14': 0.031, 'V04_StdRet15': 0.0552, 'V05_CorrVol20': 0.0486, 'V06_LowVol10': 0.0417, 'V07_LowVol14': 0.0416, 'V09_StdRet13': 0.0537, 'V10_CorrCV10': 0.0256, 'C01_VolAmt': 0.0347, 'C02_CorrDelta': 0.0246, 'C03_RetStd5': 0.0303, 'C04_VolCorr': 0.0204, 'C05_Mom20': -0.0115, 'C06_ShortRev5': 0.0125, 'C07_VolStd': -0.0117, 'C08_AmountStd': 0.0383}
+      factors: ['V01_LowVol5', 'V02_RevRaw20', 'V03_CorrCV14', 'V04_StdRet15', 'V05_CorrVol20', 'V06_LowVol10', 'V07_LowVol14', 'V09_StdRet13', 'V10_CorrCV10', 'C01_VolAmt', 'C02_CorrDelta', 'C03_RetStd5', 'C04_VolCorr', 'C05_Mom20', 'C06_ShortRev5', 'C07_VolStd', 'C08_AmountStd']
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 5: 基础因子模板 (factors.yaml / new_factors_comprehensive.yaml / research_factors.yaml)
+────────────────────────────────────────────────────────────────────────────────
+
+factors.yaml — 45 个风格组:
+  reversal_momentum: 18 个因子
+    gap_reversal: rank(negate(close / open - 1))
+    momentum_risk: rank(ts_delta(close, 20) / ts_std(close, 20))
+    vwap_deviation: rank(zscore(close / vwap - 1))
+    ... (共 18 个)
+  volatility: 15 个因子
+    intraday_vol: -1 * rank(ts_std(high / low - 1, 10))
+    return_vol: -1 * rank(ts_std(returns, 10))
+    v1_vol_rank_close: -1 * rank(ts_std(rank(close), 15))
+    ... (共 15 个)
+  correlation: 8 个因子
+    price_vol_corr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(volume, 5), 15)))
+    v5_pv_corr_10: rank(negate(ts_corr(close, volume, 10)))
+    v6_hl_corr: rank(decay_linear(ts_corr(high, low, 10), 5))
+    ... (共 8 个)
+  zscore_vari: 7 个因子
+    zscore_divergence: rank(zscore(close) - zscore(volume))
+    v11_ts_zscore_open: rank(ts_zscore(open, 20))
+    c10_zscore_close_30: rank(ts_zscore(close, 30))
+    ... (共 7 个)
+  new_operators: 10 个因子
+    c1_argmin_close_20: rank(ts_argmin(close, 20))
+    c2_argmax_close_60: -1 * rank(ts_argmax(close, 60))
+    c3_argmin_volume_20: rank(ts_argmin(volume, 20))
+    ... (共 10 个)
+  ema_decay: 6 个因子
+    c7_ema_ratio_5_20: rank(ema(close, 5) / ema(close, 20) - 1)
+    c8_decay_ret_10: rank(decay_linear(returns, 10))
+    v9_ew_ema_cross_5_20: rank(ema(close, 5) / ema(close, 20) - 1)
+    ... (共 6 个)
+  skew_kurt: 14 个因子
+    v8r2_sk_ret_neg_20: rank(-skew(returns, 20))
+    v8r2_sk_ret_neg_10: rank(-skew(returns, 10))
+    v8r2_sk_ret_neg_5: rank(-skew(returns, 5))
+    ... (共 14 个)
+  autocorr_macd_obv: 22 个因子
+    v8r2_ac_ret_rev_10: rank(-autocorr(returns, 10))
+    v8r2_ac_ret_rev_5: rank(-autocorr(returns, 5))
+    v8r2_ac_close_rev_5: rank(-autocorr(close, 5))
+    ... (共 22 个)
+  value_quantile: 15 个因子
+    c11_quantile_90: -1 * rank(quantile(close, 20, 0.9))
+    v8r2_qt_close_bot_20: rank(close - ts_quantile(close, 20, 0.1))
+    v8r2_qt_close_top_20: rank(-(close - ts_quantile(close, 20, 0.9)))
+    ... (共 15 个)
+  v8_advanced_ops: 66 个因子
+    v8r2_vp_pv_10: rank(vpd(close, volume, 10))
+    v8r2_vp_hl_10: rank(vpd(high, low, 10))
+    v8r2_vp_cv_20: rank(vpd(close, vwap, 20))
+    ... (共 66 个)
+  indneutralize: 2 个因子
+    c20_indne_std_20: rank(indneutralize(-ts_std(close, 20), industry))
+    c21_indne_delta_60: rank(indneutralize(-ts_delta(close, 60), industry))
+  cross_field: 27 个因子
+    v7_ret_amount_neut: rank(indneutralize(-ts_std(returns * amount, 10), industry))
+    v7_ret_volume_neut: rank(indneutralize(-ts_std(returns * volume, 10), industry))
+    v7_ret_adv60_neut: rank(indneutralize(-ts_std(returns * adv60, 10), industry))
+    ... (共 27 个)
+  fundamental: 57 个因子
+    c23_close_turn_corr: rank(negate(ts_corr(close, turnover_rate, 10)))
+    v4e1_pe_rank: -1 * rank(pe)
+    v4e2_pe_corr10: rank(negate(ts_corr(close, pe, 10)))
+    ... (共 57 个)
+  market_cap: 33 个因子
+    v4a1_mcap_vol: -1 * rank(ts_std(market_cap, 10))
+    v4a2_mcap_neut_vol: rank(indneutralize(-ts_std(market_cap, 10), industry))
+    v4a3_float_mcap_vol: -1 * rank(ts_std(float_market_cap, 10))
+    ... (共 33 个)
+  turnover_adv: 51 个因子
+    v4b1_turn_vol: -1 * rank(ts_std(turnover_rate, 10))
+    v4b2_turn_neut_vol: rank(indneutralize(-ts_std(turnover_rate, 10), industry))
+    v4b3_adv20_vol: -1 * rank(ts_std(adv20, 10))
+    ... (共 51 个)
+  moneyflow: 9 个因子
+    v4d1_north_vol: -1 * rank(ts_std(north_net_inflow, 10))
+    v4d2_north_corr: rank(negate(ts_corr(close, north_net_inflow, 10)))
+    v4d3_north_delta_corr: rank(negate(ts_corr(ts_delta(close, 5), ts_delta(north_net_inflow, 5), 15)))
+    ... (共 9 个)
+  long_horizon: 22 个因子
+    v4L1_mcap_vol_60h: -1 * rank(ts_std(market_cap, 20))
+    v4L2_adv20_vol_60h: -1 * rank(ts_std(adv20, 20))
+    v4L3_mcap_corr_60h: rank(negate(ts_corr(close, market_cap, 20)))
+    ... (共 22 个)
+  pct_change_returns: 20 个因子
+    d1_pct_vol: -1 * rank(ts_std(pct_change, 10))
+    d2_pct_vol_15: -1 * rank(ts_std(pct_change, 15))
+    d3_pct_neut_vol: rank(indneutralize(-ts_std(pct_change, 10), industry))
+    ... (共 20 个)
+  academic_strategies: 15 个因子
+    short_term_reversal: rank(-ts_sum(returns, 5))
+    size_premium_small: rank(-market_cap)
+    value_bm: rank(bps / close)
+    ... (共 15 个)
+  composite_multi: 8 个因子
+    c2_mom_plus_value_w5: rank(decay_linear(close - ts_mean(close, 5), 5)) + rank(-1 * pb) + rank(-1 * pe)
+    c2_mom_plus_quality_w5: rank(decay_linear(close - ts_mean(close, 5), 5)) + rank(roe) + rank(grossprofit_margin)
+    c2_mom_plus_value_w10: rank(decay_linear(close - ts_mean(close, 10), 5)) + rank(-1 * pb) + rank(-1 * pe)
+    ... (共 8 个)
+  composite_neut: 4 个因子
+    c1_p1_close_mom_decay_w20_d5_neut_vol: rank(decay_linear(close - ts_mean(close, 20), 5) / ts_std(returns, 20))
+    c1_p4_close_volume_corr_w20_neut_vol: rank(ts_corr(close, volume, 20) / ts_std(returns, 20))
+    c1_p4_returns_volume_corr_w20_neut_vol: rank(ts_corr(returns, volume, 20) / ts_std(returns, 20))
+    ... (共 4 个)
+  cs_ranking: 40 个因子
+    cs1_group_rank_close_ind: rank(group_rank(close, industry))
+    cs1_group_zscore_close_ind: rank(group_zscore(close, industry))
+    cs1_group_rank_returns_ind: rank(group_rank(returns, industry))
+    ... (共 40 个)
+  fundamental_basic: 10 个因子
+    f1_roe_waa_rank: rank(roe_waa)
+    f1_grossprofit_margin_rank: rank(grossprofit_margin)
+    f1_netprofit_margin_rank: rank(netprofit_margin)
+    ... (共 10 个)
+  fundamental_indne: 8 个因子
+    f1_roe_waa_indne: rank(indneutralize(roe_waa, industry))
+    f1_grossprofit_margin_indne: rank(indneutralize(grossprofit_margin, industry))
+    f1_netprofit_margin_indne: rank(indneutralize(netprofit_margin, industry))
+    ... (共 8 个)
+  fundamental_quality: 8 个因子
+    f3_quality_roe_grossprofit_margin_combo: rank(rank(roe) + rank(grossprofit_margin))
+    f3_quality_roe_grossprofit_margin_mul: rank(rank(roe) * rank(grossprofit_margin))
+    f3_quality_roe_netprofit_margin_combo: rank(rank(roe) + rank(netprofit_margin))
+    ... (共 8 个)
+  fundamental_value: 12 个因子
+    f2_value_pb_pe_combo: rank(-1 * pb) + rank(-1 * pe)
+    f2_value_pb_pe_mul: rank(rank(-1 * pb) * rank(-1 * pe))
+    f2_value_pb_ps_combo: rank(-1 * pb) + rank(-1 * ps)
+    ... (共 12 个)
+  moneyflow: 8 个因子
+    mf1_margin_decay_5: rank(decay_linear(margin_balance, 5))
+    mf1_margin_corr_5: rank(ts_corr(returns, margin_balance, 5))
+    mf1_margin_decay_10: rank(decay_linear(margin_balance, 10))
+    ... (共 8 个)
+  parametric_corr: 96 个因子
+    p4_close_volume_corr_w5: rank(ts_corr(close, volume, 5))
+    p4_close_volume_corr_w10: rank(ts_corr(close, volume, 10))
+    p4_close_volume_corr_w20: rank(ts_corr(close, volume, 20))
+    ... (共 96 个)
+  parametric_indne: 49 个因子
+    p7_close_indne_decay_w5: rank(indneutralize(decay_linear(close, 5), industry))
+    p7_close_indne_decay_w10: rank(indneutralize(decay_linear(close, 10), industry))
+    p7_close_indne_decay_w20: rank(indneutralize(decay_linear(close, 20), industry))
+    ... (共 49 个)
+  parametric_trend: 46 个因子
+    p1_close_mom_decay_w10_d3: rank(decay_linear(close - ts_mean(close, 10), 3))
+    p1_vwap_mom_decay_w10_d3: rank(decay_linear(vwap - ts_mean(vwap, 10), 3))
+    p1_close_mom_decay_w10_d5: rank(decay_linear(close - ts_mean(close, 10), 5))
+    ... (共 46 个)
+  ts_advanced: 41 个因子
+    ts1_sign_power_3: rank(sign_power(returns, 0.3))
+    ts1_sign_power_5: rank(sign_power(returns, 0.5))
+    ts1_sign_power_7: rank(sign_power(returns, 0.7))
+    ... (共 41 个)
+  unused_ops_atr: 12 个因子
+    u3_atr_10: rank(-1 * atr(close, 10) / close)
+    u3_atr_decay_10: rank(decay_linear(-1 * atr(close, 10), 10))
+    u3_atr_corr_vol_10: rank(ts_corr(atr(close, 10), volume, 20))
+    ... (共 12 个)
+  unused_ops_autocorr: 8 个因子
+    u7_autocorr_5: rank(-1 * autocorr(returns, 5))
+    u7_autocorr_close_5: rank(-1 * autocorr(close, 5))
+    u7_autocorr_10: rank(-1 * autocorr(returns, 10))
+    ... (共 8 个)
+  unused_ops_boll: 16 个因子
+    u4_boll_lower_10: rank(boll_lower(close, 10, 2) / close - 1)
+    u4_boll_upper_10: rank(close / boll_upper(close, 10, 2) - 1)
+    u4_boll_mid_10: rank(close / boll_mid(close, 10) - 1)
+    ... (共 16 个)
+  unused_ops_kurt: 4 个因子
+    u9_kurt_5: rank(-1 * kurt(close, 5))
+    u9_kurt_10: rank(-1 * kurt(close, 10))
+    u9_kurt_20: rank(-1 * kurt(close, 20))
+    ... (共 4 个)
+  unused_ops_macd: 6 个因子
+    u1_macd_12_26_9: rank(macd(close, 12, 26, 9))
+    u1_macd_signal_12_26_9: rank(macd(close, 12, 26, 9) - ema(close, 9))
+    u1_macd_8_16_5: rank(macd(close, 8, 16, 5))
+    ... (共 6 个)
+  unused_ops_obv: 8 个因子
+    u5_obv_5: rank(decay_linear(obv(close, volume), 5))
+    u5_obv_corr_5: rank(-1 * ts_corr(obv(close, volume), close, 5))
+    u5_obv_10: rank(decay_linear(obv(close, volume), 10))
+    ... (共 8 个)
+  unused_ops_rsi: 12 个因子
+    u2_rsi_6: rank(-1 * rsi(close, 6) + 50)
+    u2_rsi_tsstd_6: rank(ts_std(rsi(close, 6), 20))
+    u2_rsi_decay_6: rank(decay_linear(rsi(close, 6), 10))
+    ... (共 12 个)
+  unused_ops_skew: 8 个因子
+    u8_skew_5: rank(-1 * skew(close, 5))
+    u8_skew_returns_5: rank(-1 * skew(returns, 5))
+    u8_skew_10: rank(-1 * skew(close, 10))
+    ... (共 8 个)
+  unused_ops_vpd: 4 个因子
+    u6_vpd_5: rank(vpd(close, volume, 5))
+    u6_vpd_10: rank(vpd(close, volume, 10))
+    u6_vpd_20: rank(vpd(close, volume, 20))
+    ... (共 4 个)
+  growth_new: 7 个因子
+    revenue_growth_yoy: rank(delta(revenue, 4) / abs(revenue + 1))
+    earnings_growth_yoy: rank(delta(net_profit, 4) / abs(net_profit + 1))
+    asset_growth_and_quality: rank(asset_growth_ind_neutral + roa_effect_raw) * 0.5
+    ... (共 7 个)
+  crossasset_new: 6 个因子
+    macro_sentiment_combo: rank(north_flow_momentum * 0.5 + margin_sentiment_trend * 0.5)
+    north_flow_trend_vs_market: rank(-1 * delta(north_flow_momentum, 5) * returns)
+    margin_activity_ratio: rank(margin_balance / turnover_volume_ratio)
+    ... (共 6 个)
+  tech_macd_rsi: 10 个因子
+    macd_trend_signal: rank(macd(close, 12, 26, 9))
+    macd_divergence: rank(macd(close, 12, 26, 9) - ema(close, 9))
+    rsi_reversal_short: rank(-1 * rsi(close, 14) + 50)
+    ... (共 10 个)
+  fundamental_new_fields: 8 个因子
+    roe_waa_rank: rank(roe_waa)
+    pe_ttm_value: rank(-1 * pe_ttm)
+    pb_lf_value: rank(-1 * pb_lf)
+    ... (共 8 个)
+  tech_advanced_volume_price: 10 个因子
+    autocorr_reversal: rank(-1 * autocorr(returns, 10))
+    skew_risk_adj: rank(-1 * skew(close, 20))
+    kurt_tail_risk: rank(-1 * kurt(close, 20))
+    ... (共 10 个)
+
+new_factors_comprehensive.yaml — 共 11 个组:
+  tech_operator_indicators (tech): 18 个因子
+    macd_dif_signal: rank(macd(close, 20))
+    macd_bar_delta: rank(ts_delta(macd(close, 20), 5))
+    rsi_14d_oversold: rank(rsi(close, 14) - 50)
+    ... (共 18 个)
+  tech_nonlinear_transforms (tech): 10 个因子
+    sigmoid_volatility: rank(sigmoid(ts_zscore(close, 20)))
+    sigmoid_return: rank(sigmoid(ts_zscore(returns, 20)))
+    tanh_normalized_vol: rank(tanh(ts_zscore(close, 60)))
+    ... (共 10 个)
+  cross_sectional_ranking (tech): 13 个因子
+    group_rank_close: rank(group_rank(close, industry))
+    group_rank_returns: rank(group_rank(returns, industry))
+    group_rank_volume_surge: rank(group_rank(volume / ts_mean(volume, 20), industry))
+    ... (共 13 个)
+  time_series_ops (tech): 11 个因子
+    ts_rank_momentum5: rank(ts_rank(close, 5))
+    ts_rank_momentum20: rank(ts_rank(close, 20))
+    ts_rank_momentum60: rank(ts_rank(close, 60))
+    ... (共 11 个)
+  fundamental_core (quality): 18 个因子
+    roe_waa_quality: rank(roe_waa)
+    roe_waa_stability: rank(-1 * ts_std(roe_waa, 4))
+    roe_waa_industry_adj: rank(indneutralize(roe_waa, industry))
+    ... (共 18 个)
+  moneyflow_available (tech): 11 个因子
+    north_flow_trend: rank(ts_mean(north_net_inflow, 5))
+    north_flow_momentum: rank(ts_delta(north_net_inflow, 5))
+    north_flow_intensity: rank(north_net_inflow / amount)
+    ... (共 11 个)
+  style_growth_extended (growth): 11 个因子
+    revenue_yoy_growth: rank(indneutralize(revenue_yoy, industry))
+    np_yoy_growth: rank(netprofit_yoy)
+    dt_netprofit_yoy_growth: rank(dt_netprofit_yoy)
+    ... (共 11 个)
+  style_crossasset_extended (crossasset): 7 个因子
+    north_margin_sync: rank(north_net_inflow / ts_mean(north_net_inflow, 20) + margin_balance / ts_mean
+    north_intensity_ratio: rank(north_net_inflow / amount)
+    margin_balance_slope: rank(ts_zscore(margin_balance, 20))
+    ... (共 7 个)
+  composite_mega_factors (tech): 6 个因子
+    lowvol_value_combo: rank(-1 * ts_std(returns, 20) + rank(-1 * pe_ttm))
+    lowvol_quality_combo: rank(-1 * ts_std(returns, 20) * 0.5 + rank(roe_waa) * 0.5)
+    quality_value_combo: rank(indneutralize(roe_waa, industry) * 0.5 + indneutralize(-1 * pb_lf, industry
+    ... (共 6 个)
+  vol_skew_kurt_extended (lowvol): 9 个因子
+    skew_risk_return: rank(-1 * ts_skewness(returns, 20))
+    skew_close_60: rank(-1 * ts_skewness(close, 60))
+    kurt_tail_risk_60: rank(-1 * ts_kurtosis(close, 60))
+    ... (共 9 个)
+  analysis_v2_volume_price (tech): 11 个因子
+    negcorr_pv: indneutralize(rank(negate(ts_corr(close, volume, 20))), industry)
+    negcorr_pa: indneutralize(rank(negate(ts_corr(close, amount, 20))), industry)
+    hybrid_negcorr_cmf: indneutralize(rank(negate(ts_corr(close, volume, 20)) - ts_sum(((close - low) - 
+    ... (共 11 个)
+
+research_factors.yaml — 11 个组:
+  category1_market_anomalies: 10 个因子
+    short_term_reversal_1w: rank(-1 * ts_sum(returns, 5))
+    short_term_reversal_5d: rank(-1 * ts_sum(returns, 5))
+    earnings_reversal_proxy: rank(-1 * ts_delta(close, 3) * ts_delta(eps, 1))
+  category2_factor_investing: 21 个因子
+    small_cap_premium: rank(-1 * market_cap)
+    small_cap_market_cap: rank(-1 * market_cap)
+    small_cap_ind_neutral: rank(indneutralize(-market_cap, industry))
+  category3_fundamental_quant: 11 个因子
+    asset_growth_effect: rank(-1 * assets_yoy)
+    equity_growth_effect: rank(-1 * equity_yoy)
+    asset_growth_ind_neutral: rank(indneutralize(-assets_yoy, industry))
+  category4_rotation: 8 个因子
+    industry_momentum_60d: rank(indneutralize(ts_delta(close, 60), industry))
+    industry_momentum_20d: rank(indneutralize(ts_delta(close, 20), industry))
+    industry_momentum_risk_adj: rank(indneutralize(ts_delta(close, 60) / ts_std(close, 60), industry))
+  category7_special_situations: 14 个因子
+    vol_risk_premium_proxy: rank(-1 * ts_std(returns, 20) / ts_mean(returns, 60))
+    vol_risk_premium_stable: rank(-1 * ts_std(returns, 60) / ts_mean(returns, 252))
+    trend_following_3m: rank(ts_delta(close, 60))
+  category5_cross_market: 13 个因子
+    synthetic_lending_rate: rank(-1 * ts_zscore(margin_balance, 20))
+    margin_sentiment: rank(ts_delta(margin_balance, 5) / ts_mean(margin_balance, 20))
+    margin_sentiment_trend: rank(ts_corr(close, margin_balance, 20))
+  category6_alternative_data: 8 个因子
+    margin_sentiment_buy: rank(ts_delta(margin_buy_amount, 5) / ts_mean(margin_buy_amount, 20))
+    margin_price_convergence: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10))
+    turnover_anomaly: rank(ts_delta(turnover_rate, 1) / ts_mean(turnover_rate, 20))
+  category7_additional: 4 个因子
+    dispersion_trade_proxy: rank(ts_std(returns, 5)) / rank(ts_std(returns, 20))
+    fund_momentum_proxy: rank(ts_delta(eps, 1)) * 2 + rank(ts_delta(close, 20))
+    low_52w_effect: rank(close / ts_min(close, 252))
+  category6_replacement: 10 个因子
+    smart_money_north_margin: rank(north_net_inflow) + rank(-1 * margin_balance)
+    margin_north_divergence: rank(ts_zscore(margin_balance, 20)) * rank(ts_zscore(north_net_inflow, 20))
+    margin_buy_intensity: rank(margin_buy_amount / ts_mean(margin_buy_amount, 20))
+  category8_expansion_v2: 18 个因子
+    mpc_x_value_sumrank: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) + ran
+    mpc_x_value_indneut: rank(indneutralize(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 
+    mpc_x_ps: rank(-1 * ts_corr(ts_delta(margin_buy_amount, 5), ts_delta(close, 5), 10)) * ran
+  from_analysis_v2: 17 个因子
+    clv_20: rank((close - low) / (high - low + 0.001))
+    force_index_13: rank(ema(ts_delta(close, 1) * volume, 13))
+    efficiency_ratio_20: rank(abs(ts_delta(close, 20)) / ts_sum(abs(ts_delta(close, 1)), 20))
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 6: analysis_v2 IC Summary (行业因子评估)
+────────────────────────────────────────────────────────────────────────────────
+
+h=1 top_by_icir:
+  liquidity: IC=-0.1231 ICIR=-2.11
+  pharmaceutical_biotech: IC=0.1091 ICIR=1.61
+  chemical: IC=0.1091 ICIR=1.61
+  nonferrous_metals: IC=0.1091 ICIR=1.61
+  electronics: IC=0.1091 ICIR=1.61
+h=1 top_by_ic:
+  liquidity: IC=-0.1231 ICIR=-2.11
+  nonbank_finance: IC=0.1091 ICIR=1.61
+  utilities: IC=0.1091 ICIR=1.61
+  textile_apparel: IC=0.1091 ICIR=1.61
+  building_materials: IC=0.1091 ICIR=1.61
+
+h=5 top_by_icir:
+  mining: IC=0.1216 ICIR=2.04
+  communications: IC=0.1216 ICIR=2.04
+  computer: IC=0.1216 ICIR=2.04
+  national_defense: IC=0.1216 ICIR=2.04
+  power_equipment: IC=0.1216 ICIR=2.04
+h=5 top_by_ic:
+  mining: IC=0.1216 ICIR=2.04
+  building_materials: IC=0.1216 ICIR=2.04
+  pharmaceutical_biotech: IC=0.1216 ICIR=2.04
+  utilities: IC=0.1216 ICIR=2.04
+  social_services: IC=0.1216 ICIR=2.04
+
+h=10 top_by_icir:
+  food_beverage: IC=0.1216 ICIR=2.04
+  power_equipment: IC=0.1216 ICIR=2.04
+  social_services: IC=0.1216 ICIR=2.04
+  utilities: IC=0.1216 ICIR=2.04
+  transportation: IC=0.1216 ICIR=2.04
+h=10 top_by_ic:
+  building_materials: IC=0.1216 ICIR=2.04
+  food_beverage: IC=0.1216 ICIR=2.04
+  agriculture_forestry_fishery: IC=0.1216 ICIR=2.04
+  national_defense: IC=0.1216 ICIR=2.04
+  computer: IC=0.1216 ICIR=2.04
+
+================================================================================
+SUMMARY: 所有因子来源对照表
+================================================================================
+
+来源                             数量       类型                   覆盖池                           
+----------------------------------------------------------------------------------------
+alpha_zoo.db (S≥3)             446      挖掘因子                 csi1000@h5为主 (~90%)           
+alpha_zoo.db (S≥5)             156      挖掘因子                 csi1000@h5为主                  
+alpha_zoo.db (S≥8)             35       挖掘因子                 csi1000@h5为主                  
+alt_A (S≥2)                    2        另类-资金流               csi500@h5                     
+alt_B (S≥2)                    1        另类-商誉/融资             csi500@h5                     
+alt_C (S≥2)                    0        另类-大宗                csi500@h5 (全部<2)              
+alt_D (S≥2)                    5        另类-复合                csi500@h5                     
+v6组合                           4        手工打造                 csi500@h5                     
+v70最佳组合                        4池       组合回测                 csi500/hs300/sz50/csi1000     
+factors.yaml                   ~60+     模板因子                 通用                            
+new_factors_comprehensive      125      新因子模板                通用                            
+research_factors.yaml          ~?       研究因子                 通用                            

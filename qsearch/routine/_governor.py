@@ -485,6 +485,91 @@ class GovernorRoutine:
 
     # ── 单池子每日流程 ──
 
+
+    # ── Tier Pipeline: 分层衰减检查（每日） ──
+
+    def run_tier_decay_check(self, pool: str = "hs300") -> dict[str, Any]:
+        """检查 L1/L2 因子衰减，触发自动降级。"""
+        if _shutdown_requested:
+            return {"status": "SHUTDOWN"}
+
+        with phase_timeout(120, "TierDecay(%s)" % pool):
+            try:
+                from qsearch.strategy._tier_pipeline import TierPipeline
+                tp = TierPipeline(db_path=self.governor_db_path)
+                demotion = tp.check_decay_and_demote(pool=pool)
+                tp.close()
+                logger.info(
+                    "[TierDecay] Pool=%s: L1->L2=%d, L2->L3=%d, DEPRECATED=%d",
+                    pool,
+                    len(demotion.get("demoted_l1_to_l2", [])),
+                    len(demotion.get("demoted_l2_to_l3", [])),
+                    len(demotion.get("demoted_to_deprecated", [])),
+                )
+                return {
+                    "pool": pool,
+                    "demotion": demotion,
+                    "status": "OK",
+                }
+            except Exception as e:
+                logger.error("[TierDecay] Pool=%s failed: %s", pool, e)
+                return {"pool": pool, "status": "FAILED", "error": str(e)}
+
+    # ── Tier Pipeline: 分层评估（每周） ──
+
+    def run_tier_weekly_eval(self, pool: str = "csi500", batch_size: int = 20) -> dict[str, Any]:
+        """每周对一批 L4 库存因子做快速评估。"""
+        if _shutdown_requested:
+            return {"status": "SHUTDOWN"}
+
+        with phase_timeout(300, "TierEval(%s)" % pool):
+            try:
+                from qsearch.strategy._tier_pipeline import TierPipeline
+                tp = TierPipeline(db_path=self.governor_db_path)
+                promoted = tp.evaluate_pending(
+                    pool=pool, batch_size=batch_size, fast_mode=True,
+                )
+                tp.close()
+                logger.info(
+                    "[TierEval] Pool=%s: %d L4->L3 promoted",
+                    pool, len(promoted),
+                )
+                return {
+                    "pool": pool,
+                    "n_promoted": len(promoted),
+                    "promoted": promoted[:20],
+                    "status": "OK",
+                }
+            except Exception as e:
+                logger.error("[TierEval] Pool=%s failed: %s", pool, e)
+                return {"pool": pool, "status": "FAILED", "error": str(e)}
+
+    def run_tier_cross_validate(self, pool: str = "csi500", batch_size: int = 10) -> dict[str, Any]:
+        """每周跨池验证一批 L3 因子。"""
+        if _shutdown_requested:
+            return {"status": "SHUTDOWN"}
+
+        with phase_timeout(600, "TierCross(%s)" % pool):
+            try:
+                from qsearch.strategy._tier_pipeline import TierPipeline
+                tp = TierPipeline(db_path=self.governor_db_path)
+                promoted = tp.promote_watch(pools=None, fast_mode=True)
+                tp.close()
+                logger.info(
+                    "[TierCross] Pool=%s: %d L3->L2 promoted",
+                    pool, len(promoted),
+                )
+                return {
+                    "pool": pool,
+                    "n_promoted": len(promoted),
+                    "promoted": promoted[:20],
+                    "status": "OK",
+                }
+            except Exception as e:
+                logger.error("[TierCross] Pool=%s failed: %s", pool, e)
+                return {"pool": pool, "status": "FAILED", "error": str(e)}
+
+
     def _run_pool_daily(self, pool: str) -> dict[str, Any]:
         """运行单个池子的每日流程: Phase 2 Momentum + Phase 4 Ensemble。"""
         pool_result: dict[str, Any] = {}
@@ -585,6 +670,12 @@ class GovernorRoutine:
             logger.info("[Governor] Processing pool: %s", pool)
             results["pools"][pool] = self._run_pool_daily(pool)
 
+            # Step 3: Tier decay check (doesn't affect pool main flow)
+            try:
+                results["pools"][pool]["tier_decay"] = self.run_tier_decay_check(pool=pool)
+            except Exception as e:
+                results["pools"][pool]["tier_decay"] = {"error": str(e)}
+
         elapsed = time.time() - start_time
         results["elapsed_seconds"] = round(elapsed, 1)
 
@@ -660,6 +751,17 @@ class GovernorRoutine:
                 pool_result["frontier"] = self.run_weekly_frontier(pool)
             except Exception as e:
                 pool_result["frontier"] = {"error": str(e)}
+
+            # ---- Tier Eval (weekly) ----
+            try:
+                pool_result["tier_eval"] = self.run_tier_weekly_eval(pool=pool)
+            except Exception as e:
+                pool_result["tier_eval"] = {"error": str(e)}
+
+            try:
+                pool_result["tier_cross"] = self.run_tier_cross_validate(pool=pool)
+            except Exception as e:
+                pool_result["tier_cross"] = {"error": str(e)}
 
             results["pools"][pool] = pool_result
 

@@ -142,6 +142,29 @@ class ActiveFactorsManager:
                 UNIQUE(factor_id, trade_date)
             );
 
+            CREATE TABLE IF NOT EXISTS stock_selections (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pool TEXT NOT NULL,
+                trade_date TEXT NOT NULL,
+                selected_stocks TEXT NOT NULL,
+                n_selected INTEGER NOT NULL,
+                n_total INTEGER NOT NULL,
+                scores_json TEXT,
+                method TEXT NOT NULL DEFAULT 'ic_weighted_rank',
+                created_at TEXT NOT NULL,
+                UNIQUE(pool, trade_date)
+            );
+
+            CREATE TABLE IF NOT EXISTS pool_universe (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pool TEXT NOT NULL,
+                trade_date TEXT NOT NULL,
+                stock_codes TEXT NOT NULL,
+                n_stocks INTEGER NOT NULL,
+                computed_at TEXT NOT NULL,
+                UNIQUE(pool, trade_date)
+            );
+
             CREATE INDEX IF NOT EXISTS idx_active_status ON active_factors(status);
             CREATE INDEX IF NOT EXISTS idx_active_family ON active_factors(family);
             CREATE INDEX IF NOT EXISTS idx_active_pool ON active_factors(pool);
@@ -433,6 +456,7 @@ class ActiveFactorsManager:
     def list_factors(
         self,
         status: str | None = None,
+        tier: str | None = None,
         family: str | list[str] | None = None,
         pool: str | None = None,
         source_theme: str | None = None,
@@ -450,6 +474,9 @@ class ActiveFactorsManager:
         if status:
             where_clauses.append("af.status = ?")
             params.append(status)
+        if tier:
+            where_clauses.append("af.tier = ?")
+            params.append(tier)
         if isinstance(family, list):
             placeholders = ",".join("?" for _ in family)
             where_clauses.append(f"af.family IN ({placeholders})")

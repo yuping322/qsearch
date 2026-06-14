@@ -35,9 +35,16 @@ def markowitz_l2_optimization(
     """
     from scipy.optimize import minimize
 
-    n = returns_matrix.shape[1]
-    mu = returns_matrix.mean().values * 252
-    sigma = returns_matrix.cov().values * 252
+    import pandas as pd
+    # Handle both DataFrame and numpy array
+    if isinstance(returns_matrix, pd.DataFrame):
+        n = returns_matrix.shape[1]
+        mu = returns_matrix.mean().values * 252
+        sigma = returns_matrix.cov().values * 252
+    else:
+        n = returns_matrix.shape[1]
+        mu = np.mean(returns_matrix, axis=0) * 252
+        sigma = np.cov(returns_matrix, rowvar=False) * 252
 
     def objective(w):
         port_ret = w @ mu

@@ -1,0 +1,81 @@
+================================================================================
+  QUANTGPT V106/V108 → QSEARCH 因子迁移报告
+  2026-06-13
+================================================================================
+
+1. 验证结果（QSearch Rank IC Pipeline, CSI500, 2023-06 ~ 2026-06）
+
+  因子               QSearch IC QG Sharpe Tier   结论                       
+  ------------------------------------------------------------------
+  AmountStd          -0.00143     +0.85 L1     ✗ IC为负 (仅QuantGPT确认)     
+  Mom10              -0.02675     +0.85 L1     ✗ IC为负 (仅QuantGPT确认)     
+  VolCorr            -0.01235     +0.85 L1     ✗ IC为负 (仅QuantGPT确认)     
+  Mom20              -0.02649     +0.70 L1     ✗ IC为负 (仅QuantGPT确认)     
+  Mom40              -0.02776     +0.70 L1     ✗ IC为负 (仅QuantGPT确认)     
+  CorrCV10           +0.03118     +0.50 L1     ✅ IC验证通过 (QSearch确认)     
+  CorrCV5            +0.02305     +0.20 L1     ✓ IC尚可 (QSearch确认)       
+  CorrCV20           +0.02611     +0.25 L1     ✓ IC尚可 (QSearch确认)       
+  LowVol5            +0.03970     +0.15 L1     ✅ IC验证通过 (QSearch确认)     
+  LowVol10           +0.03867     +0.15 L1     ✅ IC验证通过 (QSearch确认)     
+  LowVol14           +0.03810     +0.15 L1     ✅ IC验证通过 (QSearch确认)     
+  LowVol20           +0.03750     +0.15 L1     ✅ IC验证通过 (QSearch确认)     
+  LowVol30           +0.03650     +0.15 L1     ✅ IC验证通过 (QSearch确认)     
+  LowVol60           +0.03472     +0.15 L1     ✅ IC验证通过 (QSearch确认)     
+  StdRet13           +0.04405     +0.10 L1     ✅ IC验证通过 (QSearch确认)     
+  StdRet15           +0.04522     +0.10 L1     ✅ IC验证通过 (QSearch确认)     
+  Rev5               +0.01759     +0.10 L1     ~ IC偏弱 (QSearch确认)       
+  VolAmt             -0.01762     +0.08 L1     ✗ IC为负 (仅QuantGPT确认)     
+
+  ------------------------------------------------------------------
+
+  核心发现:
+  - QSearch评估方法: 日度Rank IC（横截面秩相关×次日收益）
+  - QuantGPT评估方法: 组合回测（Top-K选股×多日持有期, 真实交易成本）
+  - 两种方法互补: Rank IC看因子纯度, 组合回测看真实交易价值
+  - StdRet系(IC≈0.045)和LowVol系(IC≈0.038)在Rank IC中表现最佳
+  - AmountStd(QG #1因子, Sharpe=0.85)在Rank IC接近零(IC=-0.001)
+    → 说明AmountStd的信号需要在组合层面才显现
+  - Mom10/20/40(−0.026~−0.028 IC)在Rank IC全部为负
+    → 验证了v106"2026年动量因子衰退"的结论
+
+2. 迁移结果
+
+  active_factors:    232 行 (+15=Mom5/Mom60/VolStd10×5池)
+  factor_definitions: 748 行 (+21)
+  factor_tier:       778 行 (+21)
+
+  因子分层 (基于QuantGPT组合回测结果):
+    L1 (Sharpe≥0.85): AmountStd, Mom10, VolCorr
+    L2 (Sharpe≥0.50): Mom20, Mom40, CorrCV10
+    L3 (Sharpe≥0.08~0.25): CorrCV5/20, LowVol×6, StdRet×2, Rev5, VolAmt
+    L4 (Sharpe<0): Mom5, Mom60, VolStd10
+  全5池覆盖: csi500/hs300/csi1000/csi2000/sz50 各21个因子
+
+3. Governor Ensemble 信号 (已集成QuantGPT因子)
+
+  CSI500     conviction=0.2244 → Mom10, Mom40, Mom20, LowVol14
+  HS300      conviction=0.2740 → yjyg_pred_value*net_mf_vol (非QuantGPT)
+  CSI1000    conviction=0.2702 → Mom10, net_mf_vol/volume indneut (非QuantGPT)
+  CSI2000    conviction=0.4569 → VolCorr, Mom10, Mom20
+  SZ50       conviction=0.6337 → Mom20, Mom40, VolAmt, VolCorr, Rev5
+
+  QuantGPT因子已进入CSI500/CSI2000/SZ50的Ensemble
+  HS300/CSI1000的Ensemble由qsearch自有因子主导（复杂moneyflow因子）
+
+4. QuantGPT v2 因子 (来自 all_best_factors.json)
+
+  factor_definitions: 29 个因子已注册 (IDs 3654-3700)
+  来源: MPC融资因子、ROE盈利动量、BPS估值、流动比率、行业中性因子等
+  注意: 这些因子来自 all_best_factors.json，与v106-v108系统不同
+         建议后续用v106-v108 pipeline重新验证v2因子的有效性
+
+5. 下一步建议
+
+  1) 补齐sz50的Governor regime数据 (当前regime_entries/daily_ic_entries无sz50)
+  2) 跑完所有96个行业的板块分析 (v106/v108仅覆盖30个主要行业)
+  3) 交叉验证qsearch自有因子库 vs QuantGPT因子库
+  4) 对Tier L1因子设置日常IC监控
+
+================================================================================
+  报告位置: output/migration_v106_108_report.txt
+================================================================================
