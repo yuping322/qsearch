@@ -1,0 +1,111 @@
+{
+  "scheme_a": {
+    "description": "极限确定性",
+    "factors": [
+      "质量防御",
+      "低波防御",
+      "质量组合",
+      "价格结构"
+    ],
+    "detail": [
+      {
+        "name": "质量防御",
+        "style": "quality_defense",
+        "mean_sharpe": 0.8760600435550973,
+        "min_sharpe": 0.6332657776737509,
+        "std": 0.1457277939015321,
+        "cv": 0.16634452737983701,
+        "n_pos": 12
+      },
+      {
+        "name": "低波防御",
+        "style": "lowvol",
+        "mean_sharpe": 0.7738137974008198,
+        "min_sharpe": 0.46260280945647625,
+        "std": 0.12438842161689298,
+        "cv": 0.16074722631556065,
+        "n_pos": 12
+      },
+      {
+        "name": "质量组合",
+        "style": "quality_combo",
+        "mean_sharpe": 0.652207662197826,
+        "min_sharpe": 0.17829162988717837,
+        "std": 0.22057759063499463,
+        "cv": 0.3382014708194115,
+        "n_pos": 12
+      },
+      {
+        "name": "价格结构",
+        "style": "price_structure",
+        "mean_sharpe": 0.5216147449545468,
+        "min_sharpe": 0.10988937022779499,
+        "std": 0.1995815222912344,
+        "cv": 0.3826224703610052,
+        "n_pos": 12
+      }
+    ]
+  },
+  "scheme_b": {
+    "description": "均衡配置",
+    "factors": [
+      "质量防御",
+      "低波防御",
+      "质量组合",
+      "均价信号",
+      "跨资产信号",
+      "量价换手",
+      "布林带",
+      "资金流质量",
+      "价格结构",
+      "资金流",
+      "对抗市场",
+      "偏度峰度",
+      "动量趋势",
+      "增长价值",
+      "自相关反转",
+      "MACD趋势",
+      "OBV能量潮",
+      "反转事件",
+      "RSI反转",
+      "换手质量",
+      "量能动力学"
+    ],
+    "n_styles": 21
+  },
+  "scheme_c": {
+    "description": "全因子增强",
+    "n_records": 216,
+    "n_factors": 21,
+    "n_styles": 21
+  },
+  "comparison": {
+    "A极限确定性": {
+      "n_factors": 4,
+      "mean_sharpe": 0.7059240620270725,
+      "min_factor_sharpe": 0.5216147449545468,
+      "max_factor_sharpe": 0.8760600435550973,
+      "avg_cv": 0.2619789237189536,
+      "n_styles": 4,
+      "all_positive_pools": true
+    },
+    "B均衡配置": {
+      "n_factors": 21,
+      "mean_sharpe": 0.48067635870334774,
+      "min_factor_sharpe": 0.20312457287112615,
+      "max_factor_sharpe": 0.8760600435550973,
+      "avg_cv": 0.901159943882716,
+      "n_styles": 21,
+      "all_positive_pools": false
+    },
+    "C全因子增强": {
+      "n_factors": 21,
+      "mean_sharpe": 0.5958001024385773,
+      "min_factor_sharpe": 0.009802118038970206,
+      "max_factor_sharpe": 2.1996736274357302,
+      "avg_cv": 0.5,
+      "n_styles": 21,
+      "all_positive_pools": true
+    }
+  }
+}

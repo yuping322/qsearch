@@ -1,0 +1,787 @@
+{
+  "meta": {
+    "generated_at": "2026-06-14T15:38:30.939914",
+    "trade_date": "2026-06-14",
+    "fixes_applied": [
+      "ffill_margin_balance",
+      "industry_neutral",
+      "dedup_lowvol",
+      "weight_renorm",
+      "cross_pool"
+    ],
+    "n_factors_total": 15,
+    "n_pools": 2,
+    "n_total_holdings": 89
+  },
+  "holdings": [
+    {
+      "stock_code": "sh.688297",
+      "weight": 0.0172,
+      "score": 2.3065,
+      "close": 44.52,
+      "industry": "航空",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603049",
+      "weight": 0.0172,
+      "score": 2.013,
+      "close": 45.89,
+      "industry": "汽车配件",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.000937",
+      "weight": 0.0172,
+      "score": 1.9833,
+      "close": 5.7,
+      "industry": "煤炭开采",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.000629",
+      "weight": 0.0172,
+      "score": 1.9482,
+      "close": 3.15,
+      "industry": "小金属",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600901",
+      "weight": 0.0172,
+      "score": 1.8648,
+      "close": 6.39,
+      "industry": "多元金融",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688425",
+      "weight": 0.0172,
+      "score": 1.7064,
+      "close": 4.28,
+      "industry": "工程机械",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600282",
+      "weight": 0.0172,
+      "score": 1.6292,
+      "close": 4.86,
+      "industry": "普钢",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002064",
+      "weight": 0.0172,
+      "score": 1.6011,
+      "close": 10.3,
+      "industry": "化纤",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688520",
+      "weight": 0.0172,
+      "score": 1.5705,
+      "close": 34.27,
+      "industry": "生物制药",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688582",
+      "weight": 0.0172,
+      "score": 1.5689,
+      "close": 46.4,
+      "industry": "元器件",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603927",
+      "weight": 0.0172,
+      "score": 1.5498,
+      "close": 14.65,
+      "industry": "软件服务",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.601990",
+      "weight": 0.0172,
+      "score": 1.5408,
+      "close": 6.39,
+      "industry": "证券",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002670",
+      "weight": 0.0172,
+      "score": 1.5372,
+      "close": 11.36,
+      "industry": "证券",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688375",
+      "weight": 0.0172,
+      "score": 1.5185,
+      "close": 88.91,
+      "industry": "元器件",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600642",
+      "weight": 0.0172,
+      "score": 1.5131,
+      "close": 9.61,
+      "industry": "火力发电",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.601921",
+      "weight": 0.0172,
+      "score": 1.4931,
+      "close": 7.26,
+      "industry": "出版业",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600511",
+      "weight": 0.0172,
+      "score": 1.4479,
+      "close": 26.69,
+      "industry": "医药商业",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002025",
+      "weight": 0.0172,
+      "score": 1.4455,
+      "close": 59.68,
+      "industry": "元器件",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603728",
+      "weight": 0.0172,
+      "score": 1.3966,
+      "close": 67.45,
+      "industry": "电气设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.000423",
+      "weight": 0.0172,
+      "score": 1.3944,
+      "close": 49.1,
+      "industry": "中成药",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600885",
+      "weight": 0.0172,
+      "score": 1.3803,
+      "close": 32.2,
+      "industry": "电气设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600483",
+      "weight": 0.0172,
+      "score": 1.3667,
+      "close": 11.81,
+      "industry": "新型电力",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002312",
+      "weight": 0.0172,
+      "score": 1.3196,
+      "close": 8.27,
+      "industry": "化工原料",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603979",
+      "weight": 0.0172,
+      "score": 1.3029,
+      "close": 66.14,
+      "industry": "铜",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600369",
+      "weight": 0.0172,
+      "score": 1.2862,
+      "close": 3.85,
+      "industry": "证券",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603000",
+      "weight": 0.0172,
+      "score": 1.2628,
+      "close": 16.99,
+      "industry": "互联网",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600720",
+      "weight": 0.0172,
+      "score": 1.2605,
+      "close": 5.74,
+      "industry": "建筑工程",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600348",
+      "weight": 0.0172,
+      "score": 1.2535,
+      "close": 9.61,
+      "industry": "煤炭开采",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002500",
+      "weight": 0.0172,
+      "score": 1.2226,
+      "close": 4.92,
+      "industry": "证券",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600583",
+      "weight": 0.0172,
+      "score": 1.2174,
+      "close": 5.71,
+      "industry": "石油开采",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688349",
+      "weight": 0.0172,
+      "score": 1.2099,
+      "close": 17.54,
+      "industry": "电气设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.601128",
+      "weight": 0.0172,
+      "score": 1.2037,
+      "close": 7.04,
+      "industry": "银行",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688772",
+      "weight": 0.0172,
+      "score": 1.1518,
+      "close": 17.38,
+      "industry": "电气设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.000513",
+      "weight": 0.0172,
+      "score": 1.1502,
+      "close": 29.88,
+      "industry": "化学制药",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600499",
+      "weight": 0.0172,
+      "score": 1.1476,
+      "close": 14.65,
+      "industry": "专用机械",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600295",
+      "weight": 0.0172,
+      "score": 1.1318,
+      "close": 12.99,
+      "industry": "特种钢",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.000830",
+      "weight": 0.0172,
+      "score": 1.1147,
+      "close": 12.07,
+      "industry": "化工原料",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002262",
+      "weight": 0.0172,
+      "score": 1.1098,
+      "close": 19.4,
+      "industry": "化学制药",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688702",
+      "weight": 0.0172,
+      "score": 1.1054,
+      "close": 252.0,
+      "industry": "半导体",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688561",
+      "weight": 0.0172,
+      "score": 1.0937,
+      "close": 25.47,
+      "industry": "软件服务",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002265",
+      "weight": 0.0172,
+      "score": 1.0647,
+      "close": 19.56,
+      "industry": "专用机械",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600528",
+      "weight": 0.0172,
+      "score": 1.0623,
+      "close": 7.07,
+      "industry": "运输设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688475",
+      "weight": 0.0172,
+      "score": 1.0455,
+      "close": 27.43,
+      "industry": "IT设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002120",
+      "weight": 0.0172,
+      "score": 1.0445,
+      "close": 6.56,
+      "industry": "仓储物流",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002583",
+      "weight": 0.0172,
+      "score": 1.0354,
+      "close": 8.54,
+      "industry": "通信设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688266",
+      "weight": 0.0172,
+      "score": 1.0258,
+      "close": 87.25,
+      "industry": "生物制药",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600820",
+      "weight": 0.0172,
+      "score": 0.9933,
+      "close": 5.44,
+      "industry": "建筑工程",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688100",
+      "weight": 0.0172,
+      "score": 0.9735,
+      "close": 32.38,
+      "industry": "通信设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688037",
+      "weight": 0.0172,
+      "score": 0.9616,
+      "close": 230.75,
+      "industry": "半导体",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688387",
+      "weight": 0.0172,
+      "score": 0.9565,
+      "close": 15.72,
+      "industry": "通信设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603766",
+      "weight": 0.0172,
+      "score": 0.9559,
+      "close": 12.75,
+      "industry": "摩托车",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688617",
+      "weight": 0.0172,
+      "score": 0.9512,
+      "close": 199.0,
+      "industry": "医疗保健",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688363",
+      "weight": 0.0172,
+      "score": 0.9316,
+      "close": 33.47,
+      "industry": "医疗保健",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sz.002508",
+      "weight": 0.0172,
+      "score": 0.9171,
+      "close": 16.38,
+      "industry": "家用电器",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688336",
+      "weight": 0.0172,
+      "score": 0.9161,
+      "close": 53.5,
+      "industry": "生物制药",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.688248",
+      "weight": 0.0172,
+      "score": 0.9142,
+      "close": 48.61,
+      "industry": "电气设备",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600298",
+      "weight": 0.0172,
+      "score": 0.9053,
+      "close": 34.65,
+      "industry": "食品",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.603568",
+      "weight": 0.0172,
+      "score": 0.8997,
+      "close": 15.87,
+      "industry": "环境保护",
+      "pool": "csi500"
+    },
+    {
+      "stock_code": "sh.600919",
+      "weight": 0.0323,
+      "score": 2.7574,
+      "close": 11.44,
+      "industry": "银行",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.688047",
+      "weight": 0.0323,
+      "score": 2.0522,
+      "close": 129.88,
+      "industry": "半导体",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.002241",
+      "weight": 0.0323,
+      "score": 1.7986,
+      "close": 23.1,
+      "industry": "元器件",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.000963",
+      "weight": 0.0323,
+      "score": 1.6901,
+      "close": 27.69,
+      "industry": "化学制药",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.002304",
+      "weight": 0.0323,
+      "score": 1.5429,
+      "close": 42.25,
+      "industry": "白酒",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600570",
+      "weight": 0.0323,
+      "score": 1.5019,
+      "close": 22.26,
+      "industry": "软件服务",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.002236",
+      "weight": 0.0323,
+      "score": 1.5013,
+      "close": 16.46,
+      "industry": "IT设备",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601077",
+      "weight": 0.0323,
+      "score": 1.448,
+      "close": 6.72,
+      "industry": "银行",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.603195",
+      "weight": 0.0323,
+      "score": 1.4429,
+      "close": 39.76,
+      "industry": "家用电器",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.002459",
+      "weight": 0.0323,
+      "score": 1.4421,
+      "close": 8.04,
+      "industry": "电气设备",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601898",
+      "weight": 0.0323,
+      "score": 1.3873,
+      "close": 17.09,
+      "industry": "煤炭开采",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601238",
+      "weight": 0.0323,
+      "score": 1.38,
+      "close": 5.93,
+      "industry": "汽车整车",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600760",
+      "weight": 0.0323,
+      "score": 1.3687,
+      "close": 40.6,
+      "industry": "航空",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601881",
+      "weight": 0.0323,
+      "score": 1.3256,
+      "close": 11.86,
+      "industry": "证券",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601336",
+      "weight": 0.0323,
+      "score": 1.2791,
+      "close": 55.43,
+      "industry": "保险",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600674",
+      "weight": 0.0323,
+      "score": 1.1547,
+      "close": 14.97,
+      "industry": "水力发电",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600489",
+      "weight": 0.0323,
+      "score": 1.1534,
+      "close": 20.77,
+      "industry": "黄金",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.603993",
+      "weight": 0.0323,
+      "score": 1.1421,
+      "close": 16.89,
+      "industry": "小金属",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601808",
+      "weight": 0.0323,
+      "score": 1.1351,
+      "close": 12.81,
+      "industry": "石油开采",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600918",
+      "weight": 0.0323,
+      "score": 1.1216,
+      "close": 5.19,
+      "industry": "证券",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.688472",
+      "weight": 0.0323,
+      "score": 1.1099,
+      "close": 10.97,
+      "industry": "电气设备",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.688009",
+      "weight": 0.0323,
+      "score": 1.0925,
+      "close": 5.05,
+      "industry": "运输设备",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.002252",
+      "weight": 0.0323,
+      "score": 1.0838,
+      "close": 5.1,
+      "industry": "生物制药",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.688396",
+      "weight": 0.0323,
+      "score": 1.0797,
+      "close": 62.58,
+      "industry": "半导体",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600905",
+      "weight": 0.0323,
+      "score": 1.0441,
+      "close": 4.12,
+      "industry": "新型电力",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.000166",
+      "weight": 0.0323,
+      "score": 1.0339,
+      "close": 4.26,
+      "industry": "证券",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sz.002049",
+      "weight": 0.0323,
+      "score": 1.0138,
+      "close": 69.98,
+      "industry": "半导体",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.601618",
+      "weight": 0.0323,
+      "score": 1.0107,
+      "close": 2.68,
+      "industry": "建筑工程",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600741",
+      "weight": 0.0323,
+      "score": 1.0014,
+      "close": 16.53,
+      "industry": "汽车配件",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.603893",
+      "weight": 0.0323,
+      "score": 0.9864,
+      "close": 163.7,
+      "industry": "半导体",
+      "pool": "hs300"
+    },
+    {
+      "stock_code": "sh.600460",
+      "weight": 0.0323,
+      "score": 0.9599,
+      "close": 32.13,
+      "industry": "半导体",
+      "pool": "hs300"
+    }
+  ],
+  "pool_results": {
+    "csi500": {
+      "status": "OK",
+      "n_candidates": 393,
+      "n_selected": 58,
+      "n_factors_total": 15,
+      "n_factors_valid": 14,
+      "n_industries": 37,
+      "factors_used": [
+        "资金流质量_h20",
+        "量价换手_h5",
+        "RSI反转_h60",
+        "基本面防御_h60",
+        "OBV能量潮_h20",
+        "技术趋势_h20",
+        "量能动力学_h60",
+        "质量组合_h20",
+        "价格结构_h5",
+        "低波防御_h20",
+        "对抗市场_h20",
+        "对抗市场_h5",
+        "成交量波动_AmountStd",
+        "收益量相关性_VolCorr"
+      ],
+      "top5": [
+        "sh.688297",
+        "sh.603049",
+        "sz.000937",
+        "sz.000629",
+        "sh.600901"
+      ]
+    },
+    "hs300": {
+      "status": "OK",
+      "n_candidates": 207,
+      "n_selected": 31,
+      "n_factors_total": 7,
+      "n_factors_valid": 7,
+      "n_industries": 23,
+      "factors_used": [
+        "量价换手_h5",
+        "RSI反转_h60",
+        "基本面防御_h60",
+        "OBV能量潮_h20",
+        "技术趋势_h20",
+        "量能动力学_h60",
+        "质量组合_h20"
+      ],
+      "top5": [
+        "sh.600919",
+        "sh.688047",
+        "sz.002241",
+        "sz.000963",
+        "sz.002304"
+      ]
+    }
+  }
+}

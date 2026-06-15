@@ -20,6 +20,7 @@ SUBCOMMANDS = {
     "market": ("qsearch.cli.market", "main"),
     "prewarm": ("qsearch.cli.prewarm", "main"),
     "universes": ("qsearch.cli.universes", "main"),
+    "prod": ("qsearch.cli.production", "main"),
 }
 
 

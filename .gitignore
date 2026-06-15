@@ -93,3 +93,7 @@ backups/
 # Pipeline run logs (root-level ad-hoc logs from manual experiments)
 *.log
 run_*.sh
+
+# Generated reports (runtime artifacts)
+output/FACTOR_INVENTORY.md
+output/factor_inventory_online.md

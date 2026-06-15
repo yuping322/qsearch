@@ -1,0 +1,205 @@
+{
+  "scheme1_elite_plus": {
+    "factors": [
+      "csi2000_margin_flow_h20",
+      "hs300_turnover_quality_h20",
+      "csi500_vwap_signals_h60"
+    ],
+    "metrics": {
+      "sharpe_raw": 2.572,
+      "sharpe_cal": 1.523,
+      "avg_mono": 0.459,
+      "avg_turn": 0.024,
+      "n_factors": 3,
+      "n_pools": 3,
+      "n_styles": 3,
+      "est_annual_return": 17.7,
+      "est_vol": 11.6,
+      "est_mdd": 8.3,
+      "est_calmar": 1.4
+    }
+  },
+  "scheme1_elite_pure": {
+    "factors": [
+      "hs300_turnover_quality_h20",
+      "csi500_vwap_signals_h60",
+      "csi1000_quality_combo_h20",
+      "csi1000_volprice_h20",
+      "csi1000_amount_flow_h20"
+    ],
+    "metrics": {
+      "sharpe_raw": 1.721,
+      "sharpe_cal": 1.019,
+      "avg_mono": 0.801,
+      "avg_turn": 0.048,
+      "n_factors": 5,
+      "n_pools": 3,
+      "n_styles": 5,
+      "est_annual_return": 10.8,
+      "est_vol": 10.6,
+      "est_mdd": 10.4,
+      "est_calmar": 1.02
+    }
+  },
+  "scheme2_balanced": {
+    "factors": [
+      "csi2000_margin_flow_h20",
+      "csi1000_amount_flow_h20",
+      "csi2000_quality_combo_h20",
+      "hs300_quality_defense_h60",
+      "hs300_turnover_quality_h20",
+      "csi1000_volprice_h20",
+      "hs300_momentum_h60",
+      "csi1000_volume_dynamics_h60",
+      "csi1000_bollinger_h60",
+      "hs300_lowvol_h60",
+      "csi500_vwap_signals_h60",
+      "csi2000_cross_asset_h20"
+    ],
+    "metrics": {
+      "sharpe_raw": 1.978,
+      "sharpe_cal": 1.172,
+      "avg_mono": 0.787,
+      "avg_turn": 0.033,
+      "n_factors": 12,
+      "n_pools": 4,
+      "n_styles": 12,
+      "est_annual_return": 12.5,
+      "est_vol": 10.6,
+      "est_mdd": 7.1,
+      "est_calmar": 1.5
+    }
+  },
+  "scheme3_full_a": {
+    "factors": [
+      "csi1000_cross_asset_h20",
+      "hs300_cross_asset_h20",
+      "csi2000_cross_asset_h20",
+      "csi500_cross_asset_h20",
+      "hs300_volume_dynamics_h60",
+      "csi1000_volume_dynamics_h60",
+      "csi2000_volume_dynamics_h60",
+      "csi500_momentum_h20",
+      "csi1000_antimarket_h20",
+      "hs300_rsi_reversal_h60",
+      "csi2000_antimarket_h20",
+      "csi500_antimarket_h60",
+      "hs300_skew_kurt_h60",
+      "csi1000_lowvol_h20",
+      "csi2000_lowvol_h20",
+      "csi500_lowvol_h20",
+      "hs300_quality_defense_h5",
+      "csi2000_quality_defense_h5",
+      "csi1000_quality_combo_h20",
+      "csi500_quality_defense_h20",
+      "csi2000_margin_flow_h20",
+      "csi1000_margin_flow_h20",
+      "csi500_margin_flow_h20",
+      "hs300_amount_flow_h20",
+      "hs300_turnover_quality_h20",
+      "csi500_vwap_signals_h60",
+      "csi1000_vwap_signals_h60",
+      "csi2000_vwap_signals_h60"
+    ],
+    "metrics": {
+      "sharpe_raw": 1.819,
+      "sharpe_cal": 1.067,
+      "avg_mono": 0.522,
+      "avg_turn": 0.045,
+      "n_factors": 28,
+      "n_pools": 4,
+      "n_styles": 13,
+      "est_annual_return": 12.2,
+      "est_vol": 11.4,
+      "est_mdd": 6.7,
+      "est_calmar": 1.71
+    }
+  },
+  "comparison": [
+    {
+      "name": "极致精选 3核",
+      "metrics": {
+        "sharpe_raw": 2.572,
+        "sharpe_cal": 1.523,
+        "avg_mono": 0.459,
+        "avg_turn": 0.024,
+        "n_factors": 3,
+        "n_pools": 3,
+        "n_styles": 3,
+        "est_annual_return": 17.7,
+        "est_vol": 11.6,
+        "est_mdd": 8.3,
+        "est_calmar": 1.4
+      },
+      "description": "核心3+边际2"
+    },
+    {
+      "name": "原始QuantGPT",
+      "metrics": {
+        "sharpe_raw": 2.141,
+        "sharpe_cal": 1.268,
+        "avg_mono": 0.361,
+        "avg_turn": 0.055,
+        "n_factors": 15,
+        "n_pools": 4,
+        "n_styles": 9,
+        "est_annual_return": 15.1,
+        "est_vol": 11.9,
+        "est_mdd": 6.7,
+        "est_calmar": 1.78
+      },
+      "description": "15因子基线"
+    },
+    {
+      "name": "均衡配置",
+      "metrics": {
+        "sharpe_raw": 1.978,
+        "sharpe_cal": 1.172,
+        "avg_mono": 0.787,
+        "avg_turn": 0.033,
+        "n_factors": 12,
+        "n_pools": 4,
+        "n_styles": 12,
+        "est_annual_return": 12.5,
+        "est_vol": 10.6,
+        "est_mdd": 7.1,
+        "est_calmar": 1.5
+      },
+      "description": "7主题全覆盖"
+    },
+    {
+      "name": "全A指增",
+      "metrics": {
+        "sharpe_raw": 1.819,
+        "sharpe_cal": 1.067,
+        "avg_mono": 0.522,
+        "avg_turn": 0.045,
+        "n_factors": 28,
+        "n_pools": 4,
+        "n_styles": 13,
+        "est_annual_return": 12.2,
+        "est_vol": 11.4,
+        "est_mdd": 6.7,
+        "est_calmar": 1.71
+      },
+      "description": "全pool×全风格×全周期"
+    },
+    {
+      "name": "极致精选 纯质",
+      "metrics": {
+        "sharpe_raw": 1.721,
+        "sharpe_cal": 1.019,
+        "avg_mono": 0.801,
+        "avg_turn": 0.048,
+        "n_factors": 5,
+        "n_pools": 3,
+        "n_styles": 5,
+        "est_annual_return": 10.8,
+        "est_vol": 10.6,
+        "est_mdd": 10.4,
+        "est_calmar": 1.02
+      },
+      "description": "无margin, 高mono"
+    }
+  ]
+}

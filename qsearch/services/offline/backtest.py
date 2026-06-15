@@ -171,7 +171,7 @@ def run_factor_backtest(
 
     # 1b. Neutralize factor values (optional)
     if neutralize_industry or neutralize_cap:
-        from qsearch.lib.neutralize import neutralize_factor
+        from qsearch.lib.industry import neutralize_factor
         market_df["factor_value"] = neutralize_factor(
             market_df["factor_value"],
             market_df,

@@ -12,7 +12,7 @@ from qsearch.lib.expression import (
     validate_expression_syntax,
     compute_factor_values,
 )
-from qsearch.lib.neutralize import (
+from qsearch.lib.industry import (
     cap_neutralize,
     industry_neutralize,
     neutralize_factor,
