@@ -589,12 +589,10 @@ class Evaluator:
                     # Merges cached Tushare fields (daily_basic, stk_limit, moneyflow, etc.)
                     # into the price DataFrame as new columns. Gracefully handles missing
                     # cache — no-op if no Tushare data has been fetched yet.
-                    _TUSHARE_API_NAMES = [
-                        "daily_basic", "stk_limit", "moneyflow",
-                        "stk_factor_pro", "fina_indicator",
-                        "margin_detail", "forecast",
-                    ]
-                    tushare_df = self.provider.load_all_tushare(
+                    _TUSHARE_API_NAMES = ["daily_basic", "stk_limit", "moneyflow", "margin_detail"]
+                    tushare_df = None
+                    if True:
+                        tushare_df = self.provider.load_all_tushare(
                         api_names=_TUSHARE_API_NAMES,
                         stock_codes=self._price_df["stock_code"].unique().tolist(),
                         start_date=self.start_date,
@@ -623,12 +621,10 @@ class Evaluator:
                     # R25 (2026-06-12): load alt_cache data
                     # Merges cached alternative data (zt_pools, lhb_daily, etc.)
                     # into the price DataFrame as new columns.
-                    _ALT_CACHE_NAMES = [
-                        "zt_pools", "zt_ext", "lhb_daily", "lhb_cum", "lhb_stats",
-                        "dzjy", "events", "margin", "restricted", "repurchase",
-                        "cxg", "yjyg", "yjbb", "yjkb", "ipo", "gdhs",
-                    ]
-                    alt_df = self.provider.load_alt_cache(
+                    _ALT_CACHE_NAMES = []
+                    alt_df = None
+                    if False:
+                        alt_df = self.provider.load_alt_cache(
                         cache_names=_ALT_CACHE_NAMES,
                         stock_codes=self._price_df["stock_code"].unique().tolist(),
                         start_date=self.start_date,

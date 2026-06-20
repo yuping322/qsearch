@@ -1,0 +1,30 @@
+{
+  "strategy_name": "S5_低波动率动量",
+  "version": "2.0",
+  "generated_at": "2026-06-17 20:30",
+  "description": "S5_低波动率动量 — 官方回测冠军（Calmar=0.51, 纯OHLCV+MF验证）\n核心思路：资金流Alpha驱动 + 低波动风控底座 + 动量趋势捕捉",
+  "pool": "csi500",
+  "period": "2020-01 ~ 2025-12",
+  "rebalance_freq_days": 5,
+  "top_pct": 0.10,
+  "cost_rate": 0.0015,
+  "hold_days": 5,
+  "data_sources": ["OHLCV", "MoneyFlow"],
+  "factors": [
+    {"id": "F15_mf_vol_ratio", "name": "资金流强度", "family": "MoneyFlow", "weight": 0.20, "direction": 1},
+    {"id": "F3_vol_20", "name": "20日低波动", "family": "LowVol", "weight": 0.20, "direction": -1},
+    {"id": "F1_mom_5", "name": "5日动量", "family": "Momentum", "weight": 0.20, "direction": 1},
+    {"id": "F2_mom_10", "name": "10日动量", "family": "Momentum", "weight": 0.20, "direction": 1},
+    {"id": "F7_high_pct_52w", "name": "52周新高", "family": "Momentum", "weight": 0.20, "direction": 1}
+  ],
+  "performance": {
+    "sharpe": 0.787,
+    "ann_ret_pct": 14.44,
+    "ann_vol_pct": 18.34,
+    "mdd_pct": -28.12,
+    "calmar": 0.51,
+    "win_rate": 0.523,
+    "n_days": 1395
+  },
+  "external_verify_script": "verify_s5.py"
+}

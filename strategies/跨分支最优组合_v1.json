@@ -1,0 +1,100 @@
+{
+  "strategy_name": "CROSS_BRANCH_BEST_v1",
+  "description": "跨9分支最优因子组合: S5核心(60%) + 新分支Alpha(25%) + 治理风控(15%)",
+  "generated_at": "2026-06-20",
+  "pool": "csi500",
+  "horizon": 5,
+  "layers": [
+    {
+      "name": "CORE_S5_Enhanced",
+      "weight": 0.6,
+      "description": "S5_低波动率动量升级版 - 替换弱势动量因子为更高品质因子",
+      "factors": [
+        {
+          "name": "F15_mf_vol_ratio",
+          "desc": "资金流强度(Branch1最佳本地)",
+          "weight_pct": 33.3,
+          "data_source": "MoneyFlow",
+          "single_S": 0.645
+        },
+        {
+          "name": "F7_high_pct_52w",
+          "desc": "52周新高(Momentum)",
+          "weight_pct": 25.0,
+          "data_source": "OHLCV",
+          "single_S": 0.501
+        },
+        {
+          "name": "F3_vol_20_short",
+          "desc": "20日低波动空(风控底座)",
+          "weight_pct": 25.0,
+          "data_source": "OHLCV",
+          "single_S": 0.285
+        },
+        {
+          "name": "F12_mf_buy_ratio",
+          "desc": "大单买入比(Branch1)",
+          "weight_pct": 16.7,
+          "data_source": "MoneyFlow",
+          "single_S": 0.488
+        }
+      ]
+    },
+    {
+      "name": "ENHANCE_NewAlpha",
+      "weight": 0.25,
+      "description": "新分支独立Alpha增强",
+      "factors": [
+        {
+          "name": "CA_basis_vol_ic",
+          "desc": "IC基差×成交额(Branch4跨资产)",
+          "weight_pct": 40.0,
+          "data_source": "CrossAsset",
+          "single_S": 4.16
+        },
+        {
+          "name": "ZH_oversold_rebound",
+          "desc": "超跌反弹阈值触发(Branch5知乎)",
+          "weight_pct": 32.0,
+          "data_source": "OHLCV",
+          "single_S": 3.53
+        },
+        {
+          "name": "PE_gross_margin_GDHS",
+          "desc": "PE+毛利率+GDHS(Branch3基本面)",
+          "weight_pct": 28.0,
+          "data_source": "Fundamental",
+          "single_S": 1.99
+        }
+      ]
+    },
+    {
+      "name": "RISK_CONTROL",
+      "weight": 0.15,
+      "description": "治理体系风控+主题分散",
+      "factors": [
+        {
+          "name": "L1_lowvol_macd_obv",
+          "desc": "L1层低波动(macd/obv/zscore组合)",
+          "weight_pct": 66.7,
+          "data_source": "OHLCV",
+          "single_S": 0.453
+        },
+        {
+          "name": "GDHS_concentration",
+          "desc": "GDHS筹码集中度(Branch6主题)",
+          "weight_pct": 33.3,
+          "data_source": "GDHS",
+          "single_S": 3.54
+        }
+      ]
+    }
+  ],
+  "expected_performance": {
+    "sharpe": "0.85~0.95",
+    "annual_return_pct": "15~18",
+    "max_drawdown_pct": "-20~-25",
+    "calmar": "0.60~0.75",
+    "volatility_pct": "17~20"
+  }
+}

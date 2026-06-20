@@ -1,0 +1,503 @@
+{
+  "generated_at": "2026-06-17 18:20:17",
+  "period": "2020-01 ~ 2025-12",
+  "pool": "csi500",
+  "cost_rate": 0.0015,
+  "holding_period": 5,
+  "n_groups": 10,
+  "individual_factors": {
+    "F15_mf_vol_ratio": {
+      "name": "资金流强度",
+      "family": "MoneyFlow",
+      "sharpe": 0.645,
+      "ann_ret_pct": 11.75,
+      "ann_vol_pct": 18.21,
+      "mdd_pct": -36.34,
+      "calmar": 0.32,
+      "win_rate": 0.52,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F7_high_pct_52w": {
+      "name": "52周新高",
+      "family": "OHLCV",
+      "sharpe": 0.501,
+      "ann_ret_pct": 11.25,
+      "ann_vol_pct": 22.47,
+      "mdd_pct": -50.9,
+      "calmar": 0.22,
+      "win_rate": 0.514,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F12_mf_buy_ratio": {
+      "name": "大单买入比",
+      "family": "MoneyFlow",
+      "sharpe": 0.488,
+      "ann_ret_pct": 9.4,
+      "ann_vol_pct": 19.25,
+      "mdd_pct": -39.72,
+      "calmar": 0.24,
+      "win_rate": 0.515,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F13_mf_neg_sell": {
+      "name": "大单卖出反向",
+      "family": "MoneyFlow",
+      "sharpe": 0.476,
+      "ann_ret_pct": 10.53,
+      "ann_vol_pct": 22.12,
+      "mdd_pct": -44.09,
+      "calmar": 0.24,
+      "win_rate": 0.505,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F10_anti_beta": {
+      "name": "AntiBeta",
+      "family": "OHLCV",
+      "sharpe": 0.444,
+      "ann_ret_pct": 10.0,
+      "ann_vol_pct": 22.5,
+      "mdd_pct": -37.62,
+      "calmar": 0.27,
+      "win_rate": 0.522,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F14_mf_net_5": {
+      "name": "净流入5日",
+      "family": "MoneyFlow",
+      "sharpe": 0.442,
+      "ann_ret_pct": 9.97,
+      "ann_vol_pct": 22.59,
+      "mdd_pct": -43.72,
+      "calmar": 0.23,
+      "win_rate": 0.516,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F5_vwap_ratio": {
+      "name": "VWAP偏离",
+      "family": "OHLCV",
+      "sharpe": 0.394,
+      "ann_ret_pct": 10.02,
+      "ann_vol_pct": 25.45,
+      "mdd_pct": -43.34,
+      "calmar": 0.23,
+      "win_rate": 0.523,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F4_vol_60": {
+      "name": "60日波动率",
+      "family": "OHLCV",
+      "sharpe": 0.36,
+      "ann_ret_pct": 5.57,
+      "ann_vol_pct": 15.44,
+      "mdd_pct": -26.14,
+      "calmar": 0.21,
+      "win_rate": 0.509,
+      "n_days": 1395,
+      "direction": -1
+    },
+    "F3_vol_20": {
+      "name": "20日波动率",
+      "family": "OHLCV",
+      "sharpe": 0.285,
+      "ann_ret_pct": 4.44,
+      "ann_vol_pct": 15.58,
+      "mdd_pct": -28.66,
+      "calmar": 0.15,
+      "win_rate": 0.503,
+      "n_days": 1395,
+      "direction": -1
+    },
+    "F2_mom_10": {
+      "name": "10日动量",
+      "family": "OHLCV",
+      "sharpe": 0.279,
+      "ann_ret_pct": 7.4,
+      "ann_vol_pct": 26.52,
+      "mdd_pct": -57.68,
+      "calmar": 0.13,
+      "win_rate": 0.508,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F8_cov_ret_vol_5": {
+      "name": "量价协方差5",
+      "family": "OHLCV",
+      "sharpe": 0.262,
+      "ann_ret_pct": 5.57,
+      "ann_vol_pct": 21.25,
+      "mdd_pct": -47.38,
+      "calmar": 0.12,
+      "win_rate": 0.51,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F11_bollinger_pct": {
+      "name": "布林带位置",
+      "family": "OHLCV",
+      "sharpe": 0.223,
+      "ann_ret_pct": 5.31,
+      "ann_vol_pct": 23.8,
+      "mdd_pct": -49.89,
+      "calmar": 0.11,
+      "win_rate": 0.508,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F6_zs_close_20": {
+      "name": "20日ZScore",
+      "family": "OHLCV",
+      "sharpe": 0.223,
+      "ann_ret_pct": 5.31,
+      "ann_vol_pct": 23.8,
+      "mdd_pct": -49.89,
+      "calmar": 0.11,
+      "win_rate": 0.508,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F18_rzye_pct": {
+      "name": "融余变化率",
+      "family": "Margin",
+      "sharpe": 0.109,
+      "ann_ret_pct": 2.53,
+      "ann_vol_pct": 23.15,
+      "mdd_pct": -54.81,
+      "calmar": 0.05,
+      "win_rate": 0.503,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F1_mom_5": {
+      "name": "5日动量",
+      "family": "OHLCV",
+      "sharpe": 0.103,
+      "ann_ret_pct": 2.71,
+      "ann_vol_pct": 26.24,
+      "mdd_pct": -61.94,
+      "calmar": 0.04,
+      "win_rate": 0.502,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F9_decay_mom_252": {
+      "name": "长周期动量",
+      "family": "TSM",
+      "sharpe": 0.019,
+      "ann_ret_pct": 0.49,
+      "ann_vol_pct": 25.2,
+      "mdd_pct": -56.07,
+      "calmar": 0.01,
+      "win_rate": 0.504,
+      "n_days": 1335,
+      "direction": -1
+    },
+    "F16_rzye_delta_5": {
+      "name": "融余变化5",
+      "family": "Margin",
+      "sharpe": -0.088,
+      "ann_ret_pct": -2.25,
+      "ann_vol_pct": 25.63,
+      "mdd_pct": -65.84,
+      "calmar": -0.03,
+      "win_rate": 0.507,
+      "n_days": 1395,
+      "direction": 1
+    },
+    "F17_rzye_avdiff_20": {
+      "name": "融余偏离20",
+      "family": "Margin",
+      "sharpe": -0.207,
+      "ann_ret_pct": -5.41,
+      "ann_vol_pct": 26.13,
+      "mdd_pct": -69.61,
+      "calmar": -0.08,
+      "win_rate": 0.497,
+      "n_days": 1395,
+      "direction": 1
+    }
+  },
+  "strategies": {
+    "S1_低回撤保护": {
+      "desc": "最低回撤因子等权 (F1_mom_5...)",
+      "n_factors": 5,
+      "sharpe": 0.192,
+      "ann_ret_pct": 4.74,
+      "ann_vol_pct": 24.73,
+      "mdd_pct": -49.98,
+      "calmar": 0.09,
+      "win_rate": 0.505,
+      "n_days": 1395,
+      "weights": {
+        "F1_mom_5": 0.2,
+        "F2_mom_10": 0.2,
+        "F9_decay_mom_252": 0.2,
+        "F18_rzye_pct": 0.2,
+        "F7_high_pct_52w": 0.2
+      }
+    },
+    "S2_Alpha驱动": {
+      "desc": "最高Sharpe因子等权 (F15_mf_vol_r...)",
+      "n_factors": 5,
+      "sharpe": 0.53,
+      "ann_ret_pct": 9.65,
+      "ann_vol_pct": 18.23,
+      "mdd_pct": -37.01,
+      "calmar": 0.26,
+      "win_rate": 0.52,
+      "n_days": 1395,
+      "weights": {
+        "F15_mf_vol_ratio": 0.2,
+        "F7_high_pct_52w": 0.2,
+        "F12_mf_buy_ratio": 0.2,
+        "F13_mf_neg_sell": 0.2,
+        "F10_anti_beta": 0.2
+      }
+    },
+    "S3_均衡多源": {
+      "desc": "MoneyFlow+OHLCV多源均衡",
+      "n_factors": 6,
+      "sharpe": 0.263,
+      "ann_ret_pct": 5.62,
+      "ann_vol_pct": 21.38,
+      "mdd_pct": -44.88,
+      "calmar": 0.13,
+      "win_rate": 0.5,
+      "n_days": 1395,
+      "weights": {
+        "F12_mf_buy_ratio": 0.167,
+        "F13_mf_neg_sell": 0.167,
+        "F14_mf_net_5": 0.167,
+        "F10_anti_beta": 0.167,
+        "F11_bollinger_pct": 0.167,
+        "F1_mom_5": 0.167
+      }
+    },
+    "S4_最优OHLCV": {
+      "desc": "最佳OHLCV因子组合(Sharpe选)",
+      "n_factors": 5,
+      "sharpe": 0.522,
+      "ann_ret_pct": 8.47,
+      "ann_vol_pct": 16.23,
+      "mdd_pct": -29.12,
+      "calmar": 0.29,
+      "win_rate": 0.52,
+      "n_days": 1395,
+      "weights": {
+        "F7_high_pct_52w": 0.2,
+        "F10_anti_beta": 0.2,
+        "F5_vwap_ratio": 0.2,
+        "F4_vol_60": 0.2,
+        "F3_vol_20": 0.2
+      }
+    },
+    "S5_低波动率动量": {
+      "desc": "低波动保护+动量捕捉",
+      "n_factors": 5,
+      "sharpe": 0.787,
+      "ann_ret_pct": 14.44,
+      "ann_vol_pct": 18.34,
+      "mdd_pct": -28.12,
+      "calmar": 0.51,
+      "win_rate": 0.523,
+      "n_days": 1395,
+      "weights": {
+        "F15_mf_vol_ratio": 0.2,
+        "F3_vol_20": 0.2,
+        "F1_mom_5": 0.2,
+        "F2_mom_10": 0.2,
+        "F7_high_pct_52w": 0.2
+      }
+    },
+    "S6_全数据源组合": {
+      "desc": "所有可用数据源等权组合",
+      "n_factors": 15,
+      "sharpe": 0.637,
+      "ann_ret_pct": 11.25,
+      "ann_vol_pct": 17.67,
+      "mdd_pct": -32.43,
+      "calmar": 0.35,
+      "win_rate": 0.519,
+      "n_days": 1395,
+      "weights": {
+        "F10_anti_beta": 0.067,
+        "F11_bollinger_pct": 0.067,
+        "F12_mf_buy_ratio": 0.067,
+        "F13_mf_neg_sell": 0.067,
+        "F14_mf_net_5": 0.067,
+        "F15_mf_vol_ratio": 0.067,
+        "F18_rzye_pct": 0.067,
+        "F1_mom_5": 0.067,
+        "F2_mom_10": 0.067,
+        "F3_vol_20": 0.067,
+        "F4_vol_60": 0.067,
+        "F5_vwap_ratio": 0.067,
+        "F6_zs_close_20": 0.067,
+        "F7_high_pct_52w": 0.067,
+        "F8_cov_ret_vol_5": 0.067
+      }
+    },
+    "S7_经典三因子": {
+      "desc": "52周新高+低波动+VWAP",
+      "n_factors": 5,
+      "sharpe": 0.638,
+      "ann_ret_pct": 12.72,
+      "ann_vol_pct": 19.94,
+      "mdd_pct": -30.98,
+      "calmar": 0.41,
+      "win_rate": 0.518,
+      "n_days": 1395,
+      "weights": {
+        "F7_high_pct_52w": 0.2,
+        "F3_vol_20": 0.2,
+        "F5_vwap_ratio": 0.2,
+        "F6_zs_close_20": 0.2,
+        "F1_mom_5": 0.2
+      }
+    },
+    "S8_资金流Alpha": {
+      "desc": "纯资金流因子组合",
+      "n_factors": 4,
+      "sharpe": 0.468,
+      "ann_ret_pct": 9.1,
+      "ann_vol_pct": 19.43,
+      "mdd_pct": -38.97,
+      "calmar": 0.23,
+      "win_rate": 0.511,
+      "n_days": 1395,
+      "weights": {
+        "F12_mf_buy_ratio": 0.25,
+        "F13_mf_neg_sell": 0.25,
+        "F14_mf_net_5": 0.25,
+        "F15_mf_vol_ratio": 0.25
+      }
+    }
+  },
+  "weight_optimized": {
+    "sharpe": 0.754,
+    "ann_ret_pct": 12.46,
+    "ann_vol_pct": 16.52,
+    "mdd_pct": -32.58,
+    "calmar": 0.38,
+    "win_rate": 0.525,
+    "factors": [
+      "F15_mf_vol_ratio",
+      "F7_high_pct_52w",
+      "F12_mf_buy_ratio",
+      "F13_mf_neg_sell",
+      "F10_anti_beta",
+      "F14_mf_net_5"
+    ],
+    "weights": {
+      "F15_mf_vol_ratio": 1.5,
+      "F7_high_pct_52w": 2.4,
+      "F12_mf_buy_ratio": 0.7,
+      "F13_mf_neg_sell": 0.7,
+      "F10_anti_beta": 0.7,
+      "F14_mf_net_5": 0.0
+    }
+  },
+  "comparison_with_baseline": {
+    "P2_Enhance_sharpe": 0.806,
+    "P2_Enhance_ann_ret": 31.09,
+    "P2_Enhance_mdd": -68.15
+  },
+  "best_strategy_calmar": "S5_低波动率动量",
+  "best_strategy_calmar_metrics": {
+    "sharpe": 0.787,
+    "ann_ret_pct": 14.44,
+    "mdd_pct": -28.12,
+    "calmar": 0.51
+  },
+  "new_strategies_v2": {
+    "N1_Top3Sharpe等权": {
+      "sharpe": 0.5396504959021976,
+      "ann_ret_pct": 12.325837762277882,
+      "ann_vol_pct": 22.84040847895696,
+      "mdd_pct": -46.82952852271255,
+      "calmar": 0.26320653124448584,
+      "win_rate": 0.516546762589928,
+      "n_days": 1390
+    },
+    "N2_Top5Sharpe等权": {
+      "sharpe": 0.47558451360604226,
+      "ann_ret_pct": 11.449332645322636,
+      "ann_vol_pct": 24.074233533194622,
+      "mdd_pct": -50.826380423154625,
+      "calmar": 0.22526358457952952,
+      "win_rate": 0.5143884892086331,
+      "n_days": 1390
+    },
+    "N3_Top5Sharpe加权": {
+      "sharpe": 0.49845988248857936,
+      "ann_ret_pct": 11.780330151470848,
+      "ann_vol_pct": 23.633456904610085,
+      "mdd_pct": -49.819854730525485,
+      "calmar": 0.2364585407803856,
+      "win_rate": 0.5151079136690647,
+      "n_days": 1390
+    },
+    "N4_Top3Calmar等权": {
+      "sharpe": 0.5396504959021976,
+      "ann_ret_pct": 12.325837762277882,
+      "ann_vol_pct": 22.84040847895696,
+      "mdd_pct": -46.82952852271255,
+      "calmar": 0.26320653124448584,
+      "win_rate": 0.516546762589928,
+      "n_days": 1390
+    },
+    "N5_Top5Calmar等权": {
+      "sharpe": 0.5148877867911287,
+      "ann_ret_pct": 10.930699744678066,
+      "ann_vol_pct": 21.229285341569494,
+      "mdd_pct": -45.52091661962451,
+      "calmar": 0.24012477244286717,
+      "win_rate": 0.5115107913669065,
+      "n_days": 1390
+    },
+    "N6_低回撤Top3": {
+      "sharpe": 0.5056670336829044,
+      "ann_ret_pct": 8.946421301817864,
+      "ann_vol_pct": 17.692316694364578,
+      "mdd_pct": -35.941547285160155,
+      "calmar": 0.24891586416235723,
+      "win_rate": 0.5136690647482014,
+      "n_days": 1390
+    },
+    "N7_低波动新高VWAP": {
+      "sharpe": 0.5547457769481037,
+      "ann_ret_pct": 10.44411200372921,
+      "ann_vol_pct": 18.826843642121595,
+      "mdd_pct": -39.145385122678356,
+      "calmar": 0.26680314859588783,
+      "win_rate": 0.5215827338129496,
+      "n_days": 1390
+    },
+    "N8_动量低波动": {
+      "sharpe": 0.4385512932313065,
+      "ann_ret_pct": 8.913375088746474,
+      "ann_vol_pct": 20.324589680425966,
+      "mdd_pct": -43.18267903295538,
+      "calmar": 0.20641088715093672,
+      "win_rate": 0.5136690647482014,
+      "n_days": 1390
+    },
+    "N9_全正收益因子": {
+      "sharpe": 0.4061229351418005,
+      "ann_ret_pct": 8.574498679714205,
+      "ann_vol_pct": 21.113061927222514,
+      "mdd_pct": -45.3499940627572,
+      "calmar": 0.18907386554116104,
+      "win_rate": 0.5136690647482014,
+      "n_days": 1390
+    }
+  },
+  "best_calmar_new": "N7_低波动新高VWAP",
+  "best_sharpe_new": "N7_低波动新高VWAP"
+}

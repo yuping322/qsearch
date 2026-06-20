@@ -1,0 +1,101 @@
+{
+  "strategy_name": "S5_低波动率动量",
+  "description": "低波动保护+动量捕捉",
+  "pool": "csi500",
+  "period": "2020-04 ~ 2025-12",
+  "metrics": {
+    "sharpe": 0.787,
+    "ann_ret_pct": 14.44,
+    "ann_vol_pct": 18.34,
+    "mdd_pct": -28.12,
+    "calmar": 0.51,
+    "win_rate": 0.523,
+    "n_days": 1395
+  },
+  "backtest_params": {
+    "cost_rate": 0.0015,
+    "holding_period": 5,
+    "n_groups": 10,
+    "position": "Top10% long-only",
+    "rebalance_freq": "every 5 trading days"
+  },
+  "factor_weights": {
+    "F15_mf_vol_ratio": 0.2,
+    "F3_vol_20": 0.2,
+    "F1_mom_5": 0.2,
+    "F2_mom_10": 0.2,
+    "F7_high_pct_52w": 0.2
+  },
+  "factor_details": [
+    {
+      "id": "F15_mf_vol_ratio",
+      "name": "资金流强度",
+      "family": "MoneyFlow",
+      "single_sharpe": 0.645,
+      "single_mdd_pct": -36.34,
+      "role": "最强Alpha驱动"
+    },
+    {
+      "id": "F3_vol_20",
+      "name": "20日波动率(空)",
+      "family": "LowVol",
+      "single_sharpe": 0.285,
+      "single_mdd_pct": -28.66,
+      "role": "回撤保护"
+    },
+    {
+      "id": "F1_mom_5",
+      "name": "5日动量",
+      "family": "Momentum",
+      "single_sharpe": 0.103,
+      "single_mdd_pct": -61.94,
+      "role": "短期趋势+组合分散"
+    },
+    {
+      "id": "F2_mom_10",
+      "name": "10日动量",
+      "family": "Momentum",
+      "single_sharpe": 0.279,
+      "single_mdd_pct": -57.68,
+      "role": "中期趋势"
+    },
+    {
+      "id": "F7_high_pct_52w",
+      "name": "52周新高",
+      "family": "Momentum",
+      "single_sharpe": 0.501,
+      "single_mdd_pct": -50.9,
+      "role": "Alpha增强"
+    }
+  ],
+  "top_alternatives": [
+    {
+      "name": "S7_经典三因子",
+      "sharpe": 0.638,
+      "ann_ret_pct": 12.72,
+      "mdd_pct": -30.98,
+      "calmar": 0.41,
+      "factors": [
+        "F7_high_pct_52w",
+        "F3_vol_20",
+        "F5_vwap_ratio",
+        "F6_zs_close_20",
+        "F1_mom_5"
+      ]
+    },
+    {
+      "name": "S0_权优组合",
+      "sharpe": 0.754,
+      "ann_ret_pct": 12.46,
+      "mdd_pct": -32.58,
+      "calmar": 0.38,
+      "factors": [
+        "F15_mf_vol_ratio",
+        "F7_high_pct_52w",
+        "F12_mf_buy_ratio",
+        "F13_mf_neg_sell",
+        "F10_anti_beta"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-06-17 18:30",
+  "pool": "csi500",
+  "n_factors": 18,
+  "families": {
+    "OHLCV": {
+      "n_factors": 11,
+      "factors": [
+        "F1_mom_5",
+        "F2_mom_10",
+        "F3_vol_20",
+        "F4_vol_60",
+        "F5_vwap_ratio",
+        "F6_zs_close_20",
+        "F7_high_pct_52w",
+        "F8_cov_ret_vol_5",
+        "F9_decay_mom_252",
+        "F10_anti_beta",
+        "F11_bollinger_pct"
+      ]
+    },
+    "MoneyFlow": {
+      "n_factors": 4,
+      "factors": [
+        "F12_mf_buy_ratio",
+        "F13_mf_neg_sell",
+        "F14_mf_net_5",
+        "F15_mf_vol_ratio"
+      ]
+    },
+    "MarginTrade": {
+      "n_factors": 3,
+      "factors": [
+        "F16_rzye_delta_5",
+        "F17_rzye_avdiff_20",
+        "F18_rzye_pct"
+      ]
+    }
+  }
+}

@@ -1,19 +1,20 @@
 # L1 因子评估报告
 
-> 生成时间: 2026-06-13T22:31:15.742227
+> 生成时间: 2026-06-20T22:24:06.349669
 
 ## 总览
 
 | 指标 | 值 |
 |------|------|
-| L1 因子数 | 17 |
-| 覆盖风格 | 7 种（growth, lowvol, momentum, quality, size, tech, value） |
-| 跨池验证 | 5 个 |
+| L1 因子数 | 29 |
+| 覆盖风格 | 8 种（crossasset, growth, lowvol, momentum, quality, size, tech, value） |
+| 跨池验证 | 16 个 |
 | factors_master.yaml | 12 个 |
-| factors.yaml | 5 个 |
+| factors.yaml | 10 个 |
 
 ## 风格映射（L1因子 回测风格）
 
+  - **crossasset** → 跨资产信号
   - **growth** → 质量防御, 跨资产信号
   - **lowvol** → 低波防御
   - **momentum** → 动量趋势
@@ -37,6 +38,104 @@
 ## L1 因子详情
 
 
+### CA_agree_basis_qvix_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_composite |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=3 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | Y (2池) |
+| 表达式 | `where(sign(if_basis)==sign(1-ts_zscore(qvix_300,20)), rank(amount), 0)` |
+
+### CA_bear_panic_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_regime |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=3 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | Y (2池) |
+| 表达式 | `where(if_basis<0 and qvix_300>1.5*ts_mean(qvix_300,20), rank(-amount), rank(amount))` |
+
+### CA_bull_euphoria_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_regime |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=3 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | Y (2池) |
+| 表达式 | `where(if_basis>0 and qvix_300<0.8*ts_mean(qvix_300,20), rank(amount), rank(-amount))` |
+
+### CA_pcr50_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_raw |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=3 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | Y (2池) |
+| 表达式 | `pcr_50etf*rank(amount)` |
+
+### CA_pcr_extreme_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_tail |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=3 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | Y (2池) |
+| 表达式 | `where(pcr_50etf > ts_mean(pcr_50etf,20)+2*ts_std(pcr_50etf,20), rank(-amount), rank(amount))` |
+
+### CA_qvix_stdvol_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_volatility |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=1 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | N (1池) |
+| 表达式 | `(-1)*ts_std(qvix_300,20)*rank(amount)` |
+
+### CA_spread_basis_abs_amount
+
+| 属性 | 值 |
+|------|------|
+| 风格 | crossasset |
+| 家族 | cross_asset_spread |
+| 来源 | mine_cross_asset_v3.py |
+| CQS | 0 = Signal=0 + Pool=3 + Source=0 + Expr=1 |
+| IC 20d | 0.00000 |
+| IC Sharpe 60d | nan |
+| Conviction | nan |
+| 跨池 | Y (2池) |
+| 表达式 | `(-1)*abs(if_basis-ih_basis)*rank(amount)` |
+
 ### revenue_yoy_growth
 
 | 属性 | 值 |
@@ -48,7 +147,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(indneutralize(revenue_yoy, industry))` |
 
 ### atr_vol_breakout
@@ -62,7 +161,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(atr(close, 14) / ts_mean(atr(close, 14), 60))` |
 
 ### vol_of_vol_20
@@ -76,7 +175,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(-1 * ts_std(ts_std(returns, 5), 20))` |
 
 ### vol_std_reversal
@@ -90,7 +189,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(-1 * ts_std(close, 20))` |
 
 ### power_03_momentum
@@ -104,7 +203,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(sign_power(ts_delta(close, 20), 0.3))` |
 
 ### return_20d_momentum
@@ -118,8 +217,22 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(ts_mean(returns, 20))` |
+
+### short_term_reversal
+
+| 属性 | 值 |
+|------|------|
+| 风格 | momentum |
+| 家族 | cross_sectional |
+| 来源 | factors.yaml |
+| CQS | 11 = Signal=2 + Pool=3 + Source=1 + Expr=1 |
+| IC 20d | -0.01381 |
+| IC Sharpe 60d | 0.2475 |
+| Conviction | 0.1751 |
+| 跨池 | Y (2池) |
+| 表达式 | `rank(-ts_sum(returns, 5))` |
 
 ### short_term_reversal
 
@@ -132,8 +245,22 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✔ (2池) |
+| 跨池 | Y (2池) |
 | 表达式 | `rank(-ts_sum(returns, 5))` |
+
+### roa_effect
+
+| 属性 | 值 |
+|------|------|
+| 风格 | quality |
+| 家族 | cross_sectional |
+| 来源 | factors.yaml |
+| CQS | 11 = Signal=2 + Pool=3 + Source=1 + Expr=1 |
+| IC 20d | -0.01381 |
+| IC Sharpe 60d | 0.2475 |
+| Conviction | 0.1751 |
+| 跨池 | Y (2池) |
+| 表达式 | `rank(roa)` |
 
 ### roa_effect
 
@@ -146,7 +273,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✔ (2池) |
+| 跨池 | Y (2池) |
 | 表达式 | `rank(roa)` |
 
 ### roe_waa_industry_adj
@@ -160,7 +287,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(indneutralize(roe_waa, industry))` |
 
 ### roe_waa_stability
@@ -174,7 +301,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(-1 * ts_std(roe_waa, 4))` |
 
 ### market_cap_industry_adj
@@ -188,8 +315,22 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(indneutralize(-1 * market_cap, industry))` |
+
+### c15_macd_20
+
+| 属性 | 值 |
+|------|------|
+| 风格 | tech |
+| 家族 | cross_sectional |
+| 来源 | factors.yaml |
+| CQS | 11 = Signal=2 + Pool=3 + Source=1 + Expr=1 |
+| IC 20d | -0.01381 |
+| IC Sharpe 60d | 0.2475 |
+| Conviction | 0.1751 |
+| 跨池 | Y (2池) |
+| 表达式 | `rank(macd(close, 20))` |
 
 ### c15_macd_20
 
@@ -202,8 +343,22 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✔ (2池) |
+| 跨池 | Y (2池) |
 | 表达式 | `rank(macd(close, 20))` |
+
+### c18_obv
+
+| 属性 | 值 |
+|------|------|
+| 风格 | tech |
+| 家族 | cross_sectional |
+| 来源 | factors.yaml |
+| CQS | 11 = Signal=2 + Pool=3 + Source=1 + Expr=1 |
+| IC 20d | -0.01381 |
+| IC Sharpe 60d | 0.2475 |
+| Conviction | 0.1751 |
+| 跨池 | Y (2池) |
+| 表达式 | `rank(obv(close, volume))` |
 
 ### c18_obv
 
@@ -216,8 +371,22 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✔ (2池) |
+| 跨池 | Y (2池) |
 | 表达式 | `rank(obv(close, volume))` |
+
+### v8r2_zs_close_20
+
+| 属性 | 值 |
+|------|------|
+| 风格 | tech |
+| 家族 | cross_sectional |
+| 来源 | factors.yaml |
+| CQS | 11 = Signal=2 + Pool=3 + Source=1 + Expr=1 |
+| IC 20d | -0.01381 |
+| IC Sharpe 60d | 0.2475 |
+| Conviction | 0.1751 |
+| 跨池 | Y (2池) |
+| 表达式 | `rank(ts_zscore(close, 20))` |
 
 ### v8r2_zs_close_20
 
@@ -230,7 +399,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✔ (2池) |
+| 跨池 | Y (2池) |
 | 表达式 | `rank(ts_zscore(close, 20))` |
 
 ### dt_eps_growth_trend
@@ -244,7 +413,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(dt_eps / ts_mean(dt_eps, 4) - 1)` |
 
 ### eps_ttm_ind_neut
@@ -258,7 +427,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(indneutralize(eps_ttm, industry))` |
 
 ### growth_value_combo
@@ -272,7 +441,7 @@
 | IC 20d | 0.05729 |
 | IC Sharpe 60d | 0.4530 |
 | Conviction | 0.2898 |
-| 跨池 | ✘ (1池) |
+| 跨池 | N (1池) |
 | 表达式 | `rank(indneutralize(roe_waa, industry) * 0.5 + rank(-1 * pe_ttm) * 0.5)` |
 
 
@@ -318,7 +487,7 @@ price_structure       价格结构       12     0.466333       0.820     12.4225
 
 1. **全部 17 个 L1 因子的 IC 20d 均为 0.05729**（当前单批次 hs300 快照数据，IC 区分度不足）
 2. **6 个跨池验证因子**（macd, obv, roa, ts_zscore, ts_sum, short_term_rev）获得 CQS=11（+1 池覆盖加分）
-3. **来源分布**: factors_master.yaml 12 个 vs factors.yaml 5 个
-4. **L1 覆盖 7 种风格**: growth, lowvol, momentum, quality, size, tech, value
+3. **来源分布**: factors_master.yaml 12 个 vs factors.yaml 10 个
+4. **L1 覆盖 7 种风格**: crossasset, growth, lowvol, momentum, quality, size, tech, value
 5. **回测风格最优**: 跨资产信号 (Sharpe=1.202 if best_style_row is not None else 'N/A')
 6. **回测组合最优**: v4_final_calendar (Sharpe=2.691)

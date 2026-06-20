@@ -1,0 +1,252 @@
+[
+    {
+        "name": "跨算子组合：decay_linear + ts_corr + indneutralize(h=10)",
+        "hypothesis": "decay_linear给信号施加线性时间衰减权重(近期权重最高)，天然适合与ts_corr/ts_std组合。现状是decay_linear仅出现在6个簇、indneutralize仅5个簇，且从未同框。核心逻辑是：(1) 价量相关性在近期急剧变化意味着短期趋势强化，(2) 波动率与换手率的衰减相关性捕捉主力行为，(3) ts_std和decay_linear做不同的事——前者度量离散度，后者做加权平滑。跨池预期csi500的中盘股最受益(csi1000噪声大、hs300趋势稳定但幅度小)，与现有rank(ts_corr(close,volume,20))的相关性预计≤0.35(因衰减改变了权重结构)。目标IC≥0.06，TO~0.4-0.6。",
+        "target_operators": [
+            "rank",
+            "zscore",
+            "decay_linear",
+            "ts_corr",
+            "ts_std",
+            "ts_delta",
+            "ts_mean",
+            "ts_av_diff",
+            "indneutralize",
+            "negate",
+            "div",
+            "mul"
+        ],
+        "target_dimensions": [
+            "enhance_directional",
+            "enhance_effectiveness",
+            "enhance_diversity"
+        ],
+        "seed_hints": [
+            "rank(decay_linear(ts_corr(close, volume, 20), 5))",
+            "indneutralize(decay_linear(ts_corr(returns, amount, 10), 10), industry)",
+            "rank(decay_linear(ts_corr(ts_std(returns, 20), volume, 10), 5))",
+            "indneutralize(rank(decay_linear(ts_corr(vwap, volume, 20), 5)), industry)",
+            "rank(decay_linear(ts_corr(returns, volume, 5), 10))",
+            "rank(decay_linear(ts_corr(ts_delta(close, 5), ts_delta(volume, 5), 10), 5))",
+            "indneutralize(rank(ts_corr(decay_linear(returns, 10), decay_linear(volume, 20), 10)), industry)",
+            "rank(decay_linear(ts_corr(close / ts_mean(close, 20), volume, 10), 10))",
+            "rank(decay_linear(ts_corr(returns, volume, 10), 5))",
+            "indneutralize(decay_linear(ts_corr(close, vwap, 20), 10), industry)",
+            "rank(decay_linear(ts_corr(returns, ts_delta(amount, 5), 10), 5))",
+            "rank(decay_linear(ts_corr(ts_mean(returns, 5), ts_std(volume, 10), 10), 10))"
+        ],
+        "forbidden_patterns": [
+            "ifelse",
+            "mean",
+            "sum"
+        ],
+        "rationale": "decay_linear + ts_corr是因子池中完全空白的区域。常规价量相关性rank(ts_corr(close,volume,20))使用等权窗口，而decay_linear给近期更高权重，对短期趋势变化更敏感。与ts_std组合时(方向3)测量波动率与换手率的时变相关性。indneutralize包装可以消除行业因子暴露。预期与现有量价因子相关性≤0.35，提供真正的正交alpha。"
+    },
+    {
+        "name": "尾部风险溢价：偏度与峰度(h=10)",
+        "hypothesis": "学术文献(Boyer et al. 2010, Conrad et al. 2013)明确证实：负偏度股票存在风险溢价(投资者对左尾风险要求补偿)，高峰度股票也有超额收益。现状是skew仅5个簇、kurt仅4个簇，且都作为辅助算子而非核心。核心逻辑是：(1) 负偏度(ts_skewness(returns,N)<0)意味着频繁的小幅上涨+偶发的大跌，投资者厌恶这种左尾风险，要求溢价补偿，(2) 高峰度(ts_kurtosis)意味着厚尾分布，极端事件概率更高，同样有溢价，(3) 成交量的偏度独立于收益偏度，衡量交易行为的不对称性。窗口选择：短窗口(20)捕捉近期尾部变化，长窗口(60)更稳定。跨池预期：csi500和中盘股因个股尾部风险更显著而优于hs300(大盘股尾部风险被分散)。与现有因子相关性预计<0.20，为因子池提供全新维度。",
+        "target_operators": [
+            "rank",
+            "zscore",
+            "ts_skewness",
+            "ts_kurtosis",
+            "ts_std",
+            "ts_delta",
+            "ts_mean",
+            "indneutralize",
+            "negate",
+            "div",
+            "mul"
+        ],
+        "target_dimensions": [
+            "enhance_directional",
+            "enhance_effectiveness",
+            "enhance_diversity"
+        ],
+        "seed_hints": [
+            "rank(negate(ts_skewness(returns, 60)))",
+            "rank(ts_kurtosis(returns, 20))",
+            "rank(ts_skewness(volume, 20))",
+            "indneutralize(rank(negate(ts_skewness(returns, 40))), industry)",
+            "rank(negate(ts_skewness(returns, 20)) / ts_kurtosis(returns, 20))",
+            "indneutralize(rank(ts_kurtosis(returns, 60)), industry)",
+            "rank(ts_skewness(ts_delta(close, 5), 20))",
+            "rank(ts_skewness(returns, 20) * ts_kurtosis(returns, 20))",
+            "indneutralize(rank(ts_kurtosis(amount, 20)), industry)",
+            "rank(negate(ts_skewness(ts_std(returns, 10), 40)))",
+            "rank(ts_kurtosis(ts_delta(volume, 5), 20))",
+            "rank(negate(ts_skewness(returns, 60)) + ts_kurtosis(returns, 20))"
+        ],
+        "forbidden_patterns": [
+            "ifelse",
+            "mean",
+            "sum"
+        ],
+        "rationale": "偏度偏好(Skewness Preference)是实证资产定价的重要发现，A股市场因散户主导，左尾风险溢价可能更显著。ts_skewness和ts_kurtosis作为远程算子通过WQ引擎执行，已在主题v11中出现过(如'zscore+ts_skewness+ts_kurtosis'复合)，本主题将其提升为核心算子。与现有波动率因子(ts_std)的不同在于：偏度衡量分布不对称性而非离散度，两者相关度低但互补性强。预期组合后可提升整体夏普0.05-0.10。"
+    },
+    {
+        "name": "换手率结构：多周期差分与截面排名(h=5)",
+        "hypothesis": "换手率(turnover_rate)比成交额(amount)更「干净」——它去掉了股本变化的影响，直接度量股票转手频率。现状是amount和volume大量使用但turnover_rate几乎没被挖过。核心信号维度：(1) 换手率变化(ts_delta)——换手率突然放大/缩量意味着交易行为变化，(2) 收益-换手率变化负相关性——缩量上涨是健康信号(分歧小)，放量下跌是危险信号，(3) 换手率稳定性(ts_std)——低波动换手率代表交易行为稳定，(4) 换手率衰减(decay_linear)——近期高换手预示短期关注度。关键差异：turnover_rate与amount的相关性在截面约为0.6-0.7(股改大股本股票成交额大但换手率低)，提供部分正交信息。跨池预期：csi1000最佳(小盘股换手率变化更敏感)，csi500次之。",
+        "target_operators": [
+            "rank",
+            "zscore",
+            "ts_delta",
+            "ts_std",
+            "ts_corr",
+            "ts_mean",
+            "decay_linear",
+            "ts_av_diff",
+            "indneutralize",
+            "negate",
+            "div"
+        ],
+        "target_dimensions": [
+            "enhance_directional",
+            "enhance_effectiveness",
+            "enhance_diversity"
+        ],
+        "seed_hints": [
+            "rank(ts_delta(volume, 20))",
+            "rank(negate(ts_corr(returns, ts_delta(volume, 5), 10)))",
+            "rank(ts_std(volume, 10))",
+            "indneutralize(rank(negate(decay_linear(volume, 10))), industry)",
+            "rank(negate(ts_delta(volume, 5)))",
+            "rank(ts_av_diff(volume, 20))",
+            "rank(ts_corr(volume, returns, 10))",
+            "rank(ts_mean(volume, 5) / ts_mean(volume, 60) - 1)",
+            "indneutralize(rank(ts_delta(volume, 10)), industry)",
+            "rank(negate(ts_corr(close, volume, 10)))",
+            "rank(ts_std(ts_delta(volume, 5), 20))",
+            "rank(decay_linear(ts_delta(volume, 5), 10))"
+        ],
+        "forbidden_patterns": [
+            "ifelse",
+            "mean",
+            "sum"
+        ],
+        "rationale": "turnover_rate在因子池中几乎空白但学术和实务都验证有效。换手率变化(ts_delta)比静态换手率更有效——骤然放大/缩量是交易行为突变信号。收益与换手率变化的负相关性(缩量上涨好)是经典alpha信号。decay_linear(turnover_rate)做衰减平滑后indneutralize可实现行业中性化的稀释关注度效应。与现有volume/amount因子的相关性预计0.4-0.5，提供增量信息。"
+    },
+    {
+        "name": "估值动量：PE/PB变化率而非绝对值(h=10)",
+        "hypothesis": "估值变化率比估值绝对值更有效——rank(pe)是截面排名因子但估值高的股票不一定跌，真正重要的是估值的变化方向。现状是value族13个簇但全是截面静态因子(rank(pb), rank(pe))，没有估值变化率。核心逻辑：(1) PE下降(ts_delta(pe)<0)通常意味着盈利改善(同分母EPS增长)或市场重新定价，是基本面改善信号，(2) PE变化与EPS变化的背离(ts_corr(ts_delta(pe), ts_delta(eps)))——PE降+EPS升是最强组合，PE升+EPS降是危险信号，(3) PB标准化变化率(ts_delta(pb)/ts_mean(pb))——剔除历史中枢的估值变动，(4) 行业中性化后的PE下降剔除行业共性。与现有rank(pe)的截面相关性预计<0.15(时序变化vs截面排名完全不同的信号)。跨池预期：csi500最佳(中盘股估值变化有区分度)，hs300次之(大盘股估值变化稳定但幅度小)。",
+        "target_operators": [
+            "rank",
+            "zscore",
+            "ts_delta",
+            "ts_mean",
+            "ts_corr",
+            "ts_av_diff",
+            "indneutralize",
+            "negate",
+            "div",
+            "mul"
+        ],
+        "target_dimensions": [
+            "enhance_directional",
+            "enhance_effectiveness",
+            "enhance_diversity"
+        ],
+        "seed_hints": [
+            "rank(negate(ts_delta(pe_ttm, 60)))",
+            "rank(ts_corr(ts_delta(pe_ttm, 20), ts_delta(close, 20), 10))",
+            "rank(ts_delta(pb, 20) / ts_mean(pb, 60))",
+            "indneutralize(rank(negate(ts_delta(pe_ttm, 20))), industry)",
+            "rank(negate(ts_delta(pb, 20)))",
+            "rank(ts_delta(pe_ttm, 20) / ts_mean(pe_ttm, 60))",
+            "indneutralize(rank(ts_delta(close, 20)), industry)",
+            "rank(negate(ts_corr(close, pe_ttm, 20)))",
+            "indneutralize(rank(ts_delta(pb, 10) / ts_mean(pb, 20)), industry)",
+            "rank(ts_delta(pe_ttm / pb, 20))",
+            "rank(negate(ts_av_diff(pe_ttm, 60)))",
+            "rank(negate(ts_delta(pe, 20)) * ts_delta(close, 20))"
+        ],
+        "forbidden_patterns": [
+            "ifelse",
+            "mean",
+            "sum"
+        ],
+        "rationale": "估值动量因子在学术界称为'盈利动量(Earnings Momentum)'的变体，但通过估值指标而非绝对盈利来捕捉。PE下降是最直接的信号——要么股价跌了(便宜了)要么盈利好了(EPS增)，两者都是正向alpha信号。PE与EPS的配对(方向2)检测背离：PE降的同时EPS增是最强基本面改善信号。标准化变化率(ts_delta/ts_mean)剔除个股历史中枢差异，适用于混频截面排名。该主题因子与现有静态估值因子相关性极低(<0.15)，是因子池中真正的orthogonal alpha来源。"
+    },
+    {
+        "name": "截面时序交叉：group_rank与group_zscore(h=10)",
+        "hypothesis": "group_rank和group_zscore是operators.py中已注册但从未被上游因子使用的函数。它们天然做了半行业中性化——在行业内排名比indneutralize计算成本低得多(分组排序 vs 回归残差)，且对极端值更鲁棒。核心逻辑是：(1) 行业内波动率排名(高波动股票在行业内排序)比全局波动率排名更干净(剔除行业波动率差异)，(2) 行业内成交额变化排名捕捉行业内部的资金轮动，(3) 行业内价量相关性排名识别行业内的主力吸筹/出货行为。与indneutralize的关键差异：group_rank是排序(0~N-1)，而indneutralize是回归残差(含幅度信息)；group_rank在行业组较小时更稳定。优选industry分组(标准行业分类，组大小均匀)，sector分组偏粗。跨池预期：csi1000最佳(行业组大小足够且分组有意义)，csi500次之。",
+        "target_operators": [
+            "rank",
+            "zscore",
+            "group_rank",
+            "group_zscore",
+            "ts_std",
+            "ts_delta",
+            "ts_mean",
+            "ts_corr",
+            "decay_linear",
+            "negate",
+            "div"
+        ],
+        "target_dimensions": [
+            "enhance_directional",
+            "enhance_effectiveness",
+            "enhance_diversity"
+        ],
+        "seed_hints": [
+            "group_rank(ts_std(returns, 20), industry)",
+            "group_zscore(ts_delta(amount, 10), industry)",
+            "group_rank(ts_corr(close, amount, 20), sector)",
+            "group_rank(ts_mean(returns, 10), industry)",
+            "group_zscore(ts_delta(close, 20), industry)",
+            "group_rank(volume, industry)",
+            "group_zscore(ts_corr(returns, volume, 10), sector)",
+            "group_rank(negate(ts_delta(volume, 5)), industry)",
+            "group_zscore(decay_linear(volume, 10), industry)",
+            "group_rank(ts_std(volume, 10), industry)",
+            "group_zscore(ts_corr(returns, volume, 10), sector)",
+            "group_rank(ts_delta(amount, 20) / ts_mean(amount, 60), industry)"
+        ],
+        "forbidden_patterns": [
+            "ifelse",
+            "mean",
+            "sum"
+        ],
+        "rationale": "group_rank和group_zscore是第一代截面中性化工具，比indneutralize更早出现在WorldQuant的算子集中但后来被边缘化。它们在分组均匀时效果与indneutralize接近但计算成本低一个数量级。ML/AI社区对排序操作(rank)的偏好也强于回归残差，因为rank对极端值不敏感。本主题填补的实际空白：现有因子池中有3个簇出现group_rank/group_zscore字段但全来自外源因子，上游从未主动生成使用它的因子。预期这些因子与同主题的indneutralize版本相关性在0.6-0.7之间(不完全等价但接近)，可做集成或替换验证。"
+    },
+    {
+        "name": "时序动量截面化：ts_argmax与ts_argmin(h=5)",
+        "hypothesis": "ts_argmax和ts_argmin返回滚动窗口内极值的位置(如60日内最高价出现在第N天)，蕴含了丰富的时序信息。现状是ts_argmax 8个簇、ts_argmin 4个簇但全部是独立使用，没有与ts_delta/volume组合。核心逻辑是：(1) 最近创新高(ts_argmax(close,60)接近60)——价格接近60日高点，趋势强劲，(2) 最近创新低(ts_argmax(close,60)接近1)——价格在60日低点附近，弱势，(3) 涨幅最大位置(ts_argmax(ts_delta(close,20),10))——近期涨幅的峰值位置，动量加速信号，(4) 成交量位置差(ts_argmax(volume,20)-ts_argmin(volume,20))——成交量高低点的时间差，衡量放量/缩量节奏。新高/新低是经典的截面预测信号(F52周新高在本地回测Sharpe=0.615，是最强单因子)，ts_argmax可作为其精细化的时序替代。跨池预期：csi500最佳(52周新高已验证为最强单因子)，csi1000次之。",
+        "target_operators": [
+            "rank",
+            "ts_argmax",
+            "ts_argmin",
+            "ts_delta",
+            "ts_mean",
+            "ts_std",
+            "indneutralize",
+            "negate",
+            "sub"
+        ],
+        "target_dimensions": [
+            "enhance_directional",
+            "enhance_effectiveness",
+            "enhance_diversity"
+        ],
+        "seed_hints": [
+            "rank(ts_argmax(close, 60))",
+            "rank(ts_argmin(close, 60))",
+            "rank(ts_argmax(ts_delta(close, 20), 10))",
+            "rank(ts_argmax(volume, 20) - ts_argmin(volume, 20))",
+            "rank(ts_argmax(returns, 20))",
+            "rank(ts_argmax(close, 20) - ts_argmin(close, 20))",
+            "rank(ts_argmax(amount, 20))",
+            "rank(ts_argmax(returns, 60))",
+            "indneutralize(rank(ts_argmax(close, 20)), industry)",
+            "rank(ts_argmax(close, 20) - ts_argmin(close, 60))",
+            "rank(ts_argmax(volume, 60))",
+            "indneutralize(rank(ts_argmin(close, 20)), industry)"
+        ],
+        "forbidden_patterns": [
+            "ifelse",
+            "mean",
+            "sum"
+        ],
+        "rationale": "52周新高(F7_HighPct52W)是本地回测中表现最佳的单因子(Sharpe=0.615,年化13.7%)。但52周新高是一个二元/比例信号(当前价相对于52周高点的比例)，而ts_argmax是位置信号(最高价在窗口内的索引位置)，两者捕捉不同的信息：前者是幅度，后者是时间。ts_argmax(close,60)=55意味着60日内最高价出现在5天前(非常近期)，比rank(close/ts_max(close,60))更精细。组合使用ts_argmax和ts_argmin的差值度量价格波动的时间跨度。预期这些因子与现有52周新高因子的相关性≤0.4，提供互补的高频创新高信号。"
+    }
+]

@@ -1,0 +1,83 @@
+{
+  "strategy_name": "S8_OHLCVBest",
+  "version": "2.0",
+  "generated_at": "2026-06-17 18:30",
+  "description": "低回撤高收益组合 - 5因子等权, 纯OHLCV",
+  "backtest_config": {
+    "pool": "csi500",
+    "period": "2020-01 ~ 2025-12",
+    "rebalance_freq_days": 5,
+    "top_pct": 0.10,
+    "cost_rate": 0.0015,
+    "n_groups": 10,
+    "long_only": true
+  },
+  "performance": {
+    "sharpe": 0.712,
+    "ann_ret_pct": 14.44,
+    "ann_vol_pct": 20.29,
+    "mdd_pct": -28.76,
+    "calmar": 0.50,
+    "win_rate": 0.526,
+    "n_trading_days": 1450
+  },
+  "factors": [
+    {
+      "id": "high_pct_52w",
+      "name": "52周新高",
+      "weight": 0.20,
+      "direction": 1,
+      "formula": "close / high.rolling(252).max()",
+      "inputs": ["close", "high"],
+      "single_sharpe": 0.615,
+      "single_mdd_pct": -44.54,
+      "role": "Alpha驱动"
+    },
+    {
+      "id": "zs_close_20",
+      "name": "20日ZScore",
+      "weight": 0.20,
+      "direction": 1,
+      "formula": "(close - close.rolling(20).mean()) / close.rolling(20).std()",
+      "inputs": ["close"],
+      "single_sharpe": 0.211,
+      "single_mdd_pct": -46.38,
+      "role": "趋势确认"
+    },
+    {
+      "id": "vwap_ratio",
+      "name": "VWAP偏离",
+      "weight": 0.20,
+      "direction": 1,
+      "formula": "vwap / close",
+      "inputs": ["vwap", "close"],
+      "single_sharpe": 0.425,
+      "single_mdd_pct": -48.85,
+      "role": "稳定信号"
+    },
+    {
+      "id": "mom_5",
+      "name": "5日动量",
+      "weight": 0.20,
+      "direction": 1,
+      "formula": "pct_change.rolling(5).sum()",
+      "inputs": ["close"],
+      "single_sharpe": 0.274,
+      "single_mdd_pct": -47.87,
+      "role": "短期趋势"
+    },
+    {
+      "id": "vol_20",
+      "name": "20日低波动",
+      "weight": 0.20,
+      "direction": -1,
+      "formula": "-pct_change.rolling(20).std()",
+      "inputs": ["close"],
+      "single_sharpe": 0.315,
+      "single_mdd_pct": -26.92,
+      "role": "回撤保护"
+    }
+  ],
+  "signal_logic": "score = sum(f_i.rank(pct=True) * w_i for each factor); signal = score.rank(pct=True); top = signal > 0.9",
+  "external_platforms": ["JoinQuant", "BigQuant", "RiceQuant", "聚宽"]
+}

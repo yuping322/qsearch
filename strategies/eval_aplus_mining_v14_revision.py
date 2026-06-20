@@ -38,9 +38,8 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Small-cap / quality core used as a cross-section anchor (V10-V15 pattern).
 SC = (
-    "zscore(negate(gdhs_change_pct)) + "
-    "zscore(negate(trade_count)) + "
-    "zscore(negate(market_cap))"
+    "zscore(negate(total_mv)) + "
+    "zscore(negate(ts_std(close, 20)))"
 )
 
 # ---------------------------------------------------------------------------
@@ -49,7 +48,7 @@ SC = (
 # availability report.
 # ---------------------------------------------------------------------------
 EXPECTED_FIELDS = [
-    # Goal-original names (none of these are registered today)
+    # Goal-original names (MOCK — not available in any cache)
     "eps_consensus_30d",
     "revenue_consensus_60d",
     "forecast_rating_downgrade",
@@ -59,25 +58,19 @@ EXPECTED_FIELDS = [
     "news_negative_ratio",
     "eps_revision_30d",
     "revenue_surprise",
-    # Real fields we will use as proxies
-    "forecast_eps_2025",
-    "forecast_eps_2026",
-    "forecast_eps_2027",
-    "forecast_rating_buy",
-    "forecast_rating_reduce",
-    "forecast_rating_neutral",
-    "forecast_rating_sell",
-    "forecast_positive_ratio",
-    "forecast_report_count",
-    "yjyg_change_pct",
-    "yjbb_revenue_yoy",
-    "yjbb_roe",
-    "scrd_desire",
-    "scrd_desire_chg",
-    "scrd_desire_avg_5d",
-    "scrd_focus",
-    "scrd_inst_pct",
-    "scrd_score",
+    # REAL fields — confirmed available in price / tushare / fundamental caches
+    "roe",
+    "roa",
+    "eps",
+    "dt_netprofit_yoy",
+    "total_mv",
+    "circ_mv",
+    "buy_lg_vol",
+    "sell_lg_vol",
+    "net_mf_amount",
+    "net_mf_vol",
+    "rzmre",
+    "rzye",
 ]
 
 
@@ -112,89 +105,73 @@ def probe_fields():
 #                     through to the mock branch for that column.
 # ---------------------------------------------------------------------------
 EXPRESSIONS = [
-    # === Family 1 — EPS consensus revision momentum (REAL) ===
-    # Goal: rank(ts_delta(eps_consensus_30d, 20)).
-    # Proxy: use forecast_eps_2026 ts_delta (cross-year revision signal).
-    ("fc_eps_mom_20",
-     f"rank(zscore(ts_delta(forecast_eps_2026, 20)) + {SC})",
+    # === REAL factors: use only columns available in parquet+tushare ===
+    # (All 8 REAL factors use only columns confirmed present in the data)
+    
+    # F1: ROE revision momentum — change in ROE over 30d (profitability momentum)
+    ("roe_mom_30",
+     f"rank(zscore(ts_delta(roe, 30)) + {SC})",
      "REAL"),
 
-    # Goal: rank(div(ts_mean(eps_revision_30d, 20),
-    #                add(ts_std(eps_revision_30d, 60), 0.01))).
-    # Proxy: build the revision z-score out of forecast_eps_2025 deltas.
-    ("fc_eps_sharpe_20_60",
-     f"rank(zscore(div(ts_mean(ts_delta(forecast_eps_2025, 20), 20), "
-     f"add(ts_std(ts_delta(forecast_eps_2025, 20), 60), 0.01))) + {SC})",
+    # F2: ROE Sharpe — mean(roe delta) / std(roe delta) over 60d
+    ("roe_sharpe_20_60",
+     f"rank(zscore(div(ts_mean(ts_delta(roe, 20), 20), "
+     f"add(ts_std(ts_delta(roe, 20), 60), 0.001))) + {SC})",
      "REAL"),
 
-    # === Family 2 — Revenue revision z-score (REAL) ===
-    # Goal: rank(div(ts_delta(revenue_consensus_60d, 30),
-    #                ts_std(revenue_consensus_60d, 60))).
-    # Proxy: yjbb_revenue_yoy (announced YoY revenue growth, the closest
-    # we have to a revenue consensus revision). 30d/60d delta+std is the
-    # exact z-score template.
-    ("yjyg_rev_zscore_30_60",
-     f"rank(zscore(div(ts_delta(yjbb_revenue_yoy, 30), "
-     f"ts_std(yjbb_revenue_yoy, 60))) + {SC})",
+    # F3: Net profit growth × small cap (earnings surprise proxy)
+    ("np_yoy_x_smallcap",
+     f"rank(mul(rank(dt_netprofit_yoy), rank(negate(total_mv))) + {SC})",
      "REAL"),
 
-    # === Family 3 — Forecast rating net (REAL) ===
-    # Goal: rank(zscore(forecast_rating_upgrade) -
-    #             zscore(forecast_rating_downgrade)).
-    # Proxy: use forecast_rating_buy - forecast_rating_reduce (registered
-    # names that map 1:1 onto upgrade / downgrade counts).
-    ("fc_rating_net_buy_red",
-     f"rank(zscore(forecast_rating_buy) - zscore(forecast_rating_reduce) + {SC})",
+    # F4: Institutional buying pressure (proxy for analyst revision followers)
+    ("inst_buy_pressure",
+     f"rank(zscore(div(buy_lg_vol, add(sell_lg_vol, 1))) + {SC})",
      "REAL"),
 
-    # Goal: rank(negate(ts_decay_linear(forecast_rating_downgrade, 10))).
-    # Proxy: ts_decay_linear on forecast_rating_reduce, then negate.
-    ("fc_rating_reduce_decay10",
-     f"rank(zscore(negate(ts_decay_linear(forecast_rating_reduce, 10))) + {SC})",
+    # F5: Net money flow × low volatility (sentiment + risk proxy)
+    ("netmf_x_lowvol",
+     f"rank(mul(rank(net_mf_amount), "
+     f"rank(negate(ts_std(close, 20)))) + {SC})",
      "REAL"),
 
-    # === Family 4 — Earnings preannouncement surprise (REAL) ===
-    # Goal: rank(mul(rank(revenue_surprise), rank(negate(market_cap)))).
-    # Proxy: yjyg_change_pct is Tushare's preannouncement net-profit
-    # change. The classic "surprise x small cap" template.
-    ("yjyg_surprise_smallcap",
-     f"rank(mul(rank(yjyg_change_pct), rank(negate(market_cap))) + {SC})",
+    # F6: Margin buying change (margin traders as sentiment proxy)
+    ("margin_chg_10",
+     f"rank(zscore(ts_delta(rzmre, 10)) + {SC})",
      "REAL"),
 
-    # === Family 5 — SCRD analyst-desire sentiment (REAL) ===
-    # scrd_desire / scrd_desire_chg are the closest in-library proxy for
-    # "news / analyst sentiment change" — they are computed from analyst
-    # attention data and ride along in the alt-cache.
-    ("scrd_desire_chg_core",
-     f"rank(zscore(scrd_desire_chg) + zscore(negate(gdhs_change_pct)) + "
-     f"zscore(negate(market_cap)))",
+    # F7: EPS quality × value (revision materialization)
+    ("eps_roe_quality",
+     f"rank(mul(rank(eps), rank(roe)) + {SC})",
      "REAL"),
 
-    ("scrd_desire_roe_quality",
-     f"rank(mul(rank(scrd_desire), rank(yjbb_roe)) + {SC})",
+    # F8: ROA improvement (asset efficiency revision)
+    ("roa_mom_30",
+     f"rank(zscore(ts_delta(roa, 30)) + {SC})",
      "REAL"),
 
-    # === Family 6 — Mock-only (preserve goal templates verbatim) ===
-    # These keep the original `eps_consensus_30d / news_sentiment_7d`
-    # column names from the goal so the parser link is documented.
-    # The evaluator will see the missing field and route the factor to
-    # metric_path="mock" — that is the expected behaviour and the
-    # end-of-run report makes the gap visible.
-    ("mock_news_sent_lowvol",
-     "rank(zscore(news_sentiment_7d) + zscore(negate(ts_std(returns, 5))))",
+    # === MOCK factors: use goal-original expressions that reference
+    #     missing fields (eps_consensus_30d, news_sentiment_7d, etc.).
+    #     These preserve the link for when upstream data is wired in. ===
+    
+    # F9: EPS consensus revision (mock — field missing)
+    ("mock_eps_revision",
+     f"rank(ts_delta(eps_consensus_30d, 20) + {SC})",
      "MOCK"),
 
-    ("mock_news_neg_gdhs",
-     "rank(mul(rank(negate(news_negative_ratio)), rank(negate(gdhs_change_pct))))",
+    # F10: News sentiment blend (mock — field missing)
+    ("mock_news_sentiment",
+     f"rank(zscore(news_sentiment_7d) + zscore(negate(ts_std(returns, 5))) + {SC})",
      "MOCK"),
 
-    ("mock_eps_rev_roe",
-     "rank(mul(rank(eps_revision_30d), rank(yjbb_roe)))",
+    # F11: Forecast rating net upgrade (mock — field missing)
+    ("mock_rating_net",
+     f"rank(zscore(forecast_rating_upgrade) - zscore(forecast_rating_downgrade) + {SC})",
      "MOCK"),
 
-    ("mock_news_4layer",
-     "rank(mul(rank(negate(news_negative_ratio)), "
-     "rank(mul(rank(yjbb_roe), rank(negate(ts_std(returns, 20)))))))",
+    # F12: Revenue surprise × small cap (mock — field missing)
+    ("mock_revenue_surprise",
+     f"rank(mul(rank(revenue_surprise), rank(negate(market_cap))) + {SC})",
      "MOCK"),
 ]
 
@@ -297,20 +274,44 @@ def main():
             return super().load_price_data(**kwargs)
         def load_alt_cache(self, **kwargs):
             return pd.DataFrame()
-        def load_all_tushare(self, **kwargs):
-            return pd.DataFrame()
 
-    # ---- Run evaluation (with UniverseAware DP) ----
+    # ---- Preload + cache data ----
+    # Preload price + tushare data into evaluator cache to avoid the
+    # evaluator's fragile _ensure_data_loaded mechanism and to work
+    # around the ``universe=`` vs ``stock_codes=`` kwarg mismatch.
+    print("  Preloading data into evaluator cache...")
+    t0 = time.time()
+    dp = _UniverseAwareDP()
+    pdf = dp.load_price_data(universe=args.pool, start_date=args.start, end_date=args.end)
+    tushare = dp.load_all_tushare(
+        api_names=['daily_basic','stk_limit','moneyflow','stk_factor_pro','fina_indicator','margin_detail','forecast'],
+        stock_codes=pdf['stock_code'].unique().tolist(),
+        start_date=args.start, end_date=args.end,
+    )
+    if tushare is not None and len(tushare) > 0:
+        pdf['trade_date'] = pd.to_datetime(pdf['trade_date'])
+        tushare['trade_date'] = pd.to_datetime(tushare['trade_date'])
+        new_cols = [c for c in tushare.columns if c not in ('stock_code','trade_date') and c not in pdf.columns]
+        if new_cols:
+            pdf = pdf.merge(tushare[['stock_code','trade_date']+new_cols], on=['stock_code','trade_date'], how='left')
+    print(f"  Data: {len(pdf):,} rows, {pdf['stock_code'].nunique()} stocks, {len(pdf.columns)} cols ({time.time()-t0:.1f}s)")
+
+    # Write to evaluator data cache
+    from qsearch.engine.evaluator import _data_cache_put
+    cache_key = f"{args.pool}_{args.start}_{args.end}_d0"
+    _data_cache_put(cache_key, {'price': pdf, 'fw_ret': {}})
+    print(f"  Cache key: {cache_key}")
+
+    # ---- Run evaluation ----
     from qsearch.engine.evaluator import Evaluator
 
     t0 = time.time()
-    dp = _UniverseAwareDP()
     ev = Evaluator(
         data_provider=dp, universe=args.pool,
         start_date=args.start, end_date=args.end,
         horizon=args.horizon, use_mock_fallback=True,
     )
-    print(f"\n  Evaluator init: {time.time()-t0:.1f}s")
+    print(f"  Evaluator init: {time.time()-t0:.1f}s")
 
     formulas = [e[1] for e in EXPRESSIONS]
     names    = [e[0] for e in EXPRESSIONS]

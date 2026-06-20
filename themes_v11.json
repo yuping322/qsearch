@@ -1,0 +1,188 @@
+[
+  {
+    "name": "持续强势龙头效应(h=5)",
+    "hypothesis": "知乎Rule 9 '炒股要炒龙头，只干龙头，不干杂毛'和Rule 10 '拥抱趋势，顺势而为'的量化表达。核心逻辑是：在上涨趋势中表现最强的股票(龙头)会持续走强，而跌得多的垃圾股会持续走弱。与传统动量不同，龙头效应强调多时间维度的趋势共振和动量加速。关键信号组合是：(1)短期强势(近5日涨幅)+中期强势(近20日涨幅)的共振，(2)趋势加速度(动量的一阶导)为正向，(3)相对同行业/同市值股票的超额强度。与现有L1动量因子(Mom5/Mom10)的区分度在于：现有因子是纯均值回报，本主题强调趋势加速度(ts_delta of momentum)和相对强度排名(rank within peer group)的复合。从已有数据看, ts_rank_momentum5 IC=0.052(csi1000), ts_rank_momentum20 IC=0.046。本主题通过叠加趋势加速度(存在但尚无L1因子)和龙头排名过滤来提升。",
+    "target_operators": [
+      "rank", "zscore", "ts_mean", "ts_delta", "ts_rank",
+      "ts_zscore", "ts_corr", "mul", "add", "negate", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(ts_mean(close, 5)) + rank(ts_mean(close, 20)) + rank(ts_mean(close, 60))",
+      "rank(ts_rank(returns, 20)) + rank(ts_delta(ts_rank(returns, 20), 5))",
+      "rank(ts_delta(ts_mean(returns, 20), 5))",
+      "indneutralize(rank(ts_mean(returns, 10)), industry) + rank(ts_delta(ts_mean(returns, 10), 5))",
+      "rank(ts_rank(close, 5)) + rank(ts_delta(ts_rank(close, 10), 5))",
+      "zscore(ts_mean(returns, 10)) + zscore(ts_delta(ts_mean(returns, 20), 10))",
+      "rank(ts_corr(returns, ts_mean(returns, 20), 10))",
+      "rank(ts_mean(close, 5) / ts_mean(close, 60) - 1)",
+      "indneutralize(rank(ts_mean(returns, 20)), industry) + rank(ts_delta(ts_mean(returns, 20), 5))",
+      "rank(ts_mean(returns, 5)) + rank(ts_mean(returns, 20)) - rank(ts_mean(returns, 60))",
+      "add(rank(ts_delta(ts_mean(close, 5), 3)), rank(ts_delta(ts_mean(close, 20), 10)))",
+      "rank(indneutralize(ts_zscore(close, 20), industry)) + rank(ts_delta(indneutralize(ts_zscore(close, 20), industry), 5))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "来自知乎Rule 9'只干龙头'和Rule 10'拥抱趋势'。龙头效应强调多周期趋势共振+加速度，现有L1动量因子Mom5/Mom10是纯均值回报且TO=1(极高)，本主题通过加速度delta过滤降低TO并提高IC。ts_rank_momentum5 TO=0.876已偏高。加速度成分预期TO~0.4-0.6，与均值动量组合后整体IC预期0.04-0.06，TO~0.5-0.7。跨池预期：csi500优于csi1000(大盘龙头趋势更持续)。"
+  },
+  {
+    "name": "超跌反弹阈值触发(h=5)",
+    "hypothesis": "知乎Rule 8 '如果一只票从高位下来跌了50%，而且连续跌了8天，则已经进入了超跌通道，超跌反抽一触即发，无条件跟进'。核心机制是双重阈值触发：(1)累计跌幅超过50%(深度超跌阈值)，(2)连续阴跌天数>=8(持续超卖阈值)。两个条件同时满足时反弹概率极高。与现有v10振幅反转因子(amplitude_5 IC=0.074)的区别：振幅反转是纯日内高波动→次日均值回归，而超跌反弹是累计大级别回调后的趋势反转，时间尺度更大(5-20日)，信号更稀疏但预期反弹幅度更大。两者互补：振幅反转适合短线日频交易，超跌反弹适合周频左侧抄底。主要风险是'下跌不言底'(Rule 10)，需要用趋势过滤做筛选，避免在熊市主跌浪中抄底。",
+    "target_operators": [
+      "rank", "zscore", "negate", "ts_mean", "ts_min", "ts_max",
+      "ts_delta", "ts_std", "ts_corr", "div", "mul", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "negate(ts_min(returns, 8)) * negate(ts_delta(close, 60) / ts_mean(close, 60))",
+      "negate(ts_min(returns, 5)) + negate(ts_delta(close, 40) / ts_mean(close, 40))",
+      "zscore(negate(ts_min(returns, 10))) + zscore(negate(ts_delta(close, 60) / ts_max(close, 60)))",
+      "zscore(negate(ts_min(returns, 8))) * zscore(negate(div(ts_min(close, 60), ts_max(close, 60)) - 0.5))",
+      "negate(ts_min(ts_mean(returns, 5), 5))",
+      "negate(ts_corr(close, ts_mean(close, 20), 10))",
+      "negate(ts_mean(returns, 20)) + zscore(negate(ts_std(returns, 20)))",
+      "zscore(negate(ts_mean(returns, 10))) + zscore(negate(div(close, ts_mean(close, 60))))",
+      "negate(ts_mean(returns, 20)) + zscore(negate(ts_min(returns, 10)))",
+      "indneutralize(rank(zscore(negate(ts_min(returns, 10))) + zscore(negate(div(close, ts_max(close, 60))))), industry)",
+      "negate(ts_mean(returns, 20)) * zscore(negate(ts_std(returns, 10)))",
+      "zscore(negate(ts_min(returns, 8))) + zscore(negate(ts_delta(close, 40) / ts_max(close, 40))) + zscore(negate(ts_mean(returns, 20)))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "来自知乎Rule 8。核心是累计跌幅+连跌天数的双重阈值触发。与v10振幅反转(amplitude_20 IC=0.084)互补但不同：振幅反转是日频高波动→次日均值回归，超跌反弹是周频深回调→趋势反转。预期IC在0.04-0.07范围但信号稀疏(仅深跌才有信号)。关键风险：需用趋势过滤(如close>ts_mean(close, 60))避免逆势抄底。csi1000/csi2000效果应好于hs300(小盘超跌反弹更暴力)。"
+  },
+  {
+    "name": "量价趋势同向确认(h=5)",
+    "hypothesis": "知乎Rule 5 '主升浪一旦形成且没有明显放量'和Rule 6 '缩量、平量就持有，巨量天量你就跑'。核心逻辑与传统价量背离(VPD)不同，是量价趋势同向确认：在已确认上涨趋势中，成交量保持稳定或缩小(而非放大)意味着筹码锁定良好，趋势会延续；在上涨趋势中出现天量，意味着筹码松动、主力出货，趋势可能反转。现有L1因子VolCorr(ts_corr(returns, volume, 20) IC=0.048)和VPD价量背离是检测价格与成交量的方向分歧，而本主题聚焦于趋势形成后的量能确认机制——即量价关系具有状态依赖性(上涨vs下跌中量价关系含义不同)。关键信号：(1)趋势方向判定(price>MA20)，(2)量能稳定性(volume趋于平稳而非放大)，(3)缩量趋势加速上涨。",
+    "target_operators": [
+      "rank", "zscore", "ts_mean", "ts_std", "ts_corr",
+      "ts_delta", "div", "mul", "negate", "sign", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "sign(ts_delta(close, 20)) * negate(ts_std(div(volume, ts_mean(volume, 20)), 10))",
+      "rank(ts_mean(returns, 20)) * rank(negate(ts_std(div(volume, ts_mean(volume, 20)), 5)))",
+      "sign(ts_delta(close, 20)) * negate(div(volume, ts_mean(volume, 20)))",
+      "rank(ts_delta(close, 20)) + rank(negate(ts_std(div(volume, ts_mean(volume, 20)), 20)))",
+      "rank(ts_mean(returns, 20)) * rank(negate(ts_mean(div(volume, ts_mean(volume, 20)), 5)))",
+      "rank(ts_delta(close, 20)) * rank(negate(div(volume, ts_mean(volume, 20))))",
+      "zscore(ts_mean(returns, 10)) + zscore(negate(ts_std(volume / ts_mean(volume, 20), 10)))",
+      "mul(rank(ts_mean(returns, 10)), rank(negate(ts_corr(returns, volume, 10))))",
+      "sub(rank(ts_mean(returns, 20)), rank(ts_mean(div(volume, ts_mean(volume, 20)), 10)))",
+      "indneutralize(rank(ts_mean(returns, 20)), industry) + rank(negate(ts_std(volume_ratio, 20)))",
+      "sign(ts_delta(close, 20)) * zscore(negate(ts_std(volume / ts_mean(volume, 20), 5)))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "来自知乎Rule 5-6。核心区别：不是量价背离(VPD已有IC=0.058)而是量价同向确认——趋势确认后缩量=筹码锁定好。已有VolCorr(L1, IC在4池平均0.045)是检测价格-成交量相关性，本质是高相关性=好。本主题是检测趋势方向×量能稳定性，预期与VolCorr低相关(多样性好)。预期IC在0.04-0.06，TO~0.25-0.4(低频换手)。csi1000和csi2000上缩量加速上涨更常见(小盘游资锁仓)。"
+  },
+  {
+    "name": "均线趋势加速度(h=5)",
+    "hypothesis": "知乎Rule 3 '短线5日线上持股，破5日线就出，中线以20日线上持股'和Rule 10 '拥抱趋势，顺势而为'。核心量化：均线斜率(一阶导)及其变化率(二阶导/加速度)作为趋势强度的领先指标。当均线斜率从平缓变陡峭时，趋势加速，是新趋势启动的信号；当斜率从陡峭变平缓时，趋势减速，是即将反转的信号。与现有ts_rank_momentum等L1因子的区别：动量因子衡量价格变化幅度，本主题衡量趋势形态的变化率(价格变化的变化)，具有领先性。关键指标：(1)MA5斜率=MA5(t)-MA5(t-5)，(2)MA20斜率=MA20(t)-MA20(t-10)，(3)斜率加速度=Delta(斜率)，加速=趋势强化，减速=趋势衰竭。短周期(5日)斜率加速度比长周期更先见顶。",
+    "target_operators": [
+      "rank", "zscore", "ts_mean", "ts_delta", "ts_std",
+      "ts_zscore", "ts_corr", "div", "add", "mul", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(ts_delta(ts_mean(close, 5), 5)) + rank(ts_delta(ts_mean(close, 20), 10))",
+      "rank(ts_delta(ts_delta(ts_mean(close, 5), 3), 3))",
+      "rank(ts_delta(ts_mean(close, 5), 5)) - rank(ts_delta(ts_mean(close, 20), 10))",
+      "ts_delta(ts_mean(close, 5), 5) / ts_mean(close, 5) * 100",
+      "rank(ts_mean(returns, 5)) + rank(ts_delta(ts_mean(close, 5), 5))",
+      "zscore(ts_delta(ts_mean(close, 5), 5)) + zscore(ts_delta(ts_mean(close, 20), 10))",
+      "rank(ts_delta(ts_mean(close, 10), 5)) + rank(ts_delta(ts_delta(ts_mean(close, 10), 3), 3))",
+      "rank(ts_corr(ts_delta(ts_mean(close, 5), 3), ts_delta(ts_mean(close, 20), 5), 10))",
+      "ts_delta(ts_mean(close, 5), 5) / ts_std(ts_delta(ts_mean(close, 5), 5), 20)",
+      "indneutralize(rank(ts_delta(ts_mean(close, 5), 5)), industry) + indneutralize(rank(ts_delta(ts_mean(close, 20), 10)), industry)",
+      "rank(ts_zscore(ts_delta(ts_mean(close, 10), 5), 20))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "来自知乎Rule 3和Rule 10。均线加速度是动量的一阶导，理论上比动量本身有领先性(加速度先于速度变化)。目前L1无加速度因子，本主题填补空白。与Mom5/Mom10(L1, TO=1.0)相比，预期TO~0.5-0.7，IC~0.03-0.05，但更重要的是与现有因子的低相关性(R<0.3)。加速度见顶信号在csi300/csi500上应更有效(大盘趋势更稳定可测量)。需要关注ts_delta的窗长参数优化。"
+  },
+  {
+    "name": "开盘形态与日内回收(h=5)",
+    "hypothesis": "知乎Rule 2 '开盘30分钟内股价先跌后反弹，没有跌破开盘价，表明主力在洗盘，下午拉升可能性高'和Rule 4 '上午没动静，下午开盘突然拉升，大概率是主力在试盘'。核心逻辑是日内价格形态(开盘位置、日内最低点的相对位置、收盘回收强度)蕴含主力意图信息。虽然QSearch使用日频数据没有30分钟分时，但可以通过日级OHLC结构近似：(1)开盘位置在日内范围的相对位置(open在high-low中的分位)，(2)下影线长度(open-low或close-low)与上影线长度(high-close或high-open)的比值，(3)价格回收比率(close在open-low区间的相对位置)。与现有反转因子的区别：本主题捕捉的是做多信号(洗盘后拉升)，而非超买超卖后的均值回归。关键信号：(1)低开+长下影+收红=洗盘完成，(2)窄幅横盘+尾盘拉升=试盘启动。",
+    "target_operators": [
+      "rank", "zscore", "ts_mean", "ts_std", "div",
+      "abs", "mul", "negate", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "div(close - open, high - low)",
+      "div(close - low, high - low)",
+      "div(open - low, high - low)",
+      "negate(abs(div(close - open, high - low) - 1))",
+      "zscore(div(close - low, high - low)) + zscore(negate(div(open - low, high - low)))",
+      "rank(div(close - low, high - low)) - rank(div(open - low, high - low))",
+      "div(close - low, high - low) - div(open - low, high - low)",
+      "zscore(ts_mean(div(close - low, high - low), 5))",
+      "zscore(div(close - open, high - low)) + zscore(negate(div(open - low, high - low)))",
+      "indneutralize(rank(div(close - low, high - low)), industry)",
+      "mul(div(close - low, high - low), ts_mean(div(volume, ts_mean(volume, 20)), 5))",
+      "ts_mean(div(close - low, high - low), 3) - ts_mean(div(open - low, high - low), 3)"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "来自知乎Rule 2和Rule 4。用日级OHLC近似日内形态。核心信号(close-low)/(high-low)是日内回收强度的代理。这个因子思路在现有主题和L1因子中不存在(现有因子主要用close/volume/returns，没有用OHLC形态的)。预期IC~0.02-0.05，但与其他因子相关性极低(R<0.2)，多样性价值高。主要风险：日级OHLC对日内形态的近似有噪声，实际30min数据会更好。csi1000上效果应好于hs300(小盘股主力操盘痕迹更明显)。"
+  },
+  {
+    "name": "天量异常逃顶(h=5)",
+    "hypothesis": "知乎Rule 6 '巨量天量你就跑'和Rule 1'大盘暴跌，你的股票微跌，明显是机构抱团'的互补角度。核心是识别成交量异常放大作为反转信号：(1)天量(volume>>20日均量)且价格在高位→主力出货，见顶信号，(2)天量且价格在低位→可能是底部换手但需要进一步确认。与已有volume_20d_mean_ratio(L1, IC~0.04)的区别：该因子是volume/MA(volume,20)的平滑版本(正向选股)，本主题强调量能的极端尾部(>2倍标准差)作为反转信号，且需要价格位置配合。关键信号组合：(1)成交量异常倍数(volume/MA(volume,20)>2)，(2)价格相对位置(close/MA(close,20)<=>1)，(3)量能持续性(天量后是否缩量)。本主题适合做空或减仓信号，可用negate转换为正向选股因子。",
+    "target_operators": [
+      "rank", "zscore", "negate", "ts_mean", "ts_std",
+      "ts_zscore", "div", "mul", "abs", "log", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "negate(div(volume, ts_mean(volume, 20))) * zscore(div(close, ts_mean(close, 20)))",
+      "negate(abs(div(volume, ts_mean(volume, 20)) - 1)) * zscore(div(close, ts_mean(close, 20)))",
+      "negate(ts_zscore(volume, 20) * ts_zscore(close, 20))",
+      "negate(mul(div(volume, ts_mean(volume, 20)), div(close, ts_mean(close, 20))))",
+      "zscore(negate(div(volume, ts_mean(volume, 20)))) + zscore(negate(div(close, ts_mean(close, 20))))",
+      "negate(ts_zscore(volume_ratio, 20))",
+      "negate(div(volume, ts_mean(volume, 20))) * rank(div(close, ts_mean(close, 20)))",
+      "negate(ts_max(div(volume, ts_mean(volume, 20)), 10))",
+      "negate(div(volume, ts_mean(volume, 20))) * div(close, ts_mean(close, 20))",
+      "indneutralize(rank(negate(mul(div(volume, ts_mean(volume, 20)), div(close, ts_mean(close, 20))))), industry)",
+      "negate(ts_zscore(log(volume), 20)) + negate(ts_zscore(close, 20))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "来自知乎Rule 6'巨量天量你就跑'。天量+高位组合是经典的见顶信号。现有volume_20d_mean_ratio(L1, IC~0.04, TO=0.217)是正向选vol/MA(vol)，本主题叠加价格位置做条件判断。预期IC~0.03-0.05，但与现有因子的相关性低(volume_20d_mean_ratio的R<0.3)。适合作为做空信号或在复合因子中赋予负权重。csi1000天量信号更多但假信号也多，hs300上周期更可靠。"
+  },
+  {
+    "name": "北向聪明钱动向(h=5)",
+    "hypothesis": "从知乎整体'看清市场主涨属性'、'资金的情绪'和'机构抱团'等理念延伸。核心是跟踪聪明钱(北向资金/机构资金)的动向作为选股信号。当北向资金持续净流入某只股票时，表明外资看好，后续上涨概率高；当北向资金开始流出时，需要警惕。与现有margin_buy_intensity(L1, IC~0.05)的区别：margin是两融数据反映散户杠杆情绪(net_mf_vol IC=-0.026，大单买入反而是负向指标)，而北向资金代表外资机构行为，两者方向经常相反。关键信号：(1)北向持仓占比变化(hsgt_hold_pct的滚动变化)，(2)北向净买入强度(hsgt_daily_add_amount标准化)，(3)北向vs融资盘的背离(聪明钱vs散户钱的信号背离)。需要叠加价格位置过滤：北向在低位增持vs高位追买的信号强度不同。",
+    "target_operators": [
+      "rank", "zscore", "ts_mean", "ts_delta", "ts_zscore",
+      "ts_corr", "div", "mul", "add", "negate", "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional", "enhance_effectiveness", "enhance_diversity"
+    ],
+    "seed_hints": [
+      "ts_delta(hsgt_hold_pct, 5)",
+      "ts_mean(ts_delta(hsgt_hold_pct, 5), 10)",
+      "ts_zscore(hsgt_daily_add_amount, 20)",
+      "rank(ts_delta(hsgt_hold_pct, 5)) + rank(ts_mean(returns, 5))",
+      "rank(ts_mean(ts_delta(hsgt_hold_pct, 5), 10)) - rank(ts_mean(ts_delta(margin_balance, 5), 10))",
+      "rank(ts_delta(hsgt_hold_pct, 5)) - rank(ts_delta(margin_buy_amount, 5))",
+      "ts_zscore(hsgt_hold_pct, 60) + ts_zscore(ts_delta(hsgt_hold_pct, 5), 20)",
+      "zscore(ts_delta(hsgt_hold_pct, 5)) + zscore(negate(ts_delta(margin_buy_amount, 5)))",
+      "rank(ts_mean(hsgt_daily_add_amount, 5)) * rank(negate(ts_mean(returns, 20)))",
+      "indneutralize(rank(ts_delta(hsgt_hold_pct, 5)), industry)",
+      "add(rank(ts_delta(hsgt_hold_pct, 5)), rank(negate(ts_delta(margin_buy_amount, 5))))",
+      "zscore(ts_delta(hsgt_hold_pct, 5)) * zscore(div(close, ts_mean(close, 60)))"
+    ],
+    "forbidden_patterns": ["ifelse", "mean", "sum"],
+    "rationale": "从知乎'机构抱团'和'资金情绪'概念延伸。北向资金hsgt_hold_pct和hsgt_daily_add_amount是现有但L1中未充分利用的字段。margin_buy_intensity(L1, IC~0.05用于csi1000/csi2000)是两融数据，北向代表外资。两者背离信号预期IC~0.03-0.06，且与现有因子相关性低。北向因子在hs300和csi500上效果应优于csi1000(外资偏好大市值)。主要风险：北向数据的延迟和节假日停更。"
+  }
+]

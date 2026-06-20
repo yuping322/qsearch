@@ -1,32 +1,32 @@
 {
   "momentum": {
-    "raw_sharpe": 0.821,
-    "industry_neut_sharpe": 0.901,
-    "cap_neut_sharpe": 0.821,
-    "both_neut_sharpe": 0.901
+    "raw_sharpe": 0.245,
+    "industry_neut_sharpe": 0.245,
+    "cap_neut_sharpe": 0.245,
+    "both_neut_sharpe": 0.245
   },
   "antimarket": {
-    "raw_sharpe": 1.025,
-    "industry_neut_sharpe": 0.7,
-    "cap_neut_sharpe": 1.025,
-    "both_neut_sharpe": 0.7
+    "raw_sharpe": 0.478,
+    "industry_neut_sharpe": 0.478,
+    "cap_neut_sharpe": 0.478,
+    "both_neut_sharpe": 0.478
   },
   "lowvol": {
-    "raw_sharpe": 1.188,
-    "industry_neut_sharpe": 1.013,
-    "cap_neut_sharpe": 1.188,
-    "both_neut_sharpe": 1.013
+    "raw_sharpe": 0.482,
+    "industry_neut_sharpe": 0.482,
+    "cap_neut_sharpe": 0.482,
+    "both_neut_sharpe": 0.482
   },
   "margin_flow": {
-    "raw_sharpe": 1.269,
-    "industry_neut_sharpe": 1.18,
-    "cap_neut_sharpe": 1.269,
-    "both_neut_sharpe": 1.18
+    "raw_sharpe": 0.0,
+    "industry_neut_sharpe": 0.0,
+    "cap_neut_sharpe": 0.0,
+    "both_neut_sharpe": 0.0
   },
   "volprice": {
-    "raw_sharpe": 0.733,
-    "industry_neut_sharpe": 0.806,
-    "cap_neut_sharpe": 0.733,
-    "both_neut_sharpe": 0.806
+    "raw_sharpe": 0.39,
+    "industry_neut_sharpe": 0.39,
+    "cap_neut_sharpe": 0.39,
+    "both_neut_sharpe": 0.39
   }
 }

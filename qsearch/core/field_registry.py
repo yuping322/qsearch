@@ -47,6 +47,19 @@ PRICE_FIELDS: frozenset[str] = frozenset({
     "vwap", "returns", "adv20",
     "pct_change", "turnover_rate",
     "shares", "float_market_cap",
+   # ── Alt-Cache: 跨资产/衍生品 (Cross-Asset Derivatives) ─────
+    # Real data: basis (if_basis/ic/ih/im), qvix, PCR (pcr_50etf/300etf/500etf)
+    "if_basis",
+    "if_basis_csi500",
+    "if_basis_csi1000",
+    "ih_basis",
+    "hv_iv_spread",
+    "qvix_300",
+    "qvix_500",
+    "qvix_50",
+    "pcr_50etf",
+    "pcr_300etf",
+    "pcr_500etf",
 })
 # Note: ``cap`` and ``market_cap`` are in FUNDAMENTAL_FIELDS (P/B ratio
 # denominator, derived from price × shares) — not duplicated in PRICE_FIELDS.
@@ -78,18 +91,20 @@ LIMIT_FIELDS: frozenset[str] = frozenset({
 # and limit-up/down status.
 TUSHARE_FIELDS: frozenset[str] = frozenset({
     # Daily basic (pro.daily_basic): market cap, turnover, volume, free float
-    "total_mv", "circ_mv",
-    "turnover_rate_f",
-    "volume_ratio",
-    "dy_share",
-    "free_share",
-    "limit_status",
+   "total_mv", "circ_mv",
+   "turnover_rate_f",
+   "volume_ratio",
+   "ps_ttm",
+   "dy_share",
+   "free_share",
+   "limit_status",
     # Stk limit (pro.stk_limit): daily limit-up/down price levels
     "up_limit", "down_limit",
     "pct_chg",
     # Money flow (pro.moneyflow): large/small order direction & volume
-    "buy_lg_vol", "sell_lg_vol",
-    "buy_elg_vol", "sell_elg_vol",
+   "buy_lg_vol", "sell_lg_vol",
+   "buy_lg_amount", "sell_lg_amount",
+   "buy_elg_vol", "sell_elg_vol",
     "net_mf_vol", "net_mf_amount",
     "buy_sm_vol", "sell_sm_vol",
     "buy_md_vol", "sell_md_vol",
@@ -116,12 +131,13 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
     "vma_10d", "vma_20d",
     "wad",
     # Fina indicator (pro.fina_indicator): additional financial metrics
-    "assets_to_eqt",
-    "inv_turn",
-    "assets_turn",
-    "revenue",
-    "net_profit",
-    "total_share", "float_share",
+   "assets_to_eqt",
+   "inv_turn",
+   "assets_turn",
+   "ocfps",
+   "revenue",
+   "net_profit",
+   "total_share", "float_share",
     # Factor pro — EMA family
     "ema_5d", "ema_10d", "ema_20d", "ema_60d", "ema_120d",
     # Factor pro — multi-window
@@ -231,9 +247,24 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
     "yjkb_profit_yoy", "yjkb_bvps", "yjkb_roe",
 
     # ── Alt-Cache: IPO 打新 (ipo) ──────────────────────────────────────
-    "ipo_first_day_return", "ipo_opening_premium", "ipo_lottery_rate",
-    # ── Alt-Cache: 机构调研 ────────────────────────────────
-    "jgdy_count",
+   "ipo_first_day_return", "ipo_opening_premium", "ipo_lottery_rate",
+   # ── Alt-Cache: 机构调研 ────────────────────────────────
+   "jgdy_count",
+   # ── Tushare: 分红 (dividend) ─────────────────────────────────────
+   "cash_div", "cash_div_tax", "stk_div", "stk_bo_rate", "stk_co_rate",
+    # ── Alt-Cache: 跨资产/衍生品 (Cross-Asset Derivatives) ─────
+    # Real data: basis (if_basis/ic/ih/im), qvix, PCR (pcr_50etf/300etf/500etf)
+    "if_basis",
+    "if_basis_csi500",
+    "if_basis_csi1000",
+    "ih_basis",
+    "hv_iv_spread",
+    "qvix_300",
+    "qvix_500",
+    "qvix_50",
+    "pcr_50etf",
+    "pcr_300etf",
+    "pcr_500etf",
 })
 
 

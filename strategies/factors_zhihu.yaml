@@ -1,0 +1,455 @@
+generated_at: '2026-06-20'
+total_factors: 25
+evaluation_note: 'IC基于2024-01~2025-06评估。不同时段的IC可能有差异。 h=5默认, h=10和h=20见longhorizon结果。
+  "4池平均IC" = (CSI500+CSI1000+CSI2000+HS300)/4
+
+  '
+groups:
+- name: volatility
+  description: 低波动率/窄幅震荡因子 — 规则7"三天没波动出"
+  source_rule: '规则7: 短线买入之后三天没波动能出就出'
+  factors:
+  - name: zhihu_vol_narrow_10d
+    expr: rank(zscore(negate(div(ts_mean(high - low, 10), ts_mean(close, 10)))))
+    description: 窄幅震荡(10日) — 最稳定的单因子,全池有效
+    _ic_csi500_5: 0.0815
+    _ic_csi2000_5: 0.0951
+    _ic_hs300_5: 0.0921
+    _ic_4pool_avg_5: 0.088
+    _ic_10: 0.0881
+    _ic_20: 0.0901
+    _turnover: 0.0362
+    _status: active
+    _ic_csi500: 0.081462
+    _ic_csi1000: 0.083171
+    _ic_csi2000: 0.095056
+    _ic_hs300: 0.092137
+    _avg_ic: 0.087956
+    _family: volatility
+    _note: crosspool
+    _ic_h10: 0.088099
+    _ic_h20: 0.090124
+  - name: zhihu_vol_narrow_5d
+    expr: rank(zscore(negate(div(ts_mean(high - low, 5), ts_mean(close, 5)))))
+    description: 窄幅震荡(5日) — 短期窄幅, CSI2000最强
+    _ic_csi500_5: 0.0807
+    _ic_csi2000_5: 0.1018
+    _ic_4pool_avg_5: 0.0904
+    _ic_10: 0.0871
+    _ic_20: 0.0878
+    _turnover: 0.0641
+    _status: active
+    _ic_csi500: 0.08072
+    _ic_csi1000: 0.088925
+    _ic_csi2000: 0.10184
+    _ic_hs300: 0.090266
+    _avg_ic: 0.090438
+    _family: volatility
+    _note: crosspool
+    _ic_h10: 0.087062
+    _ic_h20: 0.087773
+  - name: zhihu_vol_narrow_20d
+    expr: rank(zscore(negate(div(ts_mean(high - low, 20), ts_mean(close, 20)))))
+    description: 窄幅震荡(20日) — h=20最佳表现
+    _ic_10: 0.0829
+    _ic_20: 0.0897
+    _turnover: 0.0208
+    _status: active
+    _ic_csi500: 0.07661
+    _ic_csi1000: 0.06973
+    _ic_csi2000: 0.081773
+    _ic_hs300: 0.092418
+    _avg_ic: 0.080133
+    _family: volatility
+    _note: crosspool
+    _ic_h10: 0.082877
+    _ic_h20: 0.089705
+  - name: zhihu_vol_range_comp_5d
+    expr: rank(zscore(negate(ts_std(returns, 5))) + zscore(negate(div(ts_mean(high-low,5),
+      ts_mean(close,5)))))
+    description: 低波动+窄幅复合(5日) — 双因素叠加
+    _ic_csi500_5: 0.0774
+    _ic_4pool_avg_5: 0.0882
+    _ic_10: 0.0851
+    _turnover: 0.0797
+    _status: active
+    _ic_csi500: 0.07742
+    _ic_csi1000: 0.091156
+    _ic_csi2000: 0.096113
+    _ic_hs300: 0.087974
+    _avg_ic: 0.088166
+    _family: volatility
+    _note: crosspool
+    _ic_h10: 0.085088
+    _ic_h20: 0.07762
+  - name: zhihu_vol_low_5d_15d
+    expr: rank(zscore(negate(ts_std(returns, 5))) + zscore(negate(ts_std(returns,
+      15))))
+    description: 低波动率双时间复合(5+15)
+    _ic_csi500_5: 0.0716
+    _turnover: 0.0707
+    _status: active
+    _ic_csi500: 0.073272
+    _ic_csi1000: 0.084146
+    _ic_csi2000: 0.084262
+    _ic_hs300: 0.086027
+    _avg_ic: 0.081927
+    _family: volatility
+    _note: crosspool
+    _ic_h10: 0.077527
+    _ic_h20: 0.070545
+- name: low_turnover
+  description: 低换手率因子 — 规则6"缩量平量持有,天量逃顶"
+  source_rule: '规则6: 缩量、平量就持有，巨量天量你就跑'
+  factors:
+  - name: zhihu_vol_lowto_5d
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 5))))
+    description: 低换手率(5日) — 纯低TO因子,全池有效 [全池验证]
+    _ic_csi500_5: 0.0638
+    _turnover: 0.037
+    _status: active
+    _family: low_turnover
+    _ic_csi500: 0.063822
+    _ic_csi1000: 0.090164
+    _ic_csi2000: 0.102811
+    _ic_hs300: 0.074221
+    _avg_ic: 0.082754
+    _note: crosspool_verified
+  - name: zhihu_vol_lowto_10d
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 10))))
+    description: 低换手率(10日) [全池验证]
+    _ic_csi500_5: 0.061
+    _turnover: 0.0219
+    _status: active
+    _family: low_turnover
+    _ic_csi500: 0.062037
+    _ic_csi1000: 0.08463
+    _ic_csi2000: 0.095959
+    _ic_hs300: 0.075199
+    _avg_ic: 0.079456
+    _note: crosspool_verified
+- name: zhihu_composites
+  description: 多规则复合因子 — 低换手率+低波动率+窄幅震荡
+  source_rule: '复合: 规则6(缩量)+规则7(低波)+规则1/8(暴跌+低换手确认)'
+  factors:
+  - name: zhihu_comp_lowto5_narrow5
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 5))) + zscore(negate(div(ts_mean(high-low,5),
+      ts_mean(close,5)))))
+    description: 低换手(5)+窄幅(5) — 全池Top1,4池平均IC最高
+    _ic_csi500_5: 0.0796
+    _ic_csi1000_5: 0.0947
+    _ic_csi2000_5: 0.108
+    _ic_hs300_5: 0.0904
+    _ic_4pool_avg_5: 0.0932
+    _ic_10: 0.0859
+    _ic_20: 0.0865
+    _turnover: 0.0549
+    _status: active
+    _ic_csi500: 0.079563
+    _ic_csi1000: 0.094732
+    _ic_csi2000: 0.107975
+    _ic_hs300: 0.090378
+    _avg_ic: 0.093162
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.085913
+    _ic_h20: 0.086522
+  - name: zhihu_comp_lowto10_narrow5
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 10))) + zscore(negate(div(ts_mean(high-low,5),
+      ts_mean(close,5)))))
+    description: 低换手(10)+窄幅(5) — 4池平均IC=0.093
+    _ic_4pool_avg_5: 0.0931
+    _ic_csi2000_5: 0.1069
+    _ic_10: 0.0863
+    _ic_20: 0.0867
+    _turnover: 0.0479
+    _status: active
+    _ic_csi500: 0.079648
+    _ic_csi1000: 0.09403
+    _ic_csi2000: 0.106895
+    _ic_hs300: 0.091716
+    _avg_ic: 0.093072
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.08629
+    _ic_h20: 0.086721
+  - name: zhihu_comp_triple_to5_vol5_narr5
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 5))) + zscore(negate(ts_std(returns,
+      5))) + zscore(negate(div(ts_mean(high-low,5), ts_mean(close,5)))))
+    description: 三因子复合(低TO+低Vol+窄幅) — 最稳定复合因子
+    _ic_4pool_avg_5: 0.092
+    _ic_csi2000_5: 0.104
+    _ic_10: 0.0864
+    _turnover: 0.0699
+    _status: active
+    _ic_csi500: 0.07865
+    _ic_csi1000: 0.095896
+    _ic_csi2000: 0.104021
+    _ic_hs300: 0.089446
+    _avg_ic: 0.092003
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.086374
+    _ic_h20: 0.079841
+  - name: zhihu_comp_lowto5_narrow10
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 5))) + zscore(negate(div(ts_mean(high-low,10),
+      ts_mean(close,10)))))
+    description: 低换手(5)+窄幅(10) — 最低TO(0.03)的复合因子
+    _ic_4pool_avg_5: 0.0917
+    _ic_hs300_5: 0.0924
+    _ic_10: 0.0866
+    _ic_20: 0.088
+    _turnover: 0.0342
+    _status: active
+    _ic_csi500: 0.080083
+    _ic_csi1000: 0.090924
+    _ic_csi2000: 0.103284
+    _ic_hs300: 0.092351
+    _avg_ic: 0.091661
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.086636
+    _ic_h20: 0.088036
+  - name: zhihu_comp_lowto10_lowvol5
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 10))) + zscore(negate(ts_std(returns,
+      5))))
+    description: 低换手(10)+低波动(5) — 中盘最强(CSI1000)
+    _ic_4pool_avg_5: 0.0887
+    _ic_csi1000_5: 0.0959
+    _ic_10: 0.0824
+    _turnover: 0.0763
+    _status: active
+    _ic_csi500: 0.073384
+    _ic_csi1000: 0.09588
+    _ic_csi2000: 0.099292
+    _ic_hs300: 0.086157
+    _avg_ic: 0.088678
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.082393
+    _ic_h20: 0.072236
+  - name: zhihu_comp_lowto5_lowvol5
+    expr: rank(zscore(negate(ts_mean(turnover_rate_f, 5))) + zscore(negate(ts_std(returns,
+      5))))
+    description: 低换手(5)+低波动(5) — 双因子经典组合
+    _ic_4pool_avg_5: 0.0885
+    _ic_csi1000_5: 0.0964
+    _ic_10: 0.0819
+    _turnover: 0.0818
+    _status: active
+    _ic_csi500: 0.073156
+    _ic_csi1000: 0.096372
+    _ic_csi2000: 0.100381
+    _ic_hs300: 0.08413
+    _avg_ic: 0.08851
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.081896
+    _ic_h20: 0.07183
+  - name: zhihu_comp_indneu_to5_vol5
+    expr: indneutralize(rank(zscore(negate(ts_mean(turnover_rate_f, 5))) + zscore(negate(ts_std(returns,
+      5)))), industry)
+    description: 行业中性化低换手+低波动 — 去除行业偏误
+    _ic_csi500_5: 0.0732
+    _turnover: 0.0818
+    _status: active
+    _ic_csi500: 0.073156
+    _ic_csi1000: 0.096372
+    _ic_csi2000: 0.100381
+    _ic_hs300: 0.08413
+    _avg_ic: 0.08851
+    _family: composites
+    _note: crosspool
+    _ic_h10: 0.081896
+    _ic_h20: 0.07183
+- name: crash_resistance
+  description: 暴跌抵抗因子 — 规则1"大盘暴跌你的股票微跌=机构抱团"
+  source_rule: '规则1: 如果大盘暴跌，你的股票微跌，明显是机构抱团，拒绝下跌'
+  factors:
+  - name: zhihu_crash_lowto_15d_tw5
+    expr: negate(ts_min(returns, 15)) * negate(ts_mean(turnover_rate_f, 5))
+    description: 暴跌(15日)+低换手(5日)确认 — 小盘最强
+    _ic_csi500_5: 0.0709
+    _ic_10: 0.0725
+    _ic_20: 0.0794
+    _turnover: 0.0389
+    _status: active
+    _ic_csi500: 0.070911
+    _ic_csi1000: 0.084173
+    _ic_csi2000: 0.091628
+    _ic_hs300: 0.081533
+    _avg_ic: 0.082061
+    _family: crash
+    _note: crosspool
+    _ic_h10: 0.07583
+    _ic_h20: 0.079368
+  - name: zhihu_crash_lowto_10d_tw5
+    expr: negate(ts_min(returns, 10)) * negate(ts_mean(turnover_rate_f, 5))
+    description: 暴跌(10日)+低换手(5日) — h=20时IC=0.074
+    _ic_csi500_5: 0.0697
+    _ic_20: 0.0735
+    _turnover: 0.0474
+    _status: active
+    _ic_csi500: 0.070125
+    _ic_csi1000: 0.083163
+    _ic_csi2000: 0.090822
+    _ic_hs300: 0.083438
+    _avg_ic: 0.081887
+    _family: crash
+    _note: crosspool
+    _ic_h10: 0.079572
+    _ic_h20: 0.073514
+  - name: zhihu_crash_lowvol_15d_vw5
+    expr: negate(ts_min(returns, 15)) * negate(ts_std(returns, 5))
+    description: 暴跌(15日)+低波动(5日) — 次优暴跌因子
+    _ic_csi500_5: 0.065
+    _turnover: 0.081
+    _status: active
+    _ic_csi500: 0.069497
+    _ic_csi1000: 0.075019
+    _ic_csi2000: 0.070525
+    _ic_hs300: 0.081125
+    _avg_ic: 0.074042
+    _family: crash
+    _note: crosspool
+    _ic_h10: 0.073726
+    _ic_h20: 0.06806
+- name: oversold_bounce
+  description: 超跌反弹因子 — 规则8"跌50%+连续跌8天→超跌反弹"
+  source_rule: '规则8: 如果一只票从高位下来跌了50%...超跌反抽一触即发'
+  factors:
+  - name: zhihu_osold_lowto_15d_tw5
+    expr: rank(zscore(negate(ts_min(returns, 15)) * negate(ts_mean(turnover_rate_f,
+      5))))
+    description: 超跌(15日)+低换手(5日)排名版 — 规则8
+    _ic_csi500_5: 0.0709
+    _ic_20: 0.0794
+    _turnover: 0.0389
+    _status: active
+    _ic_csi500: 0.070911
+    _ic_csi1000: 0.084173
+    _ic_csi2000: 0.091628
+    _ic_hs300: 0.081533
+    _avg_ic: 0.082061
+    _family: oversold
+    _note: crosspool
+    _ic_h10: 0.07583
+    _ic_h20: 0.079368
+  - name: zhihu_osold_lowto_10d_tw5
+    expr: rank(zscore(negate(ts_min(returns, 10)) * negate(ts_mean(turnover_rate_f,
+      5))))
+    description: 超跌(10日)+低换手(5日)
+    _ic_csi500_5: 0.0697
+    _turnover: 0.0474
+    _status: active
+    _ic_csi500: 0.070125
+    _ic_csi1000: 0.083163
+    _ic_csi2000: 0.090822
+    _ic_hs300: 0.083438
+    _avg_ic: 0.081887
+    _family: oversold
+    _note: crosspool
+    _ic_h10: 0.079572
+    _ic_h20: 0.073514
+- name: leadership_reversal
+  description: 龙头反转因子 — 规则9"炒龙头,只干龙头不干杂毛"
+  source_rule: '规则9: 强者恒强，炒龙头短线最重要的是高位买，更高位卖'
+  factors:
+  - name: zhihu_lead_reversal_20d_lowto10
+    expr: rank(zscore(negate(indneutralize(zscore(ts_mean(returns, 20)), industry)))
+      + zscore(negate(ts_mean(turnover_rate_f, 10))))
+    description: 行业中性化反转(20日)+低换手(10日) — 小盘龙头最佳 [全池验证]
+    _ic_csi500_5: 0.0532
+    _ic_csi2000_5: 0.1146
+    _turnover: 0.0581
+    _status: active
+    _family: leadership_reversal
+    _ic_csi500: 0.053246
+    _ic_csi1000: 0.097112
+    _ic_csi2000: 0.114647
+    _ic_hs300: 0.055141
+    _avg_ic: 0.080036
+    _note: crosspool_verified
+  - name: zhihu_lead_reversal_10d_lowto10
+    expr: rank(zscore(negate(indneutralize(zscore(ts_mean(returns, 10)), industry)))
+      + zscore(negate(ts_mean(turnover_rate_f, 10))))
+    description: 行业中性化反转(10日)+低换手(10日) [全池验证]
+    _ic_csi2000_5: 0.1065
+    _turnover: 0.0812
+    _status: active
+    _family: leadership_reversal
+    _ic_csi500: 0.043791
+    _ic_csi1000: 0.083501
+    _ic_csi2000: 0.106538
+    _ic_hs300: 0.041106
+    _avg_ic: 0.068734
+    _note: crosspool_verified
+- name: trend_lowvol
+  description: 趋势+低波动确认 — 规则10"拥抱趋势，顺势而为"
+  source_rule: '规则10: 趋势为王，股票买入的价格并不是越低越好'
+  factors:
+  - name: zhihu_trend_stable_10d
+    expr: rank(zscore(ts_delta(close, 10)) + zscore(negate(ts_std(returns, 10))))
+    description: 趋势(10日)+低波动确认 — 弱正信号 [全池验证]
+    _ic_csi500_5: 0.0564
+    _turnover: 0.0654
+    _status: active
+    _family: trend_lowvol
+    _ic_csi500: 0.056414
+    _ic_csi1000: 0.040318
+    _ic_csi2000: 0.032708
+    _ic_hs300: 0.073714
+    _avg_ic: 0.050789
+    _note: crosspool_verified
+- name: volume_anomaly
+  description: 量价异常因子 — 规则6"天量逃顶,缩量持有"
+  source_rule: '规则6: 缩量、平量就持有，巨量天量你就跑'
+  factors:
+  - name: zhihu_vol_hugeexit_vw10_pw40
+    expr: rank(zscore(negate(div(volume, ts_mean(volume, 10))) * zscore(div(close,
+      ts_mean(close, 40)))))
+    description: 天量高价逃顶 — 量价背离卖出信号 [全池验证]
+    _ic_csi2000_5: 0.1054
+    _turnover: 0.0737
+    _status: active
+    _family: volume_anomaly
+    _ic_csi500: 0.036379
+    _ic_csi1000: 0.083838
+    _ic_csi2000: 0.105374
+    _ic_hs300: 0.019563
+    _avg_ic: 0.061288
+    _note: crosspool_verified
+- name: open_pattern
+  description: 开盘形态因子 — 规则2 开盘30分钟先跌后涨
+  source_rule: '规则2: 开盘30分钟内先跌后涨没有跌破开盘价=主力洗盘'
+  factors:
+  - name: zhihu_open_narrow_range
+    expr: rank(zscore(negate(div(high - low, close))))
+    description: 日内窄幅(日频近似) — 规则2的日频近似版本 [全池验证]
+    _ic_csi500_5: 0.0682
+    _turnover: 0.2242
+    _status: active
+    _note: crosspool_verified
+    _family: open_pattern
+    _ic_csi500: 0.068239
+    _ic_csi1000: 0.080105
+    _ic_csi2000: 0.094364
+    _ic_hs300: 0.068478
+    _avg_ic: 0.077796
+- name: ma_support
+  description: 均线支撑因子 — 规则3"短线5日线上持股，破5日线出"
+  source_rule: '规则3: 短线5日线上持股，破5日线就出，中线以20日线上持股'
+  factors:
+  - name: zhihu_ma_trend_20d
+    expr: rank(zscore(div(close, ts_mean(close, 20))))
+    description: 价格/MA20距离 — 规则3的均线偏离信号 [全池验证]
+    _ic_csi500_5: -0.0558
+    _turnover: 0.02
+    _status: active
+    _note: crosspool_verified
+    _family: ma_support
+    _ic_csi500: -0.055798
+    _ic_csi1000: -0.062932
+    _ic_csi2000: -0.08419
+    _ic_hs300: -0.007929
+    _avg_ic: -0.052712

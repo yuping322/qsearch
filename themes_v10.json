@@ -1,0 +1,204 @@
+[
+  {
+    "name": "统计反转复合(h=5)",
+    "hypothesis": "振幅(high-low/close)和VWAP偏离是纯统计反转信号，与短期收益反转(ts_mean(returns,5))高度互补。振幅在v10中IC=0.084(跨池最稳健)，VWAP偏离IC=0.052(低delta)。三者zscore复合后csi1000上IC=0.118(提升40%)，csi500上IC=0.072。核心是:大波动+价格偏离+短期超跌→均值回归。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "div",
+      "abs",
+      "mul",
+      "log",
+      "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "negate(ts_mean(div(high - low, close), 5))",
+      "negate(abs(div(close, ts_mean(close, 10)) - 1))",
+      "negate(ts_mean(returns, 5))",
+      "negate(ts_mean(returns, 10))",
+      "zscore(negate(ts_mean(div(high - low, close), 5))) + zscore(negate(abs(div(close, ts_mean(close, 10)) - 1))) + zscore(negate(ts_mean(returns, 5)))",
+      "negate(div(high - low, close))",
+      "negate(abs(div(close, vwap) - 1))",
+      "zscore(negate(ts_mean(div(high - low, close), 5))) + zscore(negate(abs(div(close, vwap) - 1)))",
+      "mul(zscore(negate(ts_mean(div(high - low, close), 5))), zscore(negate(ts_mean(returns, 10))))",
+      "zscore(negate(ts_mean(div(high - low, close), 5))) + zscore(negate(ts_skewness(returns, 20))) + zscore(ts_kurtosis(returns, 20))",
+      "negate(ts_mean(div(high - low, close), 5)) + zscore(negate(ts_mean(returns, 10)))",
+      "indneutralize(rank(negate(ts_mean(div(high - low, close), 5))), industry)"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "v10复合验证: rev_amp_vwap Avg IC=0.082, Delta=0.008; rev_amp_vwap_ret5 Avg IC=0.081, Delta=0.018. 振幅反转单因子跨池最稳健(IC=0.084). 小市值过滤只在csi1000有效."
+  },
+  {
+    "name": "多周期RSI趋势加速(h=5)",
+    "hypothesis": "RSI短周期(7)与中周期(14)的差值捕捉趋势加速信号。v10中rsi_7_14_diff_sm在csi1000上IC=0.099，但csi500衰减。RSI加速(ts_delta)和RSI趋势强度(ts_zscore)补充。结合OBV成交量确认可增强稳健性。rsi_14_accel_sm IC=0.055, rsi_14_trend_sm IC=0.053。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "rsi",
+      "ts_delta",
+      "ts_mean",
+      "ts_zscore",
+      "obv",
+      "div",
+      "negate",
+      "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "negate(rsi(close, 7) - rsi(close, 14))",
+      "negate(rsi(close, 7) - rsi(close, 21))",
+      "ts_delta(rsi(close, 14), 5)",
+      "ts_zscore(rsi(close, 14), 20)",
+      "ts_mean(rsi(close, 14), 5)",
+      "rsi(close, 14) + rsi(close, 7) + rsi(close, 21)",
+      "negate(rsi(close, 7) - rsi(close, 14)) + zscore(div(obv(close, volume), ts_mean(obv(close, volume), 20)))",
+      "mul(rsi(close, 14), div(volume, ts_mean(volume, 20)))",
+      "zscore(negate(rsi(close, 7) - rsi(close, 14))) + zscore(ts_delta(rsi(close, 14), 3))",
+      "indneutralize(rank(negate(rsi(close, 7) - rsi(close, 14))), industry)",
+      "ts_delta(rsi(close, 7), 3)",
+      "negate(ts_delta(rsi(close, 14), 3))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "v10中RSI多周期差+小市值过滤IC=0.067(avg)。但纯RSI因子(正IC方向)在csi1000上IC=-0.035说明高RSI反而是反转信号。MCTS需探索rsi+量价背离/反转的复合。"
+  },
+  {
+    "name": "VPD价量背离+资金流确认(h=5)",
+    "hypothesis": "VPD(价量背离)算子在前9版从未使用。v10中vpd_10_ret_rev IC=0.058, vpd_20_netmf IC=0.057(csi1000)。VPD检测价格与成交量的方向背离，叠加大单资金流(net_mf_vol)或OBV确认背离的真实性。在csi500上衰减明显说明VPD是小盘现象。需要找到VPD+更稳健的信号组合。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "vpd",
+      "negate",
+      "ts_corr",
+      "ts_cov",
+      "ts_delta",
+      "obv",
+      "div",
+      "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "negate(vpd(close, volume, 10))",
+      "negate(vpd(close, volume, 20))",
+      "negate(vpd(close, volume, 5))",
+      "zscore(negate(vpd(close, volume, 10))) + zscore(net_mf_vol)",
+      "zscore(negate(vpd(close, volume, 10))) + zscore(div(obv(close, volume), ts_mean(obv(close, volume), 20)))",
+      "zscore(negate(vpd(close, volume, 10))) + zscore(negate(ts_corr(returns, volume, 5)))",
+      "zscore(negate(vpd(close, volume, 10))) + zscore(negate(ts_delta(ts_cov(volume, returns, 5), 5)))",
+      "negate(vpd(close, volume, 10)) + zscore(negate(ts_corr(returns, volume, 10)))",
+      "zscore(negate(vpd(close, volume, 20))) + zscore(negate(ts_mean(returns, 5)))",
+      "indneutralize(rank(negate(vpd(close, volume, 10))), industry)",
+      "ts_corr(returns, volume, 5) - ts_corr(returns, volume, 20)"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "VPD价量背离在csi1000上有效(IC=0.058)但在csi500衰减到0.025。与资金流结合后csi1000上IC=0.091但csi500上仅0.025。VPD适合作为小盘增强信号而非全池信号。"
+  },
+  {
+    "name": "主力出货识别(h=5)",
+    "hypothesis": "v10发现两个重要的负IC信号: rsi_14 IC=-0.036(高RSI→反转下跌), buy_lg_vol_raw IC=-0.047(大单买入→主力出货)。RSI+高成交量复合信号dist_rsi_vol_14在csi1000上IC=-0.044, dist_buy_rsi IC=-0.024。这些负IC信号如果取反(negate)就变成正向信号，或直接做空使用。核心是高RSI+放量=出货信号。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "rsi",
+      "div",
+      "mul",
+      "negate",
+      "ts_mean",
+      "ts_corr",
+      "indneutralize",
+      "log"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "zscore(rsi(close, 14)) * zscore(div(volume, ts_mean(volume, 20)))",
+      "zscore(buy_lg_vol) * zscore(rsi(close, 14))",
+      "negate(rsi(close, 14))",
+      "negate(buy_lg_vol)",
+      "zscore(rsi(close, 14)) * zscore(div(volume, ts_mean(volume, 20))) + zscore(negate(ts_corr(returns, volume, 5)))",
+      "mul(rsi(close, 14), div(volume, ts_mean(volume, 20)))",
+      "zscore(buy_lg_vol) * zscore(div(volume, ts_mean(volume, 20)))",
+      "zscore(rsi(close, 14)) * zscore(volume_ratio)",
+      "negate(mul(rsi(close, 14), div(volume, ts_mean(volume, 20))))",
+      "indneutralize(rank(zscore(buy_lg_vol) * zscore(rsi(close, 14))), industry)",
+      "zscore(net_mf_vol) * zscore(rsi(close, 14))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "v10发现RSI原始因子IC=-0.036, buy_lg_vol IC=-0.047。RSI+成交量乘积IC=-0.044。这些信号在csi500上衰减一半(-0.023)。大市值股票的主力出货信号更弱。"
+  },
+  {
+    "name": "振幅异常反转(h=5)",
+    "hypothesis": "振幅(high-low)/close是v10最强的跨池稳健因子。amplitude_20 IC=0.084(跨池delta=0.008), amplitude_5 IC=0.074。振幅衡量日内波动率，大振幅后的均值回归是纯统计现象，不受风格偏移影响。振幅+VWAP偏差复合后IC提升到0.082(avg)。振幅+偏度+峰度组合rev_stat IC=0.065。振幅是反转因子的核心成分。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "div",
+      "abs",
+      "Skew",
+      "Kurt",
+      "indneutralize"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "negate(ts_mean(div(high - low, close), 5))",
+      "negate(div(high - low, close))",
+      "negate(ts_mean(div(high - low, close), 10))",
+      "negate(ts_std(div(high - low, close), 20))",
+      "negate(ts_mean(div(high - low, close), 5)) + zscore(negate(abs(div(close, vwap) - 1)))",
+      "zscore(negate(ts_mean(div(high - low, close), 5))) + zscore(negate(abs(div(close, ts_mean(close, 10)) - 1)))",
+      "zscore(negate(ts_mean(div(high - low, close), 5))) + zscore(negate(ts_mean(returns, 5)))",
+      "negate(ts_mean(div(high - low, close), 5)) * zscore(negate(ts_mean(returns, 10)))",
+      "zscore(negate(ts_mean(div(high - low, close), 5))) + zscore(negate(ts_skewness(returns, 20))) + zscore(ts_kurtosis(returns, 20))",
+      "negate(ts_mean(div(high - low, close), 5)) + zscore(negate(log(total_mv)))",
+      "indneutralize(rank(negate(ts_mean(div(high - low, close), 5))), industry)"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "振幅是v10最强的信号。amplitude_20跨池IC=0.084, delta仅0.008。振幅+VWAP复合rev_amp_vwap Avg IC=0.082, delta=0.008。振幅+收益反转rev_amp_ret5 Avg IC=0.073, delta=0.026。"
+  }
+]

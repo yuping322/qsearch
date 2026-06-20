@@ -1,0 +1,321 @@
+{
+  "strategy_name": "TLS-3 (Three-Layer Strategy v3)",
+  "generated_at": "2026-06-17",
+  "version": "3.0",
+  "pool": "csi500",
+  "period": "2020-01 ~ 2025-12",
+  "cost_rate": 0.0015,
+  "architecture": {
+    "Core": {
+      "weight": 0.5,
+      "rebalance_days": 20,
+      "goal": "低换手锚定, 稳定Alpha",
+      "factors": [
+        {
+          "name": "gdhs_count_mf_zscore",
+          "family": "GDHS",
+          "ic": 0.1628,
+          "sharpe": 7.55,
+          "turnover": 0.1263,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(gdhs_count_current) + zscore(negate(trade_count)) + zscore(negate(rzye)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "gdhs_mf_tsmean3",
+          "family": "GDHS",
+          "ic": 0.1501,
+          "sharpe": 5.62,
+          "turnover": 0.0385,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(ts_mean(zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)), 3))"
+        },
+        {
+          "name": "gdhs_count_composite",
+          "family": "GDHS",
+          "ic": 0.1605,
+          "sharpe": 5.53,
+          "turnover": 0.1027,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(gdhs_count_current) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "msci_governance_rev_gdhs",
+          "family": "ESG",
+          "ic": 0.2126,
+          "sharpe": 5.6,
+          "turnover": 0.0834,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(esg_msci_governance) + zscore(yjbb_revenue_yoy) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "msci_cfps_gdhs",
+          "family": "ESG",
+          "ic": 0.2017,
+          "sharpe": 5.45,
+          "turnover": 0.0827,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(esg_msci_governance) + zscore(yjbb_cfps) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "msci_roe_gdhs",
+          "family": "ESG",
+          "ic": 0.2094,
+          "sharpe": 5.12,
+          "turnover": 0.0854,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(esg_msci_governance) + zscore(yjbb_roe) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "cov_ret_vol_5_gdhs_mf",
+          "family": "Cov",
+          "ic": 0.1391,
+          "sharpe": 6.03,
+          "turnover": 0.123,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(negate(ts_cov(returns, volume, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)) + zscore(negate(rzye)))"
+        },
+        {
+          "name": "cov_vr_5_gdhs",
+          "family": "Cov",
+          "ic": 0.1391,
+          "sharpe": 6.03,
+          "turnover": 0.123,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(negate(ts_cov(volume, returns, 5))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "ensemble_vr5_cnt5_gdhs",
+          "family": "Cov",
+          "ic": 0.1391,
+          "sharpe": 6.03,
+          "turnover": 0.123,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(add(zscore(negate(ts_cov(returns, volume, 5))), zscore(negate(volume_ratio))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        }
+      ]
+    },
+    "Alpha": {
+      "weight": 0.35,
+      "rebalance_days": 5,
+      "goal": "高收益, 高IC驱动",
+      "factors": [
+        {
+          "name": "lhb_stat_total_amount_mf",
+          "family": "LHB",
+          "ic": 0.3028,
+          "sharpe": 4.46,
+          "turnover": 0.1641,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(lhb_stat_total_amount) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "lhb_total_buy_mf",
+          "family": "LHB",
+          "ic": 0.2979,
+          "sharpe": 4.46,
+          "turnover": 0.1683,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(lhb_stat_total_buy) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "lhb_esg_gdhs_mf",
+          "family": "LHB",
+          "ic": 0.29,
+          "sharpe": 4.32,
+          "turnover": 0.1534,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(lhb_stat_appear_times) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "hsgt_msci_gdhs",
+          "family": "HSGT",
+          "ic": 0.2194,
+          "sharpe": 6.26,
+          "turnover": 0.0842,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(hsgt_daily_add_amount) + zscore(esg_msci_governance) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "hsgt_add_roe_gdhs",
+          "family": "HSGT",
+          "ic": 0.1223,
+          "sharpe": 7.9,
+          "turnover": 0.0862,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(hsgt_daily_add_amount) + zscore(yjbb_roe) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "crossflow_rzye_delta_hsgt_accel",
+          "family": "HSGT",
+          "ic": 0.1556,
+          "sharpe": 7.58,
+          "turnover": 0.1677,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(negate(ts_delta(rzye, 5))) + zscore(ts_delta(hsgt_daily_add_amount, 5)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "rzye_trend_20_gdhs",
+          "family": "MarginTrade",
+          "ic": 0.1904,
+          "sharpe": 8.15,
+          "turnover": 0.1722,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(negate(ts_av_diff(rzye, 20))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "rzye_trend_10_gdhs",
+          "family": "MarginTrade",
+          "ic": 0.1697,
+          "sharpe": 8.42,
+          "turnover": 0.1756,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(negate(ts_av_diff(rzye, 10))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        },
+        {
+          "name": "rzye_delta_5_forecast",
+          "family": "MarginTrade",
+          "ic": 0.1619,
+          "sharpe": 8.17,
+          "turnover": 0.1619,
+          "weight_within_layer": 0.1111111111111111,
+          "expression": "rank(zscore(negate(ts_delta(rzye, 5))) + zscore(forecast_positive_ratio) + zscore(negate(trade_count)) + zscore(negate(market_cap)))"
+        }
+      ]
+    },
+    "Hedge": {
+      "weight": 0.15,
+      "rebalance_days": 20,
+      "goal": "尾部风险保护",
+      "factors": [
+        {
+          "name": "decay_mom_252",
+          "family": "TSM",
+          "ic": -0.091,
+          "sharpe": 0.0,
+          "turnover": 0.024,
+          "weight_within_layer": 0.5,
+          "expression": "rank(negate(ts_mean(returns, 252)))"
+        },
+        {
+          "name": "up_decay",
+          "family": "TSM",
+          "ic": -0.0927,
+          "sharpe": 0.0,
+          "turnover": 0.043,
+          "weight_within_layer": 0.5,
+          "expression": "rank(negate(ts_mean(negate(ts_delta(close, 1)), 20)))"
+        }
+      ]
+    }
+  },
+  "signal_construction": "Score = 0.50 * mean_zscore(Core_factors) + 0.35 * mean_zscore(Alpha_factors) + 0.15 * negate(mean_zscore(Hedge_factors))",
+  "risk_controls": [
+    "单因子最大权重 < 10%",
+    "行业中性化 (申万一级行业)",
+    "市值中性化 (对数市值残差)",
+    "单日收益率限幅 ±10%",
+    "组合波动率 > 40%时降仓至80%",
+    "每20日检查因子IC衰减, 衰减>30%则替换候选因子"
+  ],
+  "estimated_performance": {
+    "expected_sharpe": "2~4",
+    "expected_ic": "0.15~0.22",
+    "ann_return_pct": "25~40",
+    "max_drawdown_pct": "-25~-35",
+    "monthly_turnover": "35~50%"
+  },
+  "data_requirements": {
+    "daily_ohlcv": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "amount",
+      "vwap",
+      "returns"
+    ],
+    "fundamental_quarterly": [
+      "yjbb_roe",
+      "yjbb_revenue_yoy",
+      "yjbb_profit_yoy",
+      "yjbb_gross_margin",
+      "yjbb_cfps"
+    ],
+    "shareholder_monthly": [
+      "gdhs_change_pct",
+      "gdhs_count_current"
+    ],
+    "dragon_tiger_daily": [
+      "lhb_stat_appear_times",
+      "lhb_stat_total_buy",
+      "lhb_stat_total_sell",
+      "lhb_inst_buy",
+      "lhb_inst_net"
+    ],
+    "esg_monthly": [
+      "esg_hz_score",
+      "esg_msci_score",
+      "esg_msci_governance",
+      "esg_msci_environment"
+    ],
+    "hsgt_daily": [
+      "hsgt_hold_pct",
+      "hsgt_daily_add_amount"
+    ],
+    "margin_daily": [
+      "rzye",
+      "margin_balance",
+      "margin_buy_amount",
+      "margin_repay_amount"
+    ],
+    "keyword_daily": [
+      "keyword_total_heat"
+    ],
+    "repurchase_daily": [
+      "repurchase_amount",
+      "repurchase_shares"
+    ],
+    "moneyflow_daily": [
+      "net_mf_vol",
+      "sell_lg_vol",
+      "buy_lg_vol"
+    ],
+    "derived_daily": [
+      "turnover_rate_f",
+      "trade_count"
+    ]
+  },
+  "validation_factors": [
+    {
+      "name": "cov_vr_5_vwap_gdhs",
+      "ic": 0.2441,
+      "pool": "csi1000"
+    },
+    {
+      "name": "gdhs_delta_mf",
+      "ic": 0.1903,
+      "pool": "csi500"
+    },
+    {
+      "name": "hsgt_msci_gdhs",
+      "ic": 0.2194,
+      "pool": "csi500"
+    },
+    {
+      "name": "lhb_appear_buy_mf",
+      "ic": 0.306,
+      "pool": "csi500"
+    },
+    {
+      "name": "rzye_trend_20_gdhs",
+      "ic": 0.1904,
+      "pool": "csi500"
+    },
+    {
+      "name": "decay_mom_252",
+      "ic": -0.091,
+      "pool": "csi500"
+    }
+  ]
+}

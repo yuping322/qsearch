@@ -154,7 +154,7 @@ def group_backtest(
             if len(valid_codes) == 0:
                 group_rets_all[g].append(np.nan)
                 continue
-            group_rets_all[g].append(future_df.loc[valid_codes, "returns"].mean())
+            group_rets_all[g].append(future_df.loc[valid_codes, "pct_change"].mean() / 100.0)
 
         top_ret = group_rets_all[1][-1]
         top_group_rets.append(top_ret)

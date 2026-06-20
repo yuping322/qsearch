@@ -1,157 +1,157 @@
 {
   "shapley": {
     "hs300_rsi_reversal_h5": {
-      "shapley_mean": 0.9942,
-      "shapley_std": 0.6888,
-      "shapley_t_stat": 20.412,
+      "shapley_mean": 0.3177,
+      "shapley_std": 0.2657,
+      "shapley_t_stat": 16.911,
       "n_samples": 200
     },
-    "hs300_turnover_quality_h60": {
-      "shapley_mean": 0.0432,
-      "shapley_std": 0.2627,
-      "shapley_t_stat": 2.328,
+    "hs300_volume_dynamics_h20": {
+      "shapley_mean": 0.2146,
+      "shapley_std": 0.2509,
+      "shapley_t_stat": 12.095,
+      "n_samples": 200
+    },
+    "hs300_skew_kurt_h60": {
+      "shapley_mean": 0.2341,
+      "shapley_std": 0.2536,
+      "shapley_t_stat": 13.059,
+      "n_samples": 200
+    },
+    "csi500_vwap_signals_h60": {
+      "shapley_mean": 0.1382,
+      "shapley_std": 0.1969,
+      "shapley_t_stat": 9.924,
+      "n_samples": 200
+    },
+    "csi500_quality_combo_h60": {
+      "shapley_mean": 0.044,
+      "shapley_std": 0.1895,
+      "shapley_t_stat": 3.284,
+      "n_samples": 200
+    },
+    "hs300_amount_flow_h5": {
+      "shapley_mean": 0.1158,
+      "shapley_std": 0.2589,
+      "shapley_t_stat": 6.326,
+      "n_samples": 200
+    },
+    "hs300_growth_value_h5": {
+      "shapley_mean": 0.0794,
+      "shapley_std": 0.2166,
+      "shapley_t_stat": 5.185,
       "n_samples": 200
     },
     "hs300_quality_combo_h5": {
-      "shapley_mean": 0.4415,
-      "shapley_std": 0.6683,
-      "shapley_t_stat": 9.343,
+      "shapley_mean": 0.0475,
+      "shapley_std": 0.2181,
+      "shapley_t_stat": 3.082,
       "n_samples": 200
     },
-    "hs300_quality_combo_h60": {
-      "shapley_mean": 0.3103,
-      "shapley_std": 0.5419,
-      "shapley_t_stat": 8.099,
+    "hs300_macd_trend_h20": {
+      "shapley_mean": 0.1788,
+      "shapley_std": 0.2172,
+      "shapley_t_stat": 11.645,
       "n_samples": 200
     },
-    "hs300_quality_combo_h20": {
-      "shapley_mean": 0.3983,
-      "shapley_std": 0.61,
-      "shapley_t_stat": 9.235,
+    "hs300_volume_dynamics_h60": {
+      "shapley_mean": 0.149,
+      "shapley_std": 0.1716,
+      "shapley_t_stat": 12.278,
+      "n_samples": 200
+    },
+    "hs300_antimarket_h5": {
+      "shapley_mean": 0.1245,
+      "shapley_std": 0.274,
+      "shapley_t_stat": 6.426,
+      "n_samples": 200
+    },
+    "csi500_autocorr_h20": {
+      "shapley_mean": 0.2169,
+      "shapley_std": 0.1866,
+      "shapley_t_stat": 16.433,
+      "n_samples": 200
+    },
+    "csi500_skew_kurt_h60": {
+      "shapley_mean": 0.1887,
+      "shapley_std": 0.2368,
+      "shapley_t_stat": 11.273,
       "n_samples": 200
     },
     "hs300_lowvol_h60": {
-      "shapley_mean": 0.1613,
-      "shapley_std": 0.4887,
-      "shapley_t_stat": 4.669,
+      "shapley_mean": 0.0106,
+      "shapley_std": 0.2108,
+      "shapley_t_stat": 0.711,
       "n_samples": 200
     },
     "hs300_quality_defense_h60": {
-      "shapley_mean": 0.14,
-      "shapley_std": 0.4155,
-      "shapley_t_stat": 4.764,
-      "n_samples": 200
-    },
-    "hs300_lowvol_h5": {
-      "shapley_mean": 0.1721,
-      "shapley_std": 0.5,
-      "shapley_t_stat": 4.867,
-      "n_samples": 200
-    },
-    "hs300_margin_flow_h20": {
-      "shapley_mean": 0.2304,
-      "shapley_std": 0.3046,
-      "shapley_t_stat": 10.701,
-      "n_samples": 200
-    },
-    "hs300_quality_defense_h5": {
-      "shapley_mean": 0.154,
-      "shapley_std": 0.4603,
-      "shapley_t_stat": 4.733,
-      "n_samples": 200
-    },
-    "csi500_vwap_signals_h5": {
-      "shapley_mean": 0.69,
-      "shapley_std": 0.5692,
-      "shapley_t_stat": 17.143,
-      "n_samples": 200
-    },
-    "hs300_quality_defense_h20": {
-      "shapley_mean": 0.4153,
-      "shapley_std": 0.6919,
-      "shapley_t_stat": 8.489,
-      "n_samples": 200
-    },
-    "hs300_volprice_h60": {
-      "shapley_mean": 0.2594,
-      "shapley_std": 0.4185,
-      "shapley_t_stat": 8.765,
-      "n_samples": 200
-    },
-    "hs300_turnover_quality_h20": {
-      "shapley_mean": 0.2802,
-      "shapley_std": 0.2945,
-      "shapley_t_stat": 13.452,
-      "n_samples": 200
-    },
-    "hs300_cross_asset_h20": {
-      "shapley_mean": 0.037,
-      "shapley_std": 0.4758,
-      "shapley_t_stat": 1.099,
+      "shapley_mean": -0.0152,
+      "shapley_std": 0.1874,
+      "shapley_t_stat": -1.15,
       "n_samples": 200
     }
   },
   "leave_one_out": {
     "hs300_rsi_reversal_h5": {
-      "leave_one_out_sharpe": 4.228,
-      "sharpe_delta": 0.4989
+      "leave_one_out_sharpe": 1.897,
+      "sharpe_delta": 0.1476
     },
-    "hs300_turnover_quality_h60": {
-      "leave_one_out_sharpe": 4.772,
-      "sharpe_delta": -0.0446
+    "hs300_volume_dynamics_h20": {
+      "leave_one_out_sharpe": 1.967,
+      "sharpe_delta": 0.0776
+    },
+    "hs300_skew_kurt_h60": {
+      "leave_one_out_sharpe": 1.964,
+      "sharpe_delta": 0.081
+    },
+    "csi500_vwap_signals_h60": {
+      "leave_one_out_sharpe": 1.99,
+      "sharpe_delta": 0.0542
+    },
+    "csi500_quality_combo_h60": {
+      "leave_one_out_sharpe": 2.089,
+      "sharpe_delta": -0.0448
+    },
+    "hs300_amount_flow_h5": {
+      "leave_one_out_sharpe": 2.07,
+      "sharpe_delta": -0.0256
+    },
+    "hs300_growth_value_h5": {
+      "leave_one_out_sharpe": 2.07,
+      "sharpe_delta": -0.0256
     },
     "hs300_quality_combo_h5": {
-      "leave_one_out_sharpe": 4.638,
-      "sharpe_delta": 0.0895
+      "leave_one_out_sharpe": 2.086,
+      "sharpe_delta": -0.0415
     },
-    "hs300_quality_combo_h60": {
-      "leave_one_out_sharpe": 4.713,
-      "sharpe_delta": 0.0138
+    "hs300_macd_trend_h20": {
+      "leave_one_out_sharpe": 1.982,
+      "sharpe_delta": 0.0629
     },
-    "hs300_quality_combo_h20": {
-      "leave_one_out_sharpe": 4.674,
-      "sharpe_delta": 0.0537
+    "hs300_volume_dynamics_h60": {
+      "leave_one_out_sharpe": 1.994,
+      "sharpe_delta": 0.051
+    },
+    "hs300_antimarket_h5": {
+      "leave_one_out_sharpe": 2.058,
+      "sharpe_delta": -0.0132
+    },
+    "csi500_autocorr_h20": {
+      "leave_one_out_sharpe": 1.945,
+      "sharpe_delta": 0.1
+    },
+    "csi500_skew_kurt_h60": {
+      "leave_one_out_sharpe": 1.983,
+      "sharpe_delta": 0.0619
     },
     "hs300_lowvol_h60": {
-      "leave_one_out_sharpe": 4.768,
-      "sharpe_delta": -0.0411
+      "leave_one_out_sharpe": 2.128,
+      "sharpe_delta": -0.0833
     },
     "hs300_quality_defense_h60": {
-      "leave_one_out_sharpe": 4.768,
-      "sharpe_delta": -0.0411
-    },
-    "hs300_lowvol_h5": {
-      "leave_one_out_sharpe": 4.778,
-      "sharpe_delta": -0.0508
-    },
-    "hs300_margin_flow_h20": {
-      "leave_one_out_sharpe": 4.649,
-      "sharpe_delta": 0.0782
-    },
-    "hs300_quality_defense_h5": {
-      "leave_one_out_sharpe": 4.774,
-      "sharpe_delta": -0.0469
-    },
-    "csi500_vwap_signals_h5": {
-      "leave_one_out_sharpe": 4.437,
-      "sharpe_delta": 0.2899
-    },
-    "hs300_quality_defense_h20": {
-      "leave_one_out_sharpe": 4.733,
-      "sharpe_delta": -0.0055
-    },
-    "hs300_volprice_h60": {
-      "leave_one_out_sharpe": 4.67,
-      "sharpe_delta": 0.0574
-    },
-    "hs300_turnover_quality_h20": {
-      "leave_one_out_sharpe": 4.561,
-      "sharpe_delta": 0.1662
-    },
-    "hs300_cross_asset_h20": {
-      "leave_one_out_sharpe": 4.87,
-      "sharpe_delta": -0.1424
+      "leave_one_out_sharpe": 2.128,
+      "sharpe_delta": -0.0833
     }
   },
-  "full_portfolio_sharpe": 4.727
+  "full_portfolio_sharpe": 2.045
 }

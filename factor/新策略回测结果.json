@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-06-17 19:00",
+  "period": "2020-01 ~ 2025-12",
+  "pool": "csi500",
+  "n_days": 1450,
+  "new_strategies": [
+    {
+      "name": "S11_动量趋势",
+      "sharpe": 0.52,
+      "ann_ret_pct": 11.84,
+      "ann_vol_pct": 22.8,
+      "mdd_pct": -48.02,
+      "calmar": 0.25,
+      "sortino": 0.5,
+      "win_rate": 0.531
+    },
+    {
+      "name": "S14_VWAP主导",
+      "sharpe": 0.476,
+      "ann_ret_pct": 9.5,
+      "ann_vol_pct": 19.97,
+      "mdd_pct": -40.24,
+      "calmar": 0.24,
+      "sortino": 0.47,
+      "win_rate": 0.52
+    },
+    {
+      "name": "S16_Alpha精选",
+      "sharpe": 0.483,
+      "ann_ret_pct": 10.3,
+      "ann_vol_pct": 21.31,
+      "mdd_pct": -43.34,
+      "calmar": 0.24,
+      "sortino": 0.47,
+      "win_rate": 0.529
+    },
+    {
+      "name": "S10_OHLCV增强",
+      "sharpe": 0.458,
+      "ann_ret_pct": 8.81,
+      "ann_vol_pct": 19.22,
+      "mdd_pct": -38.62,
+      "calmar": 0.23,
+      "sortino": 0.45,
+      "win_rate": 0.517
+    },
+    {
+      "name": "S12_低波动风控",
+      "sharpe": 0.458,
+      "ann_ret_pct": 8.07,
+      "ann_vol_pct": 17.63,
+      "mdd_pct": -35.76,
+      "calmar": 0.23,
+      "sortino": 0.45,
+      "win_rate": 0.512
+    },
+    {
+      "name": "S15_极致低回撤OHLCV",
+      "sharpe": 0.427,
+      "ann_ret_pct": 7.73,
+      "ann_vol_pct": 18.1,
+      "mdd_pct": -35.67,
+      "calmar": 0.22,
+      "sortino": 0.42,
+      "win_rate": 0.521
+    },
+    {
+      "name": "S13_趋势反Beta",
+      "sharpe": 0.419,
+      "ann_ret_pct": 8.83,
+      "ann_vol_pct": 21.07,
+      "mdd_pct": -44.67,
+      "calmar": 0.2,
+      "sortino": 0.4,
+      "win_rate": 0.527
+    }
+  ]
+}

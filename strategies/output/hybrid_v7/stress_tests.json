@@ -4,22 +4,36 @@
     "n_days": 0
   },
   "2022_stagflation": {
-    "error": "insufficient data",
-    "n_days": 0
+    "sharpe": 0.756,
+    "ann_ret_pct": 7.81,
+    "ann_vol_pct": 7.7,
+    "mdd_pct": -8.26,
+    "calmar": 0.946,
+    "sortino": 1.285,
+    "win_rate": 0.517,
+    "n_days": 242,
+    "label": "2022 震荡下行"
   },
   "2020_covid": {
-    "sharpe": 9.722,
-    "ann_ret_pct": 107.19,
-    "ann_vol_pct": 10.8,
-    "mdd_pct": -3.67,
-    "calmar": 29.168,
-    "sortino": 18.549,
-    "win_rate": 0.628,
+    "sharpe": 11.702,
+    "ann_ret_pct": 131.7,
+    "ann_vol_pct": 11.1,
+    "mdd_pct": -2.86,
+    "calmar": 46.036,
+    "sortino": 18.171,
+    "win_rate": 0.721,
     "n_days": 43,
     "label": "2020 COVID 冲击"
   },
   "2024_microcap": {
-    "error": "insufficient data",
-    "n_days": 0
+    "sharpe": 2.486,
+    "ann_ret_pct": 23.79,
+    "ann_vol_pct": 8.8,
+    "mdd_pct": -2.37,
+    "calmar": 10.056,
+    "sortino": 3.549,
+    "win_rate": 0.676,
+    "n_days": 37,
+    "label": "2024 微盘股崩盘"
   }
 }

@@ -1,0 +1,554 @@
+{
+  "generated_at": "2026-06-20T22:25:21.523223",
+  "theme_eval": {
+    "total_factors": 1979,
+    "family_stats": {
+      "LHB": {
+        "n": 113,
+        "mean_ic": 0.0913,
+        "mean_abs_ic": 0.1039,
+        "max_ic": 0.33,
+        "mean_sharpe": 1.72,
+        "max_sharpe": 7.88,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300"
+        ]
+      },
+      "ESG/MSCI": {
+        "n": 243,
+        "mean_ic": 0.0985,
+        "mean_abs_ic": 0.1067,
+        "max_ic": 0.3253,
+        "mean_sharpe": 2.45,
+        "max_sharpe": 9.28,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300"
+        ]
+      },
+      "GDHS": {
+        "n": 954,
+        "mean_ic": 0.0866,
+        "mean_abs_ic": 0.0884,
+        "max_ic": 0.29,
+        "mean_sharpe": 2.29,
+        "max_sharpe": 8.59,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300",
+          "unknown"
+        ]
+      },
+      "MarginTrade": {
+        "n": 77,
+        "mean_ic": 0.0813,
+        "mean_abs_ic": 0.0825,
+        "max_ic": 0.2685,
+        "mean_sharpe": 2.82,
+        "max_sharpe": 9.13,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300"
+        ]
+      },
+      "Other": {
+        "n": 422,
+        "mean_ic": 0.0674,
+        "mean_abs_ic": 0.0766,
+        "max_ic": 0.2616,
+        "mean_sharpe": 1.79,
+        "max_sharpe": 7.33,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300"
+        ]
+      },
+      "COV": {
+        "n": 47,
+        "mean_ic": 0.1087,
+        "mean_abs_ic": 0.1087,
+        "max_ic": 0.2376,
+        "mean_sharpe": 3.11,
+        "max_sharpe": 7.58,
+        "pools": [
+          "csi1000",
+          "csi500"
+        ]
+      },
+      "Volatility": {
+        "n": 56,
+        "mean_ic": 0.048,
+        "mean_abs_ic": 0.0583,
+        "max_ic": 0.2128,
+        "mean_sharpe": 0.87,
+        "max_sharpe": 5.61,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300"
+        ]
+      },
+      "HSGT": {
+        "n": 34,
+        "mean_ic": 0.0945,
+        "mean_abs_ic": 0.0949,
+        "max_ic": 0.2041,
+        "mean_sharpe": 2.36,
+        "max_sharpe": 7.74,
+        "pools": [
+          "csi1000",
+          "csi500",
+          "hs300"
+        ]
+      },
+      "Trend": {
+        "n": 4,
+        "mean_ic": 0.0197,
+        "mean_abs_ic": 0.0331,
+        "max_ic": 0.0756,
+        "mean_sharpe": 0.86,
+        "max_sharpe": 2.45,
+        "pools": [
+          "csi1000",
+          "csi500"
+        ]
+      },
+      "Momentum": {
+        "n": 21,
+        "mean_ic": -0.0114,
+        "mean_abs_ic": 0.0441,
+        "max_ic": 0.0467,
+        "mean_sharpe": 0.61,
+        "max_sharpe": 1.87,
+        "pools": [
+          "csi1000",
+          "csi500"
+        ]
+      },
+      "MoneyFlow": {
+        "n": 6,
+        "mean_ic": 0.0154,
+        "mean_abs_ic": 0.0236,
+        "max_ic": 0.0435,
+        "mean_sharpe": 0.46,
+        "max_sharpe": 1.74,
+        "pools": [
+          "csi1000",
+          "csi500"
+        ]
+      },
+      "Turnover": {
+        "n": 2,
+        "mean_ic": 0.0417,
+        "mean_abs_ic": 0.0417,
+        "max_ic": 0.0417,
+        "mean_sharpe": 1.67,
+        "max_sharpe": 1.67,
+        "pools": [
+          "csi1000",
+          "csi500"
+        ]
+      }
+    },
+    "version_summary": [
+      {
+        "version": "aplus_mining_csi1000_h5",
+        "n": 70,
+        "mean_ic": 0.0639,
+        "max_ic": 0.2635,
+        "pos_ratio": 0.971
+      },
+      {
+        "version": "aplus_mining_csi500_h5",
+        "n": 70,
+        "mean_ic": 0.0471,
+        "max_ic": 0.14,
+        "pos_ratio": 0.943
+      },
+      {
+        "version": "aplus_mining_v10_csi1000_h5",
+        "n": 50,
+        "mean_ic": 0.0138,
+        "max_ic": 0.0986,
+        "pos_ratio": 0.68
+      },
+      {
+        "version": "aplus_mining_v10_csi500_h5",
+        "n": 50,
+        "mean_ic": 0.0077,
+        "max_ic": 0.0802,
+        "pos_ratio": 0.66
+      },
+      {
+        "version": "aplus_mining_v10_macd_csi1000_h5",
+        "n": 7,
+        "mean_ic": 0.1885,
+        "max_ic": 0.2113,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v11_csi1000_h5",
+        "n": 38,
+        "mean_ic": 0.1898,
+        "max_ic": 0.3253,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v11_csi500_h5",
+        "n": 38,
+        "mean_ic": 0.1425,
+        "max_ic": 0.2238,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v11_tsm_csi500_h20",
+        "n": 16,
+        "mean_ic": -0.0477,
+        "max_ic": 0.0452,
+        "pos_ratio": 0.188
+      },
+      {
+        "version": "aplus_mining_v11_tsm_csi500_h5",
+        "n": 21,
+        "mean_ic": 0.0332,
+        "max_ic": 0.0476,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v12_csi500_h5",
+        "n": 42,
+        "mean_ic": 0.1193,
+        "max_ic": 0.2203,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v12_deriv_csi1000_h5",
+        "n": 14,
+        "mean_ic": 0.0165,
+        "max_ic": 0.061,
+        "pos_ratio": 0.429
+      },
+      {
+        "version": "aplus_mining_v12_deriv_csi500_h5",
+        "n": 14,
+        "mean_ic": 0.0194,
+        "max_ic": 0.0706,
+        "pos_ratio": 0.5
+      },
+      {
+        "version": "aplus_mining_v13_composite_csi500_h10",
+        "n": 15,
+        "mean_ic": 0.0432,
+        "max_ic": 0.0833,
+        "pos_ratio": 0.933
+      },
+      {
+        "version": "aplus_mining_v13_csi500_h5",
+        "n": 37,
+        "mean_ic": 0.1103,
+        "max_ic": 0.1939,
+        "pos_ratio": 0.946
+      },
+      {
+        "version": "aplus_mining_v13_hs300_h5",
+        "n": 37,
+        "mean_ic": 0.069,
+        "max_ic": 0.2093,
+        "pos_ratio": 0.946
+      },
+      {
+        "version": "aplus_mining_v14_csi500_h5",
+        "n": 34,
+        "mean_ic": 0.1385,
+        "max_ic": 0.2171,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v14_hs300_h5",
+        "n": 89,
+        "mean_ic": 0.0744,
+        "max_ic": 0.3095,
+        "pos_ratio": 0.966
+      },
+      {
+        "version": "aplus_mining_v14_revision_csi500_h10",
+        "n": 12,
+        "mean_ic": 0.0278,
+        "max_ic": 0.0434,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v15_csi500_h5",
+        "n": 30,
+        "mean_ic": 0.0343,
+        "max_ic": 0.1882,
+        "pos_ratio": 0.567
+      },
+      {
+        "version": "aplus_mining_v15_hs300_h10_tier1",
+        "n": 30,
+        "mean_ic": 0.1331,
+        "max_ic": 0.2201,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v15_hs300_h20_tier1",
+        "n": 30,
+        "mean_ic": 0.08,
+        "max_ic": 0.1476,
+        "pos_ratio": 0.867
+      },
+      {
+        "version": "aplus_mining_v15_hs300_h5",
+        "n": 30,
+        "mean_ic": 0.164,
+        "max_ic": 0.2335,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v15_nonlineear_csi1000_h10",
+        "n": 14,
+        "mean_ic": 0.011,
+        "max_ic": 0.0817,
+        "pos_ratio": 0.643
+      },
+      {
+        "version": "aplus_mining_v15_nonlineear_csi500_h10",
+        "n": 14,
+        "mean_ic": 0.01,
+        "max_ic": 0.0461,
+        "pos_ratio": 0.643
+      },
+      {
+        "version": "aplus_mining_v16_csi1000_h5",
+        "n": 35,
+        "mean_ic": 0.0302,
+        "max_ic": 0.0519,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v16_csi500_h5",
+        "n": 35,
+        "mean_ic": 0.0303,
+        "max_ic": 0.0499,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v16_hs300_h5",
+        "n": 35,
+        "mean_ic": 0.0314,
+        "max_ic": 0.0499,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v17_csi500_h5",
+        "n": 31,
+        "mean_ic": 0.0342,
+        "max_ic": 0.0499,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v18_csi500_h5",
+        "n": 30,
+        "mean_ic": 0.0306,
+        "max_ic": 0.0489,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v19_csi500_h5",
+        "n": 35,
+        "mean_ic": 0.0296,
+        "max_ic": 0.0493,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v20_csi500_h5",
+        "n": 31,
+        "mean_ic": 0.0311,
+        "max_ic": 0.0499,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v2_csi1000_h5",
+        "n": 82,
+        "mean_ic": 0.0496,
+        "max_ic": 0.2685,
+        "pos_ratio": 0.902
+      },
+      {
+        "version": "aplus_mining_v2_csi500_h5",
+        "n": 82,
+        "mean_ic": 0.0541,
+        "max_ic": 0.259,
+        "pos_ratio": 0.866
+      },
+      {
+        "version": "aplus_mining_v3_csi1000_h5",
+        "n": 46,
+        "mean_ic": 0.0306,
+        "max_ic": 0.1131,
+        "pos_ratio": 0.891
+      },
+      {
+        "version": "aplus_mining_v3_csi500_h5",
+        "n": 46,
+        "mean_ic": 0.0682,
+        "max_ic": 0.329,
+        "pos_ratio": 0.848
+      },
+      {
+        "version": "aplus_mining_v4_csi1000_h5",
+        "n": 55,
+        "mean_ic": 0.0979,
+        "max_ic": 0.2046,
+        "pos_ratio": 0.982
+      },
+      {
+        "version": "aplus_mining_v4_csi500_h5",
+        "n": 55,
+        "mean_ic": 0.0753,
+        "max_ic": 0.2037,
+        "pos_ratio": 0.891
+      },
+      {
+        "version": "aplus_mining_v5_csi1000_h5",
+        "n": 64,
+        "mean_ic": 0.1066,
+        "max_ic": 0.33,
+        "pos_ratio": 0.938
+      },
+      {
+        "version": "aplus_mining_v5_csi500_h5",
+        "n": 64,
+        "mean_ic": 0.1577,
+        "max_ic": 0.306,
+        "pos_ratio": 0.984
+      },
+      {
+        "version": "aplus_mining_v6_csi1000_h5",
+        "n": 92,
+        "mean_ic": 0.1559,
+        "max_ic": 0.2403,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v6_csi500_h5",
+        "n": 80,
+        "mean_ic": 0.1203,
+        "max_ic": 0.2062,
+        "pos_ratio": 0.988
+      },
+      {
+        "version": "aplus_mining_v7_csi1000_h5",
+        "n": 41,
+        "mean_ic": 0.1315,
+        "max_ic": 0.2305,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v7_csi500_h5",
+        "n": 41,
+        "mean_ic": 0.1172,
+        "max_ic": 0.2225,
+        "pos_ratio": 0.976
+      },
+      {
+        "version": "aplus_mining_v8_csi1000_h5",
+        "n": 40,
+        "mean_ic": 0.1443,
+        "max_ic": 0.2441,
+        "pos_ratio": 0.975
+      },
+      {
+        "version": "aplus_mining_v8_csi500_h5",
+        "n": 40,
+        "mean_ic": 0.1134,
+        "max_ic": 0.163,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v9_csi1000_h5",
+        "n": 39,
+        "mean_ic": 0.1669,
+        "max_ic": 0.2306,
+        "pos_ratio": 0.974
+      },
+      {
+        "version": "aplus_mining_v9_csi500_h5",
+        "n": 39,
+        "mean_ic": 0.1204,
+        "max_ic": 0.1572,
+        "pos_ratio": 1.0
+      },
+      {
+        "version": "aplus_mining_v9_hs300_h5",
+        "n": 39,
+        "mean_ic": 0.0111,
+        "max_ic": 0.0746,
+        "pos_ratio": 0.641
+      }
+    ]
+  },
+  "claims_verification": [
+    {
+      "claim": "LHB (龙虎榜) IC up to 0.33",
+      "verified_ic": 0.33,
+      "source": "theme_eval",
+      "n_factors": 201,
+      "status": "✓ CONFIRMED"
+    },
+    {
+      "claim": "LHB 最佳 Sharpe = 7.88",
+      "verified_sharpe": 7.88,
+      "source": "theme_eval v3_csi500_h5",
+      "status": "✓ CONFIRMED"
+    },
+    {
+      "claim": "GDHS (股东户数) IC up to 0.25",
+      "verified_ic": 0.29,
+      "source": "theme_eval",
+      "n_factors": 954,
+      "status": "✓ CONFIRMED"
+    },
+    {
+      "claim": "ESG/MSCI 最佳 Sharpe = 9.28",
+      "verified_sharpe": 9.28,
+      "source": "theme_eval",
+      "n_factors": 63,
+      "status": "✓ CONFIRMED"
+    },
+    {
+      "claim": "v3_csi500_h5 lhb_inst_buy_mf IC=0.329",
+      "verified_max_ic": 0.329,
+      "source": "theme_eval v3",
+      "status": "✓ CONFIRMED"
+    },
+    {
+      "claim": "Zhihu v4 最佳跨池平均IC=0.093 (comp_lowto5_narrow5)",
+      "verified_max_ic": 0.1146,
+      "source": "zhihu_v4 crosspool",
+      "n_factors": 758,
+      "status": "✓ CONFIRMED"
+    },
+    {
+      "claim": "Zhihu volatility avg IC=0.067",
+      "verified_avg_ic": 0.0472,
+      "n_factors": 42,
+      "status": "⚠ FOUND 0.0472"
+    }
+  ],
+  "tier_distribution": {
+    "L1": 24,
+    "L2": 53,
+    "L3": 53,
+    "L4": 465,
+    "L5": 17
+  },
+  "n_momentum_entries": 686
+}

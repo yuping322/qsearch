@@ -93,3 +93,6 @@ backups/
 # Pipeline run logs (root-level ad-hoc logs from manual experiments)
 *.log
 run_*.sh
+
+
+.venv-v12/

@@ -520,7 +520,8 @@ def main():
     sorted_keys.sort(key=lambda x: x[0], reverse=True)
     
     # 相关性惩罚去冗余 (同 v6)
-    candidates = [k for _, k in sorted_keys]
+    candidates = [k for _, k in sorted_keys if k in returns_df.columns]
+    candidates = list(dict.fromkeys(candidates))  # deduplicate
     if len(candidates) > 120:
         candidates = candidates[:120]
     
@@ -536,7 +537,7 @@ def main():
             penalty_scores.append((0.0, 0.0, k))
             continue
         
-        max_corr = max(abs(corr_matrix.loc[k, s]) for s in selected if s in corr_matrix.columns)
+        max_corr = max([abs(corr_matrix.loc[k, s]) for s in selected if s in corr_matrix.columns], default=0)
         penalty = 0.3 * max_corr
         # Use raw sharpe from all_metrics
         s_val = all_metrics.get(k, {}).get("sharpe", 0)

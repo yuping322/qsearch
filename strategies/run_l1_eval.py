@@ -93,10 +93,10 @@ def load_l1_factors(db_path):
         LEFT JOIN (
             SELECT me1.* FROM momentum_entries me1
             JOIN (
-                SELECT factor_expression, MAX(ic_20d) AS max_ic
+                SELECT factor_expression, MAX(trade_date) AS max_date
                 FROM momentum_entries GROUP BY factor_expression
             ) me2 ON me1.factor_expression = me2.factor_expression
-                  AND me1.ic_20d = me2.max_ic
+                  AND me1.trade_date = me2.max_date
         ) me ON f.expression = me.factor_expression
         WHERE ft.tier = 'L1'
         ORDER BY f.style, f.name
@@ -104,7 +104,17 @@ def load_l1_factors(db_path):
     conn.close()
 
     records = []
-    for r in rows:
+    dict_rows = [dict(r) for r in rows]
+    # sanity: 如果所有 L1 因子 IC 相同（占位符），报警
+    ic_values_raw = [d.get('ic_20d') or 0.0 for d in dict_rows]
+    unique_ic = len(set(f'{x:.6f}' for x in ic_values_raw))
+    if unique_ic <= 1 and len(ic_values_raw) > 1:
+        import warnings
+        warnings.warn(f'All {len(ic_values_raw)} L1 factors have the same IC ({ic_values_raw[0]:.6f})! '
+                      'This is placeholder data, not real backtest results. '
+                      'Run compute_l1_real_ic.py first.')
+    for r in dict_rows:
+
         d = dict(r)
         m = re.search(r'CQS=(\d+)', d.get('reason') or '')
         d['_cqs'] = int(m.group(1)) if m else 0
