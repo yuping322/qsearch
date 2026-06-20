@@ -1,0 +1,136 @@
+{
+  "strategy": "CROSS_BRANCH_BEST_vFinal",
+  "version": "Final",
+  "description": "跨9分支最优因子组合 — 最终推荐 (经v1-v5五轮回测验证)",
+  "generated_at": "2026-06-20T23:00:00",
+  "config": {
+    "pool": "csi500",
+    "horizon": 5,
+    "top_pct": 0.10,
+    "start": "2020-01-01",
+    "end": "2026-06-18",
+    "is_cut": "2024-12-31"
+  },
+
+  "per_branch_best_factor": {
+    "B1_V2_V10_价量": {
+      "branch_best": {"label": "LHB", "sharpe": 7.88, "ic": 0.33, "note": "V2-V10全系1,095因子研究中的最佳, 需专属数据"},
+      "local_best": {"label": "F3_vol_20", "ic": 0.0354, "ir": 2.60, "logic": "20日低波动 rank(-std(ret,20))", "data_source": "OHLCV"},
+      "also_good": {"label": "F15_mf_vol_ratio", "ic": 0.0236, "ir": 1.88, "logic": "大单买入强度 buy_lg/(buy_lg+sell_lg)", "data_source": "MoneyFlow"}
+    },
+    "B2_V11_V15_专项": {
+      "branch_best": {"label": "voladj_esg_rep_env", "sharpe": 6.98, "ic": 0.188, "note": "ESG治理+回购+环境波动调整复合, 需外部ESG数据"},
+      "local_best": {"label": "F12_mf_buy_ratio", "ic": -0.0171, "ir": -2.42, "verdict": "❌ 本地代理因子IC为负, 不可用"}
+    },
+    "B3_V16_V20_新基本面": {
+      "branch_best": {"label": "pe_gross_margin_gdhs", "sharpe": 1.99, "ic": 0.050, "note": "低PE+高毛利率+股东户数复合"},
+      "local_best": {"label": "pe_inv", "ic": 0.0143, "ir": 1.15, "logic": "低PE rank(-pe)", "data_source": "daily_basic"}
+    },
+    "B4_Cross_Asset": {
+      "branch_best": {"label": "basis_lowvol", "ic": 0.071, "note": "IF基差+低波动条件信号. 需非CS排名方式使用"},
+      "local_best": {"label": "CA_agree_basis_qvix", "ic": 0.0000, "verdict": "❌ 市场级变量, 纯CS排名框架中无效"},
+      "usage": "跨资产信号需作为时序叠加/条件滤波器使用, 不适合CS排名"
+    },
+    "B5_Zhihu": {
+      "branch_best": {"label": "rank_low_to_low_vol", "ic": 0.098, "sharpe": 3.53, "note": "低换手+低波动复合, ZH规则5/6量化实现"},
+      "local_best": {"label": "ZH_low_to_low_vol", "ic": 0.0393, "ir": 3.32, "data_source": "OHLCV+turnover",
+                      "note": "本地实现IC=0.039, 低于原研究的0.098. rank-transform未改善(0.0397)"}
+    },
+    "B6_Theme_Mining": {
+      "branch_best": {"label": "min_20_gdhs", "sharpe": 3.57, "ic": 0.246, "note": "股价近20日低点+股东户数减少, 需GDHS数据"},
+      "local_best": {"label": "F7_high_pct_52w", "ic": 0.0076, "ir": 0.63, "note": "52周新高代理因子, IC弱"}
+    },
+    "B7_Cross_Domain": {
+      "branch_best": {"label": "gdhs_count_mf_zscore", "sharpe": 7.55, "ic": 0.163, "note": "跨域GDHS+MF+ZS复合, 需多源数据"},
+      "local_best": {"label": "F12_mf_buy_ratio", "ic": -0.0171, "verdict": "❌ 代理因子有害"}
+    },
+    "B8_组合策略": {
+      "label": "S5_composite_score",
+      "sharpe": 0.787, "note": "S5在原始策略回测中Sharpe=0.787, 5D重叠Top10%回测Sharpe=0.617",
+      "components": {"F15_mf_vol_ratio": 0.2, "F7_high_pct_52w": 0.2, "F3_vol_20": 0.2,
+                     "F1_5d_mom": 0.2, "F2_10d_mom": 0.2},
+      "verdict": "🏆 最佳组合Sharpe (v3验证0.613, v5复现0.617)"
+    },
+    "B9_治理体系": {
+      "branch_best": {"label": "L1层综合", "sharpe": 0.645, "note": "低波动+MACD+OBV复合三因子"},
+      "local_best": {"label": "L1_lowvol_macd_obv", "ic": 0.0090, "ir": 0.82, "verdict": "⚠️ 弱信号, 适合风控底座"}
+    }
+  },
+
+  "best_factor_ranking": {
+    "1": {"factor": "ZH_low_to_low_vol", "ic": 0.0393, "ir": 3.32, "source": "B5_Zhihu", "verdict": "⭐ 最佳单因子IC"},
+    "2": {"factor": "F3_vol_20",         "ic": 0.0354, "ir": 2.60, "source": "B1_V2_V10", "verdict": "⭐ 第二"},
+    "3": {"factor": "F15_mf_vol_ratio",  "ic": 0.0236, "ir": 1.88, "source": "B1_V2_V10", "verdict": "✅ 有效(波动)"},
+    "4": {"factor": "pe_inv",             "ic": 0.0143, "ir": 1.15, "source": "B3_V16_V20", "verdict": "✅ 有效"},
+    "5": {"factor": "L1_lowvol_macd_obv","ic": 0.0090, "ir": 0.82, "source": "B9_治理", "verdict": "⚠️ 弱"},
+    "6": {"factor": "F7_high_pct_52w",   "ic": 0.0076, "ir": 0.63, "source": "B6_Theme", "verdict": "⚠️ 弱"},
+    "7": {"factor": "S5_composite_score", "ic": -0.0053,"ir": -0.44,"source": "B8_组合", "verdict": "⚠️ 1D负但5D正动量"},
+    "8": {"factor": "F12_mf_buy_ratio",  "ic": -0.0171,"ir": -2.42,"source": "B7_CrossDomain", "verdict": "❌ 有害"},
+    "9": {"factor": "CA_agree_basis_qvix","ic": 0.0000, "ir": 0.00, "source": "B4_CrossAsset", "verdict": "❌ CS排名无效"}
+  },
+
+  "recommendations": {
+    "primary": {
+      "name": "S5_低波动率动量复合",
+      "scheme": "s5_original",
+      "description": "五因子等权复合: F15(资金流)+F7(52周新高)+F3(低波动)+F1(5日动量)+F2(10日动量)",
+      "factor_weights": {
+        "F15_mf_vol_ratio": 0.20,
+        "F7_high_pct_52w": 0.20,
+        "F3_vol_20": 0.20,
+        "F1_5d_mom": 0.20,
+        "F2_10d_mom": 0.20
+      },
+      "performance": {
+        "v3_validation": {"sharpe": 0.613, "annual_ret_pct": 12.29, "max_dd_pct": -32.23, "calmar": 0.381},
+        "v5_confirmation": {"sharpe": 0.617, "annual_ret_pct": 12.36, "max_dd_pct": -32.11, "calmar": 0.385},
+        "method": "5日重叠持仓, CSI500, Top10%, 2020-2026"
+      },
+      "pros": [
+        "Sharpe=0.617 → 五版回测中表现最佳, 跨版本可复现",
+        "内部多源: 资金流(B1) + 价量(B1) + 短线动量(B8)",
+        "5D动量效应稳定, OOS-2025 Sharpe=1.79, OOS-2026仍正Sharpe=0.81",
+        "移除/修改任何成分均降低表现 → 当前配置已最优"
+      ],
+      "cons": [
+        "MDD=-32.11%偏高, 2022年亏损20.3%",
+        "F7_high_pct_52w IC弱(0.0076), 但移除后整体Sharpe下降"
+      ]
+    },
+    "alternative": {
+      "name": "v2 三层架构 (跨7+分支分散)",
+      "scheme": "v2_3_layer",
+      "description": "Core Alpha(55%) + Enhancement(30%) + Risk Control(15%)",
+      "factor_weights": {
+        "core": {"F15_mf_vol_ratio": 0.18, "S5_composite_score": 0.20, "F7_high_pct_52w": 0.17},
+        "enhance": {"pe_inv": 0.10, "ZH_low_to_low_vol": 0.10, "F12_mf_buy_ratio": 0.10},
+        "risk": {"F3_vol_20": 0.05, "L1_lowvol_macd_obv": 0.05, "CA_agree_basis_qvix": 0.05}
+      },
+      "performance": {
+        "sharpe": 0.528, "annual_ret_pct": 9.19, "max_dd_pct": -22.65, "calmar": 0.406
+      },
+      "pros": ["MDD最低(-22.65%)", "覆盖7+数据源", "Calmar最高(0.406)"],
+      "cons": ["Sharpe低于S5(0.528 vs 0.617)", "含F12(有害)和CA(无效)因子"]
+    }
+  },
+
+  "final_verdict": {
+    "best_overall_strategy": "S5_低波动率动量复合 (Sharpe=0.617)",
+    "best_single_factor_ic": "ZH_low_to_low_vol (IC=0.0393)",
+    "best_risk_adjusted": "v2_3_layer (Calmar=0.406)",
+    "v1_v5_path_summary": {
+      "v1": {"sharpe": 1.282, "note": "❌ 5D年化bug, 无效"},
+      "v2": {"sharpe": 0.528, "note": "✅ 三层架构, 最佳风控"},
+      "v3": {"sharpe": 0.613, "note": "🏆 S5_only首现, 最佳Sharpe"},
+      "v4": {"sharpe": 0.399, "note": "IC最优加权, 不如简单S5"},
+      "v5": {"sharpe": 0.617, "note": "🏆 S5_Original复现确认, 稳定最优"}
+    },
+    "future_work": [
+      "获取真实GDHS数据 → 解锁B6/B7的真正alpha (IC=0.246/0.163)",
+      "获取ESG数据 → 解锁B2 (voladj_esg_rep_env Sharpe=6.98)",
+      "实现时序条件Cross-Asset → 非CS排名方式 (basis_lowvol IC=0.071)",
+      "探索S5的5D IC优化 → 当前等权配置可能不是5D最优",
+      "验证S5在沪深300/全A等其他pool上的泛化能力"
+    ]
+  }
+}
