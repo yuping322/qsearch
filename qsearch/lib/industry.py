@@ -128,20 +128,33 @@ def neutralize_factor(
     return pd.Series(work["factor_value"].values, index=factor_values.index)
 
 
-def get_industry_data(stock_codes: list) -> pd.DataFrame | None:
+def get_industry_data(stock_codes: list, as_of_date: str | None = None) -> pd.DataFrame | None:
     """Get industry classification for stocks from baostock.
 
     Uses Shenwan Level-1 industry classification. Caches per month.
 
+    Args:
+        stock_codes: 股票代码列表
+        as_of_date: 截止日期 (YYYY-MM-DD). 如果提供, 使用该日期的行业分类快照.
+                    这是前视偏差修复 — 默认使用当前月快照.
+
     Note: This function calls an external API (baostock) and therefore
     violates the lib/ "zero business dependencies" contract. It will be
     migrated to ``qsearch.data`` in a future refactor.
+
+    Note on as_of_date: baostock query_stock_industry 返回的是当前行业分类,
+    不是历史分类. as_of_date 仅在缓存键上区分 (不同月份缓存不同快照),
+    真正的历史行业分类修复需要接入 CSRC/Shenwan 历史快照数据.
     """
     cache_dir = _PROJECT_ROOT / "data" / "industry"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    # Monthly cache
-    month_key = time.strftime("%Y-%m")
+    # Use as_of_date month as cache key (Fix: industry lookahead)
+    if as_of_date is not None:
+        ref_date = pd.Timestamp(as_of_date)
+        month_key = ref_date.strftime("%Y-%m")
+    else:
+        month_key = time.strftime("%Y-%m")
     cache_path = cache_dir / f"industry_{month_key}.parquet"
 
     if cache_path.exists():

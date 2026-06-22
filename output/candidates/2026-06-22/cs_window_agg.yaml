@@ -1,0 +1,25 @@
+groups:
+- name: continuous_search_window_agg
+  factors:
+  - expression: ts_rank(indneutralize(mul(ts_std(close, 5), rank(amount)), industry),
+      10)
+    normalized_expr: ts_rank(indneutralize(mul(ts_std(close,5),rank(amount)),industry),10)
+    family: window_agg
+    operators:
+    - indneutralize
+    - mul
+    - rank
+    - ts_rank
+    - ts_std
+    fields:
+    - amount
+    - close
+    - industry
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.011332
+    ic_mean: -0.004191
+    ic_ir: -0.0429
+    sharpe: -0.1019
+    turnover: 0.1522
+    source_theme: continuous_search

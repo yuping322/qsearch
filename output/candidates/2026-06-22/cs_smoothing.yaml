@@ -1,0 +1,27 @@
+groups:
+- name: continuous_search_smoothing
+  factors:
+  - expression: decay_linear(indneutralize(mul(zscore(ts_std(close, 5)), scale(log(volume))),
+      industry), 5)
+    normalized_expr: decay_linear(indneutralize(mul(zscore(ts_std(close,5)),scale(log(volume))),industry),5)
+    family: smoothing
+    operators:
+    - decay_linear
+    - indneutralize
+    - log
+    - mul
+    - scale
+    - ts_std
+    - zscore
+    fields:
+    - close
+    - industry
+    - volume
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.074706
+    ic_mean: -0.051701
+    ic_ir: -0.4513
+    sharpe: -0.7596
+    turnover: 0.0409
+    source_theme: continuous_search

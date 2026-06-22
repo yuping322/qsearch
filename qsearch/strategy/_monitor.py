@@ -1,17 +1,12 @@
-"""FactorMonitor — 因子衰减持续监控。
+"""FactorMonitor — 因子衰减持续监控。（已废弃 — 使用 qsearch.monitor）
 
-核心职责：
-  1. 跟踪因子跨期 IC 衰减（IC half-life 趋势）
-  2. 检测 IC 翻转（sign flip）和 Sharpe 衰退
-  3. 标记需要重新评估的因子
-  4. 产出定期健康报告
+WARNING: 此模块已废弃, 与 qsearch/monitor/ 重复。
+新代码应该使用 qsearch.monitor 中的对应模块。
+此 shim 将在未来版本中删除。（AGENTS.md 2026-06-14 审计确认）
 
-用法:
-    from qsearch.strategy._monitor import FactorMonitor
-
-    monitor = FactorMonitor()
-    health = monitor.check_all()
-    monitor.report(health)
+用法 (已废弃):
+    from qsearch.strategy._monitor import FactorMonitor  # 不要使用
+    from qsearch.monitor import FactorMonitor            # 使用这个
 """
 
 from __future__ import annotations

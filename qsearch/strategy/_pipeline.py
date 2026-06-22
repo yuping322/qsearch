@@ -1,17 +1,12 @@
-"""MultiPoolPipeline — 多池子 × 多周期批量评测管线。
+"""MultiPoolPipeline — 多池子 × 多周期批量评测管线。（已废弃 — 使用 qsearch.pipeline）
 
-核心职责：
-  1. 定义标准的评测矩阵 (pools × horizons)
-  2. 自动发现每个配置下未评估的因子
-  3. 批量串行/并行评估，支持断点续跑
-  4. 输出跨池稳定性报表
+WARNING: 此模块已废弃, 与 qsearch/pipeline/ 重复。
+新代码应该使用 qsearch.pipeline 中的对应模块。
+此 shim 将在未来版本中删除。（AGENTS.md 2026-06-14 审计确认）
 
-用法:
-    from qsearch.strategy._pipeline import MultiPoolPipeline
-
-    pipeline = MultiPoolPipeline()
-    results = pipeline.discover().run()
-    pipeline.report()
+用法 (已废弃):
+    from qsearch.strategy._pipeline import MultiPoolPipeline  # 不要使用
+    from qsearch.pipeline import SmartPipeline               # 使用这个
 """
 
 from __future__ import annotations

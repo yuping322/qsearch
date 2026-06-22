@@ -46,7 +46,7 @@ def group_backtest(
     holding_period : int
         持有期 (交易日)。
     cost_rate : float
-        单边交易成本。
+        单边交易成本 (默认 0.003 = 0.3%, 与 _long_only_backtest 一致).
     neutralize_industry : bool
         是否行业中性化。
     neutralize_cap : bool
@@ -188,14 +188,23 @@ def group_backtest(
     spread = _calc_spread(group_returns)
     avg_turnover = float(np.nanmean(group_turnovers)) if group_turnovers else 0.0
 
+    # Fix P0.5: 计算净收益序列 (真实成本, 非近似公式)
+    cost_series = pd.Series(0.0, index=strategy_returns.index)
+    if avg_turnover > 0 and len(group_turnovers) == len(strategy_returns):
+        for i, to in enumerate(group_turnovers):
+            cost_series.iloc[i] = -cost_rate * to
+    net_returns = strategy_returns + cost_series
+    net_sharpe = _calc_sharpe(net_returns)
+
     return {
         "strategy_returns": strategy_returns,
         "group_returns": group_returns,
         "top_group_sharpe": top_sharpe,
+        "net_sharpe": round(net_sharpe, 3),
         "monotonicity_score": round(mono_score, 4),
         "spread": round(spread, 6),
         "turnover": round(avg_turnover, 4),
-        "cost_adjusted": round(top_sharpe * (1 - avg_turnover * cost_rate * 252), 3),
+        "cost_adjusted": round(net_sharpe, 3),
         "n_groups": n_groups,
     }
 

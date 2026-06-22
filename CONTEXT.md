@@ -42,6 +42,36 @@ _Avoid_: Formula, 公式
 - **routine/** — GovernorRoutine、OnlineRoutine、EndToEndRoutine 编排入口
 - **api/** — REST API 与 MCP Server
 
+## 生产部署 (2026-06-17 修订)
+
+**生产配置 SSOT**: `qsearch/production/config/portfolio_config.json`
+- 所有生产链路从此配置加载, 无竞品, 无历史残留
+- `qsearch/core/config/portfolio.py:PortfolioConfig.from_json()` 是唯一加载入口
+- `qsearch/portfolio/_config.py` 已废弃 (deprecation shim)
+- 每个因子必须携带 `oos_certificate` 才能参与周度选股
+
+**OOS 门禁 (Fix 6)**:
+- `qsearch/production/pipeline.py:_check_oos_gate()` 在周度选股前硬拦截
+- 阈值: Sharpe≥0.3, IC衰减≤70%, 窗口≥3, 有效因子≥5
+- 未通过门禁 → 不产生任何持仓, 状态码 `OOS_GATE_FAILED`
+
+**K<10 硬保护 (Fix 7)**:
+- 有效因子 <5 或 持仓数 <10 → pool 级跳过
+- 对应弯路: K=3 幻象追逐
+
+**熊市现金控制 (Fix 10)**:
+- `dd_cash_start=-0.05`, `dd_cash_peak=-0.12`, `max_cash_ratio=0.5`
+- 线性插值: 回撤在 [0, -5%] → 0% 现金, [-5%, -12%] → [0%, 50%] 现金, < -12% → 50% 现金
+
+**未来数据泄漏防护 (Fix 8)**:
+- `_enrich_data()` 现在接受 `cutoff_date` 参数
+- OOS/回测路径必须传入窗口截止日期, 禁止全局 forward-fill
+
+**因子接入门禁 (P1.2)**:
+- `qsearch/governor/ingestion.py:add_factor()` 检查 OOS 证书
+- 无证书或证书未通过 → `status='unvalidated'` (不再自动 active)
+- 仅 `oos_certificate.pass_gate=True` 的因子标记为 `active`
+
 ## 治理相关
 
 **Regime Atlas (Phase 1)**：

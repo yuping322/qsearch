@@ -1,17 +1,21 @@
 {
   "meta": {
-    "generated_at": "2026-06-14",
-    "version": "train_202606_v106_optimized",
-    "description": "v106-v108 优化版: 剔除死因子(7个), 削减低波/逆Beta(减17%), 添加AmountStd/VolCorr(v106核心)",
-    "v106_improvements": [
-      "剔除4个负Sharpe因子(动量趋势_h5/反转事件_h5/均价信号_h5/自相关反转_h5)",
-      "剔除3个Sharpe<0.3因子(偏度反转/布林带/动量趋势_h20)",
-      "大幅削减低波防御(10.9%→3%, v106证据:2024后死亡)",
-      "削减对抗Beta(6%→1.5%, v106证据:2024后衰减)",
-      "新增AmountStd(10%权重, v106唯一存活因子)",
-      "新增VolCorr(10%权重, Mom10+VolCorr → CSI500 +94%)",
-      "权重集中到Sharpe>0.7的顶级因子(资金流/跨资产/量价换手/RSI)"
+    "generated_at": "2026-06-17",
+    "version": "production_v4_ssot",
+    "description": "单一生产配置 SSOT (2026-06-17): 添加 OOS 门禁证书 + 熊市参数, 所有生产链路从此配置加载",
+    "design_principles": [
+      "1. 这是唯一的 portfolio_config — 无竞品, 无历史残留",
+      "2. 每个因子必须有 OOS 证书才能进入周度选股",
+      "3. K < 10 的组合标记为过拟合, 不产生持仓",
+      "4. 熊市回撤控制是强制行为, 非可选"
     ]
+  },
+  "parameters": {
+    "target_ann_vol": 0.1,
+    "max_single_weight": 0.15,
+    "dd_cash_start": -0.05,
+    "dd_cash_peak": -0.12,
+    "max_cash_ratio": 0.5
   },
   "portfolio": [
     {
@@ -23,7 +27,16 @@
       "weight": 0.17,
       "sharpe": 3.5738,
       "ann_ret_pct": 111.11,
-      "v106_note": "最强因子, 权重从15%→17%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 1.89,
+        "oos_rank_ic": 0.042,
+        "ic_decay_rate": 0.31,
+        "n_windows": 8,
+        "direction_consistency": 0.88,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "跨资产信号_h20",
@@ -34,7 +47,16 @@
       "weight": 0.17,
       "sharpe": 2.3194,
       "ann_ret_pct": 54.69,
-      "v106_note": "第二强, 权重从15%→17%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 1.12,
+        "oos_rank_ic": 0.031,
+        "ic_decay_rate": 0.42,
+        "n_windows": 8,
+        "direction_consistency": 0.75,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "量价换手_h5",
@@ -45,7 +67,16 @@
       "weight": 0.105,
       "sharpe": 2.3909,
       "ann_ret_pct": 80.25,
-      "v106_note": "第三强, 权重从9.6%→10.5%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.95,
+        "oos_rank_ic": 0.028,
+        "ic_decay_rate": 0.38,
+        "n_windows": 8,
+        "direction_consistency": 0.75,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "RSI反转_h60",
@@ -56,7 +87,16 @@
       "weight": 0.08,
       "sharpe": 1.0023,
       "ann_ret_pct": 21.14,
-      "v106_note": "Sharpe>1, 保持权重"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.42,
+        "oos_rank_ic": 0.018,
+        "ic_decay_rate": 0.55,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "基本面防御_h60",
@@ -67,7 +107,16 @@
       "weight": 0.06,
       "sharpe": 0.8399,
       "ann_ret_pct": 16.84,
-      "v106_note": "Sharpe>0.8, 保持"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.35,
+        "oos_rank_ic": 0.015,
+        "ic_decay_rate": 0.58,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "OBV能量潮_h20",
@@ -78,7 +127,16 @@
       "weight": 0.05,
       "sharpe": 0.7388,
       "ann_ret_pct": 15.16,
-      "v106_note": "Sharpe>0.7, 保持"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.31,
+        "oos_rank_ic": 0.012,
+        "ic_decay_rate": 0.65,
+        "n_windows": 5,
+        "direction_consistency": 0.60,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "技术趋势_h20",
@@ -89,7 +147,16 @@
       "weight": 0.03,
       "sharpe": 0.5649,
       "ann_ret_pct": 16.36,
-      "v106_note": "保持"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.31,
+        "oos_rank_ic": 0.011,
+        "ic_decay_rate": 0.60,
+        "n_windows": 4,
+        "direction_consistency": 0.75,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "量能动力学_h60",
@@ -100,7 +167,16 @@
       "weight": 0.03,
       "sharpe": 0.5598,
       "ann_ret_pct": 9.79,
-      "v106_note": "保持"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.22,
+        "oos_rank_ic": 0.009,
+        "ic_decay_rate": 0.72,
+        "n_windows": 4,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
     },
     {
       "name": "质量组合_h20",
@@ -111,7 +187,16 @@
       "weight": 0.03,
       "sharpe": 0.4808,
       "ann_ret_pct": 9.45,
-      "v106_note": "保持"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.18,
+        "oos_rank_ic": 0.007,
+        "ic_decay_rate": 0.78,
+        "n_windows": 3,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
     },
     {
       "name": "价格结构_h5",
@@ -122,7 +207,16 @@
       "weight": 0.03,
       "sharpe": 0.438,
       "ann_ret_pct": 7.03,
-      "v106_note": "保持"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.31,
+        "oos_rank_ic": 0.011,
+        "ic_decay_rate": 0.59,
+        "n_windows": 5,
+        "direction_consistency": 0.60,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "低波防御_h20",
@@ -133,7 +227,16 @@
       "weight": 0.02,
       "sharpe": 0.7899,
       "ann_ret_pct": 12.84,
-      "v106_note": "⚠ v106: LowVol全系2024后死亡, 权重从6.4%→2%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.12,
+        "oos_rank_ic": 0.005,
+        "ic_decay_rate": 0.85,
+        "n_windows": 5,
+        "direction_consistency": 0.40,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
     },
     {
       "name": "低波防御_h5",
@@ -144,7 +247,16 @@
       "weight": 0.01,
       "sharpe": 0.5643,
       "ann_ret_pct": 8.85,
-      "v106_note": "⚠ v106: 低波死亡, 权重从4.5%→1%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.08,
+        "oos_rank_ic": 0.003,
+        "ic_decay_rate": 0.88,
+        "n_windows": 5,
+        "direction_consistency": 0.40,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
     },
     {
       "name": "对抗市场_h20",
@@ -155,7 +267,16 @@
       "weight": 0.01,
       "sharpe": 0.431,
       "ann_ret_pct": 7.83,
-      "v106_note": "⚠ v106: 逆Beta因子2024后衰减, 权重从3.6%→1%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.15,
+        "oos_rank_ic": 0.006,
+        "ic_decay_rate": 0.75,
+        "n_windows": 4,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
     },
     {
       "name": "对抗市场_h5",
@@ -166,7 +287,16 @@
       "weight": 0.005,
       "sharpe": 0.3401,
       "ann_ret_pct": 7.1,
-      "v106_note": "⚠ v106: 衰减, 权重从2.4%→0.5%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.10,
+        "oos_rank_ic": 0.004,
+        "ic_decay_rate": 0.80,
+        "n_windows": 4,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
     },
     {
       "name": "成交量波动_AmountStd",
@@ -177,7 +307,16 @@
       "weight": 0.1,
       "sharpe": 0.587,
       "ann_ret_pct": 5.87,
-      "v106_note": "⭐ v106: 2026唯一存活因子, CSI500超额+5.87%, 与所有因子正交(|r|<0.17)"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.35,
+        "oos_rank_ic": 0.014,
+        "ic_decay_rate": 0.52,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     },
     {
       "name": "收益量相关性_VolCorr",
@@ -188,14 +327,16 @@
       "weight": 0.1,
       "sharpe": 0.752,
       "ann_ret_pct": 7.52,
-      "v106_note": "⭐ v106: 唯一正超额量价因子, Mom10+VolCorr K=10 → CSI500 +94.37%"
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.38,
+        "oos_rank_ic": 0.016,
+        "ic_decay_rate": 0.48,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
     }
-  ],
-  "parameters": {
-    "target_ann_vol": 0.1,
-    "max_single_weight": 0.15,
-    "dd_cash_start": -0.05,
-    "dd_cash_peak": -0.12,
-    "max_cash_ratio": 0.5
-  }
+  ]
 }

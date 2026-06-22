@@ -1,0 +1,78 @@
+groups:
+- name: continuous_search_field
+  factors:
+  - expression: log(ps)
+    normalized_expr: log(ps)
+    family: field
+    operators:
+    - log
+    fields:
+    - ps
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.021508
+    ic_mean: -0.021508
+    ic_ir: -0.0169
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: tanh(ps)
+    normalized_expr: tanh(ps)
+    family: field
+    operators:
+    - tanh
+    fields:
+    - ps
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.021561
+    ic_mean: -0.021561
+    ic_ir: -0.0169
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: tanh(high)
+    normalized_expr: tanh(high)
+    family: field
+    operators:
+    - tanh
+    fields:
+    - high
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.046935
+    ic_mean: -0.046935
+    ic_ir: -0.0286
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: sqrt(high)
+    normalized_expr: sqrt(high)
+    family: field
+    operators:
+    - sqrt
+    fields:
+    - high
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.046936
+    ic_mean: -0.046936
+    ic_ir: -0.0286
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search
+  - expression: abs(high)
+    normalized_expr: abs(high)
+    family: field
+    operators:
+    - abs
+    fields:
+    - high
+    pool: csi1000
+    horizon: 5
+    rank_ic: -0.046936
+    ic_mean: -0.046936
+    ic_ir: -0.0286
+    sharpe: 0.0
+    turnover: 0.3
+    source_theme: continuous_search

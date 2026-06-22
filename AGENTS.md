@@ -24,6 +24,16 @@
 - 删除 shim 后同步更新 `CONTEXT.md` 中的状态标注和相关 ADR
 - 不提交运行时生成的报告文件（`output/*.md`、`FACTOR_INVENTORY.md` 等）
 
+## 生产部署规则 (2026-06-17)
+
+1. **周度选股必须通过 OOS 门禁** — `qsearch/production/pipeline.py:_check_oos_gate()`
+   - 有效因子≥5, 每个因子 OOS Sharpe≥0.3, 衰减≤70%, 窗口≥3
+   - 未通过 → 不产生持仓, 状态码 `OOS_GATE_FAILED`
+2. **K<10 硬保护** — 有效因子<5 或 持仓数<10 → pool 级跳过
+3. **配置 SSOT** — `qsearch/production/config/portfolio_config.json` 是唯一来源
+   - 修改配置后同步更新该文件, 不同时修改 `core/config/portfolio.py` 的默认值
+4. **因子接入** — 新因子必须携带 `oos_certificate`, 无证书 → `status='unvalidated'`
+
 ## 修改检查清单
 
 修改代码或文档前自查：
@@ -31,7 +41,24 @@
 2. 如果已有，用交叉引用代替复制粘贴
 3. 如果是新信息，写入正确的唯一位置
 
-## strategy/ 遗留层审计结果（2026-06-14）
+## strategy/ 遗留层审计结果 (2026-06-17 更新)
+
+| 文件 | 行数 | 外部引用 | 状态 |
+|------|------|---------|------|
+| `_monitor.py` | 399 | `strategies/` 脚本 + `portfolio/_orchestrator.py` | **已添加 deprecation警告** — 使用 `qsearch.monitor` |
+| `_pipeline.py` | 358 | `strategies/` 脚本 | **已添加 deprecation警告** — 使用 `qsearch.pipeline` |
+| `_registry.py` | 126 | `strategies/` 脚本 | **已添加 deprecation警告** — 使用 `qsearch.engine.zoo` |
+| `_config.py` | — | 无 | 评估中 |
+| `_correlation.py` | — | 无 | 评估中 |
+| `_grading.py` | — | 无 | 评估中 |
+| `_loader.py` | — | 无 | 评估中 |
+| `_master.py` | — | 无 | 评估中 |
+| `_reporting.py` | — | 无 | 评估中 |
+| `_runner.py` | — | 无 | 评估中 |
+| `_selector.py` | — | 无 | 评估中 |
+| `_tier.py` | — | CLI (`cli/tier.py`) | **保留** |
+| `_tier_pipeline.py` | 679 | CLI (`cli/tier.py`) | **保留** |
+| `_universe.py` | — | 无 | 评估中 |
 
 | 文件 | 行数 | 外部引用 | 状态 |
 |------|------|---------|------|
