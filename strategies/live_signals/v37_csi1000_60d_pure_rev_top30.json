@@ -1,0 +1,261 @@
+{
+  "generated_at": "2026-06-24T21:27:35.447439",
+  "preset": "csi1000_pure_rev_60d_weekly",
+  "theoretical_performance": {
+    "pool": "csi1000",
+    "window": 60,
+    "vol": "pure_rev",
+    "rebal": "weekly",
+    "ann": 0.2052,
+    "sharpe": 1.28,
+    "dd": -0.144
+  },
+  "signal_date": "2026-06-22",
+  "market_regime": "oscillate",
+  "factor_spread": 0.7991967871485943,
+  "factor_spread_percentile": 0.9784313725490196,
+  "long": [
+    {
+      "stock": "sz.000677",
+      "score": 1.0
+    },
+    {
+      "stock": "sz.002726",
+      "score": 0.999
+    },
+    {
+      "stock": "sz.000010",
+      "score": 0.998
+    },
+    {
+      "stock": "sz.002198",
+      "score": 0.997
+    },
+    {
+      "stock": "sz.002542",
+      "score": 0.996
+    },
+    {
+      "stock": "sz.000639",
+      "score": 0.995
+    },
+    {
+      "stock": "sz.000078",
+      "score": 0.994
+    },
+    {
+      "stock": "sz.002581",
+      "score": 0.993
+    },
+    {
+      "stock": "sz.002323",
+      "score": 0.992
+    },
+    {
+      "stock": "sz.002667",
+      "score": 0.991
+    },
+    {
+      "stock": "sz.002431",
+      "score": 0.99
+    },
+    {
+      "stock": "sz.002109",
+      "score": 0.989
+    },
+    {
+      "stock": "sz.000020",
+      "score": 0.988
+    },
+    {
+      "stock": "sz.002691",
+      "score": 0.9869
+    },
+    {
+      "stock": "sz.002717",
+      "score": 0.9859
+    },
+    {
+      "stock": "sz.000862",
+      "score": 0.9849
+    },
+    {
+      "stock": "sz.001311",
+      "score": 0.9839
+    },
+    {
+      "stock": "sz.002514",
+      "score": 0.9829
+    },
+    {
+      "stock": "sz.000818",
+      "score": 0.9819
+    },
+    {
+      "stock": "sz.000968",
+      "score": 0.9809
+    },
+    {
+      "stock": "sz.000911",
+      "score": 0.9799
+    },
+    {
+      "stock": "sz.002310",
+      "score": 0.9789
+    },
+    {
+      "stock": "sz.001207",
+      "score": 0.9779
+    },
+    {
+      "stock": "sz.002094",
+      "score": 0.9769
+    },
+    {
+      "stock": "sz.002218",
+      "score": 0.9759
+    },
+    {
+      "stock": "sz.000572",
+      "score": 0.9749
+    },
+    {
+      "stock": "sz.000856",
+      "score": 0.9739
+    },
+    {
+      "stock": "sz.000892",
+      "score": 0.9729
+    },
+    {
+      "stock": "sz.000821",
+      "score": 0.9719
+    },
+    {
+      "stock": "sz.000838",
+      "score": 0.9709
+    }
+  ],
+  "short": [
+    {
+      "stock": "sz.002552",
+      "score": 0.001
+    },
+    {
+      "stock": "sz.002636",
+      "score": 0.002
+    },
+    {
+      "stock": "sz.002484",
+      "score": 0.003
+    },
+    {
+      "stock": "sz.002491",
+      "score": 0.004
+    },
+    {
+      "stock": "sz.002297",
+      "score": 0.005
+    },
+    {
+      "stock": "sz.002655",
+      "score": 0.006
+    },
+    {
+      "stock": "sz.002428",
+      "score": 0.007
+    },
+    {
+      "stock": "sz.000811",
+      "score": 0.008
+    },
+    {
+      "stock": "sz.002436",
+      "score": 0.009
+    },
+    {
+      "stock": "sz.002645",
+      "score": 0.01
+    },
+    {
+      "stock": "sz.002741",
+      "score": 0.011
+    },
+    {
+      "stock": "sz.001259",
+      "score": 0.012
+    },
+    {
+      "stock": "sz.001309",
+      "score": 0.0131
+    },
+    {
+      "stock": "sz.000657",
+      "score": 0.0141
+    },
+    {
+      "stock": "sz.002585",
+      "score": 0.0151
+    },
+    {
+      "stock": "sz.001359",
+      "score": 0.0161
+    },
+    {
+      "stock": "sz.001339",
+      "score": 0.0171
+    },
+    {
+      "stock": "sz.000608",
+      "score": 0.0181
+    },
+    {
+      "stock": "sz.000593",
+      "score": 0.0191
+    },
+    {
+      "stock": "sz.001389",
+      "score": 0.0201
+    },
+    {
+      "stock": "sz.002718",
+      "score": 0.0211
+    },
+    {
+      "stock": "sz.002579",
+      "score": 0.0221
+    },
+    {
+      "stock": "sz.002364",
+      "score": 0.0231
+    },
+    {
+      "stock": "sz.002747",
+      "score": 0.0241
+    },
+    {
+      "stock": "sz.002515",
+      "score": 0.0251
+    },
+    {
+      "stock": "sz.000510",
+      "score": 0.0261
+    },
+    {
+      "stock": "sz.002254",
+      "score": 0.0271
+    },
+    {
+      "stock": "sz.000823",
+      "score": 0.0281
+    },
+    {
+      "stock": "sz.002222",
+      "score": 0.0291
+    },
+    {
+      "stock": "sz.002199",
+      "score": 0.0301
+    }
+  ]
+}

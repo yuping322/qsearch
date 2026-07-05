@@ -1,0 +1,20 @@
+{
+  "id": "F10_anti_beta",
+  "name": "AntiBeta",
+  "family": "AntiBeta",
+  "category": "Alpha辅助",
+  "direction": 1,
+  "formula": "cov(ret, bench_ret) / var(bench_ret)  → 取反向信号",
+  "python_formula": "-returns.rolling(20).cov(bench_returns) / bench_returns.rolling(20).var()",
+  "fields": ["close", "bench_close"],
+  "description": "个股与市场Beta的反向信号",
+  "logic": "低Beta股票在下跌市中回撤更小，在上涨市中也有不错表现",
+  "single_performance": {
+    "sharpe": 0.444,
+    "ann_ret_pct": 10.00,
+    "ann_vol_pct": 22.50,
+    "mdd_pct": -37.62,
+    "calmar": 0.27,
+    "win_rate": 0.522
+  }
+}

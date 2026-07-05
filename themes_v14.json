@@ -1,0 +1,197 @@
+[
+  {
+    "name": "量价协变反转(h=10) [S7-A]",
+    "hypothesis": "csi1000 h=10验证 ts_cov(volume,close,10) IC=-0.118, ICIR=-0.636, Sharpe=-3.056。量价协变是强负向预测因子——量价齐升的股票在10天后反转。在K形分化市场中，量价协变低的股票(上涨不放量/缩量整理)才是真强势股。csi500上同样IC=-0.056证实跨池稳健。negate后可得IC≈+0.118。",
+    "target_operators": [
+      "rank",
+      "ts_cov",
+      "negate"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S7",
+      "S9"
+    ],
+    "seed_hints": [
+      "rank(negate(ts_cov(volume, close, 10)))",
+      "rank(negate(ts_cov(volume, close, 20)))",
+      "rank(negate(ts_cov(volume, close, 5)))",
+      "rank(div(negate(ts_cov(volume, close, 10)), ts_std(returns, 10)))",
+      "rank(mul(negate(ts_cov(volume, close, 10)), ts_corr(close, ts_mean(close, 10), 10)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "ts_cov(volume,close,10)在csi1000上IC=-0.118是纯price-volume信号的最强结果。negate后追强逻辑：K形分化中只买上涨不放量(缩量整理/机构锁仓)的强势股。"
+  },
+  {
+    "name": "量价负相关追强(h=10) [S7-A]",
+    "hypothesis": "csi1000 h=10验证 ts_corr(volume,close,10) IC=-0.068, ICIR=-0.526, Sharpe=-2.452。量价相关性在csi1000上负向预测，在csi500上同样IC=-0.033。量价强正相关的股票(上涨放量)是阶段性热股即将回调；量价低相关或负相关的上涨(缩量上涨)是机构控盘特征。",
+    "target_operators": [
+      "rank",
+      "ts_corr",
+      "negate"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S7",
+      "S9"
+    ],
+    "seed_hints": [
+      "rank(negate(ts_corr(volume, close, 10)))",
+      "rank(negate(ts_corr(volume, close, 5)))",
+      "rank(mul(negate(ts_corr(volume, close, 10)), ts_corr(close, ts_mean(close, 10), 10)))",
+      "rank(zscore(negate(ts_corr(volume, close, 10))) + zscore(negate(ts_cov(volume, close, 10))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "corr是标准化(0到±1)比cov更纯粹地测量方向一致性。negate后：追强避开放量。"
+  },
+  {
+    "name": "多窗口共识低波动量(h=10) [S7-B]",
+    "hypothesis": "csi1000 h=10验证 s7d_consensus_lowvol_mul IC=+0.086, ICIR=+0.344, Sharpe=+1.663。多窗口收益共识(zscore(ret_5)+zscore(ret_10)+zscore(ret_20))过滤低波动后，在csi1000上IC=+0.086，在csi500上IC=+0.040。三个时间窗口同时上涨的股票是真趋势；低波动过滤排除了投机性高波动股。这是安静的趋势逻辑——K形分化中不追涨停不放量，只买稳涨。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_mean",
+      "negate",
+      "ts_std",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability"
+    ],
+    "scenario_tags": [
+      "S7",
+      "S3",
+      "S8"
+    ],
+    "seed_hints": [
+      "rank(mul(zscore(ts_mean(returns,5))+zscore(ts_mean(returns,10))+zscore(ts_mean(returns,20)), negate(ts_std(returns,10))))",
+      "rank(mul(zscore(ts_mean(returns,5))+zscore(ts_mean(returns,10))+zscore(ts_mean(returns,20)), negate(ts_std(returns,5))))",
+      "rank(mul(zscore(ts_mean(returns,10))+zscore(ts_mean(returns,20)), negate(ts_std(returns,10))))",
+      "rank(mul(ts_corr(close,ts_mean(close,10),10), negate(ts_std(returns,10))))",
+      "rank(zscore(mul(ts_mean(returns,10), negate(ts_std(returns,10)))) + zscore(negate(ts_cov(volume,close,10))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "与v21中s6d_ret_sharpe_x_lowvol(IC=0.084)逻辑相似但更精细：v21只用10日return均值×低波；S7-B用3个窗口的共识，假设三窗口同步上涨才是真趋势。"
+  },
+  {
+    "name": "低波动量增强族(h=10) [S7-B]",
+    "hypothesis": "csi1000 h=10验证低波动量族整体正IC：ret_lowvol_short IC=+0.059, ret_lowvol_mul IC=+0.059, sharpe_lowvol_mul IC=+0.056, trend_lowvol_mul IC=+0.042, trend_lowvol_volratio IC=+0.043。整个S7-D主题(12个表达式)的avgIC=+0.024，是所有主题中唯一正向avgIC。mul(ret, negate(vol))是普适稳健的动量增强器。",
+    "target_operators": [
+      "rank",
+      "mul",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "div",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability"
+    ],
+    "scenario_tags": [
+      "S7",
+      "S3",
+      "S5",
+      "S6"
+    ],
+    "seed_hints": [
+      "rank(mul(ts_mean(returns,10), negate(ts_std(returns,10))))",
+      "rank(mul(ts_mean(returns,10), negate(ts_std(returns,5))))",
+      "rank(div(ts_mean(returns,10), ts_std(returns,10)))",
+      "rank(mul(div(ts_mean(returns,10), ts_std(returns,10)), negate(ts_std(returns,10))))",
+      "rank(mul(ts_corr(close, ts_mean(close,10),10), negate(ts_std(returns,10))))",
+      "rank(decay_linear(div(ts_mean(returns,10), ts_std(returns,10)), 5))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "低波动量是A股最稳健的alpha来源之一。mul(ret,negate(vol))在csi1000/csi500上普适有效(12/12表达式中9个正IC)。"
+  },
+  {
+    "name": "多窗口收益共识反转(h=10) [S7-C]",
+    "hypothesis": "csi1000 h=10验证收益共识三窗口均负向：ret_consensus IC=-0.066, trend_ret_composite IC=-0.058, align_mul_ret IC=-0.055, ret_sign_consensus IC=-0.050。多窗口收益共识在h=10周期上是反转信号。重要发现：不加低波过滤的纯收益共识=反转(IC=-0.066)；加了低波过滤=趋势延续(IC=+0.086)。波动率是区分反转和趋势的关键变量。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_mean",
+      "sign"
+    ],
+    "target_dimensions": [
+      "enhance_timing",
+      "enhance_stability"
+    ],
+    "scenario_tags": [
+      "S7",
+      "S9"
+    ],
+    "seed_hints": [
+      "rank(negate(zscore(ts_mean(returns,5))+zscore(ts_mean(returns,10))+zscore(ts_mean(returns,20))))",
+      "rank(mul(negate(zscore(ts_mean(returns,5))+zscore(ts_mean(returns,10))+zscore(ts_mean(returns,20))), negate(ts_std(returns,10))))",
+      "rank(negate(zscore(ts_mean(returns,5))+zscore(ts_mean(returns,10))))",
+      "rank(negate(sign(ts_mean(returns,5))+sign(ts_mean(returns,10))+sign(ts_mean(returns,20))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "S7-C与S7-B形成对照实验：同样都是多窗口收益共识，加不加低波过滤天差地别。不加低波 IC=-0.066=反转信号；加低波 IC=+0.086=趋势信号。"
+  },
+  {
+    "name": "VWAP量价综合信号(h=10) [S7-C]",
+    "hypothesis": "csi1000 h=10验证量价复合信号一致负向：vwap_ret_mul IC=-0.062, vol_price_z IC=-0.063, vol_ratio_ret IC=-0.059。所有量价复合信号在csi1000上一致负向(avgIC=-0.050, 12/12负)。结论：h=10上任何\"放量+上涨\"组合都是负向预测——量价齐升=短期过热。反过来，\"缩量上涨\"才是持续信号。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "ts_delta",
+      "mul",
+      "div",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S7",
+      "S9",
+      "S5"
+    ],
+    "seed_hints": [
+      "rank(negate(mul(ts_delta(vwap,10), ts_mean(returns,10))))",
+      "rank(negate(div(volume, adv20)) * ts_mean(returns,10))",
+      "rank(zscore(negate(ts_cov(volume,close,10)))+zscore(negate(ts_corr(volume,close,10)))+zscore(ts_mean(returns,10)))",
+      "rank(negate(mul(ts_corr(volume,close,10), ts_corr(close,ts_mean(close,10),10))))",
+      "rank(decay_linear(negate(mul(ts_corr(volume,close,10), ts_mean(returns,10))), 5))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "S7-C的12个量价信号全部负IC(在csi1000上)是一个系统性发现。量价双确认在h=10上永远是卖出信号。"
+  }
+]

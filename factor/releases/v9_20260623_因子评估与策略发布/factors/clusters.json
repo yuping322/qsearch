@@ -1,0 +1,162 @@
+{
+  "C15": {
+    "members": [
+      "ac_52w_high",
+      "ac_mom_60",
+      "ac_trend",
+      "high_pct_52w",
+      "mom_60"
+    ],
+    "best": "ac_52w_high",
+    "n": 5
+  },
+  "C19": {
+    "members": [
+      "ac_earnings_mom"
+    ],
+    "best": "ac_earnings_mom",
+    "n": 1
+  },
+  "C13": {
+    "members": [
+      "ac_fscore",
+      "ac_industry_mom",
+      "ac_mom_reversal",
+      "ac_vol_mom",
+      "bias_ratio",
+      "bollinger",
+      "mom_10",
+      "mom_20",
+      "mom_5",
+      "zs_close_20"
+    ],
+    "best": "bollinger",
+    "n": 10
+  },
+  "C6": {
+    "members": [
+      "ac_low_vol",
+      "high_low_range",
+      "low_turnover_20",
+      "low_vol_20",
+      "low_vol_60",
+      "turnover_reverse"
+    ],
+    "best": "ac_low_vol",
+    "n": 6
+  },
+  "C17": {
+    "members": [
+      "ac_pair_trade"
+    ],
+    "best": "ac_pair_trade",
+    "n": 1
+  },
+  "C16": {
+    "members": [
+      "ac_residual_mom"
+    ],
+    "best": "ac_residual_mom",
+    "n": 1
+  },
+  "C8": {
+    "members": [
+      "ac_small_mv",
+      "market_cap"
+    ],
+    "best": "ac_small_mv",
+    "n": 2
+  },
+  "C9": {
+    "members": [
+      "ac_value_pb",
+      "pb_inv",
+      "ps_inv"
+    ],
+    "best": "ps_inv",
+    "n": 3
+  },
+  "C4": {
+    "members": [
+      "amihud_illiq",
+      "neg_buy_lg_vol",
+      "sell_reverse"
+    ],
+    "best": "amihud_illiq",
+    "n": 3
+  },
+  "C18": {
+    "members": [
+      "anti_beta"
+    ],
+    "best": "anti_beta",
+    "n": 1
+  },
+  "C3": {
+    "members": [
+      "buy_ratio"
+    ],
+    "best": "buy_ratio",
+    "n": 1
+  },
+  "C11": {
+    "members": [
+      "close_position",
+      "short_term_reversal",
+      "vwap_ratio"
+    ],
+    "best": "vwap_ratio",
+    "n": 3
+  },
+  "C7": {
+    "members": [
+      "cov_ret_vol_5"
+    ],
+    "best": "cov_ret_vol_5",
+    "n": 1
+  },
+  "C14": {
+    "members": [
+      "cov_vr_10"
+    ],
+    "best": "cov_vr_10",
+    "n": 1
+  },
+  "C12": {
+    "members": [
+      "net_inflow_20",
+      "net_inflow_5"
+    ],
+    "best": "net_inflow_20",
+    "n": 2
+  },
+  "C10": {
+    "members": [
+      "pe_inv"
+    ],
+    "best": "pe_inv",
+    "n": 1
+  },
+  "C1": {
+    "members": [
+      "rzye_avdiff_10",
+      "rzye_delta_5"
+    ],
+    "best": "rzye_avdiff_10",
+    "n": 2
+  },
+  "C2": {
+    "members": [
+      "rzye_mom_20"
+    ],
+    "best": "rzye_mom_20",
+    "n": 1
+  },
+  "C5": {
+    "members": [
+      "volume_ratio_5"
+    ],
+    "best": "volume_ratio_5",
+    "n": 1
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "VWAP": {
+    "count": 1,
+    "factors": [
+      "vwap_ratio"
+    ]
+  },
+  "两融": {
+    "count": 3,
+    "factors": [
+      "rzye_delta_5",
+      "rzye_avdiff_10",
+      "rzye_mom_20"
+    ]
+  },
+  "乖离率": {
+    "count": 1,
+    "factors": [
+      "bias_ratio"
+    ]
+  },
+  "价值": {
+    "count": 3,
+    "factors": [
+      "pe_inv",
+      "pb_inv",
+      "ps_inv"
+    ]
+  },
+  "低波": {
+    "count": 2,
+    "factors": [
+      "low_vol_20",
+      "low_vol_60"
+    ]
+  },
+  "动量": {
+    "count": 5,
+    "factors": [
+      "mom_5",
+      "mom_10",
+      "mom_20",
+      "mom_60",
+      "high_pct_52w"
+    ]
+  },
+  "反转": {
+    "count": 1,
+    "factors": [
+      "short_term_reversal"
+    ]
+  },
+  "学术": {
+    "count": 13,
+    "factors": [
+      "ac_mom_reversal",
+      "ac_low_vol",
+      "ac_mom_60",
+      "ac_trend",
+      "ac_52w_high",
+      "ac_vol_mom",
+      "ac_industry_mom",
+      "ac_residual_mom",
+      "ac_value_pb",
+      "ac_small_mv",
+      "ac_earnings_mom",
+      "ac_pair_trade",
+      "ac_fscore"
+    ]
+  },
+  "市值": {
+    "count": 1,
+    "factors": [
+      "market_cap"
+    ]
+  },
+  "技术": {
+    "count": 2,
+    "factors": [
+      "zs_close_20",
+      "bollinger"
+    ]
+  },
+  "抗Beta": {
+    "count": 1,
+    "factors": [
+      "anti_beta"
+    ]
+  },
+  "振幅": {
+    "count": 1,
+    "factors": [
+      "high_low_range"
+    ]
+  },
+  "换手率": {
+    "count": 2,
+    "factors": [
+      "low_turnover_20",
+      "turnover_reverse"
+    ]
+  },
+  "日内": {
+    "count": 1,
+    "factors": [
+      "close_position"
+    ]
+  },
+  "资金流": {
+    "count": 5,
+    "factors": [
+      "buy_ratio",
+      "sell_reverse",
+      "net_inflow_5",
+      "net_inflow_20",
+      "neg_buy_lg_vol"
+    ]
+  },
+  "量价协方差": {
+    "count": 2,
+    "factors": [
+      "cov_ret_vol_5",
+      "cov_vr_10"
+    ]
+  },
+  "量比": {
+    "count": 1,
+    "factors": [
+      "volume_ratio_5"
+    ]
+  },
+  "非流动性": {
+    "count": 1,
+    "factors": [
+      "amihud_illiq"
+    ]
+  }
+}

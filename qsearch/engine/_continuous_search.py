@@ -11,6 +11,8 @@ ContinuousSearch — 持续因子挖掘编排器
     崩溃后重新运行相同命令即可自动从检查点恢复。
 """
 
+from __future__ import annotations
+
 import argparse
 import logging
 import signal

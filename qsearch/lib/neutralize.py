@@ -85,7 +85,7 @@ def neutralize_factor(
     return pd.Series(work["factor_value"].values, index=factor_values.index)
 
 
-def get_industry_data(stock_codes: list) -> pd.DataFrame | None:
+def get_industry_data(stock_codes: list) -> "Optional[pd.DataFrame]":
     """Get industry classification for stocks from baostock.
 
     Uses Shenwan Level-1 industry classification. Caches per month.

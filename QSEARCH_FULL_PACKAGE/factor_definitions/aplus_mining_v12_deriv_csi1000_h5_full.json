@@ -1,0 +1,215 @@
+{
+  "generated_at": "2026-06-21T08:18:41.440556",
+  "pool": "csi1000",
+  "horizon": 5,
+  "n_factors": 23,
+  "results": [
+    {
+      "name": "basis_raw",
+      "expression": "rank(if_basis)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "basis_delta5",
+      "expression": "rank(ts_delta(if_basis, 5))",
+      "rank_ic": 0.000186,
+      "ic_ir": -0.014,
+      "sharpe": -0.2821,
+      "turnover": 0.003,
+      "metric_path": "full"
+    },
+    {
+      "name": "basis_stable",
+      "expression": "rank(negate(ts_std(if_basis, 20)))",
+      "rank_ic": -0.001747,
+      "ic_ir": 0.0063,
+      "sharpe": 0.0269,
+      "turnover": 0.008,
+      "metric_path": "full"
+    },
+    {
+      "name": "basis_corr20",
+      "expression": "rank(ts_corr(if_basis, returns, 20))",
+      "rank_ic": 0.011552,
+      "ic_ir": 0.0437,
+      "sharpe": 0.373,
+      "turnover": 0.0787,
+      "metric_path": "full"
+    },
+    {
+      "name": "basis_ret",
+      "expression": "rank(ts_corr(if_basis, ts_mean(returns, 5), 20))",
+      "rank_ic": 0.003921,
+      "ic_ir": -0.0201,
+      "sharpe": -0.2449,
+      "turnover": 0.0611,
+      "metric_path": "full"
+    },
+    {
+      "name": "basis_retvol",
+      "expression": "rank(div(if_basis, add(ts_std(returns, 20), 0.01)))",
+      "rank_ic": -0.029547,
+      "ic_ir": -0.0886,
+      "sharpe": -0.6915,
+      "turnover": 0.075,
+      "metric_path": "full"
+    },
+    {
+      "name": "pcr_50_raw",
+      "expression": "rank(pcr_50etf)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "pcr_50_delta5",
+      "expression": "rank(ts_delta(pcr_50etf, 5))",
+      "rank_ic": -0.000527,
+      "ic_ir": -0.0107,
+      "sharpe": -0.196,
+      "turnover": 0.0031,
+      "metric_path": "full"
+    },
+    {
+      "name": "pcr_50_stable",
+      "expression": "rank(negate(ts_std(pcr_50etf, 20)))",
+      "rank_ic": 0.000738,
+      "ic_ir": -0.0006,
+      "sharpe": 0.3579,
+      "turnover": 0.0078,
+      "metric_path": "full"
+    },
+    {
+      "name": "pcr_300_raw",
+      "expression": "rank(pcr_300etf)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "pcr_300_delta5",
+      "expression": "rank(ts_delta(pcr_300etf, 5))",
+      "rank_ic": 0.001602,
+      "ic_ir": 0.0572,
+      "sharpe": -0.1574,
+      "turnover": 0.0029,
+      "metric_path": "full"
+    },
+    {
+      "name": "pcr_500_raw",
+      "expression": "rank(pcr_500etf)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "pcr_500_delta5",
+      "expression": "rank(ts_delta(pcr_500etf, 5))",
+      "rank_ic": -0.000308,
+      "ic_ir": -0.0291,
+      "sharpe": -0.9968,
+      "turnover": 0.0024,
+      "metric_path": "full"
+    },
+    {
+      "name": "hv_iv_raw",
+      "expression": "rank(hv_iv_spread)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "hv_iv_delta5",
+      "expression": "rank(ts_delta(hv_iv_spread, 5))",
+      "rank_ic": -0.001135,
+      "ic_ir": -0.0553,
+      "sharpe": -0.3006,
+      "turnover": 0.0024,
+      "metric_path": "full"
+    },
+    {
+      "name": "hv_iv_stable",
+      "expression": "rank(negate(ts_std(hv_iv_spread, 20)))",
+      "rank_ic": -0.002007,
+      "ic_ir": -0.0934,
+      "sharpe": -0.2998,
+      "turnover": 0.0077,
+      "metric_path": "full"
+    },
+    {
+      "name": "basis_lowvol",
+      "expression": "rank(mul(rank(if_basis), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.089926,
+      "ic_ir": 0.2557,
+      "sharpe": 1.5596,
+      "turnover": 0.0294,
+      "metric_path": "full"
+    },
+    {
+      "name": "hv_iv_lowvol",
+      "expression": "rank(mul(rank(hv_iv_spread), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.089455,
+      "ic_ir": 0.2512,
+      "sharpe": 1.5334,
+      "turnover": 0.0295,
+      "metric_path": "full"
+    },
+    {
+      "name": "pcr_lowvol",
+      "expression": "rank(mul(rank(pcr_50etf), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.089926,
+      "ic_ir": 0.2557,
+      "sharpe": 1.5596,
+      "turnover": 0.0294,
+      "metric_path": "full"
+    },
+    {
+      "name": "qvix_raw",
+      "expression": "rank(qvix_300)",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "qvix_lowvol",
+      "expression": "rank(mul(rank(qvix_300), rank(negate(ts_std(returns, 20)))))",
+      "rank_ic": 0.089455,
+      "ic_ir": 0.2512,
+      "sharpe": 1.5334,
+      "turnover": 0.0295,
+      "metric_path": "full"
+    },
+    {
+      "name": "basis_hv_iv",
+      "expression": "rank(mul(rank(if_basis), rank(hv_iv_spread)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    },
+    {
+      "name": "pcr_hv_iv",
+      "expression": "rank(mul(rank(pcr_50etf), rank(hv_iv_spread)))",
+      "rank_ic": 0.043485884209509454,
+      "ic_ir": 0.5777429776182709,
+      "sharpe": 1.742863850375373,
+      "turnover": 0.44857277007507457,
+      "metric_path": "mock"
+    }
+  ]
+}

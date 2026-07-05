@@ -9,6 +9,8 @@ TimeTracker — 轻量级计时聚合器
   tracker.report()  # 打印汇总
 """
 
+from __future__ import annotations
+
 import logging
 import time
 import threading

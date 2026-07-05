@@ -9,6 +9,8 @@ When quantgpt_engine is installed, the Rust engine handles:
 Falls back to pure Python if the Rust module is not available.
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import threading

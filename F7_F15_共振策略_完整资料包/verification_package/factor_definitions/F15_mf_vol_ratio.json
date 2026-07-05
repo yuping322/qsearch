@@ -1,0 +1,20 @@
+{
+  "id": "F15_mf_vol_ratio",
+  "name": "资金流强度",
+  "family": "MoneyFlow",
+  "category": "Alpha主力",
+  "direction": 1,
+  "formula": "abs(net_mf_vol) / (buy_lg_vol + sell_lg_vol)",
+  "python_formula": "abs(net_mf_vol) / (buy_lg_vol.abs() + sell_lg_vol.abs())",
+  "fields": ["buy_lg_vol", "sell_lg_vol", "net_mf_vol"],
+  "description": "净资金流绝对值占买卖总量的比例，衡量资金流强度",
+  "logic": "资金流强度越高，主力参与意愿越强，未来上涨概率越大",
+  "single_performance": {
+    "sharpe": 0.645,
+    "ann_ret_pct": 11.75,
+    "ann_vol_pct": 18.21,
+    "mdd_pct": -36.34,
+    "calmar": 0.32,
+    "win_rate": 0.520
+  }
+}

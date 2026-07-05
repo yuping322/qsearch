@@ -1,0 +1,32 @@
+{
+  "id": "MF_Composite",
+  "name": "资金流复合信号",
+  "family": "MoneyFlow",
+  "category": "Alpha辅助",
+  "direction": 1,
+  "formula": "(rank(F12_mf_buy_ratio) + rank(F13_mf_neg_sell) + rank(F14_mf_net_5)) / 3",
+  "sub_factors": [
+    {
+      "id": "F12_mf_buy_ratio",
+      "name": "大单买入比",
+      "formula": "buy_lg_vol / (buy_lg_vol + sell_lg_vol)",
+      "description": "大单买入量占买卖总量的比例"
+    },
+    {
+      "id": "F13_mf_neg_sell",
+      "name": "大单卖出反向",
+      "formula": "-sell_lg_vol",
+      "description": "大单卖出量的反向信号"
+    },
+    {
+      "id": "F14_mf_net_5",
+      "name": "净流入5日",
+      "formula": "net_mf_vol.rolling(5).sum()",
+      "description": "5日累计资金净流入"
+    }
+  ],
+  "description": "大单买入比+大单卖出反向+净流入5日等权复合，综合反映资金流Alpha",
+  "single_performance": {
+    "note": "综合三个资金流因子，各单因子Sharpe在0.44~0.50之间"
+  }
+}

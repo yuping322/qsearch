@@ -1,5 +1,6 @@
-"""
 from __future__ import annotations
+
+"""
 AlphaZoo — F_zoo: 有效因子库
 
 替代 Scheme A (docs/knowledge/ markdown KB) 的全部功能。

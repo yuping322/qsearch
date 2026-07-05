@@ -1,0 +1,22 @@
+{
+  "strategy_name": "M6_积极Alpha",
+  "version": "1.0.0",
+  "description": "M6因子复合选股策略，基于4个独立因子加权组合",
+  "created": "2026-06-25",
+  "factor_weights_original": {
+    "r_F15_raw": { "weight": 0.30, "description": "资金流因子(核心动量)", "direction": "positive", "ic_2026": -0.0093, "note": "2026年IC转负，风格切换明显" },
+    "r_F7_raw": { "weight": 0.30, "description": "主力资金流量因子", "direction": "positive", "ic_2026": 0.0385, "note": "2026年最强因子，IC显著" },
+    "r_F12_mf_buy_ratio": { "weight": 0.20, "description": "主力买入占比因子", "direction": "positive", "ic_2026": 0.0156, "note": "2026年IC为正但较弱" },
+    "r_F10_anti_beta": { "weight": 0.20, "description": "反贝塔(低波动防御)", "direction": "positive", "ic_2026": -0.0196, "note": "2026年IC为负，防御失效" }
+  },
+  "factor_weights_2026_adjusted": {
+    "r_F7_raw": { "weight": 0.50, "description": "主力资金流量因子", "direction": "positive", "ic_2026": 0.0385 },
+    "r_F12_mf_buy_ratio": { "weight": 0.20, "description": "主力买入占比因子", "direction": "positive", "ic_2026": 0.0156 },
+    "r_vol_breakout_pe": { "weight": 0.20, "description": "成交量突破因子", "direction": "positive", "ic_2026": 0.0187 },
+    "r_rzye_delta_5": { "weight": 0.10, "description": "融资余额变化因子", "direction": "positive", "ic_2026": 0.0072 }
+  },
+  "pool_size_pct": 0.10,
+  "holding_period_days": 5,
+  "rebalance_frequency": "daily",
+  "benchmark": "中证500"
+}

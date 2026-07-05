@@ -1,0 +1,167 @@
+[
+  {
+    "name": "low_vol_60",
+    "family": "低波",
+    "direction": 1,
+    "ic_all": 0.0558,
+    "ic_2025": -0.0405,
+    "icir_all": 3.76,
+    "winrate": 0.5608,
+    "ic_sharpe_2025": 1.14,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "rzye_avdiff_10",
+    "family": "两融",
+    "direction": 1,
+    "ic_all": 0.0318,
+    "ic_2025": 0.0479,
+    "icir_all": 6.07,
+    "winrate": 0.6277,
+    "ic_sharpe_2025": -2.64,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "rzye_delta_5",
+    "family": "两融",
+    "direction": 1,
+    "ic_all": 0.0275,
+    "ic_2025": 0.0432,
+    "icir_all": 5.39,
+    "winrate": 0.6078,
+    "ic_sharpe_2025": -2.45,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "cov_vr_10",
+    "family": "量价协方差",
+    "direction": 1,
+    "ic_all": 0.021,
+    "ic_2025": 0.0096,
+    "icir_all": 3.05,
+    "winrate": 0.5748,
+    "ic_sharpe_2025": 1.46,
+    "best_weight_in_strategy": 0.1243
+  },
+  {
+    "name": "neg_buy_lg_vol",
+    "family": "资金流",
+    "direction": 1,
+    "ic_all": 0.0198,
+    "ic_2025": 0.0218,
+    "icir_all": 2.18,
+    "winrate": 0.5331,
+    "ic_sharpe_2025": 1.62,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "vwap_ratio",
+    "family": "VWAP",
+    "direction": 1,
+    "ic_all": 0.0078,
+    "ic_2025": 0.0237,
+    "icir_all": 0.89,
+    "winrate": 0.5318,
+    "ic_sharpe_2025": 0.38,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "mom_5",
+    "family": "动量",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": -0.93,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_residual_mom",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_low_vol",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_mom_60",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_trend",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_52w_high",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0.119
+  },
+  {
+    "name": "ac_vol_mom",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_industry_mom",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  },
+  {
+    "name": "ac_small_mv",
+    "family": "学术",
+    "direction": 1,
+    "ic_all": 0.0,
+    "ic_2025": 0.0,
+    "icir_all": 0.0,
+    "winrate": 0.0,
+    "ic_sharpe_2025": 0.0,
+    "best_weight_in_strategy": 0
+  }
+]

@@ -22,6 +22,8 @@ FormulaMCTS — 基于 AlphaJungle (KDD 2025) 的公式空间 MCTS 搜索引擎
                          stock_pool="csi300", holding_period=5)
 """
 
+from __future__ import annotations
+
 import gc
 import gzip
 import json

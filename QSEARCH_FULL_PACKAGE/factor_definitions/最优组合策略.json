@@ -1,0 +1,316 @@
+{
+  "generated_at": "2026-06-17",
+  "period": "2020-01 ~ 2025-12",
+  "pool": "csi500",
+  "n_strategies": 6,
+  "best_portfolios": {
+    "P1_Calmar优化": {
+      "meta_strategy_weights": {
+        "S5_低波动率动量": 0.5,
+        "S7_经典三因子": 0.5,
+        "S0_权优组合": 0.0,
+        "S6_全数据源组合": 0.0,
+        "S4_最优OHLCV": 0.0,
+        "N7_低波动新高VWAP": 0.0,
+        "N1_Top3Sharpe等权": 0.0,
+        "N4_Top3Calmar等权": 0.0
+      },
+      "performance": {
+        "sharpe": 0.7121,
+        "ann_ret_pct": 13.32,
+        "ann_vol_pct": 18.7,
+        "mdd_pct": -29.38,
+        "calmar": 0.4532,
+        "win_rate": 0.5165
+      },
+      "config": {
+        "pool": "csi500",
+        "rebalance_freq_days": 5,
+        "top_pct": 0.1,
+        "cost_rate": 0.0015,
+        "rebalance_method": "结合子策略信号"
+      }
+    },
+    "P2_Sharpe优化": {
+      "meta_strategy_weights": {
+        "S5_低波动率动量": 0.5,
+        "S7_经典三因子": 0.0,
+        "S0_权优组合": 0.5,
+        "S6_全数据源组合": 0.0,
+        "S4_最优OHLCV": 0.0,
+        "N7_低波动新高VWAP": 0.0,
+        "N1_Top3Sharpe等权": 0.0,
+        "N4_Top3Calmar等权": 0.0
+      },
+      "performance": {
+        "sharpe": 0.7849,
+        "ann_ret_pct": 13.26,
+        "ann_vol_pct": 16.89,
+        "mdd_pct": -30.18,
+        "calmar": 0.4393,
+        "win_rate": 0.5251
+      },
+      "config": {
+        "pool": "csi500",
+        "rebalance_freq_days": 5,
+        "top_pct": 0.1,
+        "cost_rate": 0.0015,
+        "rebalance_method": "结合子策略信号"
+      }
+    },
+    "P3_风险平价": {
+      "meta_strategy_weights": {
+        "S5_低波动率动量": 0.1889,
+        "S7_经典三因子": 0.1771,
+        "S0_权优组合": 0.213,
+        "S6_全数据源组合": 0.193,
+        "S4_最优OHLCV": 0.228
+      },
+      "performance": {
+        "sharpe": 0.698,
+        "ann_ret_pct": 11.54,
+        "ann_vol_pct": 16.54,
+        "mdd_pct": -30.09,
+        "calmar": 0.3836,
+        "win_rate": 0.5266
+      },
+      "config": {
+        "pool": "csi500",
+        "rebalance_freq_days": 5,
+        "top_pct": 0.1,
+        "cost_rate": 0.0015,
+        "rebalance_method": "结合子策略信号"
+      }
+    },
+    "P4_SS5增强": {
+      "meta_strategy_weights": {
+        "S5_低波动率动量": 0.5
+      },
+      "performance": {
+        "sharpe": 0.7751,
+        "ann_ret_pct": 7.11,
+        "ann_vol_pct": 9.17,
+        "mdd_pct": -14.5,
+        "calmar": 0.4903,
+        "win_rate": 0.523
+      },
+      "config": {
+        "pool": "csi500",
+        "rebalance_freq_days": 5,
+        "top_pct": 0.1,
+        "cost_rate": 0.0015,
+        "rebalance_method": "结合子策略信号"
+      }
+    },
+    "P5_Top5Calmar等权": {
+      "meta_strategy_weights": {
+        "S5_低波动率动量": 0.2,
+        "S7_经典三因子": 0.2,
+        "S0_权优组合": 0.2,
+        "S6_全数据源组合": 0.2,
+        "S4_最优OHLCV": 0.2
+      },
+      "performance": {
+        "sharpe": 0.6998,
+        "ann_ret_pct": 11.67,
+        "ann_vol_pct": 16.67,
+        "mdd_pct": -30.13,
+        "calmar": 0.3873,
+        "win_rate": 0.5273
+      },
+      "config": {
+        "pool": "csi500",
+        "rebalance_freq_days": 5,
+        "top_pct": 0.1,
+        "cost_rate": 0.0015,
+        "rebalance_method": "结合子策略信号"
+      }
+    },
+    "P6_S5S0增强": {
+      "meta_strategy_weights": {
+        "S5_低波动率动量": 0.5,
+        "S0_权优组合": 0.5,
+        "S4_最优OHLCV": 0.0,
+        "N6_低回撤Top3": 0.0,
+        "N7_低波动新高VWAP": 0.0
+      },
+      "performance": {
+        "sharpe": 0.7849,
+        "ann_ret_pct": 13.26,
+        "ann_vol_pct": 16.89,
+        "mdd_pct": -30.18,
+        "calmar": 0.4393,
+        "win_rate": 0.5251
+      },
+      "config": {
+        "pool": "csi500",
+        "rebalance_freq_days": 5,
+        "top_pct": 0.1,
+        "cost_rate": 0.0015,
+        "rebalance_method": "结合子策略信号"
+      }
+    }
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "name": "S5_低波动率动量",
+      "sharpe": 0.787,
+      "ann_ret_pct": 14.44,
+      "mdd_pct": 28.12,
+      "calmar": 0.51
+    },
+    {
+      "rank": 2,
+      "name": "P4_SS5增强",
+      "sharpe": 0.7751,
+      "ann_ret_pct": 7.11,
+      "mdd_pct": 14.5,
+      "calmar": 0.4903
+    },
+    {
+      "rank": 3,
+      "name": "P1_Calmar优化",
+      "sharpe": 0.7121,
+      "ann_ret_pct": 13.32,
+      "mdd_pct": 29.38,
+      "calmar": 0.4532
+    },
+    {
+      "rank": 4,
+      "name": "P6_S5S0增强",
+      "sharpe": 0.7849,
+      "ann_ret_pct": 13.26,
+      "mdd_pct": 30.18,
+      "calmar": 0.4393
+    },
+    {
+      "rank": 5,
+      "name": "P2_Sharpe优化",
+      "sharpe": 0.7849,
+      "ann_ret_pct": 13.26,
+      "mdd_pct": 30.18,
+      "calmar": 0.4393
+    },
+    {
+      "rank": 6,
+      "name": "S7_经典三因子",
+      "sharpe": 0.638,
+      "ann_ret_pct": 12.72,
+      "mdd_pct": 30.98,
+      "calmar": 0.41
+    },
+    {
+      "rank": 7,
+      "name": "P5_Top5Calmar等权",
+      "sharpe": 0.6998,
+      "ann_ret_pct": 11.67,
+      "mdd_pct": 30.13,
+      "calmar": 0.3873
+    },
+    {
+      "rank": 8,
+      "name": "P3_风险平价",
+      "sharpe": 0.698,
+      "ann_ret_pct": 11.54,
+      "mdd_pct": 30.09,
+      "calmar": 0.3836
+    },
+    {
+      "rank": 9,
+      "name": "S0_权优组合",
+      "sharpe": 0.754,
+      "ann_ret_pct": 12.46,
+      "mdd_pct": 32.58,
+      "calmar": 0.38
+    },
+    {
+      "rank": 10,
+      "name": "S6_全数据源组合",
+      "sharpe": 0.637,
+      "ann_ret_pct": 11.25,
+      "mdd_pct": 32.43,
+      "calmar": 0.35
+    },
+    {
+      "rank": 11,
+      "name": "S4_最优OHLCV",
+      "sharpe": 0.522,
+      "ann_ret_pct": 8.47,
+      "mdd_pct": 29.12,
+      "calmar": 0.29
+    },
+    {
+      "rank": 12,
+      "name": "N7_低波动新高VWAP",
+      "sharpe": 0.5429,
+      "ann_ret_pct": 0.1,
+      "mdd_pct": 39.15,
+      "calmar": 0.261
+    },
+    {
+      "rank": 13,
+      "name": "S2_Alpha驱动",
+      "sharpe": 0.53,
+      "ann_ret_pct": 9.65,
+      "mdd_pct": 37.01,
+      "calmar": 0.26
+    },
+    {
+      "rank": 14,
+      "name": "N1_Top3Sharpe等权",
+      "sharpe": 0.5333,
+      "ann_ret_pct": 0.12,
+      "mdd_pct": 46.83,
+      "calmar": 0.2599
+    },
+    {
+      "rank": 15,
+      "name": "N4_Top3Calmar等权",
+      "sharpe": 0.5333,
+      "ann_ret_pct": 0.12,
+      "mdd_pct": 46.83,
+      "calmar": 0.2599
+    },
+    {
+      "rank": 16,
+      "name": "S11_动量趋势",
+      "sharpe": 0.52,
+      "ann_ret_pct": 11.84,
+      "mdd_pct": 48.02,
+      "calmar": 0.25
+    },
+    {
+      "rank": 17,
+      "name": "N6_低回撤Top3",
+      "sharpe": 0.494,
+      "ann_ret_pct": 0.09,
+      "mdd_pct": 35.94,
+      "calmar": 0.2431
+    },
+    {
+      "rank": 18,
+      "name": "S16_Alpha精选",
+      "sharpe": 0.483,
+      "ann_ret_pct": 10.3,
+      "mdd_pct": 43.34,
+      "calmar": 0.24
+    },
+    {
+      "rank": 19,
+      "name": "S14_VWAP主导",
+      "sharpe": 0.476,
+      "ann_ret_pct": 9.5,
+      "mdd_pct": 40.24,
+      "calmar": 0.24
+    },
+    {
+      "rank": 20,
+      "name": "N5_Top5Calmar等权",
+      "sharpe": 0.5082,
+      "ann_ret_pct": 0.11,
+      "mdd_pct": 45.52,
+      "calmar": 0.2369
+    }
+  ]
+}

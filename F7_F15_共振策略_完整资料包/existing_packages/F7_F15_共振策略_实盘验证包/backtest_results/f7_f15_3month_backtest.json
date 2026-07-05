@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-06-23 14:20:02",
+  "period": "2026-03-01~2026-06-12",
+  "method": "M6_积极Alpha",
+  "rebalance": "5 trading days",
+  "top_pct": 0.1,
+  "metrics": {
+    "n_days": 71,
+    "total_return_pct": 1.42,
+    "ann_ret_pct": 4.93,
+    "ann_vol_pct": 18.31,
+    "sharpe": 0.2695,
+    "mdd_pct": -8.72,
+    "calmar": 0.5661,
+    "win_rate": 0.5211
+  }
+}

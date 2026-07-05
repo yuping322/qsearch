@@ -1,0 +1,56 @@
+{
+  "\u7eafF7": {
+    "ann_return_pct": 7.28,
+    "sharpe": 0.373,
+    "max_drawdown_pct": -22.46,
+    "calmar": 0.324,
+    "win_rate_pct": 53.05,
+    "volatility_pct": 19.52,
+    "total_return_pct": 39.23
+  },
+  "F7+VREV": {
+    "ann_return_pct": 7.28,
+    "sharpe": 0.373,
+    "max_drawdown_pct": -22.46,
+    "calmar": 0.324,
+    "win_rate_pct": 53.05,
+    "volatility_pct": 19.52,
+    "total_return_pct": 39.23
+  },
+  "F7+VREV+F3": {
+    "ann_return_pct": 7.28,
+    "sharpe": 0.373,
+    "max_drawdown_pct": -22.46,
+    "calmar": 0.324,
+    "win_rate_pct": 53.05,
+    "volatility_pct": 19.52,
+    "total_return_pct": 39.23
+  },
+  "F7(\u65e0\u98ce\u63a7)": {
+    "ann_return_pct": 4.83,
+    "sharpe": 0.257,
+    "max_drawdown_pct": -30.07,
+    "calmar": 0.161,
+    "win_rate_pct": 52.35,
+    "volatility_pct": 18.81,
+    "total_return_pct": 20.73
+  },
+  "VREV(\u7eaf)": {
+    "ann_return_pct": 7.28,
+    "sharpe": 0.373,
+    "max_drawdown_pct": -22.46,
+    "calmar": 0.324,
+    "win_rate_pct": 53.05,
+    "volatility_pct": 19.52,
+    "total_return_pct": 39.23
+  },
+  "F3(\u7eaf)": {
+    "ann_return_pct": 7.28,
+    "sharpe": 0.373,
+    "max_drawdown_pct": -22.46,
+    "calmar": 0.324,
+    "win_rate_pct": 53.05,
+    "volatility_pct": 19.52,
+    "total_return_pct": 39.23
+  }
+}

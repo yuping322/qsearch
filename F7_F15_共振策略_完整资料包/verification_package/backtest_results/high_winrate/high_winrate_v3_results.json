@@ -1,0 +1,943 @@
+{
+  "config": {
+    "pool": "csi500"
+  },
+  "results": {
+    "20_HC1_top3": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5667,
+        "avg_return": 0.028703,
+        "total_return": 2.7104,
+        "avg_win": 0.086833,
+        "avg_loss": -0.047314,
+        "max_drawdown": -0.208063,
+        "median_return": 0.005159
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1B_top3": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5667,
+        "avg_return": 0.028703,
+        "total_return": 2.7104,
+        "avg_win": 0.086833,
+        "avg_loss": -0.047314,
+        "max_drawdown": -0.208063,
+        "median_return": 0.005159
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC3_top3": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.6102,
+        "avg_return": 0.022586,
+        "total_return": 2.0054,
+        "avg_win": 0.066798,
+        "avg_loss": -0.046616,
+        "max_drawdown": -0.194205,
+        "median_return": 0.013098
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.5024,
+        "daily_total_ret": 3.1327,
+        "daily_max_dd": -0.149755
+      }
+    },
+    "20_S5_top3": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.4746,
+        "avg_return": 0.019616,
+        "total_return": 1.0433,
+        "avg_win": 0.104438,
+        "avg_loss": -0.056997,
+        "max_drawdown": -0.447385,
+        "median_return": -0.003919
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 0.8646,
+        "daily_total_ret": 1.7349,
+        "daily_max_dd": -0.367926
+      }
+    },
+    "20_M6_top3": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5593,
+        "avg_return": 0.024821,
+        "total_return": 2.324,
+        "avg_win": 0.078453,
+        "avg_loss": -0.04325,
+        "max_drawdown": -0.278956,
+        "median_return": 0.015952
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.4473,
+        "daily_total_ret": 3.4128,
+        "daily_max_dd": -0.250957
+      }
+    },
+    "20_HC1_top5": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.020253,
+        "total_return": 1.6598,
+        "avg_win": 0.082765,
+        "avg_loss": -0.038225,
+        "max_drawdown": -0.189411,
+        "median_return": -0.001977
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2417,
+        "daily_total_ret": 2.3746,
+        "daily_max_dd": -0.211451
+      }
+    },
+    "20_HC1B_top5": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.019677,
+        "total_return": 1.5663,
+        "avg_win": 0.082765,
+        "avg_loss": -0.039341,
+        "max_drawdown": -0.196901,
+        "median_return": -0.001977
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2071,
+        "daily_total_ret": 2.261,
+        "daily_max_dd": -0.211451
+      }
+    },
+    "20_HC3_top5": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5932,
+        "avg_return": 0.019807,
+        "total_return": 1.7707,
+        "avg_win": 0.057839,
+        "avg_loss": -0.035656,
+        "max_drawdown": -0.184439,
+        "median_return": 0.008758
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.5651,
+        "daily_total_ret": 2.7587,
+        "daily_max_dd": -0.161786
+      }
+    },
+    "20_S5_top5": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5085,
+        "avg_return": 0.013809,
+        "total_return": 0.851,
+        "avg_win": 0.070389,
+        "avg_loss": -0.044723,
+        "max_drawdown": -0.293692,
+        "median_return": 0.001272
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 0.8834,
+        "daily_total_ret": 1.4079,
+        "daily_max_dd": -0.275568
+      }
+    },
+    "20_M6_top5": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5593,
+        "avg_return": 0.017625,
+        "total_return": 1.3692,
+        "avg_win": 0.061156,
+        "avg_loss": -0.037626,
+        "max_drawdown": -0.184109,
+        "median_return": 0.002606
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.2954,
+        "daily_total_ret": 2.1311,
+        "daily_max_dd": -0.206066
+      }
+    },
+    "20_HC1_top10": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.01142,
+        "total_return": 0.7544,
+        "avg_win": 0.062501,
+        "avg_loss": -0.036364,
+        "max_drawdown": -0.197188,
+        "median_return": -0.003555
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.0133,
+        "daily_total_ret": 1.3578,
+        "daily_max_dd": -0.201089
+      }
+    },
+    "20_HC1B_top10": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.01211,
+        "total_return": 0.8296,
+        "avg_win": 0.063208,
+        "avg_loss": -0.035691,
+        "max_drawdown": -0.185392,
+        "median_return": -0.003555
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.0592,
+        "daily_total_ret": 1.4534,
+        "daily_max_dd": -0.19189
+      }
+    },
+    "20_HC3_top10": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5254,
+        "avg_return": 0.013147,
+        "total_return": 0.9872,
+        "avg_win": 0.052073,
+        "avg_loss": -0.029949,
+        "max_drawdown": -0.159318,
+        "median_return": 0.004455
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.3437,
+        "daily_total_ret": 1.7696,
+        "daily_max_dd": -0.171771
+      }
+    },
+    "20_S5_top10": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5763,
+        "avg_return": 0.016107,
+        "total_return": 1.2573,
+        "avg_win": 0.058587,
+        "avg_loss": -0.041666,
+        "max_drawdown": -0.347962,
+        "median_return": 0.008207
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.1572,
+        "daily_total_ret": 1.9168,
+        "daily_max_dd": -0.242463
+      }
+    },
+    "20_M6_top10": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5424,
+        "avg_return": 0.012958,
+        "total_return": 0.9377,
+        "avg_win": 0.051205,
+        "avg_loss": -0.03237,
+        "max_drawdown": -0.173302,
+        "median_return": 0.002454
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.2022,
+        "daily_total_ret": 1.5783,
+        "daily_max_dd": -0.189822
+      }
+    },
+    "H10_HC1_top3": {
+      "trade": {
+        "n_trades": 121,
+        "win_rate": 0.4132,
+        "avg_return": 0.006683,
+        "total_return": 0.6504,
+        "avg_win": 0.060256,
+        "avg_loss": -0.031044,
+        "max_drawdown": -0.446395,
+        "median_return": -0.00826
+      },
+      "daily": {
+        "n_days": 1210,
+        "daily_sharpe": 0.8057,
+        "daily_total_ret": 1.3149,
+        "daily_max_dd": -0.327194
+      }
+    },
+    "H10_HC1_top5": {
+      "trade": {
+        "n_trades": 121,
+        "win_rate": 0.4959,
+        "avg_return": 0.004188,
+        "total_return": 0.3994,
+        "avg_win": 0.039624,
+        "avg_loss": -0.030667,
+        "max_drawdown": -0.357344,
+        "median_return": -0.000179
+      },
+      "daily": {
+        "n_days": 1210,
+        "daily_sharpe": 0.8235,
+        "daily_total_ret": 1.1468,
+        "daily_max_dd": -0.247251
+      }
+    },
+    "H10_HC3_top5": {
+      "trade": {
+        "n_trades": 120,
+        "win_rate": 0.55,
+        "avg_return": 0.00541,
+        "total_return": 0.711,
+        "avg_win": 0.030972,
+        "avg_loss": -0.025832,
+        "max_drawdown": -0.256471,
+        "median_return": 0.002269
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2001,
+        "daily_total_ret": 1.687,
+        "daily_max_dd": -0.218592
+      }
+    },
+    "H15_HC1_top3": {
+      "trade": {
+        "n_trades": 80,
+        "win_rate": 0.4875,
+        "avg_return": 0.002639,
+        "total_return": -0.0156,
+        "avg_win": 0.056269,
+        "avg_loss": -0.048374,
+        "max_drawdown": -0.513636,
+        "median_return": -0.002138
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.5221,
+        "daily_total_ret": 0.6045,
+        "daily_max_dd": -0.332867
+      }
+    },
+    "H15_HC1_top5": {
+      "trade": {
+        "n_trades": 80,
+        "win_rate": 0.5,
+        "avg_return": 0.003832,
+        "total_return": 0.1606,
+        "avg_win": 0.047241,
+        "avg_loss": -0.039576,
+        "max_drawdown": -0.419423,
+        "median_return": -0.000262
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.7502,
+        "daily_total_ret": 0.9497,
+        "daily_max_dd": -0.251452
+      }
+    },
+    "H15_HC3_top5": {
+      "trade": {
+        "n_trades": 79,
+        "win_rate": 0.5823,
+        "avg_return": 0.013379,
+        "total_return": 1.5062,
+        "avg_win": 0.047915,
+        "avg_loss": -0.034763,
+        "max_drawdown": -0.210458,
+        "median_return": 0.005999
+      },
+      "daily": {
+        "n_days": 1185,
+        "daily_sharpe": 1.5278,
+        "daily_total_ret": 2.595,
+        "daily_max_dd": -0.173818
+      }
+    },
+    "H20_HC1_top3": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5667,
+        "avg_return": 0.028703,
+        "total_return": 2.7104,
+        "avg_win": 0.086833,
+        "avg_loss": -0.047314,
+        "max_drawdown": -0.208063,
+        "median_return": 0.005159
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "H20_HC1_top5": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.020253,
+        "total_return": 1.6598,
+        "avg_win": 0.082765,
+        "avg_loss": -0.038225,
+        "max_drawdown": -0.189411,
+        "median_return": -0.001977
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2417,
+        "daily_total_ret": 2.3746,
+        "daily_max_dd": -0.211451
+      }
+    },
+    "H20_HC3_top5": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5932,
+        "avg_return": 0.019807,
+        "total_return": 1.7707,
+        "avg_win": 0.057839,
+        "avg_loss": -0.035656,
+        "max_drawdown": -0.184439,
+        "median_return": 0.008758
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 1.5651,
+        "daily_total_ret": 2.7587,
+        "daily_max_dd": -0.161786
+      }
+    },
+    "H30_HC1_top3": {
+      "trade": {
+        "n_trades": 40,
+        "win_rate": 0.4,
+        "avg_return": 0.00402,
+        "total_return": -0.014,
+        "avg_win": 0.098034,
+        "avg_loss": -0.058656,
+        "max_drawdown": -0.360232,
+        "median_return": -0.018118
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.5022,
+        "daily_total_ret": 0.5457,
+        "daily_max_dd": -0.346995
+      }
+    },
+    "H30_HC1_top5": {
+      "trade": {
+        "n_trades": 40,
+        "win_rate": 0.425,
+        "avg_return": 0.009724,
+        "total_return": 0.2749,
+        "avg_win": 0.091837,
+        "avg_loss": -0.050968,
+        "max_drawdown": -0.22639,
+        "median_return": -0.014746
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.7546,
+        "daily_total_ret": 0.9147,
+        "daily_max_dd": -0.300933
+      }
+    },
+    "H30_HC3_top5": {
+      "trade": {
+        "n_trades": 39,
+        "win_rate": 0.6154,
+        "avg_return": 0.031066,
+        "total_return": 1.8624,
+        "avg_win": 0.083183,
+        "avg_loss": -0.052322,
+        "max_drawdown": -0.238485,
+        "median_return": 0.024696
+      },
+      "daily": {
+        "n_days": 1170,
+        "daily_sharpe": 1.6349,
+        "daily_total_ret": 2.8882,
+        "daily_max_dd": -0.211995
+      }
+    },
+    "20_HC1_top3_SL0_TP0.1": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6,
+        "avg_return": 0.003836,
+        "total_return": 0.1591,
+        "avg_win": 0.03875,
+        "avg_loss": -0.048536,
+        "max_drawdown": -0.200028,
+        "median_return": 0.007168
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL0_TP0.15": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6167,
+        "avg_return": 0.00969,
+        "total_return": 0.6106,
+        "avg_win": 0.047089,
+        "avg_loss": -0.050475,
+        "max_drawdown": -0.208063,
+        "median_return": 0.013822
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL0_TP0.2": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6,
+        "avg_return": 0.009525,
+        "total_return": 0.5868,
+        "avg_win": 0.047787,
+        "avg_loss": -0.047869,
+        "max_drawdown": -0.208063,
+        "median_return": 0.007641
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.05_TP0": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5833,
+        "avg_return": 0.034169,
+        "total_return": 4.3125,
+        "avg_win": 0.081352,
+        "avg_loss": -0.031887,
+        "max_drawdown": -0.140792,
+        "median_return": 0.011024
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.05_TP0.1": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5833,
+        "avg_return": 0.009873,
+        "total_return": 0.7242,
+        "avg_win": 0.037341,
+        "avg_loss": -0.028582,
+        "max_drawdown": -0.132198,
+        "median_return": 0.012718
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.05_TP0.15": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6333,
+        "avg_return": 0.015006,
+        "total_return": 1.2997,
+        "avg_win": 0.042946,
+        "avg_loss": -0.033252,
+        "max_drawdown": -0.140792,
+        "median_return": 0.015167
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.05_TP0.2": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6167,
+        "avg_return": 0.015271,
+        "total_return": 1.3184,
+        "avg_win": 0.044813,
+        "avg_loss": -0.032254,
+        "max_drawdown": -0.140792,
+        "median_return": 0.015156
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.07_TP0": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5833,
+        "avg_return": 0.031067,
+        "total_return": 3.3791,
+        "avg_win": 0.081084,
+        "avg_loss": -0.038956,
+        "max_drawdown": -0.198689,
+        "median_return": 0.005102
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.07_TP0.1": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6333,
+        "avg_return": 0.007148,
+        "total_return": 0.4467,
+        "avg_win": 0.035065,
+        "avg_loss": -0.041071,
+        "max_drawdown": -0.186859,
+        "median_return": 0.009833
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.07_TP0.15": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6333,
+        "avg_return": 0.012342,
+        "total_return": 0.9352,
+        "avg_win": 0.043145,
+        "avg_loss": -0.040865,
+        "max_drawdown": -0.183826,
+        "median_return": 0.009202
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.07_TP0.2": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6167,
+        "avg_return": 0.012169,
+        "total_return": 0.9032,
+        "avg_win": 0.044555,
+        "avg_loss": -0.03993,
+        "max_drawdown": -0.183826,
+        "median_return": 0.009041
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.1_TP0": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5667,
+        "avg_return": 0.028158,
+        "total_return": 2.6569,
+        "avg_win": 0.082013,
+        "avg_loss": -0.042269,
+        "max_drawdown": -0.199044,
+        "median_return": 0.003908
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.1_TP0.1": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5667,
+        "avg_return": 0.003437,
+        "total_return": 0.1469,
+        "avg_win": 0.038021,
+        "avg_loss": -0.041789,
+        "max_drawdown": -0.207462,
+        "median_return": 0.004489
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.1_TP0.15": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6,
+        "avg_return": 0.008907,
+        "total_return": 0.5625,
+        "avg_win": 0.0444,
+        "avg_loss": -0.044331,
+        "max_drawdown": -0.199044,
+        "median_return": 0.005511
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_HC1_top3_SL-0.1_TP0.2": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.6,
+        "avg_return": 0.008979,
+        "total_return": 0.5623,
+        "avg_win": 0.043314,
+        "avg_loss": -0.042522,
+        "max_drawdown": -0.199044,
+        "median_return": 0.004407
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2856,
+        "daily_total_ret": 3.4137,
+        "daily_max_dd": -0.226368
+      }
+    },
+    "20_CONF_top3": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.55,
+        "avg_return": 0.027798,
+        "total_return": 2.5455,
+        "avg_win": 0.087514,
+        "avg_loss": -0.045188,
+        "max_drawdown": -0.208063,
+        "median_return": 0.005159
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.2643,
+        "daily_total_ret": 3.2036,
+        "daily_max_dd": -0.224338
+      }
+    },
+    "20_CONF_top5": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5167,
+        "avg_return": 0.02145,
+        "total_return": 1.8388,
+        "avg_win": 0.080948,
+        "avg_loss": -0.042153,
+        "max_drawdown": -0.189411,
+        "median_return": 0.00338
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.3074,
+        "daily_total_ret": 2.5862,
+        "daily_max_dd": -0.211451
+      }
+    },
+    "20_CONF_top10": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5,
+        "avg_return": 0.011366,
+        "total_return": 0.7475,
+        "avg_win": 0.061137,
+        "avg_loss": -0.038406,
+        "max_drawdown": -0.220198,
+        "median_return": -0.00025
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.9812,
+        "daily_total_ret": 1.3102,
+        "daily_max_dd": -0.221998
+      }
+    },
+    "20_HC1_P2%": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.01142,
+        "total_return": 0.7544,
+        "avg_win": 0.062501,
+        "avg_loss": -0.036364,
+        "max_drawdown": -0.197188,
+        "median_return": -0.003555
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.0133,
+        "daily_total_ret": 1.3578,
+        "daily_max_dd": -0.201089
+      }
+    },
+    "20_HC1_top3_P2%": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.4833,
+        "avg_return": 0.01142,
+        "total_return": 0.7544,
+        "avg_win": 0.062501,
+        "avg_loss": -0.036364,
+        "max_drawdown": -0.197188,
+        "median_return": -0.003555
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 1.0133,
+        "daily_total_ret": 1.3578,
+        "daily_max_dd": -0.201089
+      }
+    },
+    "20_HC1_P5%": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5333,
+        "avg_return": 0.007959,
+        "total_return": 0.4906,
+        "avg_win": 0.045922,
+        "avg_loss": -0.035426,
+        "max_drawdown": -0.240846,
+        "median_return": 0.007041
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.8467,
+        "daily_total_ret": 0.9773,
+        "daily_max_dd": -0.229178
+      }
+    },
+    "20_HC1_top3_P5%": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5333,
+        "avg_return": 0.007959,
+        "total_return": 0.4906,
+        "avg_win": 0.045922,
+        "avg_loss": -0.035426,
+        "max_drawdown": -0.240846,
+        "median_return": 0.007041
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.8467,
+        "daily_total_ret": 0.9773,
+        "daily_max_dd": -0.229178
+      }
+    },
+    "20_HC1_P10%": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5,
+        "avg_return": 0.004136,
+        "total_return": 0.1821,
+        "avg_win": 0.044701,
+        "avg_loss": -0.03643,
+        "max_drawdown": -0.359269,
+        "median_return": 0.000622
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.6486,
+        "daily_total_ret": 0.6464,
+        "daily_max_dd": -0.288356
+      }
+    },
+    "20_HC1_top3_P10%": {
+      "trade": {
+        "n_trades": 60,
+        "win_rate": 0.5,
+        "avg_return": 0.004136,
+        "total_return": 0.1821,
+        "avg_win": 0.044701,
+        "avg_loss": -0.03643,
+        "max_drawdown": -0.359269,
+        "median_return": 0.000622
+      },
+      "daily": {
+        "n_days": 1200,
+        "daily_sharpe": 0.6486,
+        "daily_total_ret": 0.6464,
+        "daily_max_dd": -0.288356
+      }
+    },
+    "20_HC3_top20": {
+      "trade": {
+        "n_trades": 59,
+        "win_rate": 0.5424,
+        "avg_return": 0.007135,
+        "total_return": 0.4112,
+        "avg_win": 0.042976,
+        "avg_loss": -0.035343,
+        "max_drawdown": -0.199562,
+        "median_return": 0.005882
+      },
+      "daily": {
+        "n_days": 1180,
+        "daily_sharpe": 0.9291,
+        "daily_total_ret": 0.9382,
+        "daily_max_dd": -0.194209
+      }
+    }
+  }
+}

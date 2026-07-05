@@ -447,7 +447,7 @@ def family_10_composites():
    # Trend + Low TO (high quality trend)
    for W in [5, 10]:
        for TW in [5, 10]:
-           e = f"rank(zscore(ts_delta(close, {W})) + zscore(negate(ts_mean(turnover_rate_f, {TW})))))"
+           e = f"rank(zscore(ts_delta(close, {W})) + zscore(negate(ts_mean(turnover_rate_f, {TW}))))"
            exprs.append((f"comp_trend_lowto_{W}d_tw{TW}", e))
    print(f"  F10 (复合因子): {len(exprs)} variants")
    return exprs

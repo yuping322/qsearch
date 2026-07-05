@@ -21,6 +21,9 @@ Usage:
     result = ga.run(market_df)
     # result.passed: list of ICSummary passing Level 0 filter
 """
+
+from __future__ import annotations
+
 import logging
 import random
 import re

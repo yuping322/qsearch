@@ -1,0 +1,583 @@
+{
+  "release": "v8",
+  "release_date": "20260623",
+  "pool": "csi500",
+  "period": "2021-01 ~ 2026-06",
+  "train_period": "2021-01 ~ 2024-12",
+  "test_period": "2025-01 ~ 2026-06",
+  "factors_46": [
+    "mom_5",
+    "mom_10",
+    "mom_20",
+    "mom_60",
+    "low_vol_20",
+    "low_vol_60",
+    "vwap_ratio",
+    "zs_close_20",
+    "bollinger",
+    "high_pct_52w",
+    "cov_ret_vol_5",
+    "cov_vr_10",
+    "low_turnover_20",
+    "turnover_reverse",
+    "buy_ratio",
+    "sell_reverse",
+    "net_inflow_5",
+    "net_inflow_20",
+    "neg_buy_lg_vol",
+    "rzye_delta_5",
+    "rzye_avdiff_10",
+    "rzye_mom_20",
+    "pe_inv",
+    "pb_inv",
+    "ps_inv",
+    "market_cap",
+    "anti_beta",
+    "ac_mom_reversal",
+    "ac_low_vol",
+    "ac_mom_60",
+    "ac_trend",
+    "ac_52w_high",
+    "ac_vol_mom",
+    "ac_industry_mom",
+    "ac_residual_mom",
+    "ac_value_pb",
+    "ac_small_mv",
+    "ac_earnings_mom",
+    "ac_pair_trade",
+    "ac_fscore",
+    "short_term_reversal",
+    "high_low_range",
+    "close_position",
+    "volume_ratio_5",
+    "bias_ratio",
+    "amihud_illiq"
+  ],
+  "strategies": {
+    "S1_价值低波防御": {
+      "description": "防御型",
+      "factors": [
+        "pb_inv",
+        "low_vol_20",
+        "low_vol_60",
+        "vwap_ratio"
+      ],
+      "weights": [
+        0.3,
+        0.3,
+        0.2,
+        0.2
+      ],
+      "full": {
+        "ann_ret": 0.0125,
+        "sharpe": 0.0713,
+        "mdd": -0.2977,
+        "calmar": 0.0419,
+        "win_rate": 0.5155
+      },
+      "train": {
+        "ann_ret": 0.0369,
+        "sharpe": 0.2033,
+        "mdd": -0.2977,
+        "calmar": 0.1241,
+        "win_rate": 0.5108
+      },
+      "test": {
+        "ann_ret": -0.055,
+        "sharpe": -0.3559,
+        "mdd": -0.2046,
+        "calmar": -0.2685,
+        "win_rate": 0.5284
+      },
+      "avg_turnover": 0.6416
+    },
+    "S2_多源Alpha": {
+      "description": "Alpha驱动",
+      "factors": [
+        "pb_inv",
+        "turnover_reverse",
+        "high_pct_52w",
+        "net_inflow_20"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.25,
+        0.2
+      ],
+      "full": {
+        "ann_ret": 0.1561,
+        "sharpe": 0.9222,
+        "mdd": -0.1821,
+        "calmar": 0.8575,
+        "win_rate": 0.5367
+      },
+      "train": {
+        "ann_ret": 0.1663,
+        "sharpe": 0.9513,
+        "mdd": -0.1821,
+        "calmar": 0.913,
+        "win_rate": 0.5304
+      },
+      "test": {
+        "ann_ret": 0.1283,
+        "sharpe": 0.8358,
+        "mdd": -0.1423,
+        "calmar": 0.902,
+        "win_rate": 0.554
+      },
+      "avg_turnover": 0.3742
+    },
+    "S3_低波资金流": {
+      "description": "均衡",
+      "factors": [
+        "low_vol_20",
+        "low_vol_60",
+        "net_inflow_20",
+        "turnover_reverse",
+        "pb_inv"
+      ],
+      "weights": [
+        0.25,
+        0.15,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "full": {
+        "ann_ret": 0.0576,
+        "sharpe": 0.3551,
+        "mdd": -0.2035,
+        "calmar": 0.283,
+        "win_rate": 0.5057
+      },
+      "train": {
+        "ann_ret": 0.0719,
+        "sharpe": 0.4264,
+        "mdd": -0.2035,
+        "calmar": 0.3535,
+        "win_rate": 0.4892
+      },
+      "test": {
+        "ann_ret": 0.0181,
+        "sharpe": 0.1265,
+        "mdd": -0.1689,
+        "calmar": 0.107,
+        "win_rate": 0.5511
+      },
+      "avg_turnover": 0.3118
+    },
+    "S4_价值趋势": {
+      "description": "趋势跟踪",
+      "factors": [
+        "pb_inv",
+        "high_pct_52w",
+        "vwap_ratio",
+        "mom_10"
+      ],
+      "weights": [
+        0.3,
+        0.3,
+        0.25,
+        0.15
+      ],
+      "full": {
+        "ann_ret": 0.1473,
+        "sharpe": 0.6917,
+        "mdd": -0.289,
+        "calmar": 0.5098,
+        "win_rate": 0.5314
+      },
+      "train": {
+        "ann_ret": 0.1259,
+        "sharpe": 0.5851,
+        "mdd": -0.289,
+        "calmar": 0.4356,
+        "win_rate": 0.5304
+      },
+      "test": {
+        "ann_ret": 0.2064,
+        "sharpe": 0.9959,
+        "mdd": -0.1395,
+        "calmar": 1.4795,
+        "win_rate": 0.5341
+      },
+      "avg_turnover": 1.0614
+    },
+    "S5_学术精选": {
+      "description": "学术",
+      "factors": [
+        "ac_value_pb",
+        "ac_low_vol",
+        "ac_52w_high",
+        "ac_mom_reversal",
+        "ac_fscore"
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.15,
+        0.1
+      ],
+      "full": {
+        "ann_ret": 0.0458,
+        "sharpe": 0.2658,
+        "mdd": -0.2669,
+        "calmar": 0.1717,
+        "win_rate": 0.511
+      },
+      "train": {
+        "ann_ret": 0.069,
+        "sharpe": 0.384,
+        "mdd": -0.2669,
+        "calmar": 0.2586,
+        "win_rate": 0.5067
+      },
+      "test": {
+        "ann_ret": -0.0181,
+        "sharpe": -0.1202,
+        "mdd": -0.191,
+        "calmar": -0.0946,
+        "win_rate": 0.5227
+      },
+      "avg_turnover": 0.4407
+    },
+    "S6_最优低回撤": {
+      "description": "价值+低波+VWAP+动量+反Beta, 最优低回撤组合",
+      "factors": [
+        "pb_inv",
+        "turnover_reverse",
+        "vwap_ratio",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.2,
+        0.2,
+        0.2,
+        0.1
+      ],
+      "full": {
+        "ann_ret": 0.0363,
+        "sharpe": 0.1981,
+        "mdd": -0.3341,
+        "calmar": 0.1085,
+        "win_rate": 0.5208,
+        "ann_vol": 0.183,
+        "mdd_dur": 934,
+        "avg_turnover": 0.8412
+      },
+      "train": {
+        "ann_ret": 0.0477,
+        "sharpe": 0.2508,
+        "mdd": -0.3341,
+        "calmar": 0.1427,
+        "win_rate": 0.5129,
+        "ann_vol": 0.1901,
+        "mdd_dur": 696,
+        "avg_turnover": 0.8412
+      },
+      "test": {
+        "ann_ret": 0.0049,
+        "sharpe": 0.0301,
+        "mdd": -0.1987,
+        "calmar": 0.0246,
+        "win_rate": 0.5426,
+        "ann_vol": 0.1623,
+        "mdd_dur": 112,
+        "avg_turnover": 0.8412
+      },
+      "avg_turnover": 0.8412
+    },
+    "S7_价值动量增强": {
+      "description": "价值+趋势+动量, S4改良版(降低换手率)",
+      "factors": [
+        "pb_inv",
+        "high_pct_52w",
+        "vwap_ratio",
+        "mom_10",
+        "pe_inv"
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.2,
+        0.15,
+        0.15
+      ],
+      "full": {
+        "ann_ret": 0.1775,
+        "sharpe": 0.8608,
+        "mdd": -0.2511,
+        "calmar": 0.7066,
+        "win_rate": 0.5269,
+        "ann_vol": 0.2061,
+        "mdd_dur": 812,
+        "avg_turnover": 0.9184
+      },
+      "train": {
+        "ann_ret": 0.1545,
+        "sharpe": 0.7353,
+        "mdd": -0.2511,
+        "calmar": 0.6151,
+        "win_rate": 0.5294,
+        "ann_vol": 0.2101,
+        "mdd_dur": 573,
+        "avg_turnover": 0.9184
+      },
+      "test": {
+        "ann_ret": 0.2407,
+        "sharpe": 1.2335,
+        "mdd": -0.1304,
+        "calmar": 1.8459,
+        "win_rate": 0.5199,
+        "ann_vol": 0.1952,
+        "mdd_dur": 160,
+        "avg_turnover": 0.9184
+      },
+      "avg_turnover": 0.9184
+    },
+    "S8_极低回撤防御": {
+      "description": "双低波+低换手+反Beta+低PB, 极低回撤防御",
+      "factors": [
+        "low_vol_20",
+        "low_turnover_20",
+        "turnover_reverse",
+        "anti_beta",
+        "pb_inv"
+      ],
+      "weights": [
+        0.3,
+        0.2,
+        0.2,
+        0.15,
+        0.15
+      ],
+      "full": {
+        "ann_ret": 0.0027,
+        "sharpe": 0.0164,
+        "mdd": -0.3074,
+        "calmar": 0.0087,
+        "win_rate": 0.5095,
+        "ann_vol": 0.164,
+        "mdd_dur": 931,
+        "avg_turnover": 0.3223
+      },
+      "train": {
+        "ann_ret": 0.004,
+        "sharpe": 0.0238,
+        "mdd": -0.3074,
+        "calmar": 0.0132,
+        "win_rate": 0.4892,
+        "ann_vol": 0.17,
+        "mdd_dur": 723,
+        "avg_turnover": 0.3223
+      },
+      "test": {
+        "ann_ret": -0.0011,
+        "sharpe": -0.0074,
+        "mdd": -0.1659,
+        "calmar": -0.0065,
+        "win_rate": 0.5653,
+        "ann_vol": 0.1464,
+        "mdd_dur": 87,
+        "avg_turnover": 0.3223
+      },
+      "avg_turnover": 0.3223
+    },
+    "S9_多源Alpha增强": {
+      "description": "多源Alpha增强版, 增加VWAP改善回撤",
+      "factors": [
+        "pb_inv",
+        "turnover_reverse",
+        "high_pct_52w",
+        "net_inflow_20",
+        "vwap_ratio"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.2,
+        0.15,
+        0.2
+      ],
+      "full": {
+        "ann_ret": 0.0563,
+        "sharpe": 0.3147,
+        "mdd": -0.2762,
+        "calmar": 0.2038,
+        "win_rate": 0.5057,
+        "ann_vol": 0.1788,
+        "mdd_dur": 859,
+        "avg_turnover": 0.871
+      },
+      "train": {
+        "ann_ret": 0.0561,
+        "sharpe": 0.3038,
+        "mdd": -0.2762,
+        "calmar": 0.203,
+        "win_rate": 0.5026,
+        "ann_vol": 0.1846,
+        "mdd_dur": 608,
+        "avg_turnover": 0.871
+      },
+      "test": {
+        "ann_ret": 0.0568,
+        "sharpe": 0.3504,
+        "mdd": -0.1692,
+        "calmar": 0.3359,
+        "win_rate": 0.5142,
+        "ann_vol": 0.1622,
+        "mdd_dur": 114,
+        "avg_turnover": 0.871
+      },
+      "avg_turnover": 0.871
+    },
+    "S10_价值质量趋势": {
+      "description": "价值+质量+趋势, 兼顾F-score质量因子",
+      "factors": [
+        "pb_inv",
+        "ac_fscore",
+        "high_pct_52w",
+        "vwap_ratio",
+        "pe_inv"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.2,
+        0.2,
+        0.15
+      ],
+      "full": {
+        "ann_ret": -0.0105,
+        "sharpe": -0.0492,
+        "mdd": -0.4732,
+        "calmar": -0.0221,
+        "win_rate": 0.5049,
+        "ann_vol": 0.2125,
+        "mdd_dur": 1098,
+        "avg_turnover": 1.0405
+      },
+      "train": {
+        "ann_ret": -0.0193,
+        "sharpe": -0.087,
+        "mdd": -0.4732,
+        "calmar": -0.0409,
+        "win_rate": 0.4923,
+        "ann_vol": 0.2224,
+        "mdd_dur": 746,
+        "avg_turnover": 1.0405
+      },
+      "test": {
+        "ann_ret": 0.014,
+        "sharpe": 0.0767,
+        "mdd": -0.2111,
+        "calmar": 0.0664,
+        "win_rate": 0.5398,
+        "ann_vol": 0.1829,
+        "mdd_dur": 147,
+        "avg_turnover": 1.0405
+      },
+      "avg_turnover": 1.0405
+    },
+    "S11_极致低波Alpha": {
+      "description": "极致低波+低换手+价值+反Beta, 最低回撤目标",
+      "factors": [
+        "low_vol_20",
+        "turnover_reverse",
+        "pb_inv",
+        "anti_beta",
+        "vwap_ratio"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.2,
+        0.15,
+        0.2
+      ],
+      "full": {
+        "ann_ret": -0.0556,
+        "sharpe": -0.3173,
+        "mdd": -0.4479,
+        "calmar": -0.1241,
+        "win_rate": 0.5125,
+        "ann_vol": 0.1752,
+        "mdd_dur": 1082,
+        "avg_turnover": 0.7608
+      },
+      "train": {
+        "ann_ret": -0.0551,
+        "sharpe": -0.3036,
+        "mdd": -0.4479,
+        "calmar": -0.123,
+        "win_rate": 0.4974,
+        "ann_vol": 0.1815,
+        "mdd_dur": 730,
+        "avg_turnover": 0.7608
+      },
+      "test": {
+        "ann_ret": -0.0569,
+        "sharpe": -0.3628,
+        "mdd": -0.2231,
+        "calmar": -0.2552,
+        "win_rate": 0.554,
+        "ann_vol": 0.1569,
+        "mdd_dur": 122,
+        "avg_turnover": 0.7608
+      },
+      "avg_turnover": 0.7608
+    },
+    "S12_VWAP增强": {
+      "description": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full": {
+        "ann_ret": 0.009,
+        "sharpe": 0.0408,
+        "mdd": -0.5028,
+        "calmar": 0.0179,
+        "win_rate": 0.5049,
+        "ann_vol": 0.2204,
+        "mdd_dur": 1149,
+        "avg_turnover": 1.288
+      },
+      "train": {
+        "ann_ret": -0.017,
+        "sharpe": -0.0763,
+        "mdd": -0.5001,
+        "calmar": -0.0341,
+        "win_rate": 0.5026,
+        "ann_vol": 0.2233,
+        "mdd_dur": 797,
+        "avg_turnover": 1.288
+      },
+      "test": {
+        "ann_ret": 0.0807,
+        "sharpe": 0.3796,
+        "mdd": -0.1891,
+        "calmar": 0.4267,
+        "win_rate": 0.5114,
+        "ann_vol": 0.2125,
+        "mdd_dur": 178,
+        "avg_turnover": 1.288
+      },
+      "avg_turnover": 1.288
+    }
+  }
+}

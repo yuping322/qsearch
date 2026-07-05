@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-06-17",
+  "top_strategies": [
+    {
+      "rank": 1,
+      "name": "S5_低波动率动量",
+      "source": "新CSV(多源)",
+      "sharpe": 0.787,
+      "ann_ret_pct": 14.44,
+      "ann_vol_pct": 18.34,
+      "mdd_pct": -28.12,
+      "calmar": 0.51,
+      "win_rate": 0.523,
+      "n_days": 1395
+    },
+    {
+      "rank": 2,
+      "name": "S8_OHLCV_Best",
+      "source": "旧CSV(纯OHLCV)",
+      "sharpe": 0.712,
+      "ann_ret_pct": 14.44,
+      "ann_vol_pct": 20.29,
+      "mdd_pct": -28.76,
+      "calmar": 0.5,
+      "win_rate": 0.526,
+      "n_days": 1450
+    },
+    {
+      "rank": 3,
+      "name": "S6_MultiSource",
+      "source": "旧CSV(纯OHLCV)",
+      "sharpe": 0.656,
+      "ann_ret_pct": 13.38,
+      "ann_vol_pct": 20.4,
+      "mdd_pct": -32.44,
+      "calmar": 0.41,
+      "win_rate": 0.528,
+      "n_days": 1450
+    },
+    {
+      "rank": 4,
+      "name": "S7_经典三因子",
+      "source": "新CSV(多源)",
+      "sharpe": 0.638,
+      "ann_ret_pct": 12.72,
+      "ann_vol_pct": 19.94,
+      "mdd_pct": -30.98,
+      "calmar": 0.41,
+      "win_rate": 0.518,
+      "n_days": 1395
+    },
+    {
+      "rank": 5,
+      "name": "S7_LowVol_Mom",
+      "source": "旧CSV(纯OHLCV)",
+      "sharpe": 0.51,
+      "ann_ret_pct": 9.45,
+      "ann_vol_pct": 18.53,
+      "mdd_pct": -24.06,
+      "calmar": 0.39,
+      "win_rate": 0.516,
+      "n_days": 1450
+    },
+    {
+      "rank": 6,
+      "name": "S0_权优组合",
+      "source": "新CSV(多源)",
+      "sharpe": 0.754,
+      "ann_ret_pct": 12.46,
+      "ann_vol_pct": 16.52,
+      "mdd_pct": -32.58,
+      "calmar": 0.38,
+      "win_rate": 0.525,
+      "n_days": 1395
+    },
+    {
+      "rank": 7,
+      "name": "S6_全数据源组合",
+      "source": "新CSV(多源)",
+      "sharpe": 0.637,
+      "ann_ret_pct": 11.25,
+      "ann_vol_pct": 17.67,
+      "mdd_pct": -32.43,
+      "calmar": 0.35,
+      "win_rate": 0.519,
+      "n_days": 1395
+    },
+    {
+      "rank": 8,
+      "name": "S4_最优OHLCV",
+      "source": "新CSV(多源)",
+      "sharpe": 0.522,
+      "ann_ret_pct": 8.47,
+      "ann_vol_pct": 16.23,
+      "mdd_pct": -29.12,
+      "calmar": 0.29,
+      "win_rate": 0.52,
+      "n_days": 1395
+    },
+    {
+      "rank": 9,
+      "name": "N7_低波动新高VWAP",
+      "source": "新CSV(多源)",
+      "sharpe": 0.555,
+      "ann_ret_pct": 10.44,
+      "ann_vol_pct": 18.83,
+      "mdd_pct": -39.15,
+      "calmar": 0.27,
+      "win_rate": 0.522,
+      "n_days": 1390
+    },
+    {
+      "rank": 10,
+      "name": "N1_Top3Sharpe等权",
+      "source": "新CSV(多源)",
+      "sharpe": 0.54,
+      "ann_ret_pct": 12.33,
+      "ann_vol_pct": 22.84,
+      "mdd_pct": -46.83,
+      "calmar": 0.26,
+      "win_rate": 0.517,
+      "n_days": 1390
+    }
+  ]
+}

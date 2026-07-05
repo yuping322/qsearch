@@ -1,0 +1,186 @@
+{
+  "release": "v9",
+  "release_date": "2026-06-23 12:28",
+  "pool": "csi500",
+  "period": "2021-01-04 ~ 2026-06-18",
+  "n_factors": 46,
+  "n_clusters": 19,
+  "n_selected": 19,
+  "n_strategies": 10,
+  "analysis_framework": "analysis_v2.evaluation.Evaluator (QualityGate + FactorScorer)",
+  "ic_assessment_method": "cross_sectional_spearman_rank_IC + Newey-West t-stat + IC_decay",
+  "top_factors": [
+    {
+      "factor": "rzye_avdiff_10",
+      "family": "融余",
+      "ic_mean": -0.022737447670394047,
+      "ic_ir": -0.2774217665132113,
+      "ic_mean_5d": -0.027584509051611684,
+      "ic_ir_5d": -0.3566931784548052,
+      "spread_return": -0.00058121766650894,
+      "annualized_spread": -0.1464668519602529,
+      "total_score": 56.7,
+      "grade": "B-"
+    },
+    {
+      "factor": "ps_inv",
+      "family": "价值",
+      "ic_mean": 0.0437296008058033,
+      "ic_ir": 0.2984986994831132,
+      "ic_mean_5d": 0.08694373652877543,
+      "ic_ir_5d": 0.6079295312436168,
+      "spread_return": 0.002144186885253564,
+      "annualized_spread": 0.5403350950838982,
+      "total_score": 56.63,
+      "grade": "B-"
+    },
+    {
+      "factor": "pb_inv",
+      "family": "价值",
+      "ic_mean": 0.05239790477118858,
+      "ic_ir": 0.32796043271571157,
+      "ic_mean_5d": 0.10152238564320244,
+      "ic_ir_5d": 0.6451766239287714,
+      "spread_return": 0.0022968301301391626,
+      "annualized_spread": 0.578801192795069,
+      "total_score": 56.36,
+      "grade": "B-"
+    },
+    {
+      "factor": "ac_value_pb",
+      "family": "学术",
+      "ic_mean": 0.05239790477118858,
+      "ic_ir": 0.32796043271571157,
+      "ic_mean_5d": 0.10152238564320244,
+      "ic_ir_5d": 0.6451766239287714,
+      "spread_return": 0.0022968301301391626,
+      "annualized_spread": 0.578801192795069,
+      "total_score": 56.36,
+      "grade": "B-"
+    },
+    {
+      "factor": "pe_inv",
+      "family": "价值",
+      "ic_mean": 0.023870530349263282,
+      "ic_ir": 0.19499537326048733,
+      "ic_mean_5d": 0.04619249337628253,
+      "ic_ir_5d": 0.3842241918038764,
+      "spread_return": 0.0008417181470293695,
+      "annualized_spread": 0.21211297305140112,
+      "total_score": 53.29,
+      "grade": "B-"
+    },
+    {
+      "factor": "rzye_delta_5",
+      "family": "融余",
+      "ic_mean": -0.020171730118167922,
+      "ic_ir": -0.25374627099300023,
+      "ic_mean_5d": -0.023482007561153262,
+      "ic_ir_5d": -0.31008572398704654,
+      "spread_return": -0.0004984800709123985,
+      "annualized_spread": -0.12561697786992443,
+      "total_score": 53.2,
+      "grade": "B-"
+    },
+    {
+      "factor": "rzye_mom_20",
+      "family": "融余",
+      "ic_mean": -0.01920671708960906,
+      "ic_ir": -0.22268347052587095,
+      "ic_mean_5d": -0.03004394290115037,
+      "ic_ir_5d": -0.37785683106423723,
+      "spread_return": -0.0005439282185747974,
+      "annualized_spread": -0.13706991108084896,
+      "total_score": 52.94,
+      "grade": "B-"
+    },
+    {
+      "factor": "vwap_ratio",
+      "family": "技术",
+      "ic_mean": 0.03413120723601766,
+      "ic_ir": 0.21065063242660217,
+      "ic_mean_5d": 0.014942910969756603,
+      "ic_ir_5d": 0.09800714905701272,
+      "spread_return": 0.0010861252920066026,
+      "annualized_spread": 0.27370357358566383,
+      "total_score": 52.62,
+      "grade": "B-"
+    },
+    {
+      "factor": "close_position",
+      "family": "其他技术",
+      "ic_mean": -0.026607688039452064,
+      "ic_ir": -0.1779086824314987,
+      "ic_mean_5d": -0.010793750468796222,
+      "ic_ir_5d": -0.07682418135575987,
+      "spread_return": -0.00055001315760896,
+      "annualized_spread": -0.1386033157174579,
+      "total_score": 50.19,
+      "grade": "B-"
+    },
+    {
+      "factor": "ac_small_mv",
+      "family": "学术",
+      "ic_mean": 0.017634099065342013,
+      "ic_ir": 0.12002664517712566,
+      "ic_mean_5d": 0.038569622244127216,
+      "ic_ir_5d": 0.2539714451178825,
+      "spread_return": 0.0012648459381588422,
+      "annualized_spread": 0.3187411764160282,
+      "total_score": 49.02,
+      "grade": "C+"
+    }
+  ],
+  "top_strategies": {
+    "S2_多源Alpha增强": {
+      "ann_ret": 0.31207202703242953,
+      "ann_vol": 0.18620965214476998,
+      "sharpe": 1.6759175662376888,
+      "max_dd": -0.14245986442530867,
+      "calmar": 2.1905961253813215,
+      "win_rate": 0.6325757575757576,
+      "turnover_pct": NaN,
+      "n": 264.0
+    },
+    "S8_VWAP动量增强": {
+      "ann_ret": 0.3722685338336571,
+      "ann_vol": 0.21564506915017714,
+      "sharpe": 1.7263020912126954,
+      "max_dd": -0.17922131872248037,
+      "calmar": 2.0771442621181992,
+      "win_rate": 0.6325757575757576,
+      "turnover_pct": NaN,
+      "n": 264.0
+    },
+    "S1_价值动量趋势": {
+      "ann_ret": 0.2766041199629898,
+      "ann_vol": 0.19317131373354562,
+      "sharpe": 1.431910953116614,
+      "max_dd": -0.14578929007642127,
+      "calmar": 1.8972869668135204,
+      "win_rate": 0.6212121212121212,
+      "turnover_pct": NaN,
+      "n": 264.0
+    },
+    "S6_均衡多源Alpha": {
+      "ann_ret": 0.23890984270858973,
+      "ann_vol": 0.17261110589766376,
+      "sharpe": 1.3840931118895248,
+      "max_dd": -0.1409461844928359,
+      "calmar": 1.6950429950853558,
+      "win_rate": 0.5984848484848485,
+      "turnover_pct": NaN,
+      "n": 264.0
+    },
+    "S4_最强ICAlpha": {
+      "ann_ret": 0.32424569737004,
+      "ann_vol": 0.22018131491235332,
+      "sharpe": 1.472630397811509,
+      "max_dd": -0.19465090808328722,
+      "calmar": 1.6657805533139447,
+      "win_rate": 0.5984848484848485,
+      "turnover_pct": NaN,
+      "n": 264.0
+    }
+  }
+}

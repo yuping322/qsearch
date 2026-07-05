@@ -45,7 +45,7 @@ if not TOKEN:
     sys.exit(1)
 
 START_DATE = "20000101"       # tushare YYYYMMDD
-END_DATE = "20260613"
+END_DATE = "20260623"
 NUM_WORKERS = 4               # 4 concurrent → ~200 req/min
 WORKER_DELAY = 1.2            # seconds between requests per worker
 STOCK_CACHE_DIR = PROJECT_ROOT / "data" / "stocks"

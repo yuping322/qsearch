@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-06-24T14:42:33.151976",
+  "config": {
+    "pool": "csi2000",
+    "window": 10,
+    "vol_style": "vol_ratio",
+    "top_k": 30,
+    "description": "\u6ce2\u52a8\u6bd4\u7387\u53cd\u8f6c: \u4e70\u8dcc\u5e45\u5927\u4e14\u77ed\u671f\u6ce2\u52a8\u6bd4\u7387\u9ad8\u7684\u80a1\u7968"
+  },
+  "market_state": {
+    "latest_date": "2026-06-23 00:00:00",
+    "regime": "oscillate",
+    "factor_spread": 0.3999999999999999,
+    "factor_spread_percentile": 0.002840909090909091
+  },
+  "signals": {
+    "long": [
+      {
+        "stock": "sz.002808",
+        "score": 1.0
+      },
+      {
+        "stock": "sh.600717",
+        "score": 0.5
+      }
+    ],
+    "short": [
+      {
+        "stock": "sz.002808",
+        "score": 1.0
+      },
+      {
+        "stock": "sh.600717",
+        "score": 0.5
+      }
+    ]
+  }
+}

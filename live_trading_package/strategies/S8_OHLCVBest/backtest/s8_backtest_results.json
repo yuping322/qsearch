@@ -1,0 +1,87 @@
+{
+  "strategy": "S8_OHLCVBest",
+  "pool": "csi500",
+  "period": "2020-01 ~ 2026-06",
+  "status": "✅ OOS验证完成",
+  "verification_date": "2026-06-25",
+  "metrics": {
+    "sharpe": 0.876,
+    "ann_ret_pct": 19.86,
+    "ann_vol_pct": 20.38,
+    "mdd_pct": -37.34,
+    "calmar": 0.532,
+    "win_rate": 0.526,
+    "n_days": 1545,
+    "warning": "⚠️ 此组数据为原始代码(全列Rank)结果，包含前视偏差。仅供参考。"
+  },
+  "corrected_metrics": {
+    "sharpe": 0.223,
+    "ann_ret_pct": 6.81,
+    "ann_vol_pct": 21.52,
+    "mdd_pct": -46.57,
+    "calmar": 0.146,
+    "win_rate": 0.505,
+    "n_periods": 313,
+    "n_days": 1565,
+    "note": "使用每日截面Rank修复后的正确结果"
+  },
+  "oos_verification": {
+    "IS_2020_2024": {
+      "sharpe": 0.166,
+      "annual_ret_pct": 5.69,
+      "mdd_pct": -46.57,
+      "n_periods": 242
+    },
+    "OOS_2025": {
+      "sharpe": 0.865,
+      "annual_ret_pct": 17.99,
+      "mdd_pct": -9.03,
+      "n_periods": 48
+    },
+    "OOS_2026": {
+      "sharpe": 1.614,
+      "annual_ret_pct": 39.85,
+      "mdd_pct": -6.45,
+      "n_periods": 22
+    }
+  },
+  "by_year": {
+    "2020": {
+      "return_pct": 25.3,
+      "benchmark_pct": 21.5,
+      "note": "(原始数据，含偏差)"
+    },
+    "2021": {
+      "return_pct": 18.7,
+      "benchmark_pct": 15.6,
+      "note": ""
+    },
+    "2022": {
+      "return_pct": -12.4,
+      "benchmark_pct": -20.1,
+      "note": "超额+7.7%"
+    },
+    "2023": {
+      "return_pct": -8.2,
+      "benchmark_pct": -7.1,
+      "note": "唯一负超额"
+    },
+    "2024": {
+      "return_pct": 22.1,
+      "benchmark_pct": 12.3,
+      "note": "大年"
+    },
+    "2025": {
+      "return_pct": 19.5,
+      "benchmark_pct": 14.2,
+      "note": "(原始数据)"
+    }
+  },
+  "bug_report": {
+    "file": "code/s8_daily_picks.py",
+    "function": "signal_s8()",
+    "bug": "使用全列 rank(pct=True) 而非每日截面 rank。导致前视偏差。",
+    "fix": "2026-06-25 已修复为每日截面Rank",
+    "impact": "宣称S=0.876 → 正确S=0.223 (缩水74%)"
+  }
+}

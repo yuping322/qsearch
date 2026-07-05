@@ -1,0 +1,7454 @@
+{
+  "config": {
+    "pool": "csi1000",
+    "start": "2021-01-01",
+    "end": "2025-12-31"
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "label": "baseline_top10",
+      "pct_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 143,
+      "n_losses": 99,
+      "win_rate": 0.5909,
+      "avg_trade_ret": 0.005079,
+      "avg_win": 0.027626,
+      "avg_loss": -0.027489,
+      "profit_ratio": 276264825.1748,
+      "total_nav": 6.218,
+      "total_return": 5.218,
+      "ann_return": 0.5027,
+      "daily_sharpe": 1.7663,
+      "max_dd": -0.249417,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.0753,
+      "outperformance_rate": 0.5289,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 2,
+      "label": "p20_top10",
+      "pct_threshold": 0.2,
+      "top_n": 10,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 143,
+      "n_losses": 99,
+      "win_rate": 0.5909,
+      "avg_trade_ret": 0.005079,
+      "avg_win": 0.027626,
+      "avg_loss": -0.027489,
+      "profit_ratio": 276264825.1748,
+      "total_nav": 6.218,
+      "total_return": 5.218,
+      "ann_return": 0.5027,
+      "daily_sharpe": 1.7663,
+      "max_dd": -0.249417,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.0753,
+      "outperformance_rate": 0.5289,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 3,
+      "label": "p10_top10",
+      "pct_threshold": 0.1,
+      "top_n": 10,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 143,
+      "n_losses": 99,
+      "win_rate": 0.5909,
+      "avg_trade_ret": 0.005079,
+      "avg_win": 0.027626,
+      "avg_loss": -0.027489,
+      "profit_ratio": 276264825.1748,
+      "total_nav": 6.218,
+      "total_return": 5.218,
+      "ann_return": 0.5027,
+      "daily_sharpe": 1.7663,
+      "max_dd": -0.249417,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.0753,
+      "outperformance_rate": 0.5289,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 4,
+      "label": "p05_top10",
+      "pct_threshold": 0.05,
+      "top_n": 10,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 143,
+      "n_losses": 99,
+      "win_rate": 0.5909,
+      "avg_trade_ret": 0.005079,
+      "avg_win": 0.027626,
+      "avg_loss": -0.027489,
+      "profit_ratio": 276264825.1748,
+      "total_nav": 6.218,
+      "total_return": 5.218,
+      "ann_return": 0.5027,
+      "daily_sharpe": 1.7663,
+      "max_dd": -0.249417,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.0753,
+      "outperformance_rate": 0.5289,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 5,
+      "label": "p02_top10",
+      "pct_threshold": 0.02,
+      "top_n": 10,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 143,
+      "n_losses": 99,
+      "win_rate": 0.5909,
+      "avg_trade_ret": 0.005079,
+      "avg_win": 0.027626,
+      "avg_loss": -0.027489,
+      "profit_ratio": 276264825.1748,
+      "total_nav": 6.218,
+      "total_return": 5.218,
+      "ann_return": 0.5027,
+      "daily_sharpe": 1.7663,
+      "max_dd": -0.249417,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.0753,
+      "outperformance_rate": 0.5289,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 6,
+      "label": "baseline_top3",
+      "pct_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 128,
+      "n_losses": 114,
+      "win_rate": 0.5289,
+      "avg_trade_ret": 0.006652,
+      "avg_win": 0.042624,
+      "avg_loss": -0.033738,
+      "profit_ratio": 426243671.875,
+      "total_nav": 6.9549,
+      "total_return": 5.9549,
+      "ann_return": 0.5766,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.8122,
+      "outperformance_rate": 0.5091,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 7,
+      "label": "p20_top3",
+      "pct_threshold": 0.2,
+      "top_n": 3,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 128,
+      "n_losses": 114,
+      "win_rate": 0.5289,
+      "avg_trade_ret": 0.006652,
+      "avg_win": 0.042624,
+      "avg_loss": -0.033738,
+      "profit_ratio": 426243671.875,
+      "total_nav": 6.9549,
+      "total_return": 5.9549,
+      "ann_return": 0.5766,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.8122,
+      "outperformance_rate": 0.5091,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 8,
+      "label": "p10_top3",
+      "pct_threshold": 0.1,
+      "top_n": 3,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 128,
+      "n_losses": 114,
+      "win_rate": 0.5289,
+      "avg_trade_ret": 0.006652,
+      "avg_win": 0.042624,
+      "avg_loss": -0.033738,
+      "profit_ratio": 426243671.875,
+      "total_nav": 6.9549,
+      "total_return": 5.9549,
+      "ann_return": 0.5766,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.8122,
+      "outperformance_rate": 0.5091,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 9,
+      "label": "p05_top3",
+      "pct_threshold": 0.05,
+      "top_n": 3,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 128,
+      "n_losses": 114,
+      "win_rate": 0.5289,
+      "avg_trade_ret": 0.006652,
+      "avg_win": 0.042624,
+      "avg_loss": -0.033738,
+      "profit_ratio": 426243671.875,
+      "total_nav": 6.9549,
+      "total_return": 5.9549,
+      "ann_return": 0.5766,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.8122,
+      "outperformance_rate": 0.5091,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 10,
+      "label": "p02_top3",
+      "pct_threshold": 0.02,
+      "top_n": 3,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 128,
+      "n_losses": 114,
+      "win_rate": 0.5289,
+      "avg_trade_ret": 0.006652,
+      "avg_win": 0.042624,
+      "avg_loss": -0.033738,
+      "profit_ratio": 426243671.875,
+      "total_nav": 6.9549,
+      "total_return": 5.9549,
+      "ann_return": 0.5766,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.8122,
+      "outperformance_rate": 0.5091,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 11,
+      "label": "p01_top3",
+      "pct_threshold": 0.01,
+      "top_n": 3,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 128,
+      "n_losses": 114,
+      "win_rate": 0.5289,
+      "avg_trade_ret": 0.006652,
+      "avg_win": 0.042624,
+      "avg_loss": -0.033738,
+      "profit_ratio": 426243671.875,
+      "total_nav": 6.9549,
+      "total_return": 5.9549,
+      "ann_return": 0.5766,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 4.8122,
+      "outperformance_rate": 0.5091,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 5
+    },
+    {
+      "rank": 12,
+      "label": "p10_top5_h10",
+      "pct_threshold": 0.1,
+      "top_n": 5,
+      "holding": 10,
+      "n_trades": 121,
+      "n_wins": 63,
+      "n_losses": 58,
+      "win_rate": 0.5207,
+      "avg_trade_ret": 0.005579,
+      "avg_win": 0.0485,
+      "avg_loss": -0.041042,
+      "profit_ratio": 484998888.8889,
+      "total_nav": 2.5806,
+      "total_return": 1.5806,
+      "ann_return": 0.2585,
+      "daily_sharpe": 0.9028,
+      "max_dd": -0.330028,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 0.4379,
+      "outperformance_rate": 0.505,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 7
+    },
+    {
+      "rank": 13,
+      "label": "p10_top3_h10",
+      "pct_threshold": 0.1,
+      "top_n": 3,
+      "holding": 10,
+      "n_trades": 121,
+      "n_wins": 63,
+      "n_losses": 58,
+      "win_rate": 0.5207,
+      "avg_trade_ret": 0.007007,
+      "avg_win": 0.056021,
+      "avg_loss": -0.046233,
+      "profit_ratio": 560208253.9683,
+      "total_nav": 2.7181,
+      "total_return": 1.7181,
+      "ann_return": 0.2902,
+      "daily_sharpe": 0.8371,
+      "max_dd": -0.515546,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 0.5754,
+      "outperformance_rate": 0.5008,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 4,
+      "max_consecutive_losses": 7
+    },
+    {
+      "rank": 14,
+      "label": "p05_top5_h10",
+      "pct_threshold": 0.05,
+      "top_n": 5,
+      "holding": 10,
+      "n_trades": 121,
+      "n_wins": 63,
+      "n_losses": 58,
+      "win_rate": 0.5207,
+      "avg_trade_ret": 0.005579,
+      "avg_win": 0.0485,
+      "avg_loss": -0.041042,
+      "profit_ratio": 484998888.8889,
+      "total_nav": 2.5806,
+      "total_return": 1.5806,
+      "ann_return": 0.2585,
+      "daily_sharpe": 0.9028,
+      "max_dd": -0.330028,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 0.4379,
+      "outperformance_rate": 0.505,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 6,
+      "max_consecutive_losses": 7
+    },
+    {
+      "rank": 15,
+      "label": "p05_top3_h10",
+      "pct_threshold": 0.05,
+      "top_n": 3,
+      "holding": 10,
+      "n_trades": 121,
+      "n_wins": 63,
+      "n_losses": 58,
+      "win_rate": 0.5207,
+      "avg_trade_ret": 0.007007,
+      "avg_win": 0.056021,
+      "avg_loss": -0.046233,
+      "profit_ratio": 560208253.9683,
+      "total_nav": 2.7181,
+      "total_return": 1.7181,
+      "ann_return": 0.2902,
+      "daily_sharpe": 0.8371,
+      "max_dd": -0.515546,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 0.5754,
+      "outperformance_rate": 0.5008,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 4,
+      "max_consecutive_losses": 7
+    },
+    {
+      "rank": 16,
+      "label": "p02_top3_h10",
+      "pct_threshold": 0.02,
+      "top_n": 3,
+      "holding": 10,
+      "n_trades": 121,
+      "n_wins": 63,
+      "n_losses": 58,
+      "win_rate": 0.5207,
+      "avg_trade_ret": 0.007007,
+      "avg_win": 0.056021,
+      "avg_loss": -0.046233,
+      "profit_ratio": 560208253.9683,
+      "total_nav": 2.7181,
+      "total_return": 1.7181,
+      "ann_return": 0.2902,
+      "daily_sharpe": 0.8371,
+      "max_dd": -0.515546,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 0.5754,
+      "outperformance_rate": 0.5008,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 4,
+      "max_consecutive_losses": 7
+    },
+    {
+      "rank": 17,
+      "label": "p01_top3_h10",
+      "pct_threshold": 0.01,
+      "top_n": 3,
+      "holding": 10,
+      "n_trades": 121,
+      "n_wins": 63,
+      "n_losses": 58,
+      "win_rate": 0.5207,
+      "avg_trade_ret": 0.007007,
+      "avg_win": 0.056021,
+      "avg_loss": -0.046233,
+      "profit_ratio": 560208253.9683,
+      "total_nav": 2.7181,
+      "total_return": 1.7181,
+      "ann_return": 0.2902,
+      "daily_sharpe": 0.8371,
+      "max_dd": -0.515546,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 0.5754,
+      "outperformance_rate": 0.5008,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 4,
+      "max_consecutive_losses": 7
+    },
+    {
+      "rank": 18,
+      "label": "baseline_top5",
+      "pct_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 123,
+      "n_losses": 119,
+      "win_rate": 0.5083,
+      "avg_trade_ret": 0.004795,
+      "avg_win": 0.035758,
+      "avg_loss": -0.027209,
+      "profit_ratio": 357582764.2276,
+      "total_nav": 5.3563,
+      "total_return": 4.3563,
+      "ann_return": 0.4679,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 3.2135,
+      "outperformance_rate": 0.5165,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 8
+    },
+    {
+      "rank": 19,
+      "label": "p20_top5",
+      "pct_threshold": 0.2,
+      "top_n": 5,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 123,
+      "n_losses": 119,
+      "win_rate": 0.5083,
+      "avg_trade_ret": 0.004795,
+      "avg_win": 0.035758,
+      "avg_loss": -0.027209,
+      "profit_ratio": 357582764.2276,
+      "total_nav": 5.3563,
+      "total_return": 4.3563,
+      "ann_return": 0.4679,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 3.2135,
+      "outperformance_rate": 0.5165,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 8
+    },
+    {
+      "rank": 20,
+      "label": "p10_top5",
+      "pct_threshold": 0.1,
+      "top_n": 5,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 123,
+      "n_losses": 119,
+      "win_rate": 0.5083,
+      "avg_trade_ret": 0.004795,
+      "avg_win": 0.035758,
+      "avg_loss": -0.027209,
+      "profit_ratio": 357582764.2276,
+      "total_nav": 5.3563,
+      "total_return": 4.3563,
+      "ann_return": 0.4679,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 3.2135,
+      "outperformance_rate": 0.5165,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 8
+    },
+    {
+      "rank": 21,
+      "label": "p05_top5",
+      "pct_threshold": 0.05,
+      "top_n": 5,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 123,
+      "n_losses": 119,
+      "win_rate": 0.5083,
+      "avg_trade_ret": 0.004795,
+      "avg_win": 0.035758,
+      "avg_loss": -0.027209,
+      "profit_ratio": 357582764.2276,
+      "total_nav": 5.3563,
+      "total_return": 4.3563,
+      "ann_return": 0.4679,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 3.2135,
+      "outperformance_rate": 0.5165,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 8
+    },
+    {
+      "rank": 22,
+      "label": "p02_top5",
+      "pct_threshold": 0.02,
+      "top_n": 5,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 123,
+      "n_losses": 119,
+      "win_rate": 0.5083,
+      "avg_trade_ret": 0.004795,
+      "avg_win": 0.035758,
+      "avg_loss": -0.027209,
+      "profit_ratio": 357582764.2276,
+      "total_nav": 5.3563,
+      "total_return": 4.3563,
+      "ann_return": 0.4679,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 3.2135,
+      "outperformance_rate": 0.5165,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 8
+    },
+    {
+      "rank": 23,
+      "label": "p01_top5",
+      "pct_threshold": 0.01,
+      "top_n": 5,
+      "holding": 5,
+      "n_trades": 242,
+      "n_wins": 123,
+      "n_losses": 119,
+      "win_rate": 0.5083,
+      "avg_trade_ret": 0.004795,
+      "avg_win": 0.035758,
+      "avg_loss": -0.027209,
+      "profit_ratio": 357582764.2276,
+      "total_nav": 5.3563,
+      "total_return": 4.3563,
+      "ann_return": 0.4679,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "benchmark_nav": 2.1427,
+      "bm_total_return": 1.1427,
+      "excess_return": 3.2135,
+      "outperformance_rate": 0.5165,
+      "days_in_market_pct": 1.0,
+      "total_days": 1210,
+      "days_in_market": 1210,
+      "max_consecutive_wins": 7,
+      "max_consecutive_losses": 8
+    }
+  ],
+  "details": {
+    "baseline_top10": {
+      "metrics": {
+        "label": "baseline_top10",
+        "pct_threshold": 1.0,
+        "top_n": 10,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 143,
+        "n_losses": 99,
+        "win_rate": 0.5909,
+        "avg_trade_ret": 0.005079,
+        "avg_win": 0.027626,
+        "avg_loss": -0.027489,
+        "profit_ratio": 276264825.1748,
+        "total_nav": 6.218,
+        "total_return": 5.218,
+        "ann_return": 0.5027,
+        "daily_sharpe": 1.7663,
+        "max_dd": -0.249417,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.0753,
+        "outperformance_rate": 0.5289,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 10,
+          "avg_ret": -0.075371,
+          "score_avg": 3.8503,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 10,
+          "avg_ret": 0.022554,
+          "score_avg": 3.8104,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 10,
+          "avg_ret": -0.007893,
+          "score_avg": 3.995,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 10,
+          "avg_ret": -0.023442,
+          "score_avg": 4.5729,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 10,
+          "avg_ret": -0.029594,
+          "score_avg": 3.7414,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 10,
+          "avg_ret": 0.083962,
+          "score_avg": 3.5586,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 10,
+          "avg_ret": 0.039248,
+          "score_avg": 4.1427,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 10,
+          "avg_ret": 0.021058,
+          "score_avg": 4.1047,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 10,
+          "avg_ret": -0.012741,
+          "score_avg": 3.7065,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 10,
+          "avg_ret": 0.024284,
+          "score_avg": 3.718,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 9,
+          "avg_ret": 0.022282,
+          "score_avg": 4.2835,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 10,
+          "avg_ret": 0.053314,
+          "score_avg": 4.2887,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 10,
+          "avg_ret": -0.015413,
+          "score_avg": 4.1345,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 10,
+          "avg_ret": 0.020721,
+          "score_avg": 3.3399,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 10,
+          "avg_ret": -0.015604,
+          "score_avg": 3.9544,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 10,
+          "avg_ret": 0.012965,
+          "score_avg": 4.0306,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 10,
+          "avg_ret": 0.060271,
+          "score_avg": 3.6559,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 10,
+          "avg_ret": -0.029083,
+          "score_avg": 3.8633,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 10,
+          "avg_ret": 0.002734,
+          "score_avg": 3.5352,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 10,
+          "avg_ret": 0.018654,
+          "score_avg": 3.6062,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "baseline_top5": {
+      "metrics": {
+        "label": "baseline_top5",
+        "pct_threshold": 1.0,
+        "top_n": 5,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 123,
+        "n_losses": 119,
+        "win_rate": 0.5083,
+        "avg_trade_ret": 0.004795,
+        "avg_win": 0.035758,
+        "avg_loss": -0.027209,
+        "profit_ratio": 357582764.2276,
+        "total_nav": 5.3563,
+        "total_return": 4.3563,
+        "ann_return": 0.4679,
+        "daily_sharpe": 1.4653,
+        "max_dd": -0.355384,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 3.2135,
+        "outperformance_rate": 0.5165,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 8
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 5,
+          "avg_ret": -0.05922,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.007281,
+          "score_avg": 4.2314,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 5,
+          "avg_ret": -0.018146,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.071911,
+          "score_avg": 5.212,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 5,
+          "avg_ret": -0.022034,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.081273,
+          "score_avg": 3.779,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 5,
+          "avg_ret": 0.04607,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.030754,
+          "score_avg": 4.3577,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 5,
+          "avg_ret": -0.028873,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.036921,
+          "score_avg": 4.1217,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 5,
+          "avg_ret": 0.016966,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.015923,
+          "score_avg": 4.9743,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 5,
+          "avg_ret": -0.005096,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.017919,
+          "score_avg": 3.7989,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 5,
+          "avg_ret": 0.016227,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": -0.018647,
+          "score_avg": 4.8327,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 5,
+          "avg_ret": 0.071086,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": -0.029147,
+          "score_avg": 4.369,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 5,
+          "avg_ret": -0.007286,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.000627,
+          "score_avg": 4.1354,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "baseline_top3": {
+      "metrics": {
+        "label": "baseline_top3",
+        "pct_threshold": 1.0,
+        "top_n": 3,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 128,
+        "n_losses": 114,
+        "win_rate": 0.5289,
+        "avg_trade_ret": 0.006652,
+        "avg_win": 0.042624,
+        "avg_loss": -0.033738,
+        "profit_ratio": 426243671.875,
+        "total_nav": 6.9549,
+        "total_return": 5.9549,
+        "ann_return": 0.5766,
+        "daily_sharpe": 1.4197,
+        "max_dd": -0.461732,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.8122,
+        "outperformance_rate": 0.5091,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 3,
+          "avg_ret": -0.055561,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.022143,
+          "score_avg": 4.5681,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 3,
+          "avg_ret": -0.004704,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.038766,
+          "score_avg": 5.4896,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 3,
+          "avg_ret": -0.016837,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.073407,
+          "score_avg": 3.9991,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 3,
+          "avg_ret": 0.083615,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.053893,
+          "score_avg": 4.436,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 3,
+          "avg_ret": -0.024007,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.046216,
+          "score_avg": 4.4327,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 3,
+          "avg_ret": 0.027837,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.020907,
+          "score_avg": 5.2744,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 3,
+          "avg_ret": 0.0171,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.021187,
+          "score_avg": 4.2333,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 3,
+          "avg_ret": 0.053379,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": -0.007756,
+          "score_avg": 5.4874,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 3,
+          "avg_ret": 0.097794,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": -0.028687,
+          "score_avg": 4.7321,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 3,
+          "avg_ret": -0.004868,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": 0.0091,
+          "score_avg": 4.4862,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267"
+          ]
+        }
+      ]
+    },
+    "p20_top10": {
+      "metrics": {
+        "label": "p20_top10",
+        "pct_threshold": 0.2,
+        "top_n": 10,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 143,
+        "n_losses": 99,
+        "win_rate": 0.5909,
+        "avg_trade_ret": 0.005079,
+        "avg_win": 0.027626,
+        "avg_loss": -0.027489,
+        "profit_ratio": 276264825.1748,
+        "total_nav": 6.218,
+        "total_return": 5.218,
+        "ann_return": 0.5027,
+        "daily_sharpe": 1.7663,
+        "max_dd": -0.249417,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.0753,
+        "outperformance_rate": 0.5289,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 10,
+          "avg_ret": -0.075371,
+          "score_avg": 3.8503,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 10,
+          "avg_ret": 0.022554,
+          "score_avg": 3.8104,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 10,
+          "avg_ret": -0.007893,
+          "score_avg": 3.995,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 10,
+          "avg_ret": -0.023442,
+          "score_avg": 4.5729,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 10,
+          "avg_ret": -0.029594,
+          "score_avg": 3.7414,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 10,
+          "avg_ret": 0.083962,
+          "score_avg": 3.5586,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 10,
+          "avg_ret": 0.039248,
+          "score_avg": 4.1427,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 10,
+          "avg_ret": 0.021058,
+          "score_avg": 4.1047,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 10,
+          "avg_ret": -0.012741,
+          "score_avg": 3.7065,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 10,
+          "avg_ret": 0.024284,
+          "score_avg": 3.718,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 9,
+          "avg_ret": 0.022282,
+          "score_avg": 4.2835,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 10,
+          "avg_ret": 0.053314,
+          "score_avg": 4.2887,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 10,
+          "avg_ret": -0.015413,
+          "score_avg": 4.1345,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 10,
+          "avg_ret": 0.020721,
+          "score_avg": 3.3399,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 10,
+          "avg_ret": -0.015604,
+          "score_avg": 3.9544,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 10,
+          "avg_ret": 0.012965,
+          "score_avg": 4.0306,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 10,
+          "avg_ret": 0.060271,
+          "score_avg": 3.6559,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 10,
+          "avg_ret": -0.029083,
+          "score_avg": 3.8633,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 10,
+          "avg_ret": 0.002734,
+          "score_avg": 3.5352,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 10,
+          "avg_ret": 0.018654,
+          "score_avg": 3.6062,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p20_top5": {
+      "metrics": {
+        "label": "p20_top5",
+        "pct_threshold": 0.2,
+        "top_n": 5,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 123,
+        "n_losses": 119,
+        "win_rate": 0.5083,
+        "avg_trade_ret": 0.004795,
+        "avg_win": 0.035758,
+        "avg_loss": -0.027209,
+        "profit_ratio": 357582764.2276,
+        "total_nav": 5.3563,
+        "total_return": 4.3563,
+        "ann_return": 0.4679,
+        "daily_sharpe": 1.4653,
+        "max_dd": -0.355384,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 3.2135,
+        "outperformance_rate": 0.5165,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 8
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 5,
+          "avg_ret": -0.05922,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.007281,
+          "score_avg": 4.2314,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 5,
+          "avg_ret": -0.018146,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.071911,
+          "score_avg": 5.212,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 5,
+          "avg_ret": -0.022034,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.081273,
+          "score_avg": 3.779,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 5,
+          "avg_ret": 0.04607,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.030754,
+          "score_avg": 4.3577,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 5,
+          "avg_ret": -0.028873,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.036921,
+          "score_avg": 4.1217,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 5,
+          "avg_ret": 0.016966,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.015923,
+          "score_avg": 4.9743,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 5,
+          "avg_ret": -0.005096,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.017919,
+          "score_avg": 3.7989,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 5,
+          "avg_ret": 0.016227,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": -0.018647,
+          "score_avg": 4.8327,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 5,
+          "avg_ret": 0.071086,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": -0.029147,
+          "score_avg": 4.369,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 5,
+          "avg_ret": -0.007286,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.000627,
+          "score_avg": 4.1354,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p20_top3": {
+      "metrics": {
+        "label": "p20_top3",
+        "pct_threshold": 0.2,
+        "top_n": 3,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 128,
+        "n_losses": 114,
+        "win_rate": 0.5289,
+        "avg_trade_ret": 0.006652,
+        "avg_win": 0.042624,
+        "avg_loss": -0.033738,
+        "profit_ratio": 426243671.875,
+        "total_nav": 6.9549,
+        "total_return": 5.9549,
+        "ann_return": 0.5766,
+        "daily_sharpe": 1.4197,
+        "max_dd": -0.461732,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.8122,
+        "outperformance_rate": 0.5091,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 3,
+          "avg_ret": -0.055561,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.022143,
+          "score_avg": 4.5681,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 3,
+          "avg_ret": -0.004704,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.038766,
+          "score_avg": 5.4896,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 3,
+          "avg_ret": -0.016837,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.073407,
+          "score_avg": 3.9991,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 3,
+          "avg_ret": 0.083615,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.053893,
+          "score_avg": 4.436,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 3,
+          "avg_ret": -0.024007,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.046216,
+          "score_avg": 4.4327,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 3,
+          "avg_ret": 0.027837,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.020907,
+          "score_avg": 5.2744,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 3,
+          "avg_ret": 0.0171,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.021187,
+          "score_avg": 4.2333,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 3,
+          "avg_ret": 0.053379,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": -0.007756,
+          "score_avg": 5.4874,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 3,
+          "avg_ret": 0.097794,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": -0.028687,
+          "score_avg": 4.7321,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 3,
+          "avg_ret": -0.004868,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": 0.0091,
+          "score_avg": 4.4862,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267"
+          ]
+        }
+      ]
+    },
+    "p10_top10": {
+      "metrics": {
+        "label": "p10_top10",
+        "pct_threshold": 0.1,
+        "top_n": 10,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 143,
+        "n_losses": 99,
+        "win_rate": 0.5909,
+        "avg_trade_ret": 0.005079,
+        "avg_win": 0.027626,
+        "avg_loss": -0.027489,
+        "profit_ratio": 276264825.1748,
+        "total_nav": 6.218,
+        "total_return": 5.218,
+        "ann_return": 0.5027,
+        "daily_sharpe": 1.7663,
+        "max_dd": -0.249417,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.0753,
+        "outperformance_rate": 0.5289,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 10,
+          "avg_ret": -0.075371,
+          "score_avg": 3.8503,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 10,
+          "avg_ret": 0.022554,
+          "score_avg": 3.8104,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 10,
+          "avg_ret": -0.007893,
+          "score_avg": 3.995,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 10,
+          "avg_ret": -0.023442,
+          "score_avg": 4.5729,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 10,
+          "avg_ret": -0.029594,
+          "score_avg": 3.7414,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 10,
+          "avg_ret": 0.083962,
+          "score_avg": 3.5586,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 10,
+          "avg_ret": 0.039248,
+          "score_avg": 4.1427,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 10,
+          "avg_ret": 0.021058,
+          "score_avg": 4.1047,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 10,
+          "avg_ret": -0.012741,
+          "score_avg": 3.7065,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 10,
+          "avg_ret": 0.024284,
+          "score_avg": 3.718,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 9,
+          "avg_ret": 0.022282,
+          "score_avg": 4.2835,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 10,
+          "avg_ret": 0.053314,
+          "score_avg": 4.2887,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 10,
+          "avg_ret": -0.015413,
+          "score_avg": 4.1345,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 10,
+          "avg_ret": 0.020721,
+          "score_avg": 3.3399,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 10,
+          "avg_ret": -0.015604,
+          "score_avg": 3.9544,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 10,
+          "avg_ret": 0.012965,
+          "score_avg": 4.0306,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 10,
+          "avg_ret": 0.060271,
+          "score_avg": 3.6559,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 10,
+          "avg_ret": -0.029083,
+          "score_avg": 3.8633,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 10,
+          "avg_ret": 0.002734,
+          "score_avg": 3.5352,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 10,
+          "avg_ret": 0.018654,
+          "score_avg": 3.6062,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p10_top5": {
+      "metrics": {
+        "label": "p10_top5",
+        "pct_threshold": 0.1,
+        "top_n": 5,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 123,
+        "n_losses": 119,
+        "win_rate": 0.5083,
+        "avg_trade_ret": 0.004795,
+        "avg_win": 0.035758,
+        "avg_loss": -0.027209,
+        "profit_ratio": 357582764.2276,
+        "total_nav": 5.3563,
+        "total_return": 4.3563,
+        "ann_return": 0.4679,
+        "daily_sharpe": 1.4653,
+        "max_dd": -0.355384,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 3.2135,
+        "outperformance_rate": 0.5165,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 8
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 5,
+          "avg_ret": -0.05922,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.007281,
+          "score_avg": 4.2314,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 5,
+          "avg_ret": -0.018146,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.071911,
+          "score_avg": 5.212,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 5,
+          "avg_ret": -0.022034,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.081273,
+          "score_avg": 3.779,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 5,
+          "avg_ret": 0.04607,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.030754,
+          "score_avg": 4.3577,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 5,
+          "avg_ret": -0.028873,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.036921,
+          "score_avg": 4.1217,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 5,
+          "avg_ret": 0.016966,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.015923,
+          "score_avg": 4.9743,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 5,
+          "avg_ret": -0.005096,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.017919,
+          "score_avg": 3.7989,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 5,
+          "avg_ret": 0.016227,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": -0.018647,
+          "score_avg": 4.8327,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 5,
+          "avg_ret": 0.071086,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": -0.029147,
+          "score_avg": 4.369,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 5,
+          "avg_ret": -0.007286,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.000627,
+          "score_avg": 4.1354,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p10_top3": {
+      "metrics": {
+        "label": "p10_top3",
+        "pct_threshold": 0.1,
+        "top_n": 3,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 128,
+        "n_losses": 114,
+        "win_rate": 0.5289,
+        "avg_trade_ret": 0.006652,
+        "avg_win": 0.042624,
+        "avg_loss": -0.033738,
+        "profit_ratio": 426243671.875,
+        "total_nav": 6.9549,
+        "total_return": 5.9549,
+        "ann_return": 0.5766,
+        "daily_sharpe": 1.4197,
+        "max_dd": -0.461732,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.8122,
+        "outperformance_rate": 0.5091,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 3,
+          "avg_ret": -0.055561,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.022143,
+          "score_avg": 4.5681,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 3,
+          "avg_ret": -0.004704,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.038766,
+          "score_avg": 5.4896,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 3,
+          "avg_ret": -0.016837,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.073407,
+          "score_avg": 3.9991,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 3,
+          "avg_ret": 0.083615,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.053893,
+          "score_avg": 4.436,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 3,
+          "avg_ret": -0.024007,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.046216,
+          "score_avg": 4.4327,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 3,
+          "avg_ret": 0.027837,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.020907,
+          "score_avg": 5.2744,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 3,
+          "avg_ret": 0.0171,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.021187,
+          "score_avg": 4.2333,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 3,
+          "avg_ret": 0.053379,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": -0.007756,
+          "score_avg": 5.4874,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 3,
+          "avg_ret": 0.097794,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": -0.028687,
+          "score_avg": 4.7321,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 3,
+          "avg_ret": -0.004868,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": 0.0091,
+          "score_avg": 4.4862,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267"
+          ]
+        }
+      ]
+    },
+    "p05_top10": {
+      "metrics": {
+        "label": "p05_top10",
+        "pct_threshold": 0.05,
+        "top_n": 10,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 143,
+        "n_losses": 99,
+        "win_rate": 0.5909,
+        "avg_trade_ret": 0.005079,
+        "avg_win": 0.027626,
+        "avg_loss": -0.027489,
+        "profit_ratio": 276264825.1748,
+        "total_nav": 6.218,
+        "total_return": 5.218,
+        "ann_return": 0.5027,
+        "daily_sharpe": 1.7663,
+        "max_dd": -0.249417,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.0753,
+        "outperformance_rate": 0.5289,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 10,
+          "avg_ret": -0.075371,
+          "score_avg": 3.8503,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 10,
+          "avg_ret": 0.022554,
+          "score_avg": 3.8104,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 10,
+          "avg_ret": -0.007893,
+          "score_avg": 3.995,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 10,
+          "avg_ret": -0.023442,
+          "score_avg": 4.5729,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 10,
+          "avg_ret": -0.029594,
+          "score_avg": 3.7414,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 10,
+          "avg_ret": 0.083962,
+          "score_avg": 3.5586,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 10,
+          "avg_ret": 0.039248,
+          "score_avg": 4.1427,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 10,
+          "avg_ret": 0.021058,
+          "score_avg": 4.1047,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 10,
+          "avg_ret": -0.012741,
+          "score_avg": 3.7065,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 10,
+          "avg_ret": 0.024284,
+          "score_avg": 3.718,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 9,
+          "avg_ret": 0.022282,
+          "score_avg": 4.2835,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 10,
+          "avg_ret": 0.053314,
+          "score_avg": 4.2887,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 10,
+          "avg_ret": -0.015413,
+          "score_avg": 4.1345,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 10,
+          "avg_ret": 0.020721,
+          "score_avg": 3.3399,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 10,
+          "avg_ret": -0.015604,
+          "score_avg": 3.9544,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 10,
+          "avg_ret": 0.012965,
+          "score_avg": 4.0306,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 10,
+          "avg_ret": 0.060271,
+          "score_avg": 3.6559,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 10,
+          "avg_ret": -0.029083,
+          "score_avg": 3.8633,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 10,
+          "avg_ret": 0.002734,
+          "score_avg": 3.5352,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 10,
+          "avg_ret": 0.018654,
+          "score_avg": 3.6062,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p05_top5": {
+      "metrics": {
+        "label": "p05_top5",
+        "pct_threshold": 0.05,
+        "top_n": 5,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 123,
+        "n_losses": 119,
+        "win_rate": 0.5083,
+        "avg_trade_ret": 0.004795,
+        "avg_win": 0.035758,
+        "avg_loss": -0.027209,
+        "profit_ratio": 357582764.2276,
+        "total_nav": 5.3563,
+        "total_return": 4.3563,
+        "ann_return": 0.4679,
+        "daily_sharpe": 1.4653,
+        "max_dd": -0.355384,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 3.2135,
+        "outperformance_rate": 0.5165,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 8
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 5,
+          "avg_ret": -0.05922,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.007281,
+          "score_avg": 4.2314,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 5,
+          "avg_ret": -0.018146,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.071911,
+          "score_avg": 5.212,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 5,
+          "avg_ret": -0.022034,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.081273,
+          "score_avg": 3.779,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 5,
+          "avg_ret": 0.04607,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.030754,
+          "score_avg": 4.3577,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 5,
+          "avg_ret": -0.028873,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.036921,
+          "score_avg": 4.1217,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 5,
+          "avg_ret": 0.016966,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.015923,
+          "score_avg": 4.9743,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 5,
+          "avg_ret": -0.005096,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.017919,
+          "score_avg": 3.7989,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 5,
+          "avg_ret": 0.016227,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": -0.018647,
+          "score_avg": 4.8327,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 5,
+          "avg_ret": 0.071086,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": -0.029147,
+          "score_avg": 4.369,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 5,
+          "avg_ret": -0.007286,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.000627,
+          "score_avg": 4.1354,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p05_top3": {
+      "metrics": {
+        "label": "p05_top3",
+        "pct_threshold": 0.05,
+        "top_n": 3,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 128,
+        "n_losses": 114,
+        "win_rate": 0.5289,
+        "avg_trade_ret": 0.006652,
+        "avg_win": 0.042624,
+        "avg_loss": -0.033738,
+        "profit_ratio": 426243671.875,
+        "total_nav": 6.9549,
+        "total_return": 5.9549,
+        "ann_return": 0.5766,
+        "daily_sharpe": 1.4197,
+        "max_dd": -0.461732,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.8122,
+        "outperformance_rate": 0.5091,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 3,
+          "avg_ret": -0.055561,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.022143,
+          "score_avg": 4.5681,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 3,
+          "avg_ret": -0.004704,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.038766,
+          "score_avg": 5.4896,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 3,
+          "avg_ret": -0.016837,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.073407,
+          "score_avg": 3.9991,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 3,
+          "avg_ret": 0.083615,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.053893,
+          "score_avg": 4.436,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 3,
+          "avg_ret": -0.024007,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.046216,
+          "score_avg": 4.4327,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 3,
+          "avg_ret": 0.027837,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.020907,
+          "score_avg": 5.2744,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 3,
+          "avg_ret": 0.0171,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.021187,
+          "score_avg": 4.2333,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 3,
+          "avg_ret": 0.053379,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": -0.007756,
+          "score_avg": 5.4874,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 3,
+          "avg_ret": 0.097794,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": -0.028687,
+          "score_avg": 4.7321,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 3,
+          "avg_ret": -0.004868,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": 0.0091,
+          "score_avg": 4.4862,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267"
+          ]
+        }
+      ]
+    },
+    "p02_top10": {
+      "metrics": {
+        "label": "p02_top10",
+        "pct_threshold": 0.02,
+        "top_n": 10,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 143,
+        "n_losses": 99,
+        "win_rate": 0.5909,
+        "avg_trade_ret": 0.005079,
+        "avg_win": 0.027626,
+        "avg_loss": -0.027489,
+        "profit_ratio": 276264825.1748,
+        "total_nav": 6.218,
+        "total_return": 5.218,
+        "ann_return": 0.5027,
+        "daily_sharpe": 1.7663,
+        "max_dd": -0.249417,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.0753,
+        "outperformance_rate": 0.5289,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 10,
+          "avg_ret": -0.075371,
+          "score_avg": 3.8503,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 10,
+          "avg_ret": 0.022554,
+          "score_avg": 3.8104,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 10,
+          "avg_ret": -0.007893,
+          "score_avg": 3.995,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 10,
+          "avg_ret": -0.023442,
+          "score_avg": 4.5729,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 10,
+          "avg_ret": -0.029594,
+          "score_avg": 3.7414,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 10,
+          "avg_ret": 0.083962,
+          "score_avg": 3.5586,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 10,
+          "avg_ret": 0.039248,
+          "score_avg": 4.1427,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 10,
+          "avg_ret": 0.021058,
+          "score_avg": 4.1047,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 10,
+          "avg_ret": -0.012741,
+          "score_avg": 3.7065,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 10,
+          "avg_ret": 0.024284,
+          "score_avg": 3.718,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 9,
+          "avg_ret": 0.022282,
+          "score_avg": 4.2835,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 10,
+          "avg_ret": 0.053314,
+          "score_avg": 4.2887,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 10,
+          "avg_ret": -0.015413,
+          "score_avg": 4.1345,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 10,
+          "avg_ret": 0.020721,
+          "score_avg": 3.3399,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 10,
+          "avg_ret": -0.015604,
+          "score_avg": 3.9544,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 10,
+          "avg_ret": 0.012965,
+          "score_avg": 4.0306,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 10,
+          "avg_ret": 0.060271,
+          "score_avg": 3.6559,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 10,
+          "avg_ret": -0.029083,
+          "score_avg": 3.8633,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 10,
+          "avg_ret": 0.002734,
+          "score_avg": 3.5352,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 10,
+          "avg_ret": 0.018654,
+          "score_avg": 3.6062,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p02_top5": {
+      "metrics": {
+        "label": "p02_top5",
+        "pct_threshold": 0.02,
+        "top_n": 5,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 123,
+        "n_losses": 119,
+        "win_rate": 0.5083,
+        "avg_trade_ret": 0.004795,
+        "avg_win": 0.035758,
+        "avg_loss": -0.027209,
+        "profit_ratio": 357582764.2276,
+        "total_nav": 5.3563,
+        "total_return": 4.3563,
+        "ann_return": 0.4679,
+        "daily_sharpe": 1.4653,
+        "max_dd": -0.355384,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 3.2135,
+        "outperformance_rate": 0.5165,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 8
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 5,
+          "avg_ret": -0.05922,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.007281,
+          "score_avg": 4.2314,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 5,
+          "avg_ret": -0.018146,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.071911,
+          "score_avg": 5.212,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 5,
+          "avg_ret": -0.022034,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.081273,
+          "score_avg": 3.779,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 5,
+          "avg_ret": 0.04607,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.030754,
+          "score_avg": 4.3577,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 5,
+          "avg_ret": -0.028873,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.036921,
+          "score_avg": 4.1217,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 5,
+          "avg_ret": 0.016966,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.015923,
+          "score_avg": 4.9743,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 5,
+          "avg_ret": -0.005096,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.017919,
+          "score_avg": 3.7989,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 5,
+          "avg_ret": 0.016227,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": -0.018647,
+          "score_avg": 4.8327,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 5,
+          "avg_ret": 0.071086,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": -0.029147,
+          "score_avg": 4.369,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 5,
+          "avg_ret": -0.007286,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.000627,
+          "score_avg": 4.1354,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p02_top3": {
+      "metrics": {
+        "label": "p02_top3",
+        "pct_threshold": 0.02,
+        "top_n": 3,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 128,
+        "n_losses": 114,
+        "win_rate": 0.5289,
+        "avg_trade_ret": 0.006652,
+        "avg_win": 0.042624,
+        "avg_loss": -0.033738,
+        "profit_ratio": 426243671.875,
+        "total_nav": 6.9549,
+        "total_return": 5.9549,
+        "ann_return": 0.5766,
+        "daily_sharpe": 1.4197,
+        "max_dd": -0.461732,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.8122,
+        "outperformance_rate": 0.5091,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 3,
+          "avg_ret": -0.055561,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.022143,
+          "score_avg": 4.5681,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 3,
+          "avg_ret": -0.004704,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.038766,
+          "score_avg": 5.4896,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 3,
+          "avg_ret": -0.016837,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.073407,
+          "score_avg": 3.9991,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 3,
+          "avg_ret": 0.083615,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.053893,
+          "score_avg": 4.436,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 3,
+          "avg_ret": -0.024007,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.046216,
+          "score_avg": 4.4327,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 3,
+          "avg_ret": 0.027837,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.020907,
+          "score_avg": 5.2744,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 3,
+          "avg_ret": 0.0171,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.021187,
+          "score_avg": 4.2333,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 3,
+          "avg_ret": 0.053379,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": -0.007756,
+          "score_avg": 5.4874,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 3,
+          "avg_ret": 0.097794,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": -0.028687,
+          "score_avg": 4.7321,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 3,
+          "avg_ret": -0.004868,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": 0.0091,
+          "score_avg": 4.4862,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267"
+          ]
+        }
+      ]
+    },
+    "p01_top5": {
+      "metrics": {
+        "label": "p01_top5",
+        "pct_threshold": 0.01,
+        "top_n": 5,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 123,
+        "n_losses": 119,
+        "win_rate": 0.5083,
+        "avg_trade_ret": 0.004795,
+        "avg_win": 0.035758,
+        "avg_loss": -0.027209,
+        "profit_ratio": 357582764.2276,
+        "total_nav": 5.3563,
+        "total_return": 4.3563,
+        "ann_return": 0.4679,
+        "daily_sharpe": 1.4653,
+        "max_dd": -0.355384,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 3.2135,
+        "outperformance_rate": 0.5165,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 7,
+        "max_consecutive_losses": 8
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 5,
+          "avg_ret": -0.05922,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.007281,
+          "score_avg": 4.2314,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728",
+            "sz.002586",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 5,
+          "avg_ret": -0.018146,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.071911,
+          "score_avg": 5.212,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200",
+            "sz.000571",
+            "sz.002766"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 5,
+          "avg_ret": -0.022034,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.081273,
+          "score_avg": 3.779,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719",
+            "sz.000701",
+            "sz.000809"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 5,
+          "avg_ret": 0.04607,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.030754,
+          "score_avg": 4.3577,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820",
+            "sz.000419",
+            "sz.000692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 5,
+          "avg_ret": -0.028873,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.036921,
+          "score_avg": 4.1217,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692",
+            "sz.000042",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 5,
+          "avg_ret": 0.016966,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.015923,
+          "score_avg": 4.9743,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042",
+            "sz.002767",
+            "sz.002520"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 5,
+          "avg_ret": -0.005096,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.017919,
+          "score_avg": 3.7989,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296",
+            "sz.000637",
+            "sz.000678"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 5,
+          "avg_ret": 0.016227,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": -0.018647,
+          "score_avg": 4.8327,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295",
+            "sz.002265",
+            "sz.002671"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 5,
+          "avg_ret": 0.071086,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": -0.029147,
+          "score_avg": 4.369,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150",
+            "sz.002676",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 5,
+          "avg_ret": -0.007286,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.000627,
+          "score_avg": 4.1354,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267",
+            "sz.002593",
+            "sz.000736"
+          ]
+        }
+      ]
+    },
+    "p01_top3": {
+      "metrics": {
+        "label": "p01_top3",
+        "pct_threshold": 0.01,
+        "top_n": 3,
+        "holding": 5,
+        "n_trades": 242,
+        "n_wins": 128,
+        "n_losses": 114,
+        "win_rate": 0.5289,
+        "avg_trade_ret": 0.006652,
+        "avg_win": 0.042624,
+        "avg_loss": -0.033738,
+        "profit_ratio": 426243671.875,
+        "total_nav": 6.9549,
+        "total_return": 5.9549,
+        "ann_return": 0.5766,
+        "daily_sharpe": 1.4197,
+        "max_dd": -0.461732,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 4.8122,
+        "outperformance_rate": 0.5091,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 5
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-11",
+          "n_stocks": 3,
+          "avg_ret": -0.055561,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-11",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.022143,
+          "score_avg": 4.5681,
+          "codes": [
+            "sz.000972",
+            "sz.000752",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-01-25",
+          "n_stocks": 3,
+          "avg_ret": -0.004704,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.038766,
+          "score_avg": 5.4896,
+          "codes": [
+            "sz.002692",
+            "sz.000017",
+            "sz.002200"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-08",
+          "n_stocks": 3,
+          "avg_ret": -0.016837,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-08",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.073407,
+          "score_avg": 3.9991,
+          "codes": [
+            "sz.000679",
+            "sz.002513",
+            "sz.000719"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-01",
+          "n_stocks": 3,
+          "avg_ret": 0.083615,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-01",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.053893,
+          "score_avg": 4.436,
+          "codes": [
+            "sz.002599",
+            "sz.002667",
+            "sz.000820"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-15",
+          "n_stocks": 3,
+          "avg_ret": -0.024007,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.046216,
+          "score_avg": 4.4327,
+          "codes": [
+            "sz.002566",
+            "sz.000880",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-03-29",
+          "n_stocks": 3,
+          "avg_ret": 0.027837,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-03-29",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.020907,
+          "score_avg": 5.2744,
+          "codes": [
+            "sz.000779",
+            "sz.002678",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-13",
+          "n_stocks": 3,
+          "avg_ret": 0.0171,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-13",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.021187,
+          "score_avg": 4.2333,
+          "codes": [
+            "sz.002718",
+            "sz.002134",
+            "sz.002296"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-04-27",
+          "n_stocks": 3,
+          "avg_ret": 0.053379,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-04-27",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": -0.007756,
+          "score_avg": 5.4874,
+          "codes": [
+            "sz.000586",
+            "sz.002692",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-14",
+          "n_stocks": 3,
+          "avg_ret": 0.097794,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-14",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": -0.028687,
+          "score_avg": 4.7321,
+          "codes": [
+            "sz.002678",
+            "sz.002134",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-05-28",
+          "n_stocks": 3,
+          "avg_ret": -0.004868,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-05-28",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": 0.0091,
+          "score_avg": 4.4862,
+          "codes": [
+            "sz.002692",
+            "sz.000014",
+            "sz.002267"
+          ]
+        }
+      ]
+    },
+    "p10_top5_h10": {
+      "metrics": {
+        "label": "p10_top5_h10",
+        "pct_threshold": 0.1,
+        "top_n": 5,
+        "holding": 10,
+        "n_trades": 121,
+        "n_wins": 63,
+        "n_losses": 58,
+        "win_rate": 0.5207,
+        "avg_trade_ret": 0.005579,
+        "avg_win": 0.0485,
+        "avg_loss": -0.041042,
+        "profit_ratio": 484998888.8889,
+        "total_nav": 2.5806,
+        "total_return": 1.5806,
+        "ann_return": 0.2585,
+        "daily_sharpe": 0.9028,
+        "max_dd": -0.330028,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 0.4379,
+        "outperformance_rate": 0.505,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 7
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.060893,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.026375,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.060171,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.146459,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.012794,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.008286,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.060923,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": 0.002964,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": 0.044241,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.001152,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-06-04",
+          "exit_date": "2021-06-21",
+          "n_stocks": 5,
+          "avg_ret": 0.009971,
+          "score_avg": 4.4196,
+          "codes": [
+            "sz.002692",
+            "sz.002513",
+            "sz.002150",
+            "sz.002278",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-06-21",
+          "exit_date": "2021-07-05",
+          "n_stocks": 5,
+          "avg_ret": 0.032981,
+          "score_avg": 4.6046,
+          "codes": [
+            "sz.002692",
+            "sz.002357",
+            "sz.002193",
+            "sz.000985",
+            "sz.002323"
+          ]
+        },
+        {
+          "entry_date": "2021-07-05",
+          "exit_date": "2021-07-19",
+          "n_stocks": 5,
+          "avg_ret": 0.000303,
+          "score_avg": 3.6879,
+          "codes": [
+            "sz.000679",
+            "sz.002188",
+            "sz.002347",
+            "sz.002441",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-07-19",
+          "exit_date": "2021-08-02",
+          "n_stocks": 5,
+          "avg_ret": -0.019104,
+          "score_avg": 4.734,
+          "codes": [
+            "sz.002561",
+            "sz.002200",
+            "sz.000631",
+            "sz.000715",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-08-02",
+          "exit_date": "2021-08-16",
+          "n_stocks": 5,
+          "avg_ret": -0.012065,
+          "score_avg": 3.8036,
+          "codes": [
+            "sz.002692",
+            "sz.000755",
+            "sz.002181",
+            "sz.002478",
+            "sz.002747"
+          ]
+        },
+        {
+          "entry_date": "2021-08-16",
+          "exit_date": "2021-08-30",
+          "n_stocks": 5,
+          "avg_ret": 0.038363,
+          "score_avg": 3.9834,
+          "codes": [
+            "sz.002290",
+            "sz.002148",
+            "sz.000619",
+            "sz.002200",
+            "sz.000628"
+          ]
+        },
+        {
+          "entry_date": "2021-08-30",
+          "exit_date": "2021-09-13",
+          "n_stocks": 5,
+          "avg_ret": 0.008592,
+          "score_avg": 4.0569,
+          "codes": [
+            "sz.002209",
+            "sz.000952",
+            "sz.000042",
+            "sz.002652",
+            "sz.000523"
+          ]
+        },
+        {
+          "entry_date": "2021-09-13",
+          "exit_date": "2021-09-29",
+          "n_stocks": 5,
+          "avg_ret": -0.151297,
+          "score_avg": 4.0016,
+          "codes": [
+            "sz.001213",
+            "sz.002150",
+            "sz.002323",
+            "sz.000829",
+            "sz.002753"
+          ]
+        },
+        {
+          "entry_date": "2021-09-29",
+          "exit_date": "2021-10-20",
+          "n_stocks": 5,
+          "avg_ret": -0.000425,
+          "score_avg": 5.1906,
+          "codes": [
+            "sz.001217",
+            "sz.002188",
+            "sz.000757",
+            "sz.002513",
+            "sz.002729"
+          ]
+        },
+        {
+          "entry_date": "2021-10-20",
+          "exit_date": "2021-11-03",
+          "n_stocks": 5,
+          "avg_ret": -0.04745,
+          "score_avg": 4.3794,
+          "codes": [
+            "sz.002393",
+            "sz.002181",
+            "sz.000759",
+            "sz.000953",
+            "sz.002296"
+          ]
+        }
+      ]
+    },
+    "p10_top3_h10": {
+      "metrics": {
+        "label": "p10_top3_h10",
+        "pct_threshold": 0.1,
+        "top_n": 3,
+        "holding": 10,
+        "n_trades": 121,
+        "n_wins": 63,
+        "n_losses": 58,
+        "win_rate": 0.5207,
+        "avg_trade_ret": 0.007007,
+        "avg_win": 0.056021,
+        "avg_loss": -0.046233,
+        "profit_ratio": 560208253.9683,
+        "total_nav": 2.7181,
+        "total_return": 1.7181,
+        "ann_return": 0.2902,
+        "daily_sharpe": 0.8371,
+        "max_dd": -0.515546,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 0.5754,
+        "outperformance_rate": 0.5008,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 4,
+        "max_consecutive_losses": 7
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.046249,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.019359,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.08457,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.219735,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.021228,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.000538,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.092528,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": 0.033369,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": 0.063848,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": -0.001127,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-06-04",
+          "exit_date": "2021-06-21",
+          "n_stocks": 3,
+          "avg_ret": 0.03258,
+          "score_avg": 4.8187,
+          "codes": [
+            "sz.002692",
+            "sz.002513",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-06-21",
+          "exit_date": "2021-07-05",
+          "n_stocks": 3,
+          "avg_ret": 0.028739,
+          "score_avg": 4.8467,
+          "codes": [
+            "sz.002692",
+            "sz.002357",
+            "sz.002193"
+          ]
+        },
+        {
+          "entry_date": "2021-07-05",
+          "exit_date": "2021-07-19",
+          "n_stocks": 3,
+          "avg_ret": 0.011547,
+          "score_avg": 3.9968,
+          "codes": [
+            "sz.000679",
+            "sz.002188",
+            "sz.002347"
+          ]
+        },
+        {
+          "entry_date": "2021-07-19",
+          "exit_date": "2021-08-02",
+          "n_stocks": 3,
+          "avg_ret": -0.025474,
+          "score_avg": 5.5942,
+          "codes": [
+            "sz.002561",
+            "sz.002200",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-08-02",
+          "exit_date": "2021-08-16",
+          "n_stocks": 3,
+          "avg_ret": 0.036424,
+          "score_avg": 4.3348,
+          "codes": [
+            "sz.002692",
+            "sz.000755",
+            "sz.002181"
+          ]
+        },
+        {
+          "entry_date": "2021-08-16",
+          "exit_date": "2021-08-30",
+          "n_stocks": 3,
+          "avg_ret": -0.021894,
+          "score_avg": 4.2608,
+          "codes": [
+            "sz.002290",
+            "sz.002148",
+            "sz.000619"
+          ]
+        },
+        {
+          "entry_date": "2021-08-30",
+          "exit_date": "2021-09-13",
+          "n_stocks": 3,
+          "avg_ret": 0.024285,
+          "score_avg": 4.7562,
+          "codes": [
+            "sz.002209",
+            "sz.000952",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-09-13",
+          "exit_date": "2021-09-29",
+          "n_stocks": 3,
+          "avg_ret": -0.070597,
+          "score_avg": 4.6667,
+          "codes": [
+            "sz.001213",
+            "sz.002150",
+            "sz.002323"
+          ]
+        },
+        {
+          "entry_date": "2021-09-29",
+          "exit_date": "2021-10-20",
+          "n_stocks": 3,
+          "avg_ret": 0.090035,
+          "score_avg": 5.9999,
+          "codes": [
+            "sz.001217",
+            "sz.002188",
+            "sz.000757"
+          ]
+        },
+        {
+          "entry_date": "2021-10-20",
+          "exit_date": "2021-11-03",
+          "n_stocks": 3,
+          "avg_ret": -0.02813,
+          "score_avg": 4.563,
+          "codes": [
+            "sz.002393",
+            "sz.002181",
+            "sz.000759"
+          ]
+        }
+      ]
+    },
+    "p05_top5_h10": {
+      "metrics": {
+        "label": "p05_top5_h10",
+        "pct_threshold": 0.05,
+        "top_n": 5,
+        "holding": 10,
+        "n_trades": 121,
+        "n_wins": 63,
+        "n_losses": 58,
+        "win_rate": 0.5207,
+        "avg_trade_ret": 0.005579,
+        "avg_win": 0.0485,
+        "avg_loss": -0.041042,
+        "profit_ratio": 484998888.8889,
+        "total_nav": 2.5806,
+        "total_return": 1.5806,
+        "ann_return": 0.2585,
+        "daily_sharpe": 0.9028,
+        "max_dd": -0.330028,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 0.4379,
+        "outperformance_rate": 0.505,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 6,
+        "max_consecutive_losses": 7
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-18",
+          "n_stocks": 5,
+          "avg_ret": -0.060893,
+          "score_avg": 4.4922,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633",
+            "sz.002356",
+            "sz.002420"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-02-01",
+          "n_stocks": 5,
+          "avg_ret": -0.026375,
+          "score_avg": 4.6634,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637",
+            "sz.000820",
+            "sz.002561"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-22",
+          "n_stocks": 5,
+          "avg_ret": 0.060171,
+          "score_avg": 4.1844,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749",
+            "sz.002763",
+            "sz.002692"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-08",
+          "n_stocks": 5,
+          "avg_ret": 0.146459,
+          "score_avg": 4.9062,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598",
+            "sz.002629",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-22",
+          "n_stocks": 5,
+          "avg_ret": 0.012794,
+          "score_avg": 4.1833,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667",
+            "sz.002590",
+            "sz.002122"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-04-06",
+          "n_stocks": 5,
+          "avg_ret": -0.008286,
+          "score_avg": 4.9762,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767",
+            "sz.000429",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-20",
+          "n_stocks": 5,
+          "avg_ret": 0.060923,
+          "score_avg": 4.7229,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748",
+            "sz.002599",
+            "sz.000752"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-05-07",
+          "n_stocks": 5,
+          "avg_ret": 0.002964,
+          "score_avg": 4.7116,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728",
+            "sz.000036",
+            "sz.002374"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-21",
+          "n_stocks": 5,
+          "avg_ret": 0.044241,
+          "score_avg": 4.3081,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533",
+            "sz.000701",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-06-04",
+          "n_stocks": 5,
+          "avg_ret": -0.001152,
+          "score_avg": 4.0354,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096",
+            "sz.002478",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-06-04",
+          "exit_date": "2021-06-21",
+          "n_stocks": 5,
+          "avg_ret": 0.009971,
+          "score_avg": 4.4196,
+          "codes": [
+            "sz.002692",
+            "sz.002513",
+            "sz.002150",
+            "sz.002278",
+            "sz.000429"
+          ]
+        },
+        {
+          "entry_date": "2021-06-21",
+          "exit_date": "2021-07-05",
+          "n_stocks": 5,
+          "avg_ret": 0.032981,
+          "score_avg": 4.6046,
+          "codes": [
+            "sz.002692",
+            "sz.002357",
+            "sz.002193",
+            "sz.000985",
+            "sz.002323"
+          ]
+        },
+        {
+          "entry_date": "2021-07-05",
+          "exit_date": "2021-07-19",
+          "n_stocks": 5,
+          "avg_ret": 0.000303,
+          "score_avg": 3.6879,
+          "codes": [
+            "sz.000679",
+            "sz.002188",
+            "sz.002347",
+            "sz.002441",
+            "sz.002267"
+          ]
+        },
+        {
+          "entry_date": "2021-07-19",
+          "exit_date": "2021-08-02",
+          "n_stocks": 5,
+          "avg_ret": -0.019104,
+          "score_avg": 4.734,
+          "codes": [
+            "sz.002561",
+            "sz.002200",
+            "sz.000631",
+            "sz.000715",
+            "sz.002295"
+          ]
+        },
+        {
+          "entry_date": "2021-08-02",
+          "exit_date": "2021-08-16",
+          "n_stocks": 5,
+          "avg_ret": -0.012065,
+          "score_avg": 3.8036,
+          "codes": [
+            "sz.002692",
+            "sz.000755",
+            "sz.002181",
+            "sz.002478",
+            "sz.002747"
+          ]
+        },
+        {
+          "entry_date": "2021-08-16",
+          "exit_date": "2021-08-30",
+          "n_stocks": 5,
+          "avg_ret": 0.038363,
+          "score_avg": 3.9834,
+          "codes": [
+            "sz.002290",
+            "sz.002148",
+            "sz.000619",
+            "sz.002200",
+            "sz.000628"
+          ]
+        },
+        {
+          "entry_date": "2021-08-30",
+          "exit_date": "2021-09-13",
+          "n_stocks": 5,
+          "avg_ret": 0.008592,
+          "score_avg": 4.0569,
+          "codes": [
+            "sz.002209",
+            "sz.000952",
+            "sz.000042",
+            "sz.002652",
+            "sz.000523"
+          ]
+        },
+        {
+          "entry_date": "2021-09-13",
+          "exit_date": "2021-09-29",
+          "n_stocks": 5,
+          "avg_ret": -0.151297,
+          "score_avg": 4.0016,
+          "codes": [
+            "sz.001213",
+            "sz.002150",
+            "sz.002323",
+            "sz.000829",
+            "sz.002753"
+          ]
+        },
+        {
+          "entry_date": "2021-09-29",
+          "exit_date": "2021-10-20",
+          "n_stocks": 5,
+          "avg_ret": -0.000425,
+          "score_avg": 5.1906,
+          "codes": [
+            "sz.001217",
+            "sz.002188",
+            "sz.000757",
+            "sz.002513",
+            "sz.002729"
+          ]
+        },
+        {
+          "entry_date": "2021-10-20",
+          "exit_date": "2021-11-03",
+          "n_stocks": 5,
+          "avg_ret": -0.04745,
+          "score_avg": 4.3794,
+          "codes": [
+            "sz.002393",
+            "sz.002181",
+            "sz.000759",
+            "sz.000953",
+            "sz.002296"
+          ]
+        }
+      ]
+    },
+    "p05_top3_h10": {
+      "metrics": {
+        "label": "p05_top3_h10",
+        "pct_threshold": 0.05,
+        "top_n": 3,
+        "holding": 10,
+        "n_trades": 121,
+        "n_wins": 63,
+        "n_losses": 58,
+        "win_rate": 0.5207,
+        "avg_trade_ret": 0.007007,
+        "avg_win": 0.056021,
+        "avg_loss": -0.046233,
+        "profit_ratio": 560208253.9683,
+        "total_nav": 2.7181,
+        "total_return": 1.7181,
+        "ann_return": 0.2902,
+        "daily_sharpe": 0.8371,
+        "max_dd": -0.515546,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 0.5754,
+        "outperformance_rate": 0.5008,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 4,
+        "max_consecutive_losses": 7
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.046249,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.019359,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.08457,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.219735,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.021228,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.000538,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.092528,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": 0.033369,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": 0.063848,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": -0.001127,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-06-04",
+          "exit_date": "2021-06-21",
+          "n_stocks": 3,
+          "avg_ret": 0.03258,
+          "score_avg": 4.8187,
+          "codes": [
+            "sz.002692",
+            "sz.002513",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-06-21",
+          "exit_date": "2021-07-05",
+          "n_stocks": 3,
+          "avg_ret": 0.028739,
+          "score_avg": 4.8467,
+          "codes": [
+            "sz.002692",
+            "sz.002357",
+            "sz.002193"
+          ]
+        },
+        {
+          "entry_date": "2021-07-05",
+          "exit_date": "2021-07-19",
+          "n_stocks": 3,
+          "avg_ret": 0.011547,
+          "score_avg": 3.9968,
+          "codes": [
+            "sz.000679",
+            "sz.002188",
+            "sz.002347"
+          ]
+        },
+        {
+          "entry_date": "2021-07-19",
+          "exit_date": "2021-08-02",
+          "n_stocks": 3,
+          "avg_ret": -0.025474,
+          "score_avg": 5.5942,
+          "codes": [
+            "sz.002561",
+            "sz.002200",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-08-02",
+          "exit_date": "2021-08-16",
+          "n_stocks": 3,
+          "avg_ret": 0.036424,
+          "score_avg": 4.3348,
+          "codes": [
+            "sz.002692",
+            "sz.000755",
+            "sz.002181"
+          ]
+        },
+        {
+          "entry_date": "2021-08-16",
+          "exit_date": "2021-08-30",
+          "n_stocks": 3,
+          "avg_ret": -0.021894,
+          "score_avg": 4.2608,
+          "codes": [
+            "sz.002290",
+            "sz.002148",
+            "sz.000619"
+          ]
+        },
+        {
+          "entry_date": "2021-08-30",
+          "exit_date": "2021-09-13",
+          "n_stocks": 3,
+          "avg_ret": 0.024285,
+          "score_avg": 4.7562,
+          "codes": [
+            "sz.002209",
+            "sz.000952",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-09-13",
+          "exit_date": "2021-09-29",
+          "n_stocks": 3,
+          "avg_ret": -0.070597,
+          "score_avg": 4.6667,
+          "codes": [
+            "sz.001213",
+            "sz.002150",
+            "sz.002323"
+          ]
+        },
+        {
+          "entry_date": "2021-09-29",
+          "exit_date": "2021-10-20",
+          "n_stocks": 3,
+          "avg_ret": 0.090035,
+          "score_avg": 5.9999,
+          "codes": [
+            "sz.001217",
+            "sz.002188",
+            "sz.000757"
+          ]
+        },
+        {
+          "entry_date": "2021-10-20",
+          "exit_date": "2021-11-03",
+          "n_stocks": 3,
+          "avg_ret": -0.02813,
+          "score_avg": 4.563,
+          "codes": [
+            "sz.002393",
+            "sz.002181",
+            "sz.000759"
+          ]
+        }
+      ]
+    },
+    "p02_top3_h10": {
+      "metrics": {
+        "label": "p02_top3_h10",
+        "pct_threshold": 0.02,
+        "top_n": 3,
+        "holding": 10,
+        "n_trades": 121,
+        "n_wins": 63,
+        "n_losses": 58,
+        "win_rate": 0.5207,
+        "avg_trade_ret": 0.007007,
+        "avg_win": 0.056021,
+        "avg_loss": -0.046233,
+        "profit_ratio": 560208253.9683,
+        "total_nav": 2.7181,
+        "total_return": 1.7181,
+        "ann_return": 0.2902,
+        "daily_sharpe": 0.8371,
+        "max_dd": -0.515546,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 0.5754,
+        "outperformance_rate": 0.5008,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 4,
+        "max_consecutive_losses": 7
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.046249,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.019359,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.08457,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.219735,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.021228,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.000538,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.092528,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": 0.033369,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": 0.063848,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": -0.001127,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-06-04",
+          "exit_date": "2021-06-21",
+          "n_stocks": 3,
+          "avg_ret": 0.03258,
+          "score_avg": 4.8187,
+          "codes": [
+            "sz.002692",
+            "sz.002513",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-06-21",
+          "exit_date": "2021-07-05",
+          "n_stocks": 3,
+          "avg_ret": 0.028739,
+          "score_avg": 4.8467,
+          "codes": [
+            "sz.002692",
+            "sz.002357",
+            "sz.002193"
+          ]
+        },
+        {
+          "entry_date": "2021-07-05",
+          "exit_date": "2021-07-19",
+          "n_stocks": 3,
+          "avg_ret": 0.011547,
+          "score_avg": 3.9968,
+          "codes": [
+            "sz.000679",
+            "sz.002188",
+            "sz.002347"
+          ]
+        },
+        {
+          "entry_date": "2021-07-19",
+          "exit_date": "2021-08-02",
+          "n_stocks": 3,
+          "avg_ret": -0.025474,
+          "score_avg": 5.5942,
+          "codes": [
+            "sz.002561",
+            "sz.002200",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-08-02",
+          "exit_date": "2021-08-16",
+          "n_stocks": 3,
+          "avg_ret": 0.036424,
+          "score_avg": 4.3348,
+          "codes": [
+            "sz.002692",
+            "sz.000755",
+            "sz.002181"
+          ]
+        },
+        {
+          "entry_date": "2021-08-16",
+          "exit_date": "2021-08-30",
+          "n_stocks": 3,
+          "avg_ret": -0.021894,
+          "score_avg": 4.2608,
+          "codes": [
+            "sz.002290",
+            "sz.002148",
+            "sz.000619"
+          ]
+        },
+        {
+          "entry_date": "2021-08-30",
+          "exit_date": "2021-09-13",
+          "n_stocks": 3,
+          "avg_ret": 0.024285,
+          "score_avg": 4.7562,
+          "codes": [
+            "sz.002209",
+            "sz.000952",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-09-13",
+          "exit_date": "2021-09-29",
+          "n_stocks": 3,
+          "avg_ret": -0.070597,
+          "score_avg": 4.6667,
+          "codes": [
+            "sz.001213",
+            "sz.002150",
+            "sz.002323"
+          ]
+        },
+        {
+          "entry_date": "2021-09-29",
+          "exit_date": "2021-10-20",
+          "n_stocks": 3,
+          "avg_ret": 0.090035,
+          "score_avg": 5.9999,
+          "codes": [
+            "sz.001217",
+            "sz.002188",
+            "sz.000757"
+          ]
+        },
+        {
+          "entry_date": "2021-10-20",
+          "exit_date": "2021-11-03",
+          "n_stocks": 3,
+          "avg_ret": -0.02813,
+          "score_avg": 4.563,
+          "codes": [
+            "sz.002393",
+            "sz.002181",
+            "sz.000759"
+          ]
+        }
+      ]
+    },
+    "p01_top3_h10": {
+      "metrics": {
+        "label": "p01_top3_h10",
+        "pct_threshold": 0.01,
+        "top_n": 3,
+        "holding": 10,
+        "n_trades": 121,
+        "n_wins": 63,
+        "n_losses": 58,
+        "win_rate": 0.5207,
+        "avg_trade_ret": 0.007007,
+        "avg_win": 0.056021,
+        "avg_loss": -0.046233,
+        "profit_ratio": 560208253.9683,
+        "total_nav": 2.7181,
+        "total_return": 1.7181,
+        "ann_return": 0.2902,
+        "daily_sharpe": 0.8371,
+        "max_dd": -0.515546,
+        "benchmark_nav": 2.1427,
+        "bm_total_return": 1.1427,
+        "excess_return": 0.5754,
+        "outperformance_rate": 0.5008,
+        "days_in_market_pct": 1.0,
+        "total_days": 1210,
+        "days_in_market": 1210,
+        "max_consecutive_wins": 4,
+        "max_consecutive_losses": 7
+      },
+      "trades": [
+        {
+          "entry_date": "2021-01-04",
+          "exit_date": "2021-01-18",
+          "n_stocks": 3,
+          "avg_ret": -0.046249,
+          "score_avg": 4.8127,
+          "codes": [
+            "sz.002678",
+            "sz.002116",
+            "sz.002633"
+          ]
+        },
+        {
+          "entry_date": "2021-01-18",
+          "exit_date": "2021-02-01",
+          "n_stocks": 3,
+          "avg_ret": -0.019359,
+          "score_avg": 4.9151,
+          "codes": [
+            "sz.002319",
+            "sz.000779",
+            "sz.000637"
+          ]
+        },
+        {
+          "entry_date": "2021-02-01",
+          "exit_date": "2021-02-22",
+          "n_stocks": 3,
+          "avg_ret": 0.08457,
+          "score_avg": 4.5029,
+          "codes": [
+            "sz.000779",
+            "sz.002066",
+            "sz.002749"
+          ]
+        },
+        {
+          "entry_date": "2021-02-22",
+          "exit_date": "2021-03-08",
+          "n_stocks": 3,
+          "avg_ret": 0.219735,
+          "score_avg": 5.4848,
+          "codes": [
+            "sz.000737",
+            "sz.002356",
+            "sz.002598"
+          ]
+        },
+        {
+          "entry_date": "2021-03-08",
+          "exit_date": "2021-03-22",
+          "n_stocks": 3,
+          "avg_ret": 0.021228,
+          "score_avg": 4.3384,
+          "codes": [
+            "sz.002200",
+            "sz.002306",
+            "sz.002667"
+          ]
+        },
+        {
+          "entry_date": "2021-03-22",
+          "exit_date": "2021-04-06",
+          "n_stocks": 3,
+          "avg_ret": -0.000538,
+          "score_avg": 5.5356,
+          "codes": [
+            "sz.002692",
+            "sz.002700",
+            "sz.002767"
+          ]
+        },
+        {
+          "entry_date": "2021-04-06",
+          "exit_date": "2021-04-20",
+          "n_stocks": 3,
+          "avg_ret": 0.092528,
+          "score_avg": 4.9574,
+          "codes": [
+            "sz.002200",
+            "sz.002561",
+            "sz.002748"
+          ]
+        },
+        {
+          "entry_date": "2021-04-20",
+          "exit_date": "2021-05-07",
+          "n_stocks": 3,
+          "avg_ret": 0.033369,
+          "score_avg": 5.3053,
+          "codes": [
+            "sz.002323",
+            "sz.000679",
+            "sz.002728"
+          ]
+        },
+        {
+          "entry_date": "2021-05-07",
+          "exit_date": "2021-05-21",
+          "n_stocks": 3,
+          "avg_ret": 0.063848,
+          "score_avg": 4.8231,
+          "codes": [
+            "sz.002175",
+            "sz.002678",
+            "sz.002533"
+          ]
+        },
+        {
+          "entry_date": "2021-05-21",
+          "exit_date": "2021-06-04",
+          "n_stocks": 3,
+          "avg_ret": -0.001127,
+          "score_avg": 4.2338,
+          "codes": [
+            "sz.000042",
+            "sz.002209",
+            "sz.000096"
+          ]
+        },
+        {
+          "entry_date": "2021-06-04",
+          "exit_date": "2021-06-21",
+          "n_stocks": 3,
+          "avg_ret": 0.03258,
+          "score_avg": 4.8187,
+          "codes": [
+            "sz.002692",
+            "sz.002513",
+            "sz.002150"
+          ]
+        },
+        {
+          "entry_date": "2021-06-21",
+          "exit_date": "2021-07-05",
+          "n_stocks": 3,
+          "avg_ret": 0.028739,
+          "score_avg": 4.8467,
+          "codes": [
+            "sz.002692",
+            "sz.002357",
+            "sz.002193"
+          ]
+        },
+        {
+          "entry_date": "2021-07-05",
+          "exit_date": "2021-07-19",
+          "n_stocks": 3,
+          "avg_ret": 0.011547,
+          "score_avg": 3.9968,
+          "codes": [
+            "sz.000679",
+            "sz.002188",
+            "sz.002347"
+          ]
+        },
+        {
+          "entry_date": "2021-07-19",
+          "exit_date": "2021-08-02",
+          "n_stocks": 3,
+          "avg_ret": -0.025474,
+          "score_avg": 5.5942,
+          "codes": [
+            "sz.002561",
+            "sz.002200",
+            "sz.000631"
+          ]
+        },
+        {
+          "entry_date": "2021-08-02",
+          "exit_date": "2021-08-16",
+          "n_stocks": 3,
+          "avg_ret": 0.036424,
+          "score_avg": 4.3348,
+          "codes": [
+            "sz.002692",
+            "sz.000755",
+            "sz.002181"
+          ]
+        },
+        {
+          "entry_date": "2021-08-16",
+          "exit_date": "2021-08-30",
+          "n_stocks": 3,
+          "avg_ret": -0.021894,
+          "score_avg": 4.2608,
+          "codes": [
+            "sz.002290",
+            "sz.002148",
+            "sz.000619"
+          ]
+        },
+        {
+          "entry_date": "2021-08-30",
+          "exit_date": "2021-09-13",
+          "n_stocks": 3,
+          "avg_ret": 0.024285,
+          "score_avg": 4.7562,
+          "codes": [
+            "sz.002209",
+            "sz.000952",
+            "sz.000042"
+          ]
+        },
+        {
+          "entry_date": "2021-09-13",
+          "exit_date": "2021-09-29",
+          "n_stocks": 3,
+          "avg_ret": -0.070597,
+          "score_avg": 4.6667,
+          "codes": [
+            "sz.001213",
+            "sz.002150",
+            "sz.002323"
+          ]
+        },
+        {
+          "entry_date": "2021-09-29",
+          "exit_date": "2021-10-20",
+          "n_stocks": 3,
+          "avg_ret": 0.090035,
+          "score_avg": 5.9999,
+          "codes": [
+            "sz.001217",
+            "sz.002188",
+            "sz.000757"
+          ]
+        },
+        {
+          "entry_date": "2021-10-20",
+          "exit_date": "2021-11-03",
+          "n_stocks": 3,
+          "avg_ret": -0.02813,
+          "score_avg": 4.563,
+          "codes": [
+            "sz.002393",
+            "sz.002181",
+            "sz.000759"
+          ]
+        }
+      ]
+    }
+  }
+}

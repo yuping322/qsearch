@@ -1,0 +1,16 @@
+{
+  "factor_id": "F15_mf_vol_ratio",
+  "name": "资金流强度",
+  "family": "MoneyFlow",
+  "single_sharpe": 0.645,
+  "single_calmar": 0.32,
+  "single_mdd": -36.3,
+  "formula": "abs(net_mf_vol) / (buy_lg_vol + sell_lg_vol)",
+  "data_source": "MoneyFlow (大单资金流)",
+  "rank_csi500": 1,
+  "tushare_fields": ["net_mf_vol", "buy_lg_vol", "sell_lg_vol"],
+  "platform_code": {
+    "joinquant": "total = abs(buy_lg_vol) + abs(sell_lg_vol); f = abs(net_mf_vol) / total",
+    "bigquant": "abs(money_flow_net_buy_amount) / (money_flow_big_buy_amount + money_flow_big_sell_amount)"
+  }
+}

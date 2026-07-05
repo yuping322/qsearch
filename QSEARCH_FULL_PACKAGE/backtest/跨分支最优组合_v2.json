@@ -1,0 +1,59 @@
+{
+  "strategy": "CROSS_BRANCH_BEST_v2",
+  "version": 2,
+  "description": "跨9分支最优因子组合 v2 — 3层架构",
+  "created_at": "2026-06-20",
+  "config": {
+    "pool": "csi500",
+    "horizon": 5,
+    "top_pct": 0.10,
+    "period": "2020-01-01 ~ 2026-06-18",
+    "is_cut": "2024-12-31",
+    "methodology": "overlapping_5_cohort_daily_pnl"
+  },
+  "layers": [
+    {
+      "name": "CORE",
+      "weight": 0.55,
+      "factors": {
+        "F15_mf_vol_ratio": {"weight_absolute": 0.18, "branch": "B1 V2-V10主线价量", "data_source": "MoneyFlow"},
+        "S5_composite_score": {"weight_absolute": 0.20, "branch": "B8 组合策略", "data_source": "OHLCV+MF合成"},
+        "F7_high_pct_52w": {"weight_absolute": 0.17, "branch": "B6 Theme Mining(替代)", "data_source": "OHLCV"}
+      }
+    },
+    {
+      "name": "ENHANCE",
+      "weight": 0.30,
+      "factors": {
+        "pe_inv": {"weight_absolute": 0.10, "branch": "B3 V16-V20新基本面", "data_source": "daily_basic"},
+        "ZH_low_to_low_vol": {"weight_absolute": 0.10, "branch": "B5 Zhihu规则挖掘", "data_source": "OHLCV+turnover"},
+        "F12_mf_buy_ratio": {"weight_absolute": 0.10, "branch": "B7 Cross-Domain(替代)", "data_source": "MoneyFlow"}
+      }
+    },
+    {
+      "name": "RISK",
+      "weight": 0.15,
+      "factors": {
+        "F3_vol_20": {"weight_absolute": 0.05, "branch": "风控底座", "data_source": "OHLCV"},
+        "L1_lowvol_macd_obv": {"weight_absolute": 0.05, "branch": "B9 治理体系", "data_source": "OHLCV"},
+        "CA_agree_basis_qvix": {"weight_absolute": 0.05, "branch": "B4 Cross-Asset跨资产", "data_source": "CrossAsset"}
+      }
+    }
+  ],
+  "factor_details": {
+    "F15_mf_vol_ratio": "buy_lg_vol/(buy_lg_vol+sell_lg_vol) — 主力资金买入强度",
+    "S5_composite_score": "0.2*rank(F15)+0.2*rank(F7)+0.2*rank(F3)+0.2*rank(5d_mom)+0.2*rank(10d_mom) — 低波动率动量",
+    "F7_high_pct_52w": "close/ts_max(high,252) — 52周新高",
+    "pe_inv": "rank(-pe) — 低PE价值因子",
+    "ZH_low_to_low_vol": "rank(-turnover_5) + rank(-vol_8) — 低换手低波动(知乎规则)",
+    "F12_mf_buy_ratio": "buy_lg_vol/volume — 大单买入比",
+    "F3_vol_20": "rank(-vol_20) — 20日低波动",
+    "L1_lowvol_macd_obv": "MACD*0.3+OBV*0.3+低波动zscore*0.4 — 治理风控",
+    "CA_agree_basis_qvix": "-if_basis_csi500*qvix_500*amount — 跨资产恐慌买入信号"
+  },
+  "unused_factors": {
+    "B2 V11-V15专项": "voladj_esg_rep_env — ESG数据不可用,可用F10_anti_beta替代(S=0.444)",
+    "B6 GDHS(原始)": "min_20_gdhs — GDHS无实时数据,用F7替代",
+    "B7 GDHS+MF(原始)": "gdhs_count_mf_zscore — GDHS无实时数据,用F12替代"
+  }
+}

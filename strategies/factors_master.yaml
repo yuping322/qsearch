@@ -1,10 +1,10 @@
 generated_at: '2026-06-20T22:15:38.583583'
-total_factors: 549
+total_factors: 561
 groups:
 - name: style_value
   style: value
   description: 估值类因子 — 基于 PB/PE/PS 等估值指标的低估策略
-  count: 34
+  count: 35
   factors:
   - name: v4_open_vol
     expr: -1 * rank(ts_std(open, 15))
@@ -146,6 +146,19 @@ groups:
       * rank(-pe)
     status: pending
     tags: []
+  - name: val_pb_amt_corr
+    expr: rank(zscore(negate(pb)) + zscore(negate(ts_std(log(amount + 1), 20))) + zscore(negate(ts_corr(close, volume, 10))))
+    status: candidate_ready
+    tags:
+    - value
+    - pb_low
+    - amount_stability
+    - price_volume_stability
+    - csi1000
+    - csi2000
+    - horizon_5_10
+    - aplus_validated
+    - full_path
 - name: style_momentum
   style: momentum
   description: 动量类因子 — 价格趋势跟踪与反转策略
@@ -1285,7 +1298,7 @@ groups:
 - name: style_tech
   style: tech
   description: 技术类因子 — 量价/换手率/资金流/技术指标
-  count: 239
+  count: 240
   factors:
   - name: vwap_deviation
     expr: rank(zscore(close / vwap - 1))
@@ -2247,12 +2260,78 @@ groups:
     expr: rank(ts_corr(close, volume, 20))
     status: pending
     tags: []
+  - name: corr_c10_amt20
+    expr: rank(zscore(negate(ts_corr(close, volume, 10))) + zscore(negate(ts_std(log(amount + 1), 20))))
+    status: candidate_ready
+    tags:
+    - price_volume_stability
+    - amount_stability
+    - csi1000
+    - csi2000
+    - horizon_5_10
+    - aplus_validated
+    - full_path
 - name: style_crossasset
   style: crossasset
   description: 跨市场类因子 — 宏观与另类数据驱动的策略
-  count: 1
+  count: 2
   factors:
   - name: synthetic_lending_rate
     expr: rank(-1 * ts_zscore(margin_balance, 20))
     status: pending
     tags: []
+  - name: xa_qvix500_mom10_amt_corr
+    expr: rank(zscore(mul(negate(qvix_500), ts_delta(close, 10))) + zscore(negate(ts_std(log(amount + 1), 20))) + zscore(negate(ts_corr(close, volume, 10))))
+    status: candidate_ready
+    tags:
+    - crossasset
+    - qvix_500
+    - momentum_10
+    - amount_stability
+    - price_volume_stability
+    - csi1000
+    - csi2000
+    - horizon_5_10
+    - aplus_validated
+    - full_path
+- name: style_reversal_compression
+  style: reversal_compression
+  description: 低位压缩苏醒因子 — 股票在低位长期徘徊(窄幅/低点),伴随波动率/成交量放大后上涨
+  count: 9
+  factors:
+  - name: v34opt_divergence_squeeze
+    expr: rank(zscore(negate(ts_corr(close, volume, 10))) * 0.40 + zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.30 + zscore(negate(ts_zscore(close, 60))) * 0.30)
+    status: validated
+    tags: [low_level, vol_expansion, divergence, squeeze]
+  - name: v34opt_triple_resonance
+    expr: rank(zscore(negate(ts_corr(close, volume, 10))) * 0.30 + zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.25 + zscore(ts_delta(ts_std(returns, 20), 5)) * 0.25 + zscore(negate(ts_zscore(close, 60))) * 0.20)
+    status: validated
+    tags: [low_level, vol_expansion, divergence, squeeze, resonance]
+  - name: v34_squeeze_breakout
+    expr: rank(zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.35 + zscore(ts_delta(ts_zscore(amount, 10), 5)) * 0.35 + zscore(negate(ts_zscore(close, 60))) * 0.30)
+    status: validated
+    tags: [low_level, vol_expansion, squeeze, volume_surge]
+  - name: v34_bottom_awaken
+    expr: rank(zscore(negate(ts_zscore(close, 60))) * 0.35 + zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.30 + zscore(ts_delta(ts_std(returns, 20), 5)) * 0.35)
+    status: validated
+    tags: [low_level, narrow_range, vol_expansion]
+  - name: v34_divergence_awaken
+    expr: rank(zscore(negate(ts_zscore(close, 60))) * 0.25 + zscore(negate(ts_corr(close, volume, 10))) * 0.40 + zscore(ts_delta(ts_std(returns, 20), 5)) * 0.35)
+    status: validated
+    tags: [low_level, divergence, vol_expansion, high_ir]
+  - name: v34opt_squeeze_breakout_w64
+    expr: rank(zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.30 + zscore(ts_delta(ts_zscore(amount, 10), 5)) * 0.40 + zscore(negate(ts_zscore(close, 60))) * 0.30)
+    status: validated
+    tags: [low_level, squeeze, volume_surge, weight_optimized]
+  - name: v34a_triple_enhanced
+    expr: rank(zscore(zscore(negate(ts_corr(close, volume, 10))) * 0.40 + zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.30 + zscore(negate(ts_zscore(close, 60))) * 0.30) * 0.55 + zscore(negate(circ_mv)) * 0.15 + zscore(negate(turnover_rate_f)) * 0.15 + zscore(negate(buy_lg_amount)) * 0.15)
+    status: validated
+    tags: [low_level, vol_expansion, divergence, squeeze, small_cap, low_turn, A_plus]
+  - name: v34a_ind_neutral_champion
+    expr: ind_neutralize(rank(zscore(zscore(negate(ts_corr(close, volume, 10))) * 0.40 + zscore(negate(ts_mean(div(sub(high, low), close), 20))) * 0.30 + zscore(negate(ts_zscore(close, 60))) * 0.30) * 0.55 + zscore(negate(circ_mv)) * 0.15 + zscore(negate(turnover_rate_f)) * 0.15 + zscore(negate(buy_lg_amount)) * 0.15))
+    status: validated
+    tags: [low_level, vol_expansion, divergence, squeeze, small_cap, low_turn, industry_neutral, A_plus_champion]
+  - name: llr_low_corr_amt
+    expr: rank(zscore(negate(ts_zscore(close, 60))) + zscore(negate(ts_corr(close, volume, 10))) + zscore(negate(ts_std(log(amount + 1), 20))))
+    status: candidate_watch
+    tags: [low_level, price_volume_stability, amount_stability, csi2000, csi1000_h5, horizon_5_primary, full_path, aplus_3_of_4]

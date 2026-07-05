@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def to_wide(
-    x: pd.DataFrame | pd.Series,
+    x: "Union[pd.DataFrame, pd.Series]",
     name_hint: str = "value",
 ) -> pd.DataFrame:
     """Coerce a long/wide factor/returns input to a wide DataFrame.

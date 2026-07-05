@@ -1,0 +1,102 @@
+{
+  "rzye_avdiff_10": {
+    "family": "融余",
+    "ic_mean": -0.022737,
+    "ic_ir": -0.277422,
+    "ic_mean_5d": -0.027585,
+    "ic_ir_5d": -0.356693,
+    "annualized_spread": -0.146467,
+    "total_score": 56.7,
+    "grade": "B-"
+  },
+  "ps_inv": {
+    "family": "价值",
+    "ic_mean": 0.04373,
+    "ic_ir": 0.298499,
+    "ic_mean_5d": 0.086944,
+    "ic_ir_5d": 0.60793,
+    "annualized_spread": 0.540335,
+    "total_score": 56.63,
+    "grade": "B-"
+  },
+  "pb_inv": {
+    "family": "价值",
+    "ic_mean": 0.052398,
+    "ic_ir": 0.32796,
+    "ic_mean_5d": 0.101522,
+    "ic_ir_5d": 0.645177,
+    "annualized_spread": 0.578801,
+    "total_score": 56.36,
+    "grade": "B-"
+  },
+  "ac_value_pb": {
+    "family": "学术",
+    "ic_mean": 0.052398,
+    "ic_ir": 0.32796,
+    "ic_mean_5d": 0.101522,
+    "ic_ir_5d": 0.645177,
+    "annualized_spread": 0.578801,
+    "total_score": 56.36,
+    "grade": "B-"
+  },
+  "pe_inv": {
+    "family": "价值",
+    "ic_mean": 0.023871,
+    "ic_ir": 0.194995,
+    "ic_mean_5d": 0.046192,
+    "ic_ir_5d": 0.384224,
+    "annualized_spread": 0.212113,
+    "total_score": 53.29,
+    "grade": "B-"
+  },
+  "rzye_delta_5": {
+    "family": "融余",
+    "ic_mean": -0.020172,
+    "ic_ir": -0.253746,
+    "ic_mean_5d": -0.023482,
+    "ic_ir_5d": -0.310086,
+    "annualized_spread": -0.125617,
+    "total_score": 53.2,
+    "grade": "B-"
+  },
+  "rzye_mom_20": {
+    "family": "融余",
+    "ic_mean": -0.019207,
+    "ic_ir": -0.222683,
+    "ic_mean_5d": -0.030044,
+    "ic_ir_5d": -0.377857,
+    "annualized_spread": -0.13707,
+    "total_score": 52.94,
+    "grade": "B-"
+  },
+  "vwap_ratio": {
+    "family": "技术",
+    "ic_mean": 0.034131,
+    "ic_ir": 0.210651,
+    "ic_mean_5d": 0.014943,
+    "ic_ir_5d": 0.098007,
+    "annualized_spread": 0.273704,
+    "total_score": 52.62,
+    "grade": "B-"
+  },
+  "close_position": {
+    "family": "其他技术",
+    "ic_mean": -0.026608,
+    "ic_ir": -0.177909,
+    "ic_mean_5d": -0.010794,
+    "ic_ir_5d": -0.076824,
+    "annualized_spread": -0.138603,
+    "total_score": 50.19,
+    "grade": "B-"
+  },
+  "ac_small_mv": {
+    "family": "学术",
+    "ic_mean": 0.017634,
+    "ic_ir": 0.120027,
+    "ic_mean_5d": 0.03857,
+    "ic_ir_5d": 0.253971,
+    "annualized_spread": 0.318741,
+    "total_score": 49.02,
+    "grade": "C+"
+  }
+}

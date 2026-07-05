@@ -1,0 +1,74 @@
+{
+  "config": {
+    "pool": "csi1000",
+    "start": "2026-01-01",
+    "end": "2026-06-24"
+  },
+  "version": "v4_lowbeta_enhanced",
+  "params": {
+    "stop_loss_hard": -0.1,
+    "stop_loss_trail": -0.08,
+    "holding_days": 5
+  },
+  "regime_params": {
+    "bull": {
+      "desc": "\u725b\u5e02:\u8d8b\u52bf\u5411\u4e0a,\u4f4e\u6ce2\u52a8",
+      "z_f7": 0.0,
+      "z_f15": 0.0,
+      "beta_max": 1.5,
+      "top_n": 10,
+      "pos_scale": 1.0
+    },
+    "neutral": {
+      "desc": "\u4e2d\u6027:\u9707\u8361/\u4e0d\u660e\u6717",
+      "z_f7": 0.0,
+      "z_f15": 0.0,
+      "beta_max": 1.2,
+      "top_n": 8,
+      "pos_scale": 0.7
+    },
+    "bear": {
+      "desc": "\u718a\u5e02:\u8d8b\u52bf\u5411\u4e0b,\u9ad8\u6ce2\u52a8",
+      "z_f7": 0.5,
+      "z_f15": 0.0,
+      "beta_max": 0.7,
+      "top_n": 5,
+      "pos_scale": 0.35
+    }
+  },
+  "result": {
+    "n_trades": 22,
+    "n_wins": 9,
+    "n_losses": 13,
+    "win_rate": 0.4091,
+    "avg_trade_ret": -0.005865,
+    "avg_win": 0.021661,
+    "avg_loss": -0.02492,
+    "total_nav": 0.9318,
+    "ann_return": -0.1301,
+    "ann_vol": 0.2106,
+    "daily_sharpe": -0.6616,
+    "max_dd": -0.184665,
+    "benchmark_return": 0.0579,
+    "market_pct": 0.9909,
+    "max_consec_losses": 7,
+    "regime_counts": {
+      "neutral": 16,
+      "bear": 5,
+      "bull": 1
+    },
+    "n_stopped_out": 6
+  },
+  "baseline": {
+    "n_trades": 22,
+    "n_wins": 9,
+    "win_rate": 0.4091,
+    "avg_trade_ret": -0.007179,
+    "total_nav": 0.8848,
+    "ann_return": -0.2305,
+    "ann_vol": 0.1914,
+    "daily_sharpe": -1.3681,
+    "max_dd": -0.210417,
+    "benchmark_return": 0.0579
+  }
+}

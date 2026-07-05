@@ -1,0 +1,103 @@
+{
+  "factor_families": {
+    "动量": {
+      "factors": ["mom_5", "mom_10", "mom_20", "mom_60", "high_pct_52w"],
+      "count": 5,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "Alpha驱动+趋势跟踪",
+      "local_sharpe_range": [0.103, 0.501],
+      "best_factor": "high_pct_52w(Sharpe=0.501)",
+      "notes": "52周新高为本地回测最高Sharpe单因子"
+    },
+    "低波": {
+      "factors": ["low_vol_20", "low_vol_60"],
+      "count": 2,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "风控底座",
+      "local_sharpe_range": [0.285, 0.360],
+      "best_factor": "low_vol_60(Sharpe=0.360, MDD=-26.1%)",
+      "notes": "MDD最低的因子族, 风控核心"
+    },
+    "资金流": {
+      "factors": ["net_inflow_20", "net_inflow_5", "buy_ratio", "sell_reverse", "neg_buy_lg_vol"],
+      "count": 5,
+      "data_source": "MoneyFlow(大小单资金流)",
+      "strategy_role": "Alpha增强+分散",
+      "local_sharpe_range": [0.442, 0.645],
+      "best_factor": "net_inflow_20(Sharpe=0.645)",
+      "notes": "与OHLCV因子相关性低(0.35~0.58), 组合增强效果显著"
+    },
+    "技术": {
+      "factors": ["vwap_ratio", "zs_close_20", "bollinger", "bias_ratio", "volume_ratio_5"],
+      "count": 5,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "辅助信号",
+      "local_sharpe_range": [0.223, 0.394],
+      "best_factor": "vwap_ratio(Sharpe=0.394)"
+    },
+    "价值": {
+      "factors": ["pe_inv", "pb_inv", "ps_inv", "market_cap"],
+      "count": 4,
+      "data_source": "基本面",
+      "strategy_role": "核心层季度稳定",
+      "notes": "与动量/资金流因子相关性低, 适合组合增强"
+    },
+    "融余": {
+      "factors": ["rzye_delta_5", "rzye_avdiff_10", "rzye_mom_20"],
+      "count": 3,
+      "data_source": "MarginTrade(融资融券)",
+      "strategy_role": "辅助层中等",
+      "local_sharpe_range": [-0.207, 0.109],
+      "notes": "稳定性较差, 仅部分子周期有效"
+    },
+    "量化价协方差": {
+      "factors": ["cov_ret_vol_5", "cov_vr_10"],
+      "count": 2,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "核心层稳定信号",
+      "local_sharpe_range": [0.262, 0.315]
+    },
+    "换手率": {
+      "factors": ["low_turnover_20", "turnover_reverse"],
+      "count": 2,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "辅助短期信号",
+      "notes": "与动量组相关性低, 补充换手率反转效应"
+    },
+    "动量+": {
+      "factors": ["anti_beta", "turnover_reverse"],
+      "count": 2,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "Alpha辅助",
+      "local_sharpe_range": [0.444, 0.550]
+    },
+    "学术": {
+      "factors": ["ac_mom_reversal", "ac_low_vol", "ac_mom_60", "ac_trend", "ac_52w_high", 
+                   "ac_vol_mom", "ac_industry_mom", "ac_residual_mom", "ac_value_pb", 
+                   "ac_small_mv", "ac_earnings_mom", "ac_pair_trade", "ac_fscore"],
+      "count": 13,
+      "data_source": "OHLCV(量价衍生)",
+      "strategy_role": "多因子学术体系(冗余/可精简)",
+      "notes": "与主因子高度相关(ac_52w_high vs high_pct_52w r=0.99), 建议选代表使用"
+    },
+    "其他技术": {
+      "factors": ["short_term_reversal", "high_low_range", "close_position", "amihud_illiq"],
+      "count": 4,
+      "data_source": "OHLCV(量价)",
+      "strategy_role": "辅助信号",
+      "notes": "amihud_illiq(非流动性)有独特Alpha"
+    }
+  },
+  "cross_family_correlation": {
+    "动量_vs_资金流": 0.35,
+    "动量_vs_低波": -0.28,
+    "资金流_vs_价值": 0.12,
+    "低波_vs_资金流": 0.08,
+    "价值_vs_学术": 0.45,
+    "动量_vs_融余": 0.22,
+    "all_ohclv_vs_moneyflow": 0.58
+  },
+  "total_unique_factors": 46,
+  "independent_clusters": ["动量/动量+", "低波/协方差", "资金流", "价值", "换手率", "其他技术"],
+  "redundant_families": ["学术(13因子与主因子高度重复, 建议精简为3-4个)"]
+}

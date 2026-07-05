@@ -1,0 +1,1719 @@
+{
+  "config": {
+    "pool": "csi1000",
+    "start": "2021-01-01",
+    "end": "2025-12-31"
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "label": "F1+F15_z1.5_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.65,
+      "n_trades": 20,
+      "avg_trade_ret": 0.018746,
+      "total_nav": 1.5056,
+      "daily_sharpe": 0.9937,
+      "max_dd": -0.173198,
+      "market_pct": 0.0826,
+      "max_consec_losses": 3
+    },
+    {
+      "rank": 2,
+      "label": "F1+F7_z2.0_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.6044,
+      "n_trades": 91,
+      "avg_trade_ret": 0.027489,
+      "total_nav": 5.8996,
+      "daily_sharpe": 1.1857,
+      "max_dd": -0.334319,
+      "market_pct": 0.376,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 3,
+      "label": "F2+F15_z1.5_n3_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.6034,
+      "n_trades": 58,
+      "avg_trade_ret": 0.009624,
+      "total_nav": 1.7794,
+      "daily_sharpe": 0.7277,
+      "max_dd": -0.212807,
+      "market_pct": 0.2397,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 4,
+      "label": "F1+F7_z2.0_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5935,
+      "n_trades": 123,
+      "avg_trade_ret": 0.038597,
+      "total_nav": 21.9754,
+      "daily_sharpe": 1.4966,
+      "max_dd": -0.47058,
+      "market_pct": 0.5083,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 5,
+      "label": "F7+F15_z0.0_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5909,
+      "n_trades": 242,
+      "avg_trade_ret": 0.005079,
+      "total_nav": 6.218,
+      "daily_sharpe": 1.7663,
+      "max_dd": -0.249417,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 6,
+      "label": "F7+F15B_z0.0_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5909,
+      "n_trades": 242,
+      "avg_trade_ret": 0.004691,
+      "total_nav": 5.6798,
+      "daily_sharpe": 1.686,
+      "max_dd": -0.249412,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 7,
+      "label": "F7+F15_z0.5_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5785,
+      "n_trades": 242,
+      "avg_trade_ret": 0.005187,
+      "total_nav": 6.6472,
+      "daily_sharpe": 1.8058,
+      "max_dd": -0.248623,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 8,
+      "label": "F1+F15_z0.5_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5768,
+      "n_trades": 241,
+      "avg_trade_ret": 0.0074,
+      "total_nav": 9.1857,
+      "daily_sharpe": 1.6528,
+      "max_dd": -0.397209,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 9,
+      "label": "F7+F15B_z1.5_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5688,
+      "n_trades": 109,
+      "avg_trade_ret": 0.014058,
+      "total_nav": 4.9401,
+      "daily_sharpe": 1.4871,
+      "max_dd": -0.287157,
+      "market_pct": 0.4504,
+      "max_consec_losses": 4
+    },
+    {
+      "rank": 10,
+      "label": "F7+F15B_z0.5_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5661,
+      "n_trades": 242,
+      "avg_trade_ret": 0.004876,
+      "total_nav": 6.1618,
+      "daily_sharpe": 1.7372,
+      "max_dd": -0.248623,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 11,
+      "label": "F7+F15_z1.5_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5648,
+      "n_trades": 108,
+      "avg_trade_ret": 0.013523,
+      "total_nav": 4.6181,
+      "daily_sharpe": 1.4323,
+      "max_dd": -0.271014,
+      "market_pct": 0.4463,
+      "max_consec_losses": 4
+    },
+    {
+      "rank": 12,
+      "label": "F1+F15_z1.0_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5633,
+      "n_trades": 229,
+      "avg_trade_ret": 0.010812,
+      "total_nav": 15.8187,
+      "daily_sharpe": 1.8881,
+      "max_dd": -0.320688,
+      "market_pct": 0.9463,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 13,
+      "label": "F7+F15B_z1.5_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5588,
+      "n_trades": 34,
+      "avg_trade_ret": 0.015049,
+      "total_nav": 1.7651,
+      "daily_sharpe": 1.0613,
+      "max_dd": -0.11015,
+      "market_pct": 0.1405,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 14,
+      "label": "F7+F15_z1.5_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5455,
+      "n_trades": 33,
+      "avg_trade_ret": 0.015,
+      "total_nav": 1.7281,
+      "daily_sharpe": 1.042,
+      "max_dd": -0.11015,
+      "market_pct": 0.1364,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 15,
+      "label": "F1+F15_z0.5_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5436,
+      "n_trades": 241,
+      "avg_trade_ret": 0.009499,
+      "total_nav": 11.934,
+      "daily_sharpe": 1.4948,
+      "max_dd": -0.433337,
+      "market_pct": 0.9959,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 16,
+      "label": "F1+F7_z1.5_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5395,
+      "n_trades": 228,
+      "avg_trade_ret": 0.015911,
+      "total_nav": 10.8313,
+      "daily_sharpe": 1.166,
+      "max_dd": -0.537304,
+      "market_pct": 0.9421,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 17,
+      "label": "F1+F7_z1.0_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5394,
+      "n_trades": 241,
+      "avg_trade_ret": 0.032165,
+      "total_nav": 147.0299,
+      "daily_sharpe": 1.8009,
+      "max_dd": -0.565494,
+      "market_pct": 0.9959,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 18,
+      "label": "F1+F7_z1.5_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5385,
+      "n_trades": 195,
+      "avg_trade_ret": 0.009527,
+      "total_nav": 4.0079,
+      "daily_sharpe": 0.9248,
+      "max_dd": -0.467747,
+      "market_pct": 0.8058,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 19,
+      "label": "F1+F15_z1.0_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.538,
+      "n_trades": 184,
+      "avg_trade_ret": 0.005099,
+      "total_nav": 3.6785,
+      "daily_sharpe": 1.2112,
+      "max_dd": -0.383305,
+      "market_pct": 0.7603,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 20,
+      "label": "F1+F7_z1.5_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5368,
+      "n_trades": 231,
+      "avg_trade_ret": 0.0324,
+      "total_nav": 150.0803,
+      "daily_sharpe": 1.8385,
+      "max_dd": -0.506597,
+      "market_pct": 0.9545,
+      "max_consec_losses": 9
+    },
+    {
+      "rank": 21,
+      "label": "F1+F15_z0.0_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5353,
+      "n_trades": 241,
+      "avg_trade_ret": 0.005204,
+      "total_nav": 4.3073,
+      "daily_sharpe": 1.0391,
+      "max_dd": -0.463389,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 22,
+      "label": "F2+F15_z0.5_n10_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5353,
+      "n_trades": 241,
+      "avg_trade_ret": 0.002654,
+      "total_nav": 2.8519,
+      "daily_sharpe": 0.8615,
+      "max_dd": -0.475941,
+      "market_pct": 0.9959,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 23,
+      "label": "F1+F7_z0.5_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5353,
+      "n_trades": 241,
+      "avg_trade_ret": 0.031256,
+      "total_nav": 122.1765,
+      "daily_sharpe": 1.7444,
+      "max_dd": -0.571823,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 24,
+      "label": "F2+F15_z1.0_n3_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5345,
+      "n_trades": 232,
+      "avg_trade_ret": 0.010338,
+      "total_nav": 11.9921,
+      "daily_sharpe": 1.4845,
+      "max_dd": -0.39191,
+      "market_pct": 0.9587,
+      "max_consec_losses": 11
+    },
+    {
+      "rank": 25,
+      "label": "F7+F15_z1.0_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5331,
+      "n_trades": 242,
+      "avg_trade_ret": 0.008596,
+      "total_nav": 10.258,
+      "daily_sharpe": 1.6039,
+      "max_dd": -0.381963,
+      "market_pct": 1.0,
+      "max_consec_losses": 7
+    },
+    {
+      "rank": 26,
+      "label": "F7+F15B_z1.0_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5331,
+      "n_trades": 242,
+      "avg_trade_ret": 0.00787,
+      "total_nav": 8.9009,
+      "daily_sharpe": 1.522,
+      "max_dd": -0.387202,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 27,
+      "label": "F7+F15B_z1.0_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5316,
+      "n_trades": 237,
+      "avg_trade_ret": 0.003388,
+      "total_nav": 4.2362,
+      "daily_sharpe": 1.4093,
+      "max_dd": -0.262185,
+      "market_pct": 0.9793,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 28,
+      "label": "F7+F15_z0.0_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5289,
+      "n_trades": 242,
+      "avg_trade_ret": 0.006652,
+      "total_nav": 6.9549,
+      "daily_sharpe": 1.4197,
+      "max_dd": -0.461732,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 29,
+      "label": "F7+F15_z0.5_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5289,
+      "n_trades": 242,
+      "avg_trade_ret": 0.008002,
+      "total_nav": 9.3456,
+      "daily_sharpe": 1.5786,
+      "max_dd": -0.44226,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 30,
+      "label": "F7+F15_z1.0_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5289,
+      "n_trades": 242,
+      "avg_trade_ret": 0.005706,
+      "total_nav": 6.6319,
+      "daily_sharpe": 1.5687,
+      "max_dd": -0.292935,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 31,
+      "label": "F7+F15_z1.0_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5254,
+      "n_trades": 236,
+      "avg_trade_ret": 0.003549,
+      "total_nav": 4.3437,
+      "daily_sharpe": 1.4333,
+      "max_dd": -0.262185,
+      "market_pct": 0.9752,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 32,
+      "label": "F2+F15_z1.0_n5_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5253,
+      "n_trades": 217,
+      "avg_trade_ret": 0.006337,
+      "total_nav": 5.4053,
+      "daily_sharpe": 1.2876,
+      "max_dd": -0.322904,
+      "market_pct": 0.8967,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 33,
+      "label": "F7+F15_z0.5_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5248,
+      "n_trades": 242,
+      "avg_trade_ret": 0.00696,
+      "total_nav": 9.0201,
+      "daily_sharpe": 1.8226,
+      "max_dd": -0.33303,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 34,
+      "label": "F7+F15B_z1.0_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5248,
+      "n_trades": 242,
+      "avg_trade_ret": 0.005354,
+      "total_nav": 6.1737,
+      "daily_sharpe": 1.5153,
+      "max_dd": -0.289112,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 35,
+      "label": "F1+F7_z0.0_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5228,
+      "n_trades": 241,
+      "avg_trade_ret": 0.029489,
+      "total_nav": 79.8081,
+      "daily_sharpe": 1.6142,
+      "max_dd": -0.714152,
+      "market_pct": 0.9959,
+      "max_consec_losses": 7
+    },
+    {
+      "rank": 36,
+      "label": "F1+F15_z1.5_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5222,
+      "n_trades": 90,
+      "avg_trade_ret": 0.007042,
+      "total_nav": 2.0012,
+      "daily_sharpe": 0.6978,
+      "max_dd": -0.442485,
+      "market_pct": 0.3719,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 37,
+      "label": "F7+F15B_z0.0_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5207,
+      "n_trades": 242,
+      "avg_trade_ret": 0.005363,
+      "total_nav": 5.3151,
+      "daily_sharpe": 1.24,
+      "max_dd": -0.441675,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 38,
+      "label": "F2+F15_z1.0_n10_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5191,
+      "n_trades": 131,
+      "avg_trade_ret": 0.002675,
+      "total_nav": 1.8254,
+      "daily_sharpe": 0.6951,
+      "max_dd": -0.252725,
+      "market_pct": 0.5413,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 39,
+      "label": "F1+F15_z1.0_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.519,
+      "n_trades": 237,
+      "avg_trade_ret": 0.013559,
+      "total_nav": 23.6158,
+      "daily_sharpe": 1.7915,
+      "max_dd": -0.355499,
+      "market_pct": 0.9793,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 40,
+      "label": "F1+F15_z0.5_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5187,
+      "n_trades": 241,
+      "avg_trade_ret": 0.013882,
+      "total_nav": 22.934,
+      "daily_sharpe": 1.5289,
+      "max_dd": -0.462124,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 41,
+      "label": "F7+F15B_z0.5_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5165,
+      "n_trades": 242,
+      "avg_trade_ret": 0.006124,
+      "total_nav": 7.5341,
+      "daily_sharpe": 1.6852,
+      "max_dd": -0.335336,
+      "market_pct": 1.0,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 42,
+      "label": "F1+F7_z1.0_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5145,
+      "n_trades": 241,
+      "avg_trade_ret": 0.01545,
+      "total_nav": 9.4745,
+      "daily_sharpe": 1.1007,
+      "max_dd": -0.612715,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 43,
+      "label": "F1+F7_z1.0_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.5145,
+      "n_trades": 241,
+      "avg_trade_ret": 0.007949,
+      "total_nav": 3.7931,
+      "daily_sharpe": 0.8503,
+      "max_dd": -0.570758,
+      "market_pct": 0.9959,
+      "max_consec_losses": 10
+    },
+    {
+      "rank": 44,
+      "label": "F7+F15B_z0.0_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5124,
+      "n_trades": 242,
+      "avg_trade_ret": 0.004625,
+      "total_nav": 5.2366,
+      "daily_sharpe": 1.4416,
+      "max_dd": -0.357612,
+      "market_pct": 1.0,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 45,
+      "label": "F7+F15B_z0.5_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5124,
+      "n_trades": 242,
+      "avg_trade_ret": 0.006402,
+      "total_nav": 6.6351,
+      "daily_sharpe": 1.3617,
+      "max_dd": -0.442205,
+      "market_pct": 1.0,
+      "max_consec_losses": 7
+    },
+    {
+      "rank": 46,
+      "label": "F1+F7_z0.5_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5104,
+      "n_trades": 241,
+      "avg_trade_ret": 0.015247,
+      "total_nav": 9.2249,
+      "daily_sharpe": 1.087,
+      "max_dd": -0.584895,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 47,
+      "label": "F7+F15_z0.0_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5083,
+      "n_trades": 242,
+      "avg_trade_ret": 0.004795,
+      "total_nav": 5.3563,
+      "daily_sharpe": 1.4653,
+      "max_dd": -0.355384,
+      "market_pct": 1.0,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 48,
+      "label": "F1+F7_z0.0_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.5062,
+      "n_trades": 241,
+      "avg_trade_ret": 0.014079,
+      "total_nav": 6.946,
+      "daily_sharpe": 0.9804,
+      "max_dd": -0.661421,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 49,
+      "label": "F2+F15_z0.5_n3_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5021,
+      "n_trades": 241,
+      "avg_trade_ret": 0.011564,
+      "total_nav": 11.644,
+      "daily_sharpe": 1.2505,
+      "max_dd": -0.419716,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 50,
+      "label": "F2+F15_z2.0_n3_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.5,
+      "n_trades": 2,
+      "avg_trade_ret": -0.040981,
+      "total_nav": 0.9229,
+      "daily_sharpe": -0.519,
+      "max_dd": -0.085047,
+      "market_pct": 0.0083,
+      "max_consec_losses": 1
+    },
+    {
+      "rank": 51,
+      "label": "F1+F15_z0.0_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.4979,
+      "n_trades": 241,
+      "avg_trade_ret": 0.017036,
+      "total_nav": 23.2053,
+      "daily_sharpe": 1.3881,
+      "max_dd": -0.499166,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 52,
+      "label": "F1+F15_z0.0_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.4979,
+      "n_trades": 241,
+      "avg_trade_ret": 0.009,
+      "total_nav": 6.9464,
+      "daily_sharpe": 1.1151,
+      "max_dd": -0.48808,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 53,
+      "label": "F10+F15_z0.5_n10_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.4979,
+      "n_trades": 241,
+      "avg_trade_ret": -0.003016,
+      "total_nav": 0.795,
+      "daily_sharpe": -0.0042,
+      "max_dd": -0.716261,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 54,
+      "label": "F10+F15_z1.0_n3_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.4934,
+      "n_trades": 229,
+      "avg_trade_ret": 0.00527,
+      "total_nav": 4.4545,
+      "daily_sharpe": 1.0279,
+      "max_dd": -0.632728,
+      "market_pct": 0.9463,
+      "max_consec_losses": 7
+    },
+    {
+      "rank": 55,
+      "label": "F2+F15_z0.5_n5_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.4896,
+      "n_trades": 241,
+      "avg_trade_ret": 0.006433,
+      "total_nav": 5.8018,
+      "daily_sharpe": 1.117,
+      "max_dd": -0.425029,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 56,
+      "label": "F2+F15_z0.0_n3_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.4813,
+      "n_trades": 241,
+      "avg_trade_ret": 0.007409,
+      "total_nav": 1.8981,
+      "daily_sharpe": 0.5252,
+      "max_dd": -0.799451,
+      "market_pct": 0.9959,
+      "max_consec_losses": 6
+    },
+    {
+      "rank": 57,
+      "label": "F10+F15_z1.5_n3_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.4783,
+      "n_trades": 23,
+      "avg_trade_ret": 0.000774,
+      "total_nav": 1.0285,
+      "daily_sharpe": 0.1085,
+      "max_dd": -0.25352,
+      "market_pct": 0.095,
+      "max_consec_losses": 3
+    },
+    {
+      "rank": 58,
+      "label": "F1+F7_z2.0_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.4762,
+      "n_trades": 21,
+      "avg_trade_ret": 0.009925,
+      "total_nav": 1.123,
+      "daily_sharpe": 0.2336,
+      "max_dd": -0.268308,
+      "market_pct": 0.0868,
+      "max_consec_losses": 4
+    },
+    {
+      "rank": 59,
+      "label": "F1+F7_z0.5_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.473,
+      "n_trades": 241,
+      "avg_trade_ret": 0.006502,
+      "total_nav": 2.7074,
+      "daily_sharpe": 0.688,
+      "max_dd": -0.580502,
+      "market_pct": 0.9959,
+      "max_consec_losses": 5
+    },
+    {
+      "rank": 60,
+      "label": "F10+F15_z0.5_n5_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.4689,
+      "n_trades": 241,
+      "avg_trade_ret": -0.001176,
+      "total_nav": 1.0585,
+      "daily_sharpe": 0.2205,
+      "max_dd": -0.839433,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 61,
+      "label": "F1+F7_z0.0_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F7"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.4689,
+      "n_trades": 241,
+      "avg_trade_ret": 0.0066,
+      "total_nav": 2.7106,
+      "daily_sharpe": 0.6854,
+      "max_dd": -0.582957,
+      "market_pct": 0.9959,
+      "max_consec_losses": 10
+    },
+    {
+      "rank": 62,
+      "label": "F2+F15_z0.0_n5_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.4564,
+      "n_trades": 241,
+      "avg_trade_ret": 0.004543,
+      "total_nav": 1.8124,
+      "daily_sharpe": 0.4992,
+      "max_dd": -0.647667,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 63,
+      "label": "F10+F15_z0.5_n3_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 0.5,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.4564,
+      "n_trades": 241,
+      "avg_trade_ret": 0.000754,
+      "total_nav": 1.3695,
+      "daily_sharpe": 0.3726,
+      "max_dd": -0.836324,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 64,
+      "label": "F10+F15_z1.0_n5_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.4564,
+      "n_trades": 195,
+      "avg_trade_ret": -0.0038,
+      "total_nav": 0.6883,
+      "daily_sharpe": -0.1277,
+      "max_dd": -0.694994,
+      "market_pct": 0.8058,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 65,
+      "label": "F2+F15_z0.0_n10_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.4481,
+      "n_trades": 241,
+      "avg_trade_ret": 0.000922,
+      "total_nav": 1.3559,
+      "daily_sharpe": 0.3569,
+      "max_dd": -0.713407,
+      "market_pct": 0.9959,
+      "max_consec_losses": 8
+    },
+    {
+      "rank": 66,
+      "label": "F10+F15_z0.0_n10_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.4481,
+      "n_trades": 241,
+      "avg_trade_ret": -0.006433,
+      "total_nav": 0.2629,
+      "daily_sharpe": -0.593,
+      "max_dd": -0.861615,
+      "market_pct": 0.9959,
+      "max_consec_losses": 11
+    },
+    {
+      "rank": 67,
+      "label": "F10+F15_z0.0_n3_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.444,
+      "n_trades": 241,
+      "avg_trade_ret": -0.004517,
+      "total_nav": 0.205,
+      "daily_sharpe": -0.2968,
+      "max_dd": -0.92107,
+      "market_pct": 0.9959,
+      "max_consec_losses": 7
+    },
+    {
+      "rank": 68,
+      "label": "F10+F15_z0.0_n5_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 0.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.4274,
+      "n_trades": 241,
+      "avg_trade_ret": -0.006101,
+      "total_nav": 0.2451,
+      "daily_sharpe": -0.4112,
+      "max_dd": -0.899656,
+      "market_pct": 0.9959,
+      "max_consec_losses": 7
+    },
+    {
+      "rank": 69,
+      "label": "F10+F15_z1.0_n10_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 1.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.4268,
+      "n_trades": 82,
+      "avg_trade_ret": -0.003875,
+      "total_nav": 0.8674,
+      "daily_sharpe": -0.0963,
+      "max_dd": -0.338365,
+      "market_pct": 0.3388,
+      "max_consec_losses": 12
+    },
+    {
+      "rank": 70,
+      "label": "F2+F15_z1.5_n5_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.375,
+      "n_trades": 8,
+      "avg_trade_ret": -0.017007,
+      "total_nav": 0.883,
+      "daily_sharpe": -0.5108,
+      "max_dd": -0.15374,
+      "market_pct": 0.0331,
+      "max_consec_losses": 3
+    },
+    {
+      "rank": 71,
+      "label": "F7+F15_z1.5_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.0,
+      "n_trades": 3,
+      "avg_trade_ret": -0.018502,
+      "total_nav": 0.9585,
+      "daily_sharpe": -0.2029,
+      "max_dd": -0.104427,
+      "market_pct": 0.0124,
+      "max_consec_losses": 3
+    },
+    {
+      "rank": 72,
+      "label": "F7+F15_z2.0_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 73,
+      "label": "F7+F15_z2.0_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 74,
+      "label": "F7+F15_z2.0_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 75,
+      "label": "F1+F15_z1.5_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 76,
+      "label": "F1+F15_z2.0_n3_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0.0,
+      "n_trades": 3,
+      "avg_trade_ret": -0.057675,
+      "total_nav": 0.8437,
+      "daily_sharpe": -0.7959,
+      "max_dd": -0.15657,
+      "market_pct": 0.0124,
+      "max_consec_losses": 3
+    },
+    {
+      "rank": 77,
+      "label": "F1+F15_z2.0_n5_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.0,
+      "n_trades": 1,
+      "avg_trade_ret": -0.013346,
+      "total_nav": 0.9887,
+      "daily_sharpe": -0.239,
+      "max_dd": -0.024638,
+      "market_pct": 0.0041,
+      "max_consec_losses": 1
+    },
+    {
+      "rank": 78,
+      "label": "F1+F15_z2.0_n10_h5",
+      "factor_pair": [
+        "F1",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 79,
+      "label": "F7+F15B_z1.5_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0.0,
+      "n_trades": 2,
+      "avg_trade_ret": -0.014642,
+      "total_nav": 0.9818,
+      "daily_sharpe": -0.079,
+      "max_dd": -0.082601,
+      "market_pct": 0.0083,
+      "max_consec_losses": 2
+    },
+    {
+      "rank": 80,
+      "label": "F7+F15B_z2.0_n3_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 81,
+      "label": "F7+F15B_z2.0_n5_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 82,
+      "label": "F7+F15B_z2.0_n10_h5",
+      "factor_pair": [
+        "F7",
+        "F15B"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 83,
+      "label": "F2+F15_z1.5_n10_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 84,
+      "label": "F2+F15_z2.0_n5_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.0,
+      "n_trades": 1,
+      "avg_trade_ret": -0.013346,
+      "total_nav": 0.9887,
+      "daily_sharpe": -0.239,
+      "max_dd": -0.024638,
+      "market_pct": 0.0041,
+      "max_consec_losses": 1
+    },
+    {
+      "rank": 85,
+      "label": "F2+F15_z2.0_n10_h5",
+      "factor_pair": [
+        "F2",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 86,
+      "label": "F10+F15_z1.5_n5_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0.0,
+      "n_trades": 2,
+      "avg_trade_ret": -0.010372,
+      "total_nav": 0.9902,
+      "daily_sharpe": -0.1055,
+      "max_dd": -0.037113,
+      "market_pct": 0.0083,
+      "max_consec_losses": 2
+    },
+    {
+      "rank": 87,
+      "label": "F10+F15_z1.5_n10_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 1.5,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 88,
+      "label": "F10+F15_z2.0_n3_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 3,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 89,
+      "label": "F10+F15_z2.0_n5_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 5,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    },
+    {
+      "rank": 90,
+      "label": "F10+F15_z2.0_n10_h5",
+      "factor_pair": [
+        "F10",
+        "F15"
+      ],
+      "z_threshold": 2.0,
+      "top_n": 10,
+      "holding": 5,
+      "win_rate": 0,
+      "n_trades": 0,
+      "avg_trade_ret": 0,
+      "total_nav": 1.0,
+      "daily_sharpe": 0.0,
+      "max_dd": 0.0,
+      "market_pct": 0.0,
+      "max_consec_losses": 0
+    }
+  ]
+}

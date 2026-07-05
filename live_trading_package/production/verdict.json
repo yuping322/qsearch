@@ -1,0 +1,12 @@
+{
+  "verdict": "🟠 有条件实盘 — 使用小仓位+严格风控",
+  "ready": false,
+  "issues": [
+    "Walk-forward Sharpe negative",
+    "Estimated Sharpe 0.438 < 0.5"
+  ],
+  "timestamp": "2026-06-25",
+  "wf_sharpe": -0.416,
+  "ic_ratio": 0.75,
+  "est_sharpe": 0.438
+}

@@ -1,0 +1,315 @@
+{
+  "generated_at": "2026-06-17 20:15",
+  "period": "2020-04-03 ~ 2025-12-29",
+  "pool": "csi500",
+  "n_days": 1393,
+  "note": "MF因子为代理值, 实际表现需在外部平台验证",
+  "strategies": {
+    "T1_Top3OHLCV": {
+      "weights": {
+        "F7_high_pct_52w": 0.3333,
+        "F10_anti_beta": 0.3333,
+        "F5_vwap_ratio": 0.3333
+      },
+      "performance": {
+        "sharpe": 0.4911,
+        "ann_ret_pct": 10.42,
+        "ann_vol_pct": 21.21,
+        "mdd_pct": -43.24,
+        "calmar": 0.241,
+        "win_rate": 0.5252,
+        "n_days": 1390
+      }
+    },
+    "T2_低波动防御": {
+      "weights": {
+        "F3_vol_20": 0.25,
+        "F7_high_pct_52w": 0.25,
+        "F10_anti_beta": 0.25,
+        "F5_vwap_ratio": 0.25
+      },
+      "performance": {
+        "sharpe": 0.4972,
+        "ann_ret_pct": 9.46,
+        "ann_vol_pct": 19.03,
+        "mdd_pct": -38.62,
+        "calmar": 0.2451,
+        "win_rate": 0.518,
+        "n_days": 1390
+      }
+    },
+    "T3_动量增强": {
+      "weights": {
+        "F7_high_pct_52w": 0.25,
+        "F2_mom_10": 0.25,
+        "F1_mom_5": 0.25,
+        "F10_anti_beta": 0.25
+      },
+      "performance": {
+        "sharpe": 0.4088,
+        "ann_ret_pct": 8.89,
+        "ann_vol_pct": 21.76,
+        "mdd_pct": -45.56,
+        "calmar": 0.1952,
+        "win_rate": 0.523,
+        "n_days": 1390
+      }
+    },
+    "M1_S5复制": {
+      "weights": {
+        "F15_mf_vol_ratio": 0.2,
+        "F3_vol_20": 0.2,
+        "F1_mom_5": 0.2,
+        "F2_mom_10": 0.2,
+        "F7_high_pct_52w": 0.2
+      },
+      "performance": {
+        "sharpe": 0.7659,
+        "ann_ret_pct": 14.06,
+        "ann_vol_pct": 18.35,
+        "mdd_pct": -28.12,
+        "calmar": 0.4998,
+        "win_rate": 0.5223,
+        "n_days": 1390
+      }
+    },
+    "M2_S9极致低回撤": {
+      "weights": {
+        "F15_mf_vol_ratio": 0.25,
+        "F3_vol_20": 0.25,
+        "F7_high_pct_52w": 0.2,
+        "F10_anti_beta": 0.15,
+        "MF_Composite": 0.15
+      },
+      "performance": {
+        "sharpe": 0.8306,
+        "ann_ret_pct": 15.35,
+        "ann_vol_pct": 18.48,
+        "mdd_pct": -25.43,
+        "calmar": 0.6035,
+        "win_rate": 0.5187,
+        "n_days": 1390
+      }
+    },
+    "M3_双MF引擎": {
+      "weights": {
+        "F15_mf_vol_ratio": 0.25,
+        "MF_Composite": 0.25,
+        "F3_vol_20": 0.2,
+        "F7_high_pct_52w": 0.15,
+        "F10_anti_beta": 0.15
+      },
+      "performance": {
+        "sharpe": 0.8138,
+        "ann_ret_pct": 15.21,
+        "ann_vol_pct": 18.69,
+        "mdd_pct": -25.82,
+        "calmar": 0.5891,
+        "win_rate": 0.5223,
+        "n_days": 1390
+      }
+    },
+    "M4_MF主导风控": {
+      "weights": {
+        "MF_Composite": 0.35,
+        "F10_anti_beta": 0.25,
+        "F7_high_pct_52w": 0.2,
+        "F3_vol_20": 0.2
+      },
+      "performance": {
+        "sharpe": 0.489,
+        "ann_ret_pct": 8.77,
+        "ann_vol_pct": 17.93,
+        "mdd_pct": -36.83,
+        "calmar": 0.2381,
+        "win_rate": 0.5158,
+        "n_days": 1390
+      }
+    },
+    "M5_优秀因子等权": {
+      "weights": {
+        "F15_mf_vol_ratio": 0.2,
+        "F7_high_pct_52w": 0.2,
+        "F10_anti_beta": 0.2,
+        "MF_Composite": 0.2,
+        "F3_vol_20": 0.2
+      },
+      "performance": {
+        "sharpe": 0.7827,
+        "ann_ret_pct": 14.05,
+        "ann_vol_pct": 17.95,
+        "mdd_pct": -28.18,
+        "calmar": 0.4986,
+        "win_rate": 0.523,
+        "n_days": 1390
+      }
+    },
+    "M6_积极Alpha": {
+      "weights": {
+        "F15_mf_vol_ratio": 0.3,
+        "F7_high_pct_52w": 0.3,
+        "MF_Composite": 0.2,
+        "F10_anti_beta": 0.2
+      },
+      "performance": {
+        "sharpe": 0.8834,
+        "ann_ret_pct": 17.57,
+        "ann_vol_pct": 19.88,
+        "mdd_pct": -27.56,
+        "calmar": 0.6373,
+        "win_rate": 0.5187,
+        "n_days": 1390
+      }
+    },
+    "M7_分散化5": {
+      "weights": {
+        "F15_mf_vol_ratio": 0.2,
+        "F7_high_pct_52w": 0.2,
+        "F10_anti_beta": 0.2,
+        "MF_Composite": 0.2,
+        "F8_cov_ret_vol_5": 0.2
+      },
+      "performance": {
+        "sharpe": 0.7226,
+        "ann_ret_pct": 13.62,
+        "ann_vol_pct": 18.85,
+        "mdd_pct": -32.58,
+        "calmar": 0.4181,
+        "win_rate": 0.5252,
+        "n_days": 1390
+      }
+    },
+    "M8_风控优先": {
+      "weights": {
+        "MF_Composite": 0.25,
+        "F3_vol_20": 0.25,
+        "F10_anti_beta": 0.2,
+        "F5_vwap_ratio": 0.15,
+        "F7_high_pct_52w": 0.15
+      },
+      "performance": {
+        "sharpe": 0.4855,
+        "ann_ret_pct": 8.86,
+        "ann_vol_pct": 18.25,
+        "mdd_pct": -37.1,
+        "calmar": 0.2389,
+        "win_rate": 0.5223,
+        "n_days": 1390
+      }
+    }
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "name": "M6_积极Alpha",
+      "sharpe": 0.8834,
+      "ann_ret_pct": 17.57,
+      "mdd_pct": -27.56,
+      "calmar": 0.6373
+    },
+    {
+      "rank": 2,
+      "name": "M2_S9极致低回撤",
+      "sharpe": 0.8306,
+      "ann_ret_pct": 15.35,
+      "mdd_pct": -25.43,
+      "calmar": 0.6035
+    },
+    {
+      "rank": 3,
+      "name": "M3_双MF引擎",
+      "sharpe": 0.8138,
+      "ann_ret_pct": 15.21,
+      "mdd_pct": -25.82,
+      "calmar": 0.5891
+    },
+    {
+      "rank": 4,
+      "name": "S5_低波动率动量(官方)",
+      "sharpe": 0.787,
+      "ann_ret_pct": 14.44,
+      "mdd_pct": -28.12,
+      "calmar": 0.51
+    },
+    {
+      "rank": 5,
+      "name": "M1_S5复制",
+      "sharpe": 0.7659,
+      "ann_ret_pct": 14.06,
+      "mdd_pct": -28.12,
+      "calmar": 0.4998
+    },
+    {
+      "rank": 6,
+      "name": "M5_优秀因子等权",
+      "sharpe": 0.7827,
+      "ann_ret_pct": 14.05,
+      "mdd_pct": -28.18,
+      "calmar": 0.4986
+    },
+    {
+      "rank": 7,
+      "name": "M7_分散化5",
+      "sharpe": 0.7226,
+      "ann_ret_pct": 13.62,
+      "mdd_pct": -32.58,
+      "calmar": 0.4181
+    },
+    {
+      "rank": 8,
+      "name": "S7_经典三因子(官方)",
+      "sharpe": 0.638,
+      "ann_ret_pct": 12.72,
+      "mdd_pct": -30.98,
+      "calmar": 0.41
+    },
+    {
+      "rank": 9,
+      "name": "S0_权优组合(官方)",
+      "sharpe": 0.754,
+      "ann_ret_pct": 12.46,
+      "mdd_pct": -32.58,
+      "calmar": 0.38
+    },
+    {
+      "rank": 10,
+      "name": "T2_低波动防御",
+      "sharpe": 0.4972,
+      "ann_ret_pct": 9.46,
+      "mdd_pct": -38.62,
+      "calmar": 0.2451
+    },
+    {
+      "rank": 11,
+      "name": "T1_Top3OHLCV",
+      "sharpe": 0.4911,
+      "ann_ret_pct": 10.42,
+      "mdd_pct": -43.24,
+      "calmar": 0.241
+    },
+    {
+      "rank": 12,
+      "name": "M8_风控优先",
+      "sharpe": 0.4855,
+      "ann_ret_pct": 8.86,
+      "mdd_pct": -37.1,
+      "calmar": 0.2389
+    },
+    {
+      "rank": 13,
+      "name": "M4_MF主导风控",
+      "sharpe": 0.489,
+      "ann_ret_pct": 8.77,
+      "mdd_pct": -36.83,
+      "calmar": 0.2381
+    },
+    {
+      "rank": 14,
+      "name": "T3_动量增强",
+      "sharpe": 0.4088,
+      "ann_ret_pct": 8.89,
+      "mdd_pct": -45.56,
+      "calmar": 0.1952
+    }
+  ]
+}

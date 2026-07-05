@@ -10,6 +10,8 @@ Authentication (priority order):
 Set QUANTGPT_CLOUD_API_KEY env var or pass api_key= to constructor.
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import time

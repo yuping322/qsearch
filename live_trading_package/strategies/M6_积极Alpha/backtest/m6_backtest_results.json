@@ -1,0 +1,48 @@
+{
+  "strategy": "M6_积极Alpha",
+  "pool": "csi500",
+  "period": "2020-04 ~ 2025-12",
+  "claimed_metrics": {
+    "sharpe": 0.883,
+    "ann_ret_pct": 17.57,
+    "ann_vol_pct": 19.88,
+    "mdd_pct": -27.56,
+    "calmar": 0.637,
+    "win_rate": 0.5187,
+    "n_days": 1390
+  },
+  "real_metrics": {
+    "sharpe": 0.237,
+    "ann_ret_pct": 4.17,
+    "mdd_pct": -46.19,
+    "long_short_sharpe": -0.76,
+    "note": "使用真实MoneyFlow数据回测，IC衰减约5-8倍"
+  },
+  "factors": [
+    {
+      "id": "F15_mf_vol_ratio",
+      "name": "资金流强度",
+      "weight": 0.3,
+      "single_sharpe": 0.645
+    },
+    {
+      "id": "F7_high_pct_52w",
+      "name": "52周新高",
+      "weight": 0.3,
+      "single_sharpe": 0.501
+    },
+    {
+      "id": "MF_Composite",
+      "name": "资金流复合信号",
+      "weight": 0.2,
+      "single_sharpe": 0.5
+    },
+    {
+      "id": "F10_anti_beta",
+      "name": "AntiBeta",
+      "weight": 0.2,
+      "single_sharpe": 0.444
+    }
+  ],
+  "warning": "宣称与真实差距最大(IC衰减约5-8倍)，需第三方平台独立验证"
+}

@@ -1,0 +1,56 @@
+{
+  "strategy": "S5+v8_best+LHB (修正IC前视)",
+  "version": "v4_fixed",
+  "generated_at": "2026-06-25",
+  "factors": [
+    "f7",
+    "f15",
+    "f3",
+    "f1",
+    "f2",
+    "lhb"
+  ],
+  "period": "558 trading days",
+  "start_date": "2024-03-01",
+  "end_date": "2026-06-22",
+  "ann_return_pct": 25.19,
+  "benchmark_ann_return_pct": 0.24,
+  "excess_ann_return_pct": 24.95,
+  "total_return_pct": 64.02,
+  "sharpe": 1.203,
+  "benchmark_sharpe": -7.275,
+  "max_drawdown_pct": -14.01,
+  "calmar": 1.799,
+  "win_rate_pct": 55.7,
+  "period_win_rate_pct": 54.1,
+  "volatility_pct": 18.44,
+  "final_nav": 1.6402,
+  "final_bm_nav": 1.0054,
+  "yearly": {
+    "2024": {
+      "ann_ret_pct": -7.45,
+      "sharpe": -0.743,
+      "nav_return_pct": -6.1
+    },
+    "2025": {
+      "ann_ret_pct": -0.31,
+      "sharpe": 0.019,
+      "nav_return_pct": -0.3
+    },
+    "2026": {
+      "ann_ret_pct": 10.28,
+      "sharpe": 1.574,
+      "nav_return_pct": 4.16
+    }
+  },
+  "n_periods": 111,
+  "params": {
+    "ic_window": 30,
+    "weight_method": "positive",
+    "smooth_alpha": 0.85,
+    "base_top_n": 50,
+    "cost": 0.0015,
+    "start_test": "2024-03-01",
+    "ic_lookahead_fix": "shift5 applied"
+  }
+}

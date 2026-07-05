@@ -1,0 +1,13 @@
+{
+  "factor_id": "F10_anti_beta",
+  "name": "AntiBeta",
+  "family": "Technical",
+  "single_sharpe": 0.444,
+  "single_calmar": 0.27,
+  "single_mdd": -37.6,
+  "formula": "-cov(ret, bench_ret, 60) / var(bench_ret, 60)",
+  "data_source": "OHLCV + 基准指数",
+  "rank_csi500": 3,
+  "tushare_fields": ["close", "pct_chg"],
+  "platform_code": "-returns.rolling(60).cov(index_returns) / index_returns.rolling(60).var()"
+}

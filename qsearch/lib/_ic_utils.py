@@ -83,7 +83,7 @@ def _cross_sectional_ic_numpy(
     valid_mask: np.ndarray,
     min_stocks: int = 10,
     return_n_effective: bool = False,
-) -> np.ndarray | tuple[np.ndarray, int]:
+) -> "Union[np.ndarray, tuple[np.ndarray, int]]":
     """Compute per-date Spearman rank IC using numpy (vectorized by date)."""
     unique_dates = np.unique(dates)
     ic_list = []
@@ -138,7 +138,7 @@ def lightweight_filter(
     factors: list['ICSummary'],
     ic_threshold: float = 0.02,
     ic_ir_threshold: float = 0.3,
-    n_stocks: int | None = None,
+    n_stocks: Optional[int] = None,
     use_decay_adjusted_ir: bool = False,
 ) -> list['ICSummary']:
     """Apply Level 0 lightweight filter to a list of IC summaries.
@@ -169,7 +169,7 @@ def lightweight_filter(
 def compute_ic_summary_from_series(
     ic_series: np.ndarray,
     expression: str,
-    half_life: float | None = None,
+    half_life: Optional[float] = None,
     ic_threshold: float = 0.02,
     ic_ir_threshold: float = 0.3,
 ) -> 'ICSummary':

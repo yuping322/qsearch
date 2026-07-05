@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A+ Factor Mining v19 — 分红+股本回报因子 (Dividend + Shareholder Return Route)."""
+"""A+ Factor Mining v19 — 多信号复合 (Multi-Signal Deep Composite Route)."""
 import sys, os, json, time, warnings
 from datetime import datetime
 warnings.filterwarnings("ignore")
@@ -8,65 +8,70 @@ os.environ["QUANTGPT_EVAL_CACHE"] = "0"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "theme_eval")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-SC = "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap))"
-SC_NO_MC = "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count))"
-
 EXPRESSIONS = [
-    # F1: Pure dividend/return signals
-    ("dividend_yield_pure", "rank(zscore(dividend_yield))"),
-    ("dividend_yield_proposal_pure", "rank(zscore(dividend_yield_proposal))"),
-    ("cash_div_pure", "rank(zscore(cash_div))"),
-    ("stk_div_pure", "rank(zscore(stk_div))"),
-    # F2: Dividend + small-cap concentration
-    ("dividend_yield_gdhs", f"rank(zscore(dividend_yield) + {SC})"),
-    ("dividend_yield_proposal_gdhs", f"rank(zscore(dividend_yield_proposal) + {SC})"),
-    ("cash_div_gdhs", f"rank(zscore(cash_div) + {SC})"),
-    ("stk_div_gdhs", f"rank(zscore(stk_div) + {SC})"),
-    # F3: Dividend + valuation (high dividend + low PE = value trap filter)
-    ("dividend_yield_pe_gdhs", f"rank(zscore(dividend_yield) + zscore(negate(pe)) + {SC})"),
-    ("dividend_yield_pb_gdhs", f"rank(zscore(dividend_yield) + zscore(negate(pb)) + {SC})"),
-    ("cash_div_pe_gdhs", f"rank(zscore(cash_div) + zscore(negate(pe)) + {SC})"),
-    # F4: Dividend + profitability
-    ("dividend_yield_roe_gdhs", f"rank(zscore(dividend_yield) + zscore(roe) + {SC})"),
-    ("dividend_yield_ocfps_gdhs", f"rank(zscore(dividend_yield) + zscore(ocfps) + {SC})"),
-    ("cash_div_netprofit_margin_gdhs", f"rank(zscore(cash_div) + zscore(netprofit_margin) + {SC})"),
-    # F5: Dividend + ESG
-    ("dividend_yield_esg_gdhs", f"rank(zscore(dividend_yield) + zscore(esg_hz_score) + {SC})"),
-    ("cash_div_esg_gdhs", f"rank(zscore(cash_div) + zscore(esg_hz_score) + {SC})"),
-    # F6: Dividend + repurchase (total shareholder yield)
-    ("shareholder_yield_gdhs", f"rank(zscore(dividend_yield) + zscore(repurchase_amount) + {SC})"),
-    ("total_return_gdhs", f"rank(zscore(dividend_yield) + zscore(repurchase_amount) + zscore(esg_hz_score) + {SC})"),
-    # F7: Dividend + HSGT (foreign buying high dividend)
-    ("dividend_yield_hsgt_gdhs", f"rank(zscore(dividend_yield) + zscore(hsgt_hold_pct) + {SC})"),
-    ("cash_div_hsgt_gdhs", f"rank(zscore(cash_div) + zscore(hsgt_hold_pct) + {SC})"),
-    # F8: Continuous dividend history
-    ("continuous_dividend_pure", "rank(zscore(continuous_dividend))"),
-    ("continuous_dividend_gdhs", f"rank(zscore(continuous_dividend) + {SC})"),
-    # F9: Stk dividend + growth
-    ("stk_div_assets_yoy_gdhs", f"rank(zscore(stk_div) + zscore(assets_yoy) + {SC})"),
-    ("stk_div_equity_yoy_gdhs", f"rank(zscore(stk_div) + zscore(equity_yoy) + {SC})"),
-    # F10: Dividend + efficiency
-    ("dividend_yield_assets_turn_gdhs", f"rank(zscore(dividend_yield) + zscore(assets_turn) + {SC})"),
-    ("cash_div_current_ratio_gdhs", f"rank(zscore(cash_div) + zscore(current_ratio) + {SC})"),
-    # F11: Industry-neutral dividend
-    ("ind_dividend_yield_gdhs", f"rank(indneutralize(dividend_yield, industry) + {SC_NO_MC})"),
-    ("ind_cash_div_gdhs", f"rank(indneutralize(cash_div, industry) + {SC_NO_MC})"),
-    # F12: Dividend + forecast growth
-    ("dividend_yield_forecast_gdhs", f"rank(zscore(dividend_yield) + zscore(forecast_positive_ratio) + {SC})"),
-    ("cash_div_forecast_gdhs", f"rank(zscore(cash_div) + zscore(forecast_positive_ratio) + {SC})"),
-    # F13: Dividend + money flow
-    ("dividend_yield_netmf_gdhs", f"rank(zscore(dividend_yield) + zscore(net_mf_vol) + {SC})"),
-    ("cash_div_netmf_gdhs", f"rank(zscore(cash_div) + zscore(net_mf_vol) + {SC})"),
-    # F14: EPS growth + dividend
-    ("eps_dividend_gdhs", f"rank(zscore(dt_eps) + zscore(dividend_yield) + {SC})"),
-    ("roe_dividend_gdhs", f"rank(zscore(roe) + zscore(dividend_yield) + {SC})"),
-    # F15: Multi-signal dividend composite
-    ("dividend_composite_gdhs", f"rank(zscore(dividend_yield) + zscore(negate(turnover_rate_f)) + zscore(negate(debt_to_assets)) + zscore(roe) + {SC})"),
+    # F1: PE + money flow (value + institutional buying)
+    ("pe_buy_lg", "rank(zscore(negate(pe)) + zscore(buy_lg_amount))"),
+    ("pe_netmf", "rank(zscore(negate(pe)) + zscore(net_mf_amount))"),
+    ("pb_buy_lg", "rank(zscore(negate(pb)) + zscore(buy_lg_amount))"),
+
+    # F2: PE + margin (value + margin contraction = bullish)
+    ("pe_neg_rzye", "rank(zscore(negate(pe)) + zscore(negate(rzye)))"),
+    ("pe_rzmre", "rank(zscore(negate(pe)) + zscore(rzmre))"),
+
+    # F3: Limit regime + money flow
+    ("up_netmf", "rank(zscore(div(close, up_limit)) + zscore(net_mf_amount))"),
+    ("up_buy_lg", "rank(zscore(div(close, up_limit)) + zscore(buy_lg_amount))"),
+    ("up_pe", "rank(zscore(div(close, up_limit)) + zscore(negate(pe)))"),
+
+    # F4: Gap + money flow
+    ("gap_netmf", "rank(zscore(div(close, pre_close)) + zscore(net_mf_amount))"),
+    ("gap_buy_lg", "rank(zscore(div(close, pre_close)) + zscore(buy_lg_amount))"),
+
+    # F5: Volume ratio + money flow
+    ("vol_ratio_netmf", "rank(zscore(volume_ratio) + zscore(net_mf_amount))"),
+    ("vol_ratio_buy_lg", "rank(zscore(volume_ratio) + zscore(buy_lg_amount))"),
+
+    # F6: Low turnover + value
+    ("low_turn_pe", "rank(zscore(negate(turnover_rate_f)) + zscore(negate(pe)))"),
+    ("low_turn_pb", "rank(zscore(negate(turnover_rate_f)) + zscore(negate(pb)))"),
+
+    # F7: Triple ensemble (value + buying + low turnover)
+    ("value_buy_lowturn", "rank(zscore(negate(pe)) + zscore(buy_lg_amount) + zscore(negate(turnover_rate_f)))"),
+    ("value_netmf_lowturn", "rank(zscore(negate(pe)) + zscore(net_mf_amount) + zscore(negate(turnover_rate_f)))"),
+
+    # F8: Up regime + small cap
+    ("up_small", "rank(zscore(div(close, up_limit)) + zscore(negate(circ_mv)))"),
+    ("up_free_share", "rank(zscore(div(close, up_limit)) + zscore(free_share))"),
+
+    # F9: Gap + valuation combo
+    ("gap_value", "rank(zscore(div(close, pre_close)) + zscore(negate(pe)) + zscore(negate(pb)))"),
+
+    # F10: Money flow momentum
+    ("netmf_momentum", "rank(zscore(net_mf_amount) + zscore(ts_delta(net_mf_amount, 5)))"),
+    ("buy_lg_momentum", "rank(zscore(buy_lg_amount) + zscore(ts_delta(buy_lg_amount, 5)))"),
+
+    # F11: Margin regime
+    ("rzye_momentum", "rank(zscore(negate(rzye)) + zscore(negate(ts_delta(rzye, 5))))"),
+    ("rzye_rzmre_div", "rank(zscore(div(rzye, rzmre)))"),
+
+    # F12: Free share × turnover × value
+    ("free_turn_pe", "rank(zscore(free_share) + zscore(negate(turnover_rate_f)) + zscore(negate(pe)))"),
+
+    # F13: Corr fields cross-signal
+    ("corr_pe_close_5", "rank(zscore(negate(ts_corr(pe, close, 5))))"),
+    ("corr_pb_volume_10", "rank(zscore(negate(ts_corr(pb, volume, 10))))"),
+    ("corr_up_netmf_5", "rank(zscore(ts_corr(div(close, up_limit), net_mf_amount, 5)))"),
+
+    # F14: Multi-signal regime
+    ("bull_regime", "rank(zscore(buy_lg_amount) + zscore(net_mf_amount) + zscore(volume_ratio) + zscore(div(close, up_limit)) + zscore(negate(rzye)))"),
+
+    # F15: Bear avoidance
+    ("bear_avoid", "rank(zscore(negate(sell_lg_amount)) + zscore(negate(div(close, down_limit))) + zscore(negate(volume_ratio)) + zscore(pe))"),
 ]
 
 def run_pool(pool="hs300", horizon=5, workers=4):
-    print(f"\n{'='*65}")
-    print(f"  V19 Dividend & Shareholder Return Mining — {pool} h={horizon}")
+    print(f"\n{"="*65}")
+    print(f"  V19 Multi-Signal Deep Composite — {pool} h={horizon}")
     formulas = [e[1] for e in EXPRESSIONS]
     names = [e[0] for e in EXPRESSIONS]
     from qsearch.engine.evaluator import Evaluator
@@ -99,8 +104,8 @@ def run_pool(pool="hs300", horizon=5, workers=4):
     strong = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.10)
     tier1 = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.15)
     print(f"  |IC|>=0.02: {full_pass}  |IC|>=0.10: {strong}  |IC|>=0.15: {tier1}")
-    for i, d in enumerate(output_results[:10]):
-        print(f"  {d['name'][:30]:<30s} IC={d['rank_ic']:+.4f} S={d['sharpe']:+.3f} {d['metric_path']}")
+    for i, d in enumerate(output_results[:15]):
+        print(f"  {d["name"][:30]:<30s} IC={d["rank_ic"]:+.4f} S={d["sharpe"]:+.3f} {d["metric_path"]}")
     print(f"  Saved: {out_path}")
     return output_results
 
@@ -110,7 +115,7 @@ def main():
     parser.add_argument("--pool", default="csi500")
     parser.add_argument("--pool2", default=None)
     parser.add_argument("--horizon", type=int, default=5)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     run_pool(args.pool, args.horizon, args.workers)
     if args.pool2:

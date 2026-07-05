@@ -71,7 +71,7 @@ def select_strategy(
     metrics: TrajectoryMetrics,
     current_score: float,
     nesting_depth: int = 0,
-    insights: Optional[list[dict | InsightSignal]] = None,
+    insights: Optional[list] = None,
 ) -> EvolutionStrategy:
     """Select evolution strategy based on trajectory + KB insights.
 

@@ -1,0 +1,57 @@
+# =============================================================================
+# Derivatives Low-Vol v11 — Strategy Configuration
+# =============================================================================
+
+strategy:
+  name: "derivatives_lowvol_v11"
+  version: "1.0.0"
+  description: "Cross-asset derivatives factor ensemble for CSI500 low-vol stock selection"
+
+universe:
+  pool: "csi500"                    # Stock universe
+  max_stocks: 497                   # CSI500 constituents count
+  min_listed_days: 60               # Minimum days since IPO
+
+selection:
+  top_n: 15                          # Number of stocks selected per week
+  ranking_column: "v11_ens_all"      # Primary ensemble score column
+  secondary_columns:                  # Fallback / diversification columns
+    - "v11_ens_pure"
+    - "v11_ens_bc"
+    - "v11_ens_top10"
+    - "v11_ens_top20"
+
+holding:
+  frequency: "weekly"                # Rebalance frequency
+  holding_days: 5                    # Holding period (trading days)
+  rebalance_day: "Friday"            # Weekly rebalance on last trading day of week
+  max_position_pct: 10.0             # Max single position (% of portfolio)
+  min_position_pct: 3.0              # Min single position (% of portfolio)
+
+risk_controls:
+  stop_loss_pct: -4.0                # Single stock stop-loss (%)
+  portfolio_stop_pct: -5.0           # Portfolio level stop-loss (%)
+  max_sector_exposure: 30.0          # Max single sector (%)
+  max_consecutive_losses: 3          # Pause after N consecutive losing weeks
+  csi500_ramp_threshold: 3.0         # Pause buying when CSI500 up >3%/week
+
+cost:
+  one_way_bps: 15                    # Estimated one-way trading cost (bps)
+  slippage_bps: 5                    # Additional slippage allowance
+  annual_management: 0.0             # Annual management fee (%)
+
+monitoring:
+  sharpe_warn: 0.5                   # Warn if trailing Sharpe below this
+  hit_rate_warn: 40                  # Warn if trailing hit rate below this (%)
+  regime_shift_warn_days: 60          # Warn if persistent regime shift (60-day window)
+  max_nan_pct: 20                    # Warn if >20% of stocks have NaN scores
+
+data:
+  factors_file: "output/daily_factors_v11_csi500.csv"
+  returns_file: "output/stock_returns_v9.parquet"
+  index_file: "data/cross_asset/index_data.parquet"
+  tushare_token: ""                  # Set via env var TUSHARE_TOKEN
+
+paths:
+  output_dir: "strategies/derivatives_lowvol_v11/results"
+  log_dir: "strategies/derivatives_lowvol_v11/logs"

@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-06-21T08:15:22.665814",
+  "pool": "csi1000",
+  "horizon": 10,
+  "n_factors": 11,
+  "results": [
+    {
+      "name": "updown_asym",
+      "expression": "rank(div(ts_sum(((returns > 0) ? returns : 0), 60), add(ts_sum(((returns < 0) ? returns : 0), 60), 0.01)))",
+      "rank_ic": 0.068533,
+      "ic_ir": 0.2552,
+      "sharpe": 1.2296,
+      "turnover": 0.0479,
+      "metric_path": "full"
+    },
+    {
+      "name": "neg_kurt",
+      "expression": "rank(negate(kurt(returns, 60)))",
+      "rank_ic": -0.018221,
+      "ic_ir": -0.034,
+      "sharpe": -0.1108,
+      "turnover": 0.0238,
+      "metric_path": "full"
+    },
+    {
+      "name": "neg_skew",
+      "expression": "rank(negate(skew(returns, 60)))",
+      "rank_ic": 0.037034,
+      "ic_ir": 0.2367,
+      "sharpe": 1.2165,
+      "turnover": 0.0266,
+      "metric_path": "full"
+    },
+    {
+      "name": "up_decay",
+      "expression": "rank(decay_linear(((returns > 0) ? returns : 0), 30))",
+      "rank_ic": -0.115611,
+      "ic_ir": -0.35,
+      "sharpe": -1.5168,
+      "turnover": 0.0399,
+      "metric_path": "full"
+    },
+    {
+      "name": "down_decay",
+      "expression": "rank(negate(decay_linear(((returns < 0) ? returns : 0), 30)))",
+      "rank_ic": -0.061723,
+      "ic_ir": -0.182,
+      "sharpe": -0.7719,
+      "turnover": 0.0419,
+      "metric_path": "full"
+    },
+    {
+      "name": "sqrt_mom",
+      "expression": "rank(sqrt(returns))",
+      "rank_ic": -0.040353,
+      "ic_ir": -0.1406,
+      "sharpe": -0.4354,
+      "turnover": 0.2791,
+      "metric_path": "full"
+    },
+    {
+      "name": "cbrt_ret",
+      "expression": "rank(sign_power(returns, 0.333))",
+      "rank_ic": -0.012469,
+      "ic_ir": 0.0119,
+      "sharpe": 0.1367,
+      "turnover": 0.3237,
+      "metric_path": "full"
+    },
+    {
+      "name": "skew_neg60",
+      "expression": "rank(negate(ts_skewness(returns, 60)))",
+      "rank_ic": 0.037034,
+      "ic_ir": 0.2367,
+      "sharpe": 1.2165,
+      "turnover": 0.0266,
+      "metric_path": "full"
+    },
+    {
+      "name": "kurt_neg",
+      "expression": "rank(negate(kurt(returns, 60)))",
+      "rank_ic": -0.018221,
+      "ic_ir": -0.034,
+      "sharpe": -0.1108,
+      "turnover": 0.0238,
+      "metric_path": "full"
+    },
+    {
+      "name": "sqrt_ret",
+      "expression": "rank(sqrt(abs(returns)))",
+      "rank_ic": -0.058438,
+      "ic_ir": -0.2306,
+      "sharpe": -1.0752,
+      "turnover": 0.2948,
+      "metric_path": "full"
+    },
+    {
+      "name": "cbrt_full",
+      "expression": "rank(sign_power(returns, 0.333))",
+      "rank_ic": -0.012469,
+      "ic_ir": 0.0119,
+      "sharpe": 0.1367,
+      "turnover": 0.3237,
+      "metric_path": "full"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "strategy_name": "M2_S9极致低回撤",
+  "version": "1.0",
+  "generated_at": "2026-06-17 20:30",
+  "description": "M2_S9极致低回撤 — 最低回撤因子级策略（MDD=-25.43%, Calmar=0.575）\n核心思路：F15(资金流强度)+F3(20日低波动) 双回撤保护底座 + F7(52周新高)趋势 + F10(AntiBeta)中性 + MF_Composite资金流增强",
+  "pool": "csi500",
+  "period": "2020-04 ~ 2025-12",
+  "rebalance_freq_days": 5,
+  "top_pct": 0.10,
+  "cost_rate": 0.0015,
+  "hold_days": 5,
+  "data_sources": ["OHLCV", "MoneyFlow"],
+  "factors": [
+    {
+      "id": "F15_mf_vol_ratio",
+      "name": "资金流强度",
+      "family": "MoneyFlow",
+      "weight": 0.25,
+      "direction": 1,
+      "single_sharpe": 0.645,
+      "single_mdd_pct": -36.34,
+      "single_calmar": 0.32
+    },
+    {
+      "id": "F3_vol_20",
+      "name": "20日低波动",
+      "family": "LowVol",
+      "weight": 0.25,
+      "direction": -1,
+      "description": "ret.rolling(20).std()取负，做多低波动股票，最佳风控因子",
+      "single_sharpe": 0.285,
+      "single_mdd_pct": -28.66,
+      "single_calmar": 0.15
+    },
+    {
+      "id": "F7_high_pct_52w",
+      "name": "52周新高",
+      "family": "Momentum",
+      "weight": 0.20,
+      "direction": 1,
+      "single_sharpe": 0.501,
+      "single_mdd_pct": -50.90,
+      "single_calmar": 0.22
+    },
+    {
+      "id": "F10_anti_beta",
+      "name": "AntiBeta",
+      "family": "AntiBeta",
+      "weight": 0.15,
+      "direction": 1,
+      "single_sharpe": 0.444,
+      "single_mdd_pct": -37.62,
+      "single_calmar": 0.27
+    },
+    {
+      "id": "MF_Composite",
+      "name": "资金流复合信号",
+      "family": "MoneyFlow",
+      "weight": 0.15,
+      "direction": 1,
+      "single_sharpe": 0.50,
+      "single_mdd_pct": -40.0,
+      "single_calmar": 0.25
+    }
+  ],
+  "signal_formula": "score = F15*0.25 + F3*(-0.25) + F7*0.20 + F10*0.15 + MF_Composite*0.15",
+  "performance": {
+    "sharpe": 0.8306,
+    "ann_ret_pct": 15.35,
+    "ann_vol_pct": 18.48,
+    "mdd_pct": -25.43,
+    "calmar": 0.6035,
+    "win_rate": 0.5187,
+    "n_days": 1390,
+    "note": "因子级回测(线性组合)，MF因子为代理值，实际表现需在外部平台验证"
+  },
+  "external_verify_script": "verify_s9.py"
+}

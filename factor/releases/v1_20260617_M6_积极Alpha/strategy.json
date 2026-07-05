@@ -1,0 +1,66 @@
+{
+  "release": "v1",
+  "release_date": "2026-06-17",
+  "strategy_name": "M6_积极Alpha",
+  "description": "F15资金流强度+F7 52周新高双Alpha引擎，F10 AntiBeta市场中性保护，MF_Composite资金流复合增强",
+  "pool": "csi500",
+  "period": "2020-04 ~ 2025-12",
+  "rebalance_freq_days": 5,
+  "top_pct": 0.10,
+  "cost_rate": 0.0015,
+  "data_sources": ["OHLCV", "MoneyFlow"],
+  "factors": [
+    {
+      "id": "F15_mf_vol_ratio",
+      "name": "资金流强度",
+      "family": "MoneyFlow",
+      "weight": 0.30,
+      "direction": 1,
+      "formula": "abs(net_mf_vol) / (buy_lg_vol + sell_lg_vol)",
+      "description": "|净资金流|/(买方+卖方)，衡量资金流强度的比例因子"
+    },
+    {
+      "id": "F7_high_pct_52w",
+      "name": "52周新高",
+      "family": "Momentum",
+      "weight": 0.30,
+      "direction": 1,
+      "formula": "close / high.rolling(252).max()",
+      "description": "当前价格在1年周期中的位置，接近1=强势"
+    },
+    {
+      "id": "MF_Composite",
+      "name": "资金流复合信号",
+      "family": "MoneyFlow",
+      "weight": 0.20,
+      "direction": 1,
+      "formula": "rank(F12) + rank(F13) + rank(F14)",
+      "description": "大单买入比+大单卖出反向+净流入5日等权复合"
+    },
+    {
+      "id": "F10_anti_beta",
+      "name": "AntiBeta",
+      "family": "AntiBeta",
+      "weight": 0.20,
+      "direction": 1,
+      "formula": "cov(ret, bench_ret) / var(bench_ret) 取负向信号",
+      "description": "市场Beta的反向信号，下跌市中提供保护"
+    }
+  ],
+  "signal_composition": "截面rank标准化各因子，然后按权重加权合成综合得分",
+  "expected_performance": {
+    "sharpe": 0.883,
+    "ann_ret_pct": 17.57,
+    "ann_vol_pct": 19.88,
+    "mdd_pct": -27.56,
+    "calmar": 0.637,
+    "win_rate": 0.5187,
+    "n_days": 1390,
+    "note": "MF因子为代理值回测，外部平台实际表现可能存在偏差"
+  },
+  "references": {
+    "verified_alternative": "S5_低波动率动量",
+    "verified_calmar": 0.510,
+    "verify_script": "verify/verify_s9.py"
+  }
+}

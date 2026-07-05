@@ -16,6 +16,8 @@ ParallelContinuousSearch — 并行种子执行 MCTS 搜索
       --target-iters 3000 --max-hours 48 --workers 4 --db data/alpha_zoo.db
 """
 
+from __future__ import annotations
+
 import argparse
 import logging
 import os

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A+ Factor Mining v20 — 涨跌停+融券+业绩预告 (Regime + Short + Forecast Route)."""
+"""A+ Factor Mining v20 — 时序+量价+极限价格因子 (Time-Series + Price Extreme Route)."""
 import sys, os, json, time, warnings
 from datetime import datetime
 warnings.filterwarnings("ignore")
@@ -8,61 +8,73 @@ os.environ["QUANTGPT_EVAL_CACHE"] = "0"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "theme_eval")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-SC = "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap))"
-SC_NO_MC = "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count))"
-
 EXPRESSIONS = [
-    # F1: Limit-up regime signals
-    ("close_to_uptop_gdhs", f"rank(zscore(div(close, up_limit)) + {SC})"),
-    ("close_to_dntop_gdhs", f"rank(zscore(negate(div(close, down_limit))) + {SC})"),
-    ("close_updown_range_gdhs", f"rank(zscore(div(close, up_limit) - div(close, down_limit)) + {SC})"),
-    # F2: ZT flag signals
-    ("zt_flag_gdhs", f"rank(zscore(zt_flag) + {SC})"),
-    ("zt_consecutive_gdhs", f"rank(zscore(negate(zt_consecutive)) + {SC})"),
-    ("zt_sealing_gdhs", f"rank(zscore(zt_sealing_funds) + {SC})"),
-    # F3: ZT + limit regime
-    ("zt_updown_gdhs", f"rank(zscore(div(close, up_limit)) + zscore(zt_sealing_funds) + {SC})"),
-    ("zt_prev_gdhs", f"rank(zscore(zt_previous_flag) + zscore(zt_sealing_funds) + {SC})"),
-    # F4: Short/margin signals
-    ("short_balance_gdhs", f"rank(zscore(short_balance_vol) + {SC})"),
-    ("short_sell_gdhs", f"rank(zscore(negate(short_sell_vol)) + {SC})"),
-    ("margin_repay_gdhs", f"rank(zscore(margin_repay_amount) + {SC})"),
-    ("short_margin_gdhs", f"rank(zscore(margin_repay_amount) + zscore(short_balance_vol) + {SC})"),
-    # F5: Short + money flow
-    ("short_netmf_gdhs", f"rank(zscore(short_balance_vol) + zscore(net_mf_vol) + {SC})"),
-    ("margin_repay_netmf_gdhs", f"rank(zscore(margin_repay_amount) + zscore(net_mf_vol) + {SC})"),
-    # F6: Forecast signals
-    ("forecast_type_gdhs", f"rank(zscore(forecast_type) + {SC})"),
-    ("p_change_min_gdhs", f"rank(zscore(negate(p_change_min)) + {SC})"),
-    ("p_change_max_gdhs", f"rank(zscore(p_change_max) + {SC})"),
-    ("forecast_range_gdhs", f"rank(zscore(p_change_max - p_change_min) + {SC})"),
-    # F7: Forecast + valuation
-    ("forecast_pe_gdhs", f"rank(zscore(p_change_max) + zscore(negate(pe)) + {SC})"),
-    ("forecast_pb_gdhs", f"rank(zscore(p_change_max) + zscore(negate(pb)) + {SC})"),
-    # F8: Forecast + cash flow
-    ("forecast_ocf_gdhs", f"rank(zscore(p_change_max) + zscore(ocf_to_profit) + {SC})"),
-    ("forecast_ocfps_gdhs", f"rank(zscore(p_change_max) + zscore(ocfps) + {SC})"),
-    # F9: Forecast + repurchase
-    ("forecast_repurchase_gdhs", f"rank(zscore(p_change_max) + zscore(repurchase_amount) + {SC})"),
-    # F10: Strong signals (new high + strength)
-    ("strong_flag_gdhs", f"rank(zscore(strong_flag) + {SC})"),
-    ("strong_new_high_gdhs", f"rank(zscore(strong_new_high_flag) + {SC})"),
-    # F11: DT (跌停) signals
-    ("dt_flag_gdhs", f"rank(negate(zscore(dt_flag)) + {SC})"),
-    ("dt_consecutive_gdhs", f"rank(negate(zscore(dt_consecutive)) + {SC})"),
-    # F12: Strong + limit regime combo
-    ("strong_updown_gdhs", f"rank(zscore(div(close, up_limit)) + zscore(strong_flag) + {SC})"),
-    # F13: Short balance + money flow (sentiment combo)
-    ("short_sentiment_gdhs", f"rank(zscore(short_balance_vol) + zscore(net_mf_vol) + zscore(short_sell_vol) + {SC})"),
-    # F14: All recent limit-up regime
-    ("zt_regime_combo_gdhs", f"rank(zscore(zt_consecutive) + zscore(zt_sealing_funds) + zscore(div(close, up_limit)) + {SC})"),
-    # F15: Forecast earnings momentum
-    ("forecast_momentum_gdhs", f"rank(zscore(p_change_max) + zscore(netprofit_yoy) + zscore(negate(pe)) + {SC})"),
+    # F1: Extreme price range signals
+    ("high_low_range", "rank(zscore(div(sub(high, low), close)))"),
+    ("high_close_ratio", "rank(zscore(negate(div(high, close))))"),
+    ("low_close_ratio", "rank(zscore(div(low, close)))"),
+
+    # F2: Price extreme + valuation
+    ("high_close_pe", "rank(zscore(negate(div(high, close))) + zscore(negate(pe)))"),
+    ("low_close_pb", "rank(zscore(div(low, close)) + zscore(negate(pb)))"),
+
+    # F3: VWAP deviation
+    ("vwap_deviation", "rank(zscore(div(close, vwap)))"),
+    ("vwap_deviation_pe", "rank(zscore(div(close, vwap)) + zscore(negate(pe)))"),
+
+    # F4: Volume-price correlation
+    ("corr_vr_5", "rank(zscore(negate(ts_corr(volume, returns, 5))))"),
+    ("corr_vr_10", "rank(zscore(negate(ts_corr(volume, returns, 10))))"),
+    ("corr_vr_20", "rank(zscore(negate(ts_corr(volume, returns, 20))))"),
+
+    # F5: Returns × money flow
+    ("corr_ret_netmf_5", "rank(zscore(ts_corr(returns, net_mf_amount, 5)))"),
+    ("corr_ret_buy_lg_5", "rank(zscore(ts_corr(returns, buy_lg_amount, 5)))"),
+
+    # F6: Volume-money flow correlation
+    ("corr_vol_netmf_10", "rank(zscore(ts_corr(volume, net_mf_amount, 10)))"),
+
+    # F7: Return momentum (pure price)
+    ("ret_mom_5", "rank(zscore(ts_mean(returns, 5)))"),
+    ("ret_mom_10", "rank(zscore(ts_mean(returns, 10)))"),
+    ("ret_mom_20", "rank(zscore(ts_mean(returns, 20)))"),
+    ("ret_rev_5", "rank(zscore(negate(ts_mean(returns, 5))))"),
+
+    # F8: Return momentum + value
+    ("ret_mom_5_pe", "rank(zscore(ts_mean(returns, 5)) + zscore(negate(pe)))"),
+    ("ret_rev_5_pe", "rank(zscore(negate(ts_mean(returns, 5))) + zscore(negate(pe)))"),
+
+    # F9: Turnover trend
+    ("turn_mom_5", "rank(zscore(negate(ts_delta(turnover_rate_f, 5))))"),
+    ("turn_mom_10", "rank(zscore(negate(ts_delta(turnover_rate_f, 10))))"),
+
+    # F10: Volume acceleration
+    ("vol_mom_5", "rank(zscore(negate(ts_delta(volume_ratio, 5))))"),
+    ("vol_mom_10", "rank(zscore(negate(ts_delta(volume_ratio, 10))))"),
+
+    # F11: VWAP trend
+    ("vwap_trend_5", "rank(zscore(ts_delta(vwap, 5)))"),
+    ("vwap_trend_10", "rank(zscore(ts_delta(vwap, 10)))"),
+
+    # F12: ATR-style volatility
+    ("hl_std_10", "rank(zscore(negate(ts_std(sub(high, low), 10))))"),
+    ("hl_std_20", "rank(zscore(negate(ts_std(sub(high, low), 20))))"),
+
+    # F13: Multi-signal return composite
+    ("ret_vol_mom", "rank(zscore(ts_mean(returns, 5)) + zscore(negate(ts_std(returns, 10))) + zscore(negate(pe)))"),
+
+    # F14: Price mean reversion
+    ("close_mean_rev_20", "rank(zscore(negate(div(close, ts_mean(close, 20)))))"),
+    ("close_mean_rev_60", "rank(zscore(negate(div(close, ts_mean(close, 60)))))"),
+
+    # F15: Volume breakout
+    ("vol_breakout_5", "rank(zscore(div(volume, ts_mean(volume, 20))))"),
+    ("vol_breakout_pe", "rank(zscore(div(volume, ts_mean(volume, 20))) + zscore(negate(pe)))"),
 ]
 
 def run_pool(pool="hs300", horizon=5, workers=4):
-    print(f"\n{'='*65}")
-    print(f"  V20 Regime+Short+Forecast Mining — {pool} h={horizon}")
+    print(f"\n{"="*65}")
+    print(f"  V20 Time-Series + Price Extreme — {pool} h={horizon}")
     formulas = [e[1] for e in EXPRESSIONS]
     names = [e[0] for e in EXPRESSIONS]
     from qsearch.engine.evaluator import Evaluator
@@ -95,8 +107,8 @@ def run_pool(pool="hs300", horizon=5, workers=4):
     strong = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.10)
     tier1 = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.15)
     print(f"  |IC|>=0.02: {full_pass}  |IC|>=0.10: {strong}  |IC|>=0.15: {tier1}")
-    for i, d in enumerate(output_results[:10]):
-        print(f"  {d['name'][:30]:<30s} IC={d['rank_ic']:+.4f} S={d['sharpe']:+.3f} {d['metric_path']}")
+    for i, d in enumerate(output_results[:15]):
+        print(f"  {d["name"][:30]:<30s} IC={d["rank_ic"]:+.4f} S={d["sharpe"]:+.3f} {d["metric_path"]}")
     print(f"  Saved: {out_path}")
     return output_results
 
@@ -106,7 +118,7 @@ def main():
     parser.add_argument("--pool", default="csi500")
     parser.add_argument("--pool2", default=None)
     parser.add_argument("--horizon", type=int, default=5)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     run_pool(args.pool, args.horizon, args.workers)
     if args.pool2:

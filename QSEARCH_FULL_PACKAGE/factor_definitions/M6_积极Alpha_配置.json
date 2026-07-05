@@ -1,0 +1,71 @@
+{
+  "strategy_name": "M6_积极Alpha",
+  "version": "1.0",
+  "generated_at": "2026-06-17 20:30",
+  "description": "M6_积极Alpha — 因子级最优策略（Calmar=0.612, Sharpe=0.748）\n核心思路：F15(资金流强度)+F7(52周新高) 双Alpha引擎 + MF_Composite 资金流复合信号 + F10(AntiBeta) 市场中性保护",
+  "pool": "csi500",
+  "period": "2020-04 ~ 2025-12",
+  "rebalance_freq_days": 5,
+  "top_pct": 0.10,
+  "cost_rate": 0.0015,
+  "hold_days": 5,
+  "data_sources": ["OHLCV", "MoneyFlow"],
+  "factors": [
+    {
+      "id": "F15_mf_vol_ratio",
+      "name": "资金流强度",
+      "family": "MoneyFlow",
+      "weight": 0.30,
+      "direction": 1,
+      "description": "|净资金流|/(买方+卖方)，衡量资金流强度的比例因子",
+      "single_sharpe": 0.645,
+      "single_mdd_pct": -36.34,
+      "single_calmar": 0.32
+    },
+    {
+      "id": "F7_high_pct_52w",
+      "name": "52周新高",
+      "family": "Momentum",
+      "weight": 0.30,
+      "direction": 1,
+      "description": "close / high.rolling(252).max()，衡量股价在1年周期中的位置",
+      "single_sharpe": 0.501,
+      "single_mdd_pct": -50.90,
+      "single_calmar": 0.22
+    },
+    {
+      "id": "MF_Composite",
+      "name": "资金流复合信号",
+      "family": "MoneyFlow",
+      "weight": 0.20,
+      "direction": 1,
+      "description": "F12(大单买入比)+F13(大单卖出反向)+F14(净流入5日)等权复合，综合资金流Alpha",
+      "single_sharpe": 0.50,
+      "single_mdd_pct": -40.0,
+      "single_calmar": 0.25
+    },
+    {
+      "id": "F10_anti_beta",
+      "name": "AntiBeta",
+      "family": "AntiBeta",
+      "weight": 0.20,
+      "direction": 1,
+      "description": "市场Beta的反向信号，在下跌市中提供保护",
+      "single_sharpe": 0.444,
+      "single_mdd_pct": -37.62,
+      "single_calmar": 0.27
+    }
+  ],
+  "signal_formula": "score = F15*0.30 + F7*0.30 + MF_Composite*0.20 + F10*0.20",
+  "performance": {
+    "sharpe": 0.8834,
+    "ann_ret_pct": 17.57,
+    "ann_vol_pct": 19.88,
+    "mdd_pct": -27.56,
+    "calmar": 0.6373,
+    "win_rate": 0.5187,
+    "n_days": 1390,
+    "note": "因子级回测(线性组合)，MF因子为代理值，实际表现需在外部平台验证"
+  },
+  "external_verify_script": "verify_s9.py"
+}

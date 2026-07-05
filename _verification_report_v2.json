@@ -1,0 +1,1741 @@
+{
+  "generated_at": "2026-06-22T21:43:20.862880",
+  "results": {
+    "v2v10_main_line": {
+      "n_total_factor_records": 3909,
+      "n_factors_with_ic": 3909,
+      "family_stats": {
+        "LHB": {
+          "n": 180,
+          "mean_ic": 0.0692,
+          "max_ic": 0.33
+        },
+        "ESG/MSCI": {
+          "n": 323,
+          "mean_ic": 0.082,
+          "max_ic": 0.3253
+        },
+        "GDHS": {
+          "n": 1102,
+          "mean_ic": 0.0797,
+          "max_ic": 0.29
+        },
+        "MarginTrade": {
+          "n": 126,
+          "mean_ic": 0.0602,
+          "max_ic": 0.2685
+        },
+        "Other": {
+          "n": 1169,
+          "mean_ic": 0.0289,
+          "max_ic": 0.2616
+        },
+        "COV": {
+          "n": 69,
+          "mean_ic": 0.0735,
+          "max_ic": 0.2376
+        },
+        "Volatility": {
+          "n": 309,
+          "mean_ic": 0.0148,
+          "max_ic": 0.2128
+        },
+        "HSGT": {
+          "n": 48,
+          "mean_ic": 0.0769,
+          "max_ic": 0.2041
+        },
+        "Value": {
+          "n": 190,
+          "mean_ic": 0.0256,
+          "max_ic": 0.1522
+        },
+        "MoneyFlow": {
+          "n": 81,
+          "mean_ic": 0.0116,
+          "max_ic": 0.0806
+        },
+        "CrossAsset": {
+          "n": 198,
+          "mean_ic": 0.012,
+          "max_ic": 0.0783
+        },
+        "Trend": {
+          "n": 50,
+          "mean_ic": -0.0018,
+          "max_ic": 0.0756
+        },
+        "Turnover": {
+          "n": 5,
+          "mean_ic": 0.043,
+          "max_ic": 0.0611
+        },
+        "Momentum": {
+          "n": 59,
+          "mean_ic": -0.014,
+          "max_ic": 0.0521
+        }
+      },
+      "pool_stats": {
+        "csi1000": {
+          "n": 1207,
+          "mean_ic": 0.0572,
+          "max_ic": 0.33
+        },
+        "csi500": {
+          "n": 1412,
+          "mean_ic": 0.054,
+          "max_ic": 0.329
+        },
+        "hs300": {
+          "n": 1174,
+          "mean_ic": 0.0359,
+          "max_ic": 0.3095
+        },
+        "unknown": {
+          "n": 28,
+          "mean_ic": 0.0396,
+          "max_ic": 0.2113
+        },
+        "csi2000": {
+          "n": 88,
+          "mean_ic": 0.007,
+          "max_ic": 0.0783
+        }
+      },
+      "pool_best": {
+        "csi1000": {
+          "n_factors_effective": 1207,
+          "best_ic": 0.33,
+          "best_ic_name": "lhb_forecast_mf",
+          "best_sharpe": 9.28,
+          "best_sharpe_name": "trisig_msci_rsi_med"
+        },
+        "csi500": {
+          "n_factors_effective": 1412,
+          "best_ic": 0.329,
+          "best_ic_name": "lhb_inst_buy_mf",
+          "best_sharpe": 8.42,
+          "best_sharpe_name": "rzye_trend_10_gdhs"
+        },
+        "hs300": {
+          "n_factors_effective": 1174,
+          "best_ic": 0.3095,
+          "best_ic_name": "lhb_inst_net_esg",
+          "best_sharpe": 7.74,
+          "best_sharpe_name": "q7_hsgt2"
+        },
+        "unknown": {
+          "n_factors_effective": 28,
+          "best_ic": 0.2113,
+          "best_ic_name": "macd20_vwap_gdhs",
+          "best_sharpe": 2.58,
+          "best_sharpe_name": "macd20_boll_gdhs"
+        },
+        "csi2000": {
+          "n_factors_effective": 88,
+          "best_ic": 0.0783,
+          "best_ic_name": "xa_b4_qvix500_mul_ret_10",
+          "best_sharpe": 2.32,
+          "best_sharpe_name": "xa_b4_qvix500_mul_ret_10"
+        }
+      },
+      "top_claims": [
+        {
+          "claim": "LHB 龙虎榜 best IC >= 0.33",
+          "found_max_ic": 0.33,
+          "n_factors": 312,
+          "status": "CONFIRMED"
+        },
+        {
+          "claim": "ESG/MSCI best Sharpe >= 9.28",
+          "found_max_sharpe": 9.28,
+          "n_factors": 99,
+          "status": "CONFIRMED"
+        },
+        {
+          "claim": "GDHS 股东户数 best IC >= 0.25",
+          "found_max_ic": 0.29,
+          "n_factors": 1102,
+          "status": "CONFIRMED"
+        }
+      ]
+    },
+    "v11v15_special": {},
+    "v16v20_new_fundamental": {
+      "n_factors": 501,
+      "n_files": 16,
+      "mean_ic": 0.0177,
+      "max_ic": 0.1105,
+      "max_sharpe": 4.45,
+      "best_factor": {
+        "source": "aplus_mining_v17_csi1000_h5.json",
+        "name": "sell_lg_amount_pure",
+        "ic": 0.110507,
+        "sharpe": 2.4819
+      }
+    },
+    "cross_asset": {
+      "csi500_comprehensive": {
+        "n_factors": 8,
+        "n_trading_days": 51,
+        "avg_spread_pct": -1.71,
+        "win_rate_pct": 31.0,
+        "best_day": {
+          "date": "2026-05-18 00:00:00",
+          "spread": 0.09534806894841247
+        },
+        "worst_day": {
+          "date": "2026-06-04 00:00:00",
+          "spread": -0.11476229986233018
+        },
+        "n_latest_picks": 20
+      },
+      "hs300_comprehensive": {
+        "n_factors": 8,
+        "n_trading_days": 51,
+        "avg_spread_pct": -1.41,
+        "win_rate_pct": 29.0,
+        "best_day": {
+          "date": "2026-05-18 00:00:00",
+          "spread": 0.0919094539212472
+        },
+        "worst_day": {
+          "date": "2026-06-04 00:00:00",
+          "spread": -0.1289365805322558
+        },
+        "n_latest_picks": 20
+      },
+      "csi500_factor_ranking": [],
+      "hs300_factor_ranking": [],
+      "bt_results": [
+        {
+          "name": "bt_agree_basis_qvix_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_basis_if_ih_stdvol_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_basis_lowvol_pure_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_basis_spread_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_basis_spread_stdvol_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_basis_trend_stdvol_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_basis_x_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_basis_x_stdvol_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_bear_panic_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_bear_panic_amount_hs300",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_hs300_icbasis_amount",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_hs300_qvix300_stdvol",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_icbasis_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_if_basis_adv20_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_pcr50_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_pcr50_stdvol_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_pcr_extreme_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_qvix300_stdvol_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_qvix50_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_qvix_trend_stdvol_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_qvix_vol_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_rank_amount_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_rank_amount_hs300",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        },
+        {
+          "name": "bt_spread_basis_amount_csi500",
+          "horizons": {
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 3
+        },
+        {
+          "name": "bt_zqvix500_stdvol_csi500",
+          "horizons": {
+            "1d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "5d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "10d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            },
+            "20d": {
+              "sharpe": null,
+              "ic": null,
+              "ann_ret": null
+            }
+          },
+          "n_horizons": 4
+        }
+      ],
+      "report_claims": [
+        {
+          "claim": "basis_vol_ic CSI500 IC=0.0426, Sharpe=4.16",
+          "n_bt_files": 25,
+          "status": "DATA_FOUND"
+        }
+      ]
+    },
+    "zhihu": {
+      "pool_results": {
+        "crosspool": {
+          "n_factors": 0,
+          "mean_ic": 0,
+          "max_ic": 0,
+          "family_stats": {}
+        },
+        "csi1000_h5": {
+          "n_factors": 253,
+          "mean_ic": 0.0224,
+          "max_ic": 0.0976,
+          "family_stats": {
+            "crash": {
+              "n": 55,
+              "mean_ic": 0.0384,
+              "max_ic": 0.0842,
+              "strong_ge_005": 27
+            },
+            "ma_support": {
+              "n": 15,
+              "mean_ic": -0.0618,
+              "max_ic": -0.0324,
+              "strong_ge_005": 10
+            },
+            "open_pattern": {
+              "n": 8,
+              "mean_ic": 0.0171,
+              "max_ic": 0.0801,
+              "strong_ge_005": 2
+            },
+            "volume_anomaly": {
+              "n": 25,
+              "mean_ic": 0.0218,
+              "max_ic": 0.0902,
+              "strong_ge_005": 15
+            },
+            "volatility": {
+              "n": 17,
+              "mean_ic": 0.0771,
+              "max_ic": 0.0912,
+              "strong_ge_005": 17
+            },
+            "oversold": {
+              "n": 48,
+              "mean_ic": 0.0354,
+              "max_ic": 0.0842,
+              "strong_ge_005": 19
+            },
+            "leadership": {
+              "n": 19,
+              "mean_ic": 0.0055,
+              "max_ic": 0.0976,
+              "strong_ge_005": 13
+            },
+            "trend": {
+              "n": 17,
+              "mean_ic": -0.036,
+              "max_ic": 0.0587,
+              "strong_ge_005": 12
+            },
+            "sentiment": {
+              "n": 19,
+              "mean_ic": -0.0288,
+              "max_ic": 0.0453,
+              "strong_ge_005": 8
+            },
+            "composites": {
+              "n": 30,
+              "mean_ic": 0.0618,
+              "max_ic": 0.0964,
+              "strong_ge_005": 17
+            }
+          }
+        },
+        "csi2000_h5": {
+          "n_factors": 253,
+          "mean_ic": 0.023,
+          "max_ic": 0.1146,
+          "family_stats": {
+            "crash": {
+              "n": 55,
+              "mean_ic": 0.0385,
+              "max_ic": 0.0916,
+              "strong_ge_005": 25
+            },
+            "ma_support": {
+              "n": 15,
+              "mean_ic": -0.0839,
+              "max_ic": -0.0543,
+              "strong_ge_005": 15
+            },
+            "open_pattern": {
+              "n": 8,
+              "mean_ic": 0.0192,
+              "max_ic": 0.0944,
+              "strong_ge_005": 2
+            },
+            "volume_anomaly": {
+              "n": 25,
+              "mean_ic": 0.0255,
+              "max_ic": 0.1054,
+              "strong_ge_005": 18
+            },
+            "volatility": {
+              "n": 17,
+              "mean_ic": 0.0791,
+              "max_ic": 0.1018,
+              "strong_ge_005": 16
+            },
+            "oversold": {
+              "n": 48,
+              "mean_ic": 0.0434,
+              "max_ic": 0.0916,
+              "strong_ge_005": 29
+            },
+            "leadership": {
+              "n": 19,
+              "mean_ic": 0.004,
+              "max_ic": 0.1146,
+              "strong_ge_005": 15
+            },
+            "trend": {
+              "n": 17,
+              "mean_ic": -0.0454,
+              "max_ic": 0.0699,
+              "strong_ge_005": 13
+            },
+            "sentiment": {
+              "n": 19,
+              "mean_ic": -0.0396,
+              "max_ic": 0.0611,
+              "strong_ge_005": 10
+            },
+            "composites": {
+              "n": 30,
+              "mean_ic": 0.0728,
+              "max_ic": 0.108,
+              "strong_ge_005": 24
+            }
+          }
+        },
+        "csi500_h5": {
+          "n_factors": 253,
+          "mean_ic": 0.0193,
+          "max_ic": 0.0815,
+          "family_stats": {
+            "crash": {
+              "n": 55,
+              "mean_ic": 0.0307,
+              "max_ic": 0.0709,
+              "strong_ge_005": 28
+            },
+            "ma_support": {
+              "n": 15,
+              "mean_ic": -0.0287,
+              "max_ic": -0.0047,
+              "strong_ge_005": 2
+            },
+            "open_pattern": {
+              "n": 8,
+              "mean_ic": 0.0133,
+              "max_ic": 0.0682,
+              "strong_ge_005": 1
+            },
+            "volume_anomaly": {
+              "n": 25,
+              "mean_ic": 0.0131,
+              "max_ic": 0.0638,
+              "strong_ge_005": 3
+            },
+            "volatility": {
+              "n": 17,
+              "mean_ic": 0.0673,
+              "max_ic": 0.0815,
+              "strong_ge_005": 16
+            },
+            "oversold": {
+              "n": 48,
+              "mean_ic": 0.0211,
+              "max_ic": 0.0709,
+              "strong_ge_005": 20
+            },
+            "leadership": {
+              "n": 19,
+              "mean_ic": 0.0091,
+              "max_ic": 0.0532,
+              "strong_ge_005": 2
+            },
+            "trend": {
+              "n": 17,
+              "mean_ic": -0.0139,
+              "max_ic": 0.0564,
+              "strong_ge_005": 2
+            },
+            "sentiment": {
+              "n": 19,
+              "mean_ic": -0.0112,
+              "max_ic": 0.0129,
+              "strong_ge_005": 0
+            },
+            "composites": {
+              "n": 30,
+              "mean_ic": 0.0433,
+              "max_ic": 0.0801,
+              "strong_ge_005": 16
+            }
+          }
+        },
+        "hs300_h5": {
+          "n_factors": 253,
+          "mean_ic": 0.0251,
+          "max_ic": 0.0924,
+          "family_stats": {
+            "crash": {
+              "n": 55,
+              "mean_ic": 0.0378,
+              "max_ic": 0.0848,
+              "strong_ge_005": 36
+            },
+            "ma_support": {
+              "n": 15,
+              "mean_ic": -0.016,
+              "max_ic": 0.0055,
+              "strong_ge_005": 0
+            },
+            "open_pattern": {
+              "n": 8,
+              "mean_ic": 0.0119,
+              "max_ic": 0.0685,
+              "strong_ge_005": 1
+            },
+            "volume_anomaly": {
+              "n": 25,
+              "mean_ic": 0.0128,
+              "max_ic": 0.0752,
+              "strong_ge_005": 3
+            },
+            "volatility": {
+              "n": 17,
+              "mean_ic": 0.0795,
+              "max_ic": 0.0924,
+              "strong_ge_005": 17
+            },
+            "oversold": {
+              "n": 48,
+              "mean_ic": 0.0229,
+              "max_ic": 0.0848,
+              "strong_ge_005": 24
+            },
+            "leadership": {
+              "n": 19,
+              "mean_ic": 0.0161,
+              "max_ic": 0.0551,
+              "strong_ge_005": 3
+            },
+            "trend": {
+              "n": 17,
+              "mean_ic": -0.0032,
+              "max_ic": 0.0737,
+              "strong_ge_005": 2
+            },
+            "sentiment": {
+              "n": 19,
+              "mean_ic": -0.0071,
+              "max_ic": 0.0071,
+              "strong_ge_005": 0
+            },
+            "composites": {
+              "n": 30,
+              "mean_ic": 0.0507,
+              "max_ic": 0.0924,
+              "strong_ge_005": 19
+            }
+          }
+        }
+      },
+      "crosspool_available": 0,
+      "top_claims": [
+        {
+          "claim": "comp_lowto5_narrow5 cross-pool avg IC >= 0.093",
+          "found_avg": 0.0932,
+          "found_values": [
+            0.0947,
+            0.108,
+            0.0796,
+            0.0904
+          ],
+          "status": "CONFIRMED"
+        }
+      ]
+    },
+    "cross_branch": {
+      "branches": [
+        {
+          "id": 1,
+          "name": "V2-V10主线价量",
+          "best_ic_name": "lhb_forecast_mf",
+          "best_ic": 0.33,
+          "best_sharpe_name": "gdhs_count_mf_zscore",
+          "best_sharpe": 9.39,
+          "data_source": "LHB/GDHS",
+          "local_best": "F15_mf_vol_ratio(资金流强度, S=0.645)"
+        },
+        {
+          "id": 2,
+          "name": "V11-V15专项",
+          "best_ic_name": "trisig_msci_rsi_med",
+          "best_ic": 0.3253,
+          "best_sharpe_name": "trisig_msci_rsi_med",
+          "best_sharpe": 9.28,
+          "data_source": "ESG/MSCI+衍生品",
+          "local_best": "需ESG外部数据"
+        },
+        {
+          "id": 3,
+          "name": "V16-V20新基本面",
+          "best_ic_name": "pe_gross_margin_gdhs",
+          "best_ic": 0.0499,
+          "best_sharpe_name": "pe_gross_margin_gdhs",
+          "best_sharpe": 1.99,
+          "data_source": "daily_basic+财报",
+          "local_best": "pe_gross_margin_gdhs(IC=0.05, S=1.99)"
+        },
+        {
+          "id": 4,
+          "name": "Cross-Asset跨资产",
+          "best_ic_name": "basis_vol_ic",
+          "best_ic": 0.0426,
+          "best_sharpe_name": "basis_vol_ic",
+          "best_sharpe": 4.16,
+          "data_source": "基差/VIX/期权",
+          "local_best": "basis_vol_ic(S=4.16, CSI500)"
+        },
+        {
+          "id": 5,
+          "name": "Zhihu规则挖掘",
+          "best_ic_name": "zhihu_超跌反弹阈值触发",
+          "best_ic": 0.0982,
+          "best_sharpe_name": "zhihu_超跌反弹阈值触发",
+          "best_sharpe": 3.53,
+          "data_source": "纯OHLCV",
+          "local_best": "超跌反弹规则(IC=0.098, S=3.53)"
+        },
+        {
+          "id": 6,
+          "name": "Theme Mining",
+          "best_ic_name": "股东户数筹码集中度_5",
+          "best_ic": 0.1027,
+          "best_sharpe_name": "股东户数筹码集中度_5",
+          "best_sharpe": 3.54,
+          "data_source": "文本→GDHS",
+          "local_best": "需GDHS外部数据"
+        },
+        {
+          "id": 7,
+          "name": "Cross-Domain跨域",
+          "best_ic_name": "lhb_stat_mf_smallcap",
+          "best_ic": 0.2477,
+          "best_sharpe_name": "gdhs_count_mf_zscore",
+          "best_sharpe": 8.98,
+          "data_source": "多域组合",
+          "local_best": "lhb_stat_mf_smallcap(IC=0.248)"
+        },
+        {
+          "id": 8,
+          "name": "组合策略",
+          "best_ic_name": "S5_低波动率动量",
+          "best_ic": "组合",
+          "best_sharpe_name": "S5_低波动率动量",
+          "best_sharpe": 0.787,
+          "data_source": "OHLCV+MoneyFlow",
+          "local_best": "Sharpe=0.787, Calmar=0.51"
+        },
+        {
+          "id": 9,
+          "name": "治理体系",
+          "best_ic_name": "L1层因子(c15_macd_20等)",
+          "best_ic": 0.0573,
+          "best_sharpe_name": "L1层因子",
+          "best_sharpe": 0.453,
+          "data_source": "全覆盖",
+          "local_best": "L1层最佳S=0.453"
+        }
+      ]
+    },
+    "portfolio_strategies": {
+      "S5_lowvol_momentum": {
+        "sharpe": 0.7659,
+        "ann_ret_pct": 14.06,
+        "mdd_pct": -28.12,
+        "calmar": 0.4998,
+        "rank": 5,
+        "status": "PARTIAL",
+        "specs": {}
+      },
+      "S7_classic": {
+        "sharpe": 0.638,
+        "ann_ret_pct": 12.72,
+        "mdd_pct": -30.98,
+        "calmar": 0.41,
+        "rank": 8
+      },
+      "S0_optimal": {
+        "sharpe": 0.754,
+        "ann_ret_pct": 12.46,
+        "mdd_pct": -32.58,
+        "calmar": 0.38,
+        "rank": 9
+      },
+      "M6_积极Alpha": {
+        "sharpe": 0.8834,
+        "ann_ret_pct": 17.57,
+        "mdd_pct": -27.56,
+        "calmar": 0.6373,
+        "rank": 1
+      },
+      "M2_S9_极致低回撤": {
+        "sharpe": 0.8306,
+        "ann_ret_pct": 15.35,
+        "mdd_pct": -25.43,
+        "calmar": 0.6035,
+        "rank": 2
+      },
+      "full_ranking": [
+        {
+          "rank": 1,
+          "name": "M6_积极Alpha",
+          "sharpe": 0.8834,
+          "ann_ret_pct": 17.57,
+          "mdd_pct": -27.56,
+          "calmar": 0.6373
+        },
+        {
+          "rank": 2,
+          "name": "M2_S9极致低回撤",
+          "sharpe": 0.8306,
+          "ann_ret_pct": 15.35,
+          "mdd_pct": -25.43,
+          "calmar": 0.6035
+        },
+        {
+          "rank": 3,
+          "name": "M3_双MF引擎",
+          "sharpe": 0.8138,
+          "ann_ret_pct": 15.21,
+          "mdd_pct": -25.82,
+          "calmar": 0.5891
+        },
+        {
+          "rank": 4,
+          "name": "S5_低波动率动量(官方)",
+          "sharpe": 0.787,
+          "ann_ret_pct": 14.44,
+          "mdd_pct": -28.12,
+          "calmar": 0.51
+        },
+        {
+          "rank": 5,
+          "name": "M1_S5复制",
+          "sharpe": 0.7659,
+          "ann_ret_pct": 14.06,
+          "mdd_pct": -28.12,
+          "calmar": 0.4998
+        },
+        {
+          "rank": 6,
+          "name": "M5_优秀因子等权",
+          "sharpe": 0.7827,
+          "ann_ret_pct": 14.05,
+          "mdd_pct": -28.18,
+          "calmar": 0.4986
+        },
+        {
+          "rank": 7,
+          "name": "M7_分散化5",
+          "sharpe": 0.7226,
+          "ann_ret_pct": 13.62,
+          "mdd_pct": -32.58,
+          "calmar": 0.4181
+        },
+        {
+          "rank": 8,
+          "name": "S7_经典三因子(官方)",
+          "sharpe": 0.638,
+          "ann_ret_pct": 12.72,
+          "mdd_pct": -30.98,
+          "calmar": 0.41
+        },
+        {
+          "rank": 9,
+          "name": "S0_权优组合(官方)",
+          "sharpe": 0.754,
+          "ann_ret_pct": 12.46,
+          "mdd_pct": -32.58,
+          "calmar": 0.38
+        },
+        {
+          "rank": 10,
+          "name": "T2_低波动防御",
+          "sharpe": 0.4972,
+          "ann_ret_pct": 9.46,
+          "mdd_pct": -38.62,
+          "calmar": 0.2451
+        }
+      ],
+      "n_strategies": 14
+    },
+    "oos_verification": {
+      "portfolio_composite_ic": {
+        "IS_mean": 0.05339056015014712,
+        "IS_ir": 5.911079794085204,
+        "OOS25_mean": 0.06327794559410962,
+        "OOS25_ir": 7.276751269930326,
+        "OOS26_mean": 0.01702832181402532,
+        "OOS26_ir": 2.0320067287512926
+      },
+      "portfolio_config": {
+        "pool": "csi500",
+        "fwd": 20,
+        "factors": [
+          "rzye_delta_5",
+          "rzye_avdiff_10",
+          "low_turnover",
+          "neg_buy_lg_vol",
+          "margin_delta_smallcap",
+          "mf_bigplayer_lowvol"
+        ]
+      },
+      "portfolio_daily_ic": {
+        "n_days": 832,
+        "mean": 0.0517,
+        "pos_ratio": 0.654,
+        "std": 0.1412
+      },
+      "best_results_oos": {
+        "7F_oos25_sharpe": 1.81,
+        "7F_oos25_ret": 0.2829,
+        "7F_oos26_sharpe": -0.27,
+        "7F_oos26_ret": -0.0243,
+        "7F_overall_sharpe": 1.13,
+        "5F_oos25_sharpe": 1.72,
+        "5F_oos26_sharpe": -0.29,
+        "30F_IC_weighted_oos25": 1.64,
+        "30F_IC_weighted_oos26": -0.1
+      },
+      "factor_2026_ranking": {
+        "n_factors": 35,
+        "factors": [
+          {
+            "name": "pb_inv",
+            "family": "Value",
+            "ic_2025_fwd5": 0.08556589425052992,
+            "ic_sharpe_2025_fwd5": 8.496541810823967,
+            "ic_2026_fwd5": 0.12183813028363367,
+            "ic_sharpe_2026_fwd5": 11.70751925960399,
+            "ic_2026_fwd20": 0.06171911232804066
+          },
+          {
+            "name": "ps_inv",
+            "family": "Value",
+            "ic_2025_fwd5": 0.07797388081855877,
+            "ic_sharpe_2025_fwd5": 8.203623786817468,
+            "ic_2026_fwd5": 0.11327057412007628,
+            "ic_sharpe_2026_fwd5": 13.653151357905545,
+            "ic_2026_fwd20": 0.052508815507305906
+          },
+          {
+            "name": "pe_inv",
+            "family": "Value",
+            "ic_2025_fwd5": 0.06015888250218549,
+            "ic_sharpe_2025_fwd5": 7.426443153069783,
+            "ic_2026_fwd5": 0.09108389501558739,
+            "ic_sharpe_2026_fwd5": 14.43328016767643,
+            "ic_2026_fwd20": 0.03671425079603289
+          },
+          {
+            "name": "turnover_reverse",
+            "family": "Turnover",
+            "ic_2025_fwd5": 0.04381527855744974,
+            "ic_sharpe_2025_fwd5": 5.60620326349937,
+            "ic_2026_fwd5": 0.054791854510138814,
+            "ic_sharpe_2026_fwd5": 7.0753820974872585,
+            "ic_2026_fwd20": 0.03861574550190302
+          },
+          {
+            "name": "alpha_combo_1",
+            "family": "Composite",
+            "ic_2025_fwd5": -0.010697750452850848,
+            "ic_sharpe_2025_fwd5": -1.5851295921183866,
+            "ic_2026_fwd5": -0.028219417341864627,
+            "ic_sharpe_2026_fwd5": -3.8884500601539123,
+            "ic_2026_fwd20": -0.008569153347151947
+          },
+          {
+            "name": "vwap_ratio",
+            "family": "VWAP",
+            "ic_2025_fwd5": 0.0036597596449238485,
+            "ic_sharpe_2025_fwd5": 0.37675953574350385,
+            "ic_2026_fwd5": 0.027721282339520693,
+            "ic_sharpe_2026_fwd5": 2.5149762453492706,
+            "ic_2026_fwd20": -0.029849005506686472
+          },
+          {
+            "name": "low_vol_20",
+            "family": "LowVol",
+            "ic_2025_fwd5": 0.029441903179145048,
+            "ic_sharpe_2025_fwd5": 1.9819589753483597,
+            "ic_2026_fwd5": 0.024297419648238366,
+            "ic_sharpe_2026_fwd5": 1.5730128654851954,
+            "ic_2026_fwd20": 0.02533985278170312
+          },
+          {
+            "name": "mom_60",
+            "family": "Momentum",
+            "ic_2025_fwd5": -0.022010732383379784,
+            "ic_sharpe_2025_fwd5": -1.7919773566382102,
+            "ic_2026_fwd5": 0.022866708315171375,
+            "ic_sharpe_2026_fwd5": 2.037469218202422,
+            "ic_2026_fwd20": 0.009987090027616595
+          },
+          {
+            "name": "bollinger",
+            "family": "Technical",
+            "ic_2025_fwd5": -0.019107375931892445,
+            "ic_sharpe_2025_fwd5": -1.890101451543581,
+            "ic_2026_fwd5": -0.022689656341461556,
+            "ic_sharpe_2026_fwd5": -2.1615943808490665,
+            "ic_2026_fwd20": -0.005991218932766755
+          },
+          {
+            "name": "zs_close_20",
+            "family": "Technical",
+            "ic_2025_fwd5": -0.019107375931892445,
+            "ic_sharpe_2025_fwd5": -1.890101451543581,
+            "ic_2026_fwd5": -0.022689656341461556,
+            "ic_sharpe_2026_fwd5": -2.1615943808490665,
+            "ic_2026_fwd20": -0.005991218932766755
+          },
+          {
+            "name": "cov_vr_10",
+            "family": "Cov",
+            "ic_2025_fwd5": 0.009695519655528314,
+            "ic_sharpe_2025_fwd5": 1.4598379245575241,
+            "ic_2026_fwd5": 0.021077587925649434,
+            "ic_sharpe_2026_fwd5": 3.10859033308649,
+            "ic_2026_fwd20": 0.006065884283184051
+          },
+          {
+            "name": "low_turnover",
+            "family": "Turnover",
+            "ic_2025_fwd5": 0.03360835398981175,
+            "ic_sharpe_2025_fwd5": 2.425298457569478,
+            "ic_2026_fwd5": 0.019060790259814595,
+            "ic_sharpe_2026_fwd5": 1.2475059928904495,
+            "ic_2026_fwd20": 0.022560519814876293
+          },
+          {
+            "name": "cov_ret_vol_5",
+            "family": "Cov",
+            "ic_2025_fwd5": 0.03358181884778417,
+            "ic_sharpe_2025_fwd5": 2.6466912592070457,
+            "ic_2026_fwd5": 0.01779406984807233,
+            "ic_sharpe_2026_fwd5": 1.2720097437334799,
+            "ic_2026_fwd20": 0.020870463887860898
+          },
+          {
+            "name": "mom_5",
+            "family": "Momentum",
+            "ic_2025_fwd5": -0.009699763234087265,
+            "ic_sharpe_2025_fwd5": -0.9318513515653712,
+            "ic_2026_fwd5": -0.016566986381601465,
+            "ic_sharpe_2026_fwd5": -1.5762256196712339,
+            "ic_2026_fwd20": 0.006742160580525742
+          },
+          {
+            "name": "net_inflow_20",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": 0.0005247853153359244,
+            "ic_sharpe_2025_fwd5": 0.06888109214782823,
+            "ic_2026_fwd5": 0.016556995612342387,
+            "ic_sharpe_2026_fwd5": 2.3919336810229836,
+            "ic_2026_fwd20": 0.00599065000742956
+          },
+          {
+            "name": "mom_10",
+            "family": "Momentum",
+            "ic_2025_fwd5": -0.01950088620628871,
+            "ic_sharpe_2025_fwd5": -1.8645886270044212,
+            "ic_2026_fwd5": -0.01551784698532741,
+            "ic_sharpe_2026_fwd5": -1.4706634581901048,
+            "ic_2026_fwd20": -0.005768036575110014
+          },
+          {
+            "name": "volume_price_div",
+            "family": "Cov",
+            "ic_2025_fwd5": 0.008205579053028175,
+            "ic_sharpe_2025_fwd5": 1.3363134808812707,
+            "ic_2026_fwd5": 0.014069020949362422,
+            "ic_sharpe_2026_fwd5": 2.2109172750146926,
+            "ic_2026_fwd20": 0.019538014210209537
+          },
+          {
+            "name": "neg_buy_lg_vol",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": 0.013659524486962699,
+            "ic_sharpe_2025_fwd5": 1.6161846721552993,
+            "ic_2026_fwd5": 0.012446110514754695,
+            "ic_sharpe_2026_fwd5": 1.1496386128196336,
+            "ic_2026_fwd20": 0.01207410892721614
+          },
+          {
+            "name": "sell_reverse",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": 0.013280085783291111,
+            "ic_sharpe_2025_fwd5": 1.5566763183321635,
+            "ic_2026_fwd5": 0.01184386625192938,
+            "ic_sharpe_2026_fwd5": 1.0898699543769568,
+            "ic_2026_fwd20": 0.012496357503413793
+          },
+          {
+            "name": "rzmre_delta_5",
+            "family": "MarginTrade",
+            "ic_2025_fwd5": -0.017485288723069,
+            "ic_sharpe_2025_fwd5": -2.37537710243977,
+            "ic_2026_fwd5": -0.01174597798144842,
+            "ic_sharpe_2026_fwd5": -1.6178935050285304,
+            "ic_2026_fwd20": -0.009041168181069056
+          },
+          {
+            "name": "anti_beta",
+            "family": "AntiBeta",
+            "ic_2025_fwd5": 0.0050695640704965525,
+            "ic_sharpe_2025_fwd5": 0.9273904188593927,
+            "ic_2026_fwd5": -0.01154149429880596,
+            "ic_sharpe_2026_fwd5": -2.3383467363086434,
+            "ic_2026_fwd20": -0.04078594850337398
+          },
+          {
+            "name": "mom_20",
+            "family": "Momentum",
+            "ic_2025_fwd5": -0.027161365383987744,
+            "ic_sharpe_2025_fwd5": -2.384435985777148,
+            "ic_2026_fwd5": -0.009391500311975812,
+            "ic_sharpe_2026_fwd5": -0.8668555209658236,
+            "ic_2026_fwd20": -0.018845299833012405
+          },
+          {
+            "name": "buy_elg_ratio",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": -0.005874360624969175,
+            "ic_sharpe_2025_fwd5": -1.5954873358547064,
+            "ic_2026_fwd5": -0.00798832882972142,
+            "ic_sharpe_2026_fwd5": -2.008948887319685,
+            "ic_2026_fwd20": -0.001887649831642396
+          },
+          {
+            "name": "circ_mv",
+            "family": "Size",
+            "ic_2025_fwd5": 0.006913202230483114,
+            "ic_sharpe_2025_fwd5": 0.7962038642283047,
+            "ic_2026_fwd5": -0.007744915119234178,
+            "ic_sharpe_2026_fwd5": -0.7277216602935951,
+            "ic_2026_fwd20": -0.014748595695112854
+          },
+          {
+            "name": "market_cap",
+            "family": "Size",
+            "ic_2025_fwd5": 0.008007144458039408,
+            "ic_sharpe_2025_fwd5": 0.8950513461471761,
+            "ic_2026_fwd5": -0.0068954834272904894,
+            "ic_sharpe_2026_fwd5": -0.6484966265411506,
+            "ic_2026_fwd20": -0.014689104691979342
+          },
+          {
+            "name": "mf_vol_ratio",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": 0.0020696780418869086,
+            "ic_sharpe_2025_fwd5": 0.2972299076512641,
+            "ic_2026_fwd5": 0.006244262608192741,
+            "ic_sharpe_2026_fwd5": 0.808470349464917,
+            "ic_2026_fwd20": -0.007049249186770015
+          },
+          {
+            "name": "rzye_delta_5",
+            "family": "MarginTrade",
+            "ic_2025_fwd5": -0.01177758083848686,
+            "ic_sharpe_2025_fwd5": -2.45143819068472,
+            "ic_2026_fwd5": 0.0039001217235551076,
+            "ic_sharpe_2026_fwd5": 0.800969466739783,
+            "ic_2026_fwd20": 0.0031033665374699333
+          },
+          {
+            "name": "rzye_mom_20",
+            "family": "MarginTrade",
+            "ic_2025_fwd5": -0.010779550842131058,
+            "ic_sharpe_2025_fwd5": -1.9647923341217506,
+            "ic_2026_fwd5": -0.002312959347034357,
+            "ic_sharpe_2026_fwd5": -0.42693894298540835,
+            "ic_2026_fwd20": 0.0008884695201771415
+          },
+          {
+            "name": "buy_ratio",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": -0.0019724591316130115,
+            "ic_sharpe_2025_fwd5": -0.5075610377539785,
+            "ic_2026_fwd5": -0.001170125281588883,
+            "ic_sharpe_2026_fwd5": -0.3088621190291806,
+            "ic_2026_fwd20": 0.0067337467080908035
+          },
+          {
+            "name": "high_pct_52w",
+            "family": "Momentum",
+            "ic_2025_fwd5": NaN,
+            "ic_sharpe_2025_fwd5": 0,
+            "ic_2026_fwd5": NaN,
+            "ic_sharpe_2026_fwd5": 0,
+            "ic_2026_fwd20": NaN
+          },
+          {
+            "name": "low_vol_60",
+            "family": "LowVol",
+            "ic_2025_fwd5": 0.018384105272002592,
+            "ic_sharpe_2025_fwd5": 1.1446829796102582,
+            "ic_2026_fwd5": 0.006962011021462959,
+            "ic_sharpe_2026_fwd5": 0.4111042574450133,
+            "ic_2026_fwd20": 0.049970899608571914
+          },
+          {
+            "name": "rzye_change_rate",
+            "family": "MarginTrade",
+            "ic_2025_fwd5": -0.008543530305880601,
+            "ic_sharpe_2025_fwd5": -1.9721575625226153,
+            "ic_2026_fwd5": 0.004715678365161472,
+            "ic_sharpe_2026_fwd5": 1.0945754454287164,
+            "ic_2026_fwd20": -0.0009176488849423241
+          },
+          {
+            "name": "net_inflow_5",
+            "family": "MoneyFlow",
+            "ic_2025_fwd5": 0.0027420545399273856,
+            "ic_sharpe_2025_fwd5": 0.33852383227820165,
+            "ic_2026_fwd5": 0.003868445677484475,
+            "ic_sharpe_2026_fwd5": 0.5434059022276982,
+            "ic_2026_fwd20": 0.009155005188005475
+          },
+          {
+            "name": "rzye_avdiff_20",
+            "family": "MarginTrade",
+            "ic_2025_fwd5": -0.014440409750738199,
+            "ic_sharpe_2025_fwd5": -2.643655914157745,
+            "ic_2026_fwd5": -0.0006867561230409802,
+            "ic_sharpe_2026_fwd5": -0.13070044518955512,
+            "ic_2026_fwd20": 0.0030297000346356444
+          },
+          {
+            "name": "rzye_avdiff_10",
+            "family": "MarginTrade",
+            "ic_2025_fwd5": -0.012968445152963415,
+            "ic_sharpe_2025_fwd5": -2.6398926046314317,
+            "ic_2026_fwd5": 0.0005863353514576425,
+            "ic_sharpe_2026_fwd5": 0.11309749182326624,
+            "ic_2026_fwd20": -0.00047904298112429303
+          }
+        ],
+        "family_ic_2025_summary": {
+          "Value": {
+            "n": 3,
+            "mean_ic": 0.0746,
+            "max_ic": 0.0856
+          },
+          "Turnover": {
+            "n": 2,
+            "mean_ic": 0.0387,
+            "max_ic": 0.0438
+          },
+          "Cov": {
+            "n": 3,
+            "mean_ic": 0.0172,
+            "max_ic": 0.0336
+          },
+          "LowVol": {
+            "n": 2,
+            "mean_ic": 0.0239,
+            "max_ic": 0.0294
+          },
+          "MoneyFlow": {
+            "n": 7,
+            "mean_ic": 0.0035,
+            "max_ic": 0.0137
+          },
+          "Size": {
+            "n": 2,
+            "mean_ic": 0.0075,
+            "max_ic": 0.008
+          },
+          "AntiBeta": {
+            "n": 1,
+            "mean_ic": 0.0051,
+            "max_ic": 0.0051
+          },
+          "VWAP": {
+            "n": 1,
+            "mean_ic": 0.0037,
+            "max_ic": 0.0037
+          },
+          "MarginTrade": {
+            "n": 6,
+            "mean_ic": -0.0127,
+            "max_ic": -0.0085
+          },
+          "Momentum": {
+            "n": 4,
+            "mean_ic": -0.0196,
+            "max_ic": -0.0097
+          },
+          "Composite": {
+            "n": 1,
+            "mean_ic": -0.0107,
+            "max_ic": -0.0107
+          },
+          "Technical": {
+            "n": 2,
+            "mean_ic": -0.0191,
+            "max_ic": -0.0191
+          }
+        }
+      },
+      "report_claims": [
+        {
+          "claim": "7-Factor OOS25 Sharpe=1.81, OOS26 Sharpe=-0.27",
+          "found_7F_oos25": 1.81,
+          "found_7F_oos26": -0.27,
+          "status": "CONFIRMED_OOS25_HIGH_OOS26_COLLAPSE"
+        },
+        {
+          "claim": "Factor 2026 ranking has 35 factors with actual IC values (0.01~0.12 range) vs theme_eval (0.08~0.33)",
+          "found_2026_mean_ic": 0.0072,
+          "n_factors": 35,
+          "status": "CONFIRMED_IC_RANGE_0_01_TO_0_12"
+        },
+        {
+          "claim": "报告IC被系统性放大5-8倍 (报告均值0.149, IS实际0.024)",
+          "found_IS_composite_ic": 0.05339056015014712,
+          "found_OOS25_composite_ic": 0.06327794559410962,
+          "found_OOS26_composite_ic": 0.01702832181402532,
+          "status": "CONFIRMED_SIGNIFICANT_IC_INFLATION"
+        }
+      ]
+    },
+    "governor": {
+      "error": "no such column: t.pool"
+    },
+    "live_readiness": {}
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "metrics": {
+    "strategy": "Rolling IC Fusion v2 (3\u56e0\u5b50\u7cbe\u7b80\u7248)",
+    "period": "1555\u4ea4\u6613\u65e5",
+    "ann_return_pct": 7.45,
+    "benchmark_ann_return_pct": 17.26,
+    "excess_ann_return_pct": -9.81,
+    "sharpe": 0.382,
+    "benchmark_sharpe": 0.818,
+    "excess_sharpe": -1.203,
+    "max_drawdown_pct": -22.46,
+    "calmar": 0.332,
+    "win_rate_pct": 53.12,
+    "volatility_pct": 19.52,
+    "total_return_pct": 40.76,
+    "yearly": {
+      "2020": {
+        "ann_ret_pct": 0.09,
+        "sharpe": 0.368,
+        "n_trading_days": 262
+      },
+      "2021": {
+        "ann_ret_pct": 0.15,
+        "sharpe": 0.863,
+        "n_trading_days": 261
+      },
+      "2022": {
+        "ann_ret_pct": 0.14,
+        "sharpe": 0.682,
+        "n_trading_days": 260
+      },
+      "2023": {
+        "ann_ret_pct": -0.02,
+        "sharpe": -0.116,
+        "n_trading_days": 260
+      },
+      "2024": {
+        "ann_ret_pct": 0.01,
+        "sharpe": 0.067,
+        "n_trading_days": 262
+      },
+      "2025": {
+        "ann_ret_pct": 0.07,
+        "sharpe": 0.48,
+        "n_trading_days": 250
+      }
+    },
+    "avg_factor_weights": {
+      "F7_52w_high": 0.1785,
+      "F3_lowvol_20": 0.4631,
+      "VREV_low_turn": 0.3583
+    },
+    "params": {
+      "ic_window": 60,
+      "smooth_alpha": 0.7,
+      "holding": 5,
+      "top_n": 50
+    }
+  },
+  "n_trades": 311
+}

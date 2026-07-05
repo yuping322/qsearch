@@ -112,7 +112,7 @@ Syntax extensions:
 
 import logging
 import re
-from typing import Callable
+from typing import Callable, Optional
 
 import numpy as np
 import pandas as pd
@@ -606,7 +606,7 @@ class ExpressionParser:
         return self._build_arithmetic(expression)
 
     @staticmethod
-    def _match_function_call(expression: str) -> "tuple | None":
+    def _match_function_call(expression: str) -> "Optional[tuple]":
         """Match a function call at the start of expression.
 
         Returns (func_name, args_str, remainder) or None.
@@ -1234,7 +1234,7 @@ class ExpressionParser:
         return lambda df, _c=col_name: df[_c]
 
     @staticmethod
-    def _find_keyword(expr: str, keyword: str) -> int | None:
+    def _find_keyword(expr: str, keyword: str) -> Optional[int]:
         """Find the rightmost top-level occurrence of a keyword (e.g., ' if ', ' else ')."""
         depth = 0
         result = None
@@ -1252,7 +1252,7 @@ class ExpressionParser:
         return result
 
     @staticmethod
-    def _find_operator(expr: str, op: str) -> int | None:
+    def _find_operator(expr: str, op: str) -> Optional[int]:
         """Find the rightmost top-level occurrence of an operator."""
         depth = 0
         result = None
@@ -1516,6 +1516,7 @@ _ALIAS_NORMALIZE = {
     'ts_delay': 'ts_shift', 'ts_covariance': 'ts_cov',
     'ts_arg_max': 'ts_argmax', 'ts_arg_min': 'ts_argmin',
     'indneutralize': 'indneutralize', 'IndNeutralize': 'indneutralize',
+    'ts_skew': 'skew', 'ts_kurt': 'kurt',
 }
 
 
@@ -1730,7 +1731,7 @@ def validate_expression_syntax(expr: str) -> tuple[bool, str]:
 
 def compute_factor_values(
     expression: str, df: pd.DataFrame, mode: str = "local"
-) -> pd.Series | None:
+) -> "Optional[pd.Series]":
     """Parse an expression and compute factor values for a DataFrame.
 
     Convenience wrapper around ``parse_expression`` that handles errors

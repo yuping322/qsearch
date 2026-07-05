@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-06-17 20:30",
+  "n_days": 1390,
+  "n_strategies": 29,
+  "ranking": [
+    {
+      "rank": 1,
+      "name": "M6_积极Alpha",
+      "sharpe": 0.7478,
+      "ann_ret_pct": 16.87,
+      "ann_vol_pct": 19.88,
+      "mdd_pct": -27.56,
+      "calmar": 0.6121,
+      "win_rate": 0.5187
+    },
+    {
+      "rank": 2,
+      "name": "M2_S9极致低回撤",
+      "sharpe": 0.6827,
+      "ann_ret_pct": 14.61,
+      "ann_vol_pct": 18.48,
+      "mdd_pct": -25.43,
+      "calmar": 0.5747,
+      "win_rate": 0.5187
+    },
+    {
+      "rank": 3,
+      "name": "M3_双MF引擎",
+      "sharpe": 0.6641,
+      "ann_ret_pct": 14.41,
+      "ann_vol_pct": 18.69,
+      "mdd_pct": -25.82,
+      "calmar": 0.5583,
+      "win_rate": 0.5223
+    },
+    {
+      "rank": 4,
+      "name": "M5_优秀因子等权",
+      "sharpe": 0.6265,
+      "ann_ret_pct": 13.25,
+      "ann_vol_pct": 17.95,
+      "mdd_pct": -28.18,
+      "calmar": 0.4701,
+      "win_rate": 0.523
+    },
+    {
+      "rank": 5,
+      "name": "S5_低波动率动量",
+      "sharpe": 0.6086,
+      "ann_ret_pct": 13.17,
+      "ann_vol_pct": 18.35,
+      "mdd_pct": -28.12,
+      "calmar": 0.4682,
+      "win_rate": 0.5223
+    },
+    {
+      "rank": 6,
+      "name": "M1_S5复制",
+      "sharpe": 0.6086,
+      "ann_ret_pct": 13.17,
+      "ann_vol_pct": 18.35,
+      "mdd_pct": -28.12,
+      "calmar": 0.4682,
+      "win_rate": 0.5223
+    },
+    {
+      "rank": 7,
+      "name": "M7_分散化5",
+      "sharpe": 0.561,
+      "ann_ret_pct": 12.58,
+      "ann_vol_pct": 18.85,
+      "mdd_pct": -32.58,
+      "calmar": 0.386,
+      "win_rate": 0.5252
+    },
+    {
+      "rank": 8,
+      "name": "S7_经典三因子",
+      "sharpe": 0.4511,
+      "ann_ret_pct": 11.0,
+      "ann_vol_pct": 19.96,
+      "mdd_pct": -30.98,
+      "calmar": 0.3551,
+      "win_rate": 0.5173
+    },
+    {
+      "rank": 9,
+      "name": "S0_权优组合",
+      "sharpe": 0.574,
+      "ann_ret_pct": 11.49,
+      "ann_vol_pct": 16.54,
+      "mdd_pct": -32.58,
+      "calmar": 0.3527,
+      "win_rate": 0.5252
+    },
+    {
+      "rank": 10,
+      "name": "S6_全数据源组合",
+      "sharpe": 0.4498,
+      "ann_ret_pct": 9.96,
+      "ann_vol_pct": 17.69,
+      "mdd_pct": -32.43,
+      "calmar": 0.307,
+      "win_rate": 0.5194
+    },
+    {
+      "rank": 11,
+      "name": "S4_最优OHLCV",
+      "sharpe": 0.3333,
+      "ann_ret_pct": 7.41,
+      "ann_vol_pct": 16.24,
+      "mdd_pct": -29.12,
+      "calmar": 0.2545,
+      "win_rate": 0.5209
+    },
+    {
+      "rank": 12,
+      "name": "N7_低波动新高VWAP",
+      "sharpe": 0.3748,
+      "ann_ret_pct": 9.06,
+      "ann_vol_pct": 18.83,
+      "mdd_pct": -39.15,
+      "calmar": 0.2313,
+      "win_rate": 0.5216
+    },
+    {
+      "rank": 13,
+      "name": "S2_Alpha驱动",
+      "sharpe": 0.3323,
+      "ann_ret_pct": 8.06,
+      "ann_vol_pct": 18.25,
+      "mdd_pct": -37.01,
+      "calmar": 0.2179,
+      "win_rate": 0.5201
+    },
+    {
+      "rank": 14,
+      "name": "N1_Top3Sharpe等权",
+      "sharpe": 0.3591,
+      "ann_ret_pct": 10.2,
+      "ann_vol_pct": 22.84,
+      "mdd_pct": -46.83,
+      "calmar": 0.2178,
+      "win_rate": 0.5165
+    },
+    {
+      "rank": 15,
+      "name": "N4_Top3Calmar等权",
+      "sharpe": 0.3591,
+      "ann_ret_pct": 10.2,
+      "ann_vol_pct": 22.84,
+      "mdd_pct": -46.83,
+      "calmar": 0.2178,
+      "win_rate": 0.5165
+    },
+    {
+      "rank": 16,
+      "name": "N6_低回撤Top3",
+      "sharpe": 0.3198,
+      "ann_ret_pct": 7.66,
+      "ann_vol_pct": 17.69,
+      "mdd_pct": -35.94,
+      "calmar": 0.2131,
+      "win_rate": 0.5137
+    },
+    {
+      "rank": 17,
+      "name": "T2_低波动防御",
+      "sharpe": 0.3126,
+      "ann_ret_pct": 7.95,
+      "ann_vol_pct": 19.03,
+      "mdd_pct": -38.62,
+      "calmar": 0.2059,
+      "win_rate": 0.518
+    },
+    {
+      "rank": 18,
+      "name": "M4_MF主导风控",
+      "sharpe": 0.3025,
+      "ann_ret_pct": 7.42,
+      "ann_vol_pct": 17.93,
+      "mdd_pct": -36.83,
+      "calmar": 0.2016,
+      "win_rate": 0.5158
+    },
+    {
+      "rank": 19,
+      "name": "M8_风控优先",
+      "sharpe": 0.2992,
+      "ann_ret_pct": 7.46,
+      "ann_vol_pct": 18.25,
+      "mdd_pct": -37.1,
+      "calmar": 0.2011,
+      "win_rate": 0.5223
+    },
+    {
+      "rank": 20,
+      "name": "N5_Top5Calmar等权",
+      "sharpe": 0.3327,
+      "ann_ret_pct": 9.06,
+      "ann_vol_pct": 21.23,
+      "mdd_pct": -45.52,
+      "calmar": 0.1991,
+      "win_rate": 0.5115
+    },
+    {
+      "rank": 21,
+      "name": "T1_Top3OHLCV",
+      "sharpe": 0.3068,
+      "ann_ret_pct": 8.51,
+      "ann_vol_pct": 21.21,
+      "mdd_pct": -43.24,
+      "calmar": 0.1968,
+      "win_rate": 0.5252
+    },
+    {
+      "rank": 22,
+      "name": "N3_Top5Sharpe加权",
+      "sharpe": 0.3131,
+      "ann_ret_pct": 9.4,
+      "ann_vol_pct": 23.63,
+      "mdd_pct": -49.82,
+      "calmar": 0.1887,
+      "win_rate": 0.5151
+    },
+    {
+      "rank": 23,
+      "name": "S8_资金流Alpha",
+      "sharpe": 0.2647,
+      "ann_ret_pct": 7.15,
+      "ann_vol_pct": 19.44,
+      "mdd_pct": -38.97,
+      "calmar": 0.1834,
+      "win_rate": 0.5108
+    },
+    {
+      "rank": 24,
+      "name": "N2_Top5Sharpe等权",
+      "sharpe": 0.2877,
+      "ann_ret_pct": 8.92,
+      "ann_vol_pct": 24.07,
+      "mdd_pct": -50.83,
+      "calmar": 0.1756,
+      "win_rate": 0.5144
+    },
+    {
+      "rank": 25,
+      "name": "N8_动量低波动",
+      "sharpe": 0.2501,
+      "ann_ret_pct": 7.08,
+      "ann_vol_pct": 20.32,
+      "mdd_pct": -43.18,
+      "calmar": 0.164,
+      "win_rate": 0.5137
+    },
+    {
+      "rank": 26,
+      "name": "T3_动量增强",
+      "sharpe": 0.2179,
+      "ann_ret_pct": 6.74,
+      "ann_vol_pct": 21.76,
+      "mdd_pct": -45.56,
+      "calmar": 0.148,
+      "win_rate": 0.523
+    },
+    {
+      "rank": 27,
+      "name": "N9_全正收益因子",
+      "sharpe": 0.2155,
+      "ann_ret_pct": 6.55,
+      "ann_vol_pct": 21.11,
+      "mdd_pct": -45.35,
+      "calmar": 0.1444,
+      "win_rate": 0.5137
+    },
+    {
+      "rank": 28,
+      "name": "S3_均衡多源",
+      "sharpe": 0.0518,
+      "ann_ret_pct": 3.11,
+      "ann_vol_pct": 21.4,
+      "mdd_pct": -44.88,
+      "calmar": 0.0692,
+      "win_rate": 0.4986
+    },
+    {
+      "rank": 29,
+      "name": "S1_低回撤保护",
+      "sharpe": -0.0263,
+      "ann_ret_pct": 1.35,
+      "ann_vol_pct": 24.74,
+      "mdd_pct": -49.98,
+      "calmar": 0.027,
+      "win_rate": 0.505
+    }
+  ]
+}

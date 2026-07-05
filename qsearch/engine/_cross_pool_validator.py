@@ -1,5 +1,7 @@
 """跨池验证器 — 在多个股票池上同时评估因子的稳定性和一致性"""
 
+from __future__ import annotations
+
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta

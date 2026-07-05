@@ -6,7 +6,7 @@
 
 关键修正:
   - 纯横截面 Rank IC (每日期内排名, 无时间序列前视)
-  - 因子不shift, 而是用未来收益 shift(-h) → 符合学术标准
+  - fwd_ret = cum return T→T+fwd (close.shift(-fwd)/close - 1), 非单日收益
   - 所有 rank() 是 cross-sectional rank (每日期内 rank)
 """
 
@@ -85,8 +85,8 @@ reg("bollinger", "技术", lambda g: ((g["close"] - g["close"].rolling(20).mean(
 reg("high_pct_52w", "动量", lambda g: (g["close"] / g["high"].rolling(252).max().replace(0, np.nan)).fillna(0))
 
 # ═══ 4. 量价协方差 ═══
-reg("cov_ret_vol_5", "量价协方差", lambda g: -g["returns"].rolling(5).corr(g["pct_change"]).fillna(0))
-reg("cov_vr_10", "量价协方差", lambda g: -g["returns"].rolling(10).corr(g.get("volume", g["close"])).fillna(0))
+reg("cov_ret_vol_5", "量价协方差", lambda g: -g["returns"].rolling(5).corr(g["volume"]).fillna(0))
+reg("cov_vr_10", "量价协方差", lambda g: -g["returns"].rolling(10).corr(g["volume"]).fillna(0))
 
 # ═══ 5. 换手率 ═══
 reg("low_turnover_20", "换手率", lambda g: -g.get("turnover_rate_f", g["volume"]*0).rolling(20).mean().fillna(0))
@@ -114,21 +114,21 @@ reg("turnover_reverse", "换手率", lambda g: -g.get("turnover_rate_f", g.get("
 reg("anti_beta", "抗Beta", lambda g: -g["returns"].rolling(60).corr(g["returns"].rolling(20).mean()).fillna(0))
 
 # ── 学术因子 ──
-reg("ac_mom_reversal", "学术", lambda g: -g["returns"].rolling(5).sum().fillna(0))
-reg("ac_low_vol", "学术", lambda g: -g["returns"].rolling(20).std().fillna(999))
 reg("ac_mom_60", "学术", lambda g: g["close"].diff(60) / g["close"].rolling(60).std().replace(0, np.nan))
 reg("ac_trend", "学术", lambda g: g["close"].diff(60) / g["close"].rolling(20).std().replace(0, np.nan))
 reg("ac_52w_high", "学术", lambda g: g["close"] / g["close"].rolling(252).max().replace(0, np.nan))
 reg("ac_vol_mom", "学术", lambda g: (g["close"].diff(20) * -g["returns"].rolling(10).std()).fillna(0))
 reg("ac_industry_mom", "学术", lambda g: g["returns"].rolling(20).mean().fillna(0) * -g["returns"].rolling(5).std().fillna(999))
 reg("ac_residual_mom", "学术", lambda g: (g["close"].diff(60) - g["close"].diff(60).rolling(60).mean()).fillna(0))
-reg("ac_value_pb", "学术", lambda g: safe_rank(-g["pb"].fillna(999)))
-reg("ac_small_mv", "学术", lambda g: -g["total_mv"].fillna(0))
-reg("ac_earnings_mom", "学术", lambda g: g.get("eps", pd.Series(0, index=g.index)).diff(1).fillna(0) * g["close"].diff(10).fillna(0) / g["close"].replace(0, np.nan))
 reg("ac_pair_trade", "学术", lambda g: -g["close"].diff(20).fillna(0) * g["returns"].rolling(60).mean().fillna(0))
-reg("ac_fscore", "学术", lambda g: (safe_rank(g.get("roe", pd.Series(0.5, index=g.index)).fillna(0.5)) +
-                                    safe_rank(g.get("eps", pd.Series(0, index=g.index)).diff(1).fillna(0)) +
-                                    safe_rank(-g["returns"].rolling(5).sum().fillna(0))))
+
+# ═══ 10. 新增因子 ═══
+reg("short_term_reversal", "反转", lambda g: -g["returns"].fillna(0))
+reg("high_low_range", "振幅", lambda g: ((g["high"] - g["low"]) / g["close"].replace(0, np.nan)).fillna(0))
+reg("close_position", "日内", lambda g: ((g["close"] - g["low"]) / (g["high"] - g["low"] + 1e-10)).fillna(0.5))
+reg("volume_ratio_5", "量比", lambda g: (g["volume"] / g["volume"].rolling(5).mean().replace(0, np.nan)).fillna(1))
+reg("bias_ratio", "乖离率", lambda g: ((g["close"] - g["close"].rolling(20).mean()) / g["close"].rolling(20).mean().replace(0, np.nan)).fillna(0))
+reg("amihud_illiq", "非流动性", lambda g: (abs(g["returns"]) / g["volume"].replace(0, np.nan)).fillna(0))
 
 print(f"  ✅ 定义 {len(FACTORS)} 个因子")
 
@@ -182,6 +182,9 @@ def evaluate_universe(universe_name, start_date="2026-01-01", end_date="2026-06-
         if c in df.columns:
             df.drop(columns=[c], inplace=True)
 
+    # Re-sort to guarantee within-stock ordering after potential merge reordering
+    df = df.sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
+
     mf_cols = ["buy_lg_vol", "sell_lg_vol", "net_mf_vol"]
 
     # Check what fields are available
@@ -195,9 +198,11 @@ def evaluate_universe(universe_name, start_date="2026-01-01", end_date="2026-06-
     dates = sorted(df_eval["trade_date"].unique())
     print(f"  评测期: {dates[0]} ~ {dates[-1]} ({len(dates)} 交易日)")
 
-    # ── Create forward returns ──
+    # ── Create forward returns (cumulative: T to T+fwd, not single-day at T+5) ──
     df_all = df.copy()
-    df_all["fwd_ret"] = df_all.groupby("stock_code")["returns"].shift(-fwd).fillna(0)
+    df_all["fwd_ret"] = df_all.groupby("stock_code")["close"].transform(
+        lambda x: x.shift(-fwd) / x - 1
+    )
 
     # ── Evaluate each factor ──
     results = {}
@@ -260,12 +265,12 @@ def evaluate_universe(universe_name, start_date="2026-01-01", end_date="2026-06-
             ls_rets = []
             ls_dates = []
             for d in dates:
-                daily = eval_df[eval_df["trade_date"] == d].dropna(subset=["signal", "returns"])
+                daily = eval_df[eval_df["trade_date"] == d].dropna(subset=["signal", "fwd_ret"])
                 if len(daily) < 20:
                     continue
                 daily["_r"] = daily["signal"].rank(pct=True, method="average")
-                top = daily.loc[daily["_r"] >= 0.8, "returns"].mean() if (daily["_r"] >= 0.8).sum() > 0 else 0
-                bot = daily.loc[daily["_r"] <= 0.2, "returns"].mean() if (daily["_r"] <= 0.2).sum() > 0 else 0
+                top = daily.loc[daily["_r"] >= 0.8, "fwd_ret"].mean() if (daily["_r"] >= 0.8).sum() > 0 else 0
+                bot = daily.loc[daily["_r"] <= 0.2, "fwd_ret"].mean() if (daily["_r"] <= 0.2).sum() > 0 else 0
                 ls_rets.append(float(top - bot))
                 ls_dates.append(d)
 
@@ -439,7 +444,31 @@ def build_strategy_from_combined(combined, top_n=8, min_ic=0.015, min_consistenc
     if not candidates:
         candidates = combined["ranking"][:top_n]
 
-    selected = candidates[:top_n]
+    # ── Family-aware selection: avoid colinearity ──
+    # Sort by |IC| descending
+    candidates.sort(key=lambda x: -abs(x["avg_ic"]))
+
+    # First pass: pick the best factor from each family
+    selected = []
+    families_seen = set()
+    for c in candidates:
+        if c["family"] not in families_seen:
+            selected.append(c)
+            families_seen.add(c["family"])
+        if len(selected) == min(top_n, len(candidates)):
+            break
+
+    # Second pass: fill remaining slots with next-best factors (any family)
+    if len(selected) < top_n:
+        for c in candidates:
+            if c not in selected:
+                selected.append(c)
+                if len(selected) == top_n:
+                    break
+
+    print(f"\n  策略因子选择 (family-aware): {len(selected)} 个")
+    for s in selected:
+        print(f"    {s['name']:<24} family={s['family']:<8} IC={s['avg_ic']:+8.6f}")
 
     total_ic = sum(abs(s["avg_ic"]) for s in selected)
     if total_ic == 0:

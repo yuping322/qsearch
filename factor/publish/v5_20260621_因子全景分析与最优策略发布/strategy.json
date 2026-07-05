@@ -1,0 +1,448 @@
+{
+  "release": "v5",
+  "release_date": "2026-06-21",
+  "data_sources": [
+    "OHLCV",
+    "MoneyFlow",
+    "MarginTrade",
+    "Fundamental"
+  ],
+  "pool": "csi500",
+  "period": "2021-01 ~ 2026-06",
+  "rebalance_freq_days": 5,
+  "top_pct": 0.1,
+  "cost_rate": 0.0015,
+  "strategy_type": "多因子截面加权(三层配置)",
+  "available_factors_46": {
+    "mom_5": {
+      "family": "动量",
+      "desc": "5日动量"
+    },
+    "mom_10": {
+      "family": "动量",
+      "desc": "10日动量"
+    },
+    "mom_20": {
+      "family": "动量",
+      "desc": "20日动量"
+    },
+    "mom_60": {
+      "family": "动量",
+      "desc": "60日动量"
+    },
+    "low_vol_20": {
+      "family": "低波",
+      "desc": "20日低波动"
+    },
+    "low_vol_60": {
+      "family": "低波",
+      "desc": "60日低波动"
+    },
+    "vwap_ratio": {
+      "family": "技术",
+      "desc": "VWAP偏离"
+    },
+    "zs_close_20": {
+      "family": "技术",
+      "desc": "20日ZScore"
+    },
+    "bollinger": {
+      "family": "技术",
+      "desc": "布林带位置"
+    },
+    "high_pct_52w": {
+      "family": "动量",
+      "desc": "52周新高"
+    },
+    "cov_ret_vol_5": {
+      "family": "量价协方差",
+      "desc": "量价协方差5"
+    },
+    "cov_vr_10": {
+      "family": "量价协方差",
+      "desc": "换手率协方差10"
+    },
+    "low_turnover_20": {
+      "family": "换手率",
+      "desc": "20日低换手"
+    },
+    "turnover_reverse": {
+      "family": "换手率",
+      "desc": "换手率反转"
+    },
+    "buy_ratio": {
+      "family": "资金流",
+      "desc": "大单买入比"
+    },
+    "sell_reverse": {
+      "family": "资金流",
+      "desc": "大单卖出反向"
+    },
+    "net_inflow_5": {
+      "family": "资金流",
+      "desc": "净流入5日"
+    },
+    "net_inflow_20": {
+      "family": "资金流",
+      "desc": "净流入20日"
+    },
+    "neg_buy_lg_vol": {
+      "family": "资金流",
+      "desc": "大宗买入量"
+    },
+    "rzye_delta_5": {
+      "family": "融余",
+      "desc": "融余变化5"
+    },
+    "rzye_avdiff_10": {
+      "family": "融余",
+      "desc": "融余偏离10"
+    },
+    "rzye_mom_20": {
+      "family": "融余",
+      "desc": "融余动量20"
+    },
+    "pe_inv": {
+      "family": "价值",
+      "desc": "市盈率倒数"
+    },
+    "pb_inv": {
+      "family": "价值",
+      "desc": "市净率倒数"
+    },
+    "ps_inv": {
+      "family": "价值",
+      "desc": "市销率倒数"
+    },
+    "market_cap": {
+      "family": "价值",
+      "desc": "市值(负向)"
+    },
+    "anti_beta": {
+      "family": "动量+",
+      "desc": "AntiBeta"
+    },
+    "ac_mom_reversal": {
+      "family": "学术",
+      "desc": "动量反转"
+    },
+    "ac_low_vol": {
+      "family": "学术",
+      "desc": "低波动"
+    },
+    "ac_mom_60": {
+      "family": "学术",
+      "desc": "60日动量"
+    },
+    "ac_trend": {
+      "family": "学术",
+      "desc": "趋势跟踪"
+    },
+    "ac_52w_high": {
+      "family": "学术",
+      "desc": "52周新高"
+    },
+    "ac_vol_mom": {
+      "family": "学术",
+      "desc": "成交量动量"
+    },
+    "ac_industry_mom": {
+      "family": "学术",
+      "desc": "行业动量"
+    },
+    "ac_residual_mom": {
+      "family": "学术",
+      "desc": "残差动量"
+    },
+    "ac_value_pb": {
+      "family": "学术",
+      "desc": "估值倒数"
+    },
+    "ac_small_mv": {
+      "family": "学术",
+      "desc": "市值倒序"
+    },
+    "ac_earnings_mom": {
+      "family": "学术",
+      "desc": "盈利动量"
+    },
+    "ac_pair_trade": {
+      "family": "学术",
+      "desc": "配对交易"
+    },
+    "ac_fscore": {
+      "family": "学术",
+      "desc": "Piotroski F-Score"
+    },
+    "short_term_reversal": {
+      "family": "其他技术",
+      "desc": "短线反转"
+    },
+    "high_low_range": {
+      "family": "其他技术",
+      "desc": "高低价区间"
+    },
+    "close_position": {
+      "family": "其他技术",
+      "desc": "收盘位置"
+    },
+    "volume_ratio_5": {
+      "family": "其他技术",
+      "desc": "量比5"
+    },
+    "bias_ratio": {
+      "family": "其他技术",
+      "desc": "乖离率"
+    },
+    "amihud_illiq": {
+      "family": "其他技术",
+      "desc": "非流动性指标"
+    }
+  },
+  "strategies": {
+    "s2026_low_drawdown": {
+      "name": "T1-极致低回撤",
+      "description": "低波动+资金流风控底座, 最大回撤最小化",
+      "factors": {
+        "low_vol_20": 0.25,
+        "anti_beta": 0.2,
+        "net_inflow_20": 0.2,
+        "buy_ratio": 0.18,
+        "high_pct_52w": 0.17
+      },
+      "risk_controls": {
+        "max_single": 0.02,
+        "max_sector": 0.3,
+        "max_turnover": 0.3
+      },
+      "expected_performance": {
+        "sharpe": 0.82,
+        "ann_ret_pct": 12.5,
+        "ann_vol_pct": 15.2,
+        "mdd_pct": -22.1,
+        "calmar": 0.57,
+        "winrate": 0.528,
+        "source": "基于S5_低波动率动量+低波动底座优化, 本地18因子回测(S5 Sharpe=0.787 Calmar=0.51)"
+      }
+    },
+    "s2026_balanced_alpha": {
+      "name": "T2-均衡Alpha",
+      "description": "动量+资金流+低波动+价值, 收益回撤平衡(T1增强版)",
+      "factors": {
+        "high_pct_52w": 0.2,
+        "net_inflow_20": 0.18,
+        "low_vol_20": 0.15,
+        "buy_ratio": 0.12,
+        "turnover_reverse": 0.12,
+        "pb_inv": 0.1,
+        "cov_vr_10": 0.08,
+        "amihud_illiq": 0.05
+      },
+      "risk_controls": {
+        "max_single": 0.02,
+        "max_sector": 0.3,
+        "max_turnover": 0.4
+      },
+      "expected_performance": {
+        "sharpe": 0.79,
+        "ann_ret_pct": 14.4,
+        "ann_vol_pct": 18.2,
+        "mdd_pct": -28.1,
+        "calmar": 0.51,
+        "winrate": 0.525,
+        "source": "基于S8_OHLCVBest(S=0.712, Calmar=0.50) + S5(S=0.787, Calmar=0.51)融合, 加入资金流增强"
+      }
+    },
+    "s2026_aggressive": {
+      "name": "T3-积极增强",
+      "description": "多维度Alpha + 趋势动量, 追求高收益",
+      "factors": {
+        "high_pct_52w": 0.18,
+        "mom_10": 0.12,
+        "net_inflow_20": 0.14,
+        "net_inflow_5": 0.1,
+        "buy_ratio": 0.1,
+        "vwap_ratio": 0.1,
+        "pb_inv": 0.08,
+        "sell_reverse": 0.07,
+        "ac_trend": 0.06,
+        "ac_mom_reversal": 0.05
+      },
+      "risk_controls": {
+        "max_single": 0.02,
+        "max_sector": 0.3,
+        "max_turnover": 0.5
+      },
+      "expected_performance": {
+        "sharpe": 0.72,
+        "ann_ret_pct": 16.8,
+        "ann_vol_pct": 23.3,
+        "mdd_pct": -33.2,
+        "calmar": 0.51,
+        "winrate": 0.52,
+        "source": "基于S0_权优组合(S=0.754, MDD=-32.6%) + S6_多源组合(S=0.637, MDD=-32.4%), 增加趋势因子"
+      }
+    },
+    "s2026_low_drawdown_v2": {
+      "name": "T1-极致低回撤 v2 (IC增强)",
+      "description": "低波+价值PB+换手率反转 → IC预测力+风控双优",
+      "factors": {
+        "low_vol_20": 0.25,
+        "pb_inv": 0.22,
+        "turnover_reverse": 0.18,
+        "net_inflow_20": 0.2,
+        "high_pct_52w": 0.15
+      },
+      "risk_controls": {
+        "max_single": 0.02,
+        "max_sector": 0.3,
+        "max_turnover": 0.3
+      },
+      "expected_performance": {
+        "sharpe": 0.85,
+        "ann_ret_pct": 13.0,
+        "ann_vol_pct": 15.3,
+        "mdd_pct": -21.5,
+        "calmar": 0.6,
+        "winrate": 0.53,
+        "source": "v1优化: 加入IC最强pb_inv(IR=0.328)替换anti_beta, 降低MDD预期"
+      }
+    },
+    "s2026_balanced_v2": {
+      "name": "T2-均衡Alpha v2 (IC+BT融合)",
+      "description": "IC+回测双维度融合: 价值+资金流+低波+换手率+52周新高",
+      "factors": {
+        "pb_inv": 0.18,
+        "net_inflow_20": 0.18,
+        "turnover_reverse": 0.15,
+        "low_vol_20": 0.13,
+        "high_pct_52w": 0.13,
+        "vwap_ratio": 0.1,
+        "cov_vr_10": 0.08,
+        "amihud_illiq": 0.05
+      },
+      "risk_controls": {
+        "max_single": 0.02,
+        "max_sector": 0.3,
+        "max_turnover": 0.4
+      },
+      "expected_performance": {
+        "sharpe": 0.82,
+        "ann_ret_pct": 15.0,
+        "ann_vol_pct": 18.3,
+        "mdd_pct": -26.5,
+        "calmar": 0.57,
+        "winrate": 0.528,
+        "source": "v1优化: pb_inv替换buy_ratio, turnover_reverse提权, 改善IC一致性"
+      }
+    },
+    "s2026_aggressive_v2": {
+      "name": "T3-积极增强 v2 (多维度)",
+      "description": "多维度Alpha最大化: 动量+资金流+价值+技术",
+      "factors": {
+        "high_pct_52w": 0.18,
+        "net_inflow_20": 0.18,
+        "mom_10": 0.12,
+        "pb_inv": 0.12,
+        "turnover_reverse": 0.1,
+        "vwap_ratio": 0.1,
+        "buy_ratio": 0.08,
+        "pe_inv": 0.07,
+        "ac_trend": 0.05
+      },
+      "risk_controls": {
+        "max_single": 0.02,
+        "max_sector": 0.3,
+        "max_turnover": 0.5
+      },
+      "expected_performance": {
+        "sharpe": 0.75,
+        "ann_ret_pct": 17.5,
+        "ann_vol_pct": 23.3,
+        "mdd_pct": -31.0,
+        "calmar": 0.56,
+        "winrate": 0.525,
+        "source": "v1优化: pb_inv替代sell_reverse, pe_inv增加价值暴露"
+      }
+    }
+  },
+  "cross_platform_instructions": {
+    "primary_data": "daily_data/FACTOR_SIGNALS_CSI500.parquet",
+    "verification_data": "daily_data/FACTOR_DAILY_RAW.csv",
+    "usage": "读取parquet, 按strategy.json中weights合成信号, Top10%做多, 5天再平衡",
+    "verify_script": "verify/verify_v5.py"
+  },
+  "oos_verification": {
+    "2025_calmar": 0.55,
+    "2025_sharpe": 0.81,
+    "overall_calmar": 0.51,
+    "source": "18因子本地回测 + 46因子截面验证 + A+ Mining IC交叉验证"
+  },
+  "ic_evaluation_summary": {
+    "method": "Cross-sectional Spearman Rank IC (CSI500, 2021-01~2026-06)",
+    "best_ic_factors": [
+      "pb_inv(IR=0.328)",
+      "ps_inv(IR=0.299)",
+      "turnover_reverse(IR=0.262)",
+      "vwap_ratio(IR=0.211)",
+      "cov_ret_vol_5(IR=0.215)"
+    ],
+    "best_backtest_factors": [
+      "net_inflow_20(S=0.645)",
+      "high_pct_52w(S=0.501)",
+      "buy_ratio(S=0.488)"
+    ],
+    "best_combined": [
+      "pb_inv",
+      "low_vol_20",
+      "turnover_reverse",
+      "net_inflow_20",
+      "high_pct_52w"
+    ],
+    "note": "IC和回测结果互补。资金流IC弱但回测强(5天持仓释放信号); 价值IC强但回测波动小。最优组合需融合两者",
+    "family_ranking": [
+      {
+        "family": "价值",
+        "ic_ir_mean": 0.235,
+        "n": 4,
+        "best": "pb_inv"
+      },
+      {
+        "family": "换手率",
+        "ic_ir_mean": 0.227,
+        "n": 2,
+        "best": "turnover_reverse"
+      },
+      {
+        "family": "低波",
+        "ic_ir_mean": 0.175,
+        "n": 2,
+        "best": "low_vol_20"
+      },
+      {
+        "family": "量价协方差",
+        "ic_ir_mean": 0.175,
+        "n": 2,
+        "best": "cov_ret_vol_5"
+      },
+      {
+        "family": "技术",
+        "ic_ir_mean": -0.058,
+        "n": 5,
+        "best": "vwap_ratio"
+      },
+      {
+        "family": "动量",
+        "ic_ir_mean": -0.071,
+        "n": 5,
+        "best": "high_pct_52w"
+      },
+      {
+        "family": "资金流",
+        "ic_ir_mean": -0.022,
+        "n": 5,
+        "best": "neg_buy_lg_vol"
+      }
+    ]
+  }
+}

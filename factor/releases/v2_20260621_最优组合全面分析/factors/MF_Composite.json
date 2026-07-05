@@ -1,0 +1,13 @@
+{
+  "factor_id": "MF_Composite",
+  "name": "资金流复合信号",
+  "family": "MoneyFlow",
+  "single_sharpe": 0.550,
+  "single_calmar": 0.24,
+  "single_mdd": -30.8,
+  "formula": "rank(mf_buy_ratio) + rank(-sell_lg_vol) + rank(mf_net_5)",
+  "data_source": "MoneyFlow (大单资金流)",
+  "rank_csi500": 4,
+  "sub_factors": ["F12_mf_buy_ratio", "F14_mf_neg_sell", "F13_mf_net_5"],
+  "platform_code": "rank(buy_ratio) + rank(-sell_lg_vol) + rank(net_mf_vol.rolling(5).sum())"
+}

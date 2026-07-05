@@ -6,6 +6,8 @@
   python -m qsearch.engine._batch_run --universe hs300 --start 2024-01-01 --end 2024-12-31
 """
 
+from __future__ import annotations
+
 import sys
 import os
 

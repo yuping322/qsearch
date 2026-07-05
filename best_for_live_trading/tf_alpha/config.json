@@ -1,0 +1,62 @@
+{
+  "strategy": {
+    "name": "tf_alpha_三因子复合策略",
+    "version": "1.0.0",
+    "description": "rev_3d(反转) + risk_mom_20d_20d(风险动量) + r_pos_pct_20d(上涨占比)"
+  },
+  "factors": {
+    "rev_3d": {
+      "weight": 0.3,
+      "half_life_days": 10,
+      "description": "3日反转: 过去3天跌幅最大的股票"
+    },
+    "risk_mom_20d_20d": {
+      "weight": 0.4,
+      "half_life_days": 42,
+      "description": "风险调整动量: 收益/波动率, 20日窗口"
+    },
+    "r_pos_pct_20d": {
+      "weight": 0.3,
+      "half_life_days": 42,
+      "description": "正收益占比: 过去20天中收益为正的天数比例"
+    }
+  },
+  "portfolio": {
+    "long_top_pct": 0.20,
+    "short_bottom_pct": 0.20,
+    "ls_mode": true,
+    "min_stocks": 30,
+    "turnover_cost_bp": 5,
+    "annual_cost_bp": 0
+  },
+  "risk": {
+    "industry_neutral": false,
+    "cap_neutral": false,
+    "vol_target": 0.20,
+    "max_pos_weight": 0.05,
+    "max_dd_pct": -35.0
+  },
+  "regime": {
+    "enabled": true,
+    "confirmation_days": 3,
+    "require_bull": false,
+    "conditions": {
+      "bear_avoid": {
+        "description": "沪深300 20日均线下方且MACD为负时减半仓",
+        "enabled": true,
+        "exposure_reduction": 0.5
+      }
+    }
+  },
+  "paths": {
+    "panel": "data/tushare/panel_with_new_factors.parquet",
+    "stock_names": "data/tushare/stock_names.parquet",
+    "benchmark": "data/tushare/benchmark/benchmark_zz500.parquet",
+    "output_dir": "best_for_live_trading/tf_alpha/output"
+  },
+  "monitoring": {
+    "ic_check_interval_days": 5,
+    "factor_spread_check": true,
+    "factor_decay_alert_half_life": 60
+  }
+}

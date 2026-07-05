@@ -11,6 +11,8 @@ CrossSeedPrior — 跨种子先验知识提取与注入
   - 先验随 Zoo 更新而刷新（每 N 个种子完成时重新生成）
 """
 
+from __future__ import annotations
+
 import logging
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field

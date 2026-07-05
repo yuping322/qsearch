@@ -59,15 +59,18 @@ def compute_deflated_sharpe_ratio(
         inv_n = sp_stats.norm.ppf(1 - 1.0 / N)
         inv_n2 = sp_stats.norm.ppf(1 - 1.0 / N * math.exp(-1))
         e_max_sr = sigma * ((1 - gamma_euler) * inv_n + gamma_euler * inv_n2)
-        std_max_sr = sigma * math.sqrt(
-            (1 - gamma_euler) * inv_n2 + gamma_euler * inv_n - e_max_sr / sigma
-        )
-        if std_max_sr <= 0:
+        # Gumbel approximation: Var[max Z] ~ pi^2/6 * (z2-z1)^2
+        # z2-z1 is the Renyi scale parameter for max of N i.i.d. N(0,1)
+        z_diff = inv_n2 - inv_n
+        std_max_sr = sigma * math.pi / math.sqrt(6.0) * z_diff
+        if std_max_sr < sigma * 0.01:
             std_max_sr = sigma * math.sqrt(1.0 / N)
     except Exception:
         try:
             e_max_sr = sigma * math.sqrt(2 * math.log(N))
-            std_max_sr = sigma * math.sqrt(2 * math.log(N)) / (e_max_sr / sigma)
+            # Asymptotic Gumbel scale: a_N = 1/sqrt(2*ln(N)), SD = pi*a_N/sqrt(6)
+            a_N = 1.0 / math.sqrt(2.0 * math.log(N))
+            std_max_sr = sigma * math.pi / math.sqrt(6.0) * a_N
         except Exception:
             e_max_sr = sigma * 2.0
             std_max_sr = sigma

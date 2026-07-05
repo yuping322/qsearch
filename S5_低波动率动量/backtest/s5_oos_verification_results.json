@@ -1,0 +1,35 @@
+{
+  "strategy": "S5_OOS_VERIFICATION",
+  "pool": "csi500",
+  "start": "2025-01-01",
+  "end": "2026-06-18",
+  "full": {
+    "sharpe": 1.288,
+    "annual_ret_pct": 24.65,
+    "annual_vol_pct": 19.13,
+    "max_dd_pct": -9.96,
+    "calmar": 2.475,
+    "n_days": 352,
+    "total_ret_pct": 36.04
+  },
+  "by_year": {
+    "2025": {
+      "sharpe": 1.577,
+      "annual_ret_pct": 28.22,
+      "annual_vol_pct": 17.9,
+      "max_dd_pct": -9.96,
+      "calmar": 2.833,
+      "n_days": 243,
+      "total_ret_pct": 27.09
+    },
+    "2026": {
+      "sharpe": 0.785,
+      "annual_ret_pct": 17.05,
+      "annual_vol_pct": 21.72,
+      "max_dd_pct": -9.84,
+      "calmar": 1.732,
+      "n_days": 109,
+      "total_ret_pct": 7.05
+    }
+  }
+}

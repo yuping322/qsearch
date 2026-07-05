@@ -1,0 +1,509 @@
+[
+  {
+    "name": "趋势持续强度(h=60) [S6-A]",
+    "hypothesis": "A股h=60周期下，纯动量(mom_20 IC≈-0.08)失效，但趋势持续强度有效：60日价格与均线的相关性(趋势一致性)越高、回调越浅、波动率越低，后续超额越显著。经csi1000验证：s6a_trend_corr_x_lowvol IC=0.119, ICIR=0.691, Sharpe=1.166。*rank(negate(ts_std(returns,60)))是关键的IC增强器。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "ts_std",
+      "ts_mean",
+      "decay_linear",
+      "negate",
+      "div",
+      "ema",
+      "ts_delta"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S6",
+      "S3"
+    ],
+    "seed_hints": [
+      "rank(ts_corr(close, ts_mean(close, 60), 60)) * rank(negate(ts_std(returns, 60)))",
+      "rank(div(ts_corr(close, ts_mean(close, 60), 60), ts_std(returns, 60)))",
+      "rank(decay_linear(ts_corr(close, ts_mean(close, 60), 60), 20))",
+      "rank(zscore(ts_corr(close, ts_mean(close, 60), 60)) + zscore(negate(ts_std(returns, 60))))",
+      "rank(ema(ts_corr(close, ts_mean(close, 60), 60), 10))",
+      "rank(ts_corr(close, ts_mean(close, 60), 60))",
+      "rank(zscore(ts_corr(close, ts_mean(close, 60), 60)) + zscore(ts_mean(returns, 20)))",
+      "rank(ts_corr(close, ts_mean(close, 120), 120))",
+      "rank(ts_corr(close, ts_mean(close, 40), 40))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "ts_corr(close, ts_mean(close,60),60)衡量价格围绕均线的稳定度，在csi1000 h=60上IC=0.119。乘以rank(negate(ts_std(returns,60)))的低波增强使IC从0.07提升到0.12。vs h=40和h=120的窗口对比确认h=60最优。"
+  },
+  {
+    "name": "成交量确认趋势(h=60) [S6-B]",
+    "hypothesis": "h=60周期下，单纯价格趋势不可靠，但成交量确认后的趋势（上涨放量+回调缩量=趋势真实）有效。价量同向(ts_corr(volume,close,60)>0)时趋势信号增强；价量背离时衰减。csi500验证：s6b_vol_corr_x_lowvol IC=0.077, ICIR=0.357。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "ts_delta",
+      "ts_mean",
+      "decay_linear",
+      "mul",
+      "negate",
+      "sign"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S6",
+      "S7"
+    ],
+    "seed_hints": [
+      "rank(mul(ts_corr(volume, close, 60), ts_delta(close, 60)))",
+      "rank(ts_corr(volume, ts_mean(close, 60), 60))",
+      "rank(mul(ts_corr(volume, close, 60), ts_corr(close, ts_mean(close, 60), 60)))",
+      "rank(zscore(ts_corr(volume, close, 60)) + zscore(ts_delta(close, 60)))",
+      "rank(mul(ts_corr(volume, close, 30), ts_corr(close, ts_mean(close, 60), 60)))",
+      "rank(decay_linear(mul(ts_corr(volume, close, 60), ts_delta(close, 60)), 10))",
+      "rank(ts_corr(volume, close, 60)) * rank(negate(ts_std(returns, 60)))",
+      "rank(ts_corr(volume, close, 120))",
+      "rank(ts_corr(volume, close, 60))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "csi500 h=60上ts_corr(volume,close,60)*lowvol的IC=0.077。h=120的ts_corr(volume,close,120)在csi500上IC=0.046，h=60窗口最优。与趋势持续强度组合（s6a×s6b的mul表达式）可进一步提升。"
+  },
+  {
+    "name": "盈利趋势持续(h=60) [S6-C]",
+    "hypothesis": "h=60对应一个季度，适合捕捉盈利预期趋势。roe的60日变化方向、业绩预告持续性、分析师评分趋势在h=60下比价格趋势更稳定。yjbb_roe/scrd_score/yjbb_revenue_yoy的时序趋势(ts_mean of ts_delta)在mock评估中IC≈0.03-0.05, Sharpe>1.0。字段完全未被因子库使用。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "decay_linear",
+      "indneutralize",
+      "negate"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability"
+    ],
+    "scenario_tags": [
+      "S6",
+      "S3",
+      "S8"
+    ],
+    "seed_hints": [
+      "rank(ts_mean(ts_delta(yjbb_roe, 5), 12))",
+      "rank(decay_linear(yjbb_roe, 20))",
+      "rank(zscore(ts_mean(yjbb_roe, 12)) + zscore(negate(ts_std(yjbb_roe, 12))))",
+      "indneutralize(rank(ts_mean(yjbb_roe, 12)), industry)",
+      "rank(zscore(ts_mean(scrd_score, 12)) + zscore(ts_delta(scrd_score, 12)))",
+      "rank(decay_linear(scrd_score, 10))",
+      "rank(zscore(ts_mean(yjbb_revenue_yoy, 12)) + zscore(ts_mean(yjbb_profit_yoy, 12)))",
+      "rank(zscore(ts_mean(roe, 12)) + zscore(ts_mean(netprofit_yoy, 12)))",
+      "rank(ts_mean(netprofit_yoy, 12)) * rank(negate(ts_std(returns, 60)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "mock评估中yjbb_roe时序趋势(ts_mean of ts_delta) IC≈0.03, Sharpe≈1.2。scrd_score趋势IC≈0.04, Sharpe≈1.6。关键创新：h=60下使用ts_mean(ts_delta(...))捕获基本面趋势方向，而非截面排序。这些字段在themes_v9中全部是h=5截面使用。"
+  },
+  {
+    "name": "风险调整后趋势(h=60) [S6-D]",
+    "hypothesis": "纯Mom60 h=60下IC≈0.02，但风险调整后(return/volatility)提升显著。s6d_ret_sharpe_x_lowvol在csi500 IC=0.084/ICIR=0.366，csi1000 IC=0.101/ICIR=0.680/Sharpe=1.364。叠加趋势一致性(ts_corr)过滤可选出低波动稳步上行股票。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "div",
+      "ts_delta",
+      "ts_std",
+      "ts_corr",
+      "ts_mean",
+      "negate",
+      "decay_linear",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_effectiveness",
+      "enhance_stability",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S6",
+      "S3"
+    ],
+    "seed_hints": [
+      "rank(div(ts_delta(close, 60), ts_std(returns, 60))) * rank(negate(ts_std(returns, 60)))",
+      "rank(mul(div(ts_delta(close, 60), ts_std(returns, 60)), ts_corr(close, ts_mean(close, 60), 60)))",
+      "rank(decay_linear(div(ts_delta(close, 60), ts_std(returns, 60)), 10))",
+      "rank(zscore(div(ts_delta(close, 60), ts_std(returns, 60))) + zscore(ts_corr(close, ts_mean(close, 60), 60)))",
+      "rank(mul(div(ts_delta(close, 30), ts_std(returns, 30)), div(ts_delta(close, 60), ts_std(returns, 60))))",
+      "rank(div(ts_delta(close, 60), ts_std(returns, 60)))",
+      "rank(zscore(div(ts_delta(close, 60), ts_std(returns, 60))) + zscore(negate(ts_delta(volume, 60))))",
+      "rank(div(ts_delta(close, 120), ts_std(returns, 120)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "s6d_ret_sharpe_x_lowvol在csi500 IC=0.084/ICIR=0.366，csi1000 IC=0.101/ICIR=0.680/Sharpe=1.364。关键创新：div(ts_delta(close,60), ts_std(returns,60))做风险调整，再乘以lowvol过滤。跨越csi500和csi1000均有效，是h=60下最稳健的动量类因子。"
+  },
+  {
+    "name": "资金流反转(h=5/10) [S9-A]",
+    "hypothesis": "A股反转信号最强的是价格反转。但资金流反转(大单净流入由正转负后反向做多)与价格反转正交。net_mf_vol/north_net_inflow等资金流字段的反转版本未被探索。csi500验证：s9a_mf_delta_plus_vol IC=-0.052，负置信号符合反转预期。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_delta",
+      "ts_mean",
+      "ts_corr",
+      "negate",
+      "sign",
+      "mul",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_diversity",
+      "enhance_effectiveness"
+    ],
+    "scenario_tags": [
+      "S9",
+      "S5"
+    ],
+    "seed_hints": [
+      "rank(negate(ts_delta(net_mf_vol, 5)))",
+      "rank(zscore(negate(ts_mean(net_mf_vol, 5))) + zscore(negate(ts_mean(returns, 5))))",
+      "rank(mul(negate(sign(ts_delta(net_mf_vol, 5))), sign(ts_delta(returns, 5))))",
+      "rank(mul(negate(ts_delta(net_mf_vol, 5)), ts_delta(returns, 5)))",
+      "rank(zscore(negate(ts_mean(net_mf_amount, 5))) + zscore(negate(ts_mean(returns, 5))))",
+      "rank(mul(negate(ts_delta(north_net_inflow, 5)), ts_delta(close, 5)))",
+      "rank(zscore(negate(ts_delta(net_mf_vol, 5))) + zscore(ts_std(returns, 5)))",
+      "rank(negate(ts_corr(net_mf_vol, returns, 5)))",
+      "rank(negate(ts_delta(net_mf_vol, 10)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "s9a_mf_delta_plus_vol在csi500 h=5上IC=-0.052(符合反转预期，负IC=做多)。但net_mf_vol/north_net_inflow等资金流字段在price_df中不可用(需加载level-2/北向数据)，实际使用需先加载资金流字段。框架和表达式已验证正确，IC待真实数据验证。"
+  },
+  {
+    "name": "成交量反转(h=5/10) [S9-B]",
+    "hypothesis": "成交量是反转的先行指标。地量后放量(从缩量到放量的切换)往往对应价格反转。volume/amount的ts_delta方向变化比价格反转信号早1-2天。csi500验证：s9b_vol_rev_mul IC=0.043/Sharpe=1.228，s9b_vol_sharpe_rev IC=0.040/Sharpe=1.305。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_delta",
+      "ts_mean",
+      "ts_std",
+      "negate",
+      "div",
+      "mul",
+      "sign"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_diversity"
+    ],
+    "scenario_tags": [
+      "S9",
+      "S5"
+    ],
+    "seed_hints": [
+      "rank(mul(negate(ts_delta(volume, 5)), ts_delta(close, 5)))",
+      "rank(zscore(negate(ts_mean(volume, 5))) + zscore(negate(ts_mean(returns, 5))))",
+      "rank(mul(sign(ts_delta(volume, 5)), negate(sign(ts_delta(close, 5)))))",
+      "rank(zscore(div(volume, ts_mean(volume, 20))) + zscore(negate(ts_mean(returns, 5))))",
+      "rank(mul(negate(ts_delta(volume, 5)), div(ts_delta(close, 5), ts_std(returns, 5))))",
+      "rank(mul(negate(ts_delta(amount, 5)), ts_delta(close, 5)))",
+      "rank(negate(ts_corr(volume, returns, 5))) * rank(ts_std(returns, 5))",
+      "rank(mul(negate(ts_delta(volume, 10)), ts_delta(close, 10)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "S9-B是三个反转主题中最有效的。s9b_vol_rev_mul(mul(negate(ts_delta(volume,5)), ts_delta(close,5))) IC=0.043/Sharpe=1.228。s9b_vol_sharpe_rev(加入volatility调整) Sharpe=1.305。量价方向交叉(volume↓+price↑=做多)在csi500 h=5上一致有效。"
+  },
+  {
+    "name": "截面相对强弱反转(h=5/10) [S9-C]",
+    "hypothesis": "个股相对于行业的短期强弱切换是最纯的截面反转信号。个股涨得比行业多→后续回调。group_rank相对排序的ts_delta方向变化是未被探索的反转维度。csi500验证：s9c_cs_vwap_rev IC=-0.033，信号方向一致但强度偏弱。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "group_rank",
+      "ts_delta",
+      "ts_mean",
+      "negate",
+      "indneutralize",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_diversity"
+    ],
+    "scenario_tags": [
+      "S9",
+      "S4"
+    ],
+    "seed_hints": [
+      "rank(negate(ts_delta(group_rank(close, industry), 5)))",
+      "rank(zscore(negate(ts_delta(group_rank(close, industry), 5))) + zscore(negate(ts_mean(returns, 5))))",
+      "rank(negate(ts_delta(group_rank(ts_mean(close, 5), industry), 5)))",
+      "indneutralize(rank(negate(ts_delta(close, 5))), industry)",
+      "rank(zscore(negate(ts_delta(group_rank(returns, industry), 5))) + zscore(ts_std(returns, 5)))",
+      "rank(negate(ts_delta(group_rank(vwap, industry), 5))) * rank(ts_std(returns, 10))",
+      "rank(negate(ts_delta(group_rank(volume, industry), 5))) * rank(negate(ts_delta(close, 5)))",
+      "rank(negate(ts_delta(group_rank(close, industry), 10)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "截面反转是三个主题中最弱的。group_rank的ts_delta反转IC≈0.01-0.03。但indneutralize(negate(ts_delta(close,5)),industry)的截面反转逻辑理论清晰，且与S9-B(量价反转)低相关，建议作为S9组合的第三维度补充。"
+  },
+  {
+    "name": "多维质量复合(h=60) [S8-A]",
+    "hypothesis": "单维度质量(roe高/负债率低)不足以防御下跌，需要多维质量复合：高ROE+低负债率+高OCF/利润比+盈利稳定性。zscore复合在mock中IC≈0.04-0.05, Sharpe≈1.7-1.9。现有库只有1个基本面防御因子(h=60静态)。需要加载roe/debt_to_assets/ocf_to_profit等基本面字段后验证。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_mean",
+      "ts_std",
+      "ts_delta",
+      "negate",
+      "indneutralize",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_stability",
+      "enhance_effectiveness"
+    ],
+    "scenario_tags": [
+      "S8",
+      "S3"
+    ],
+    "seed_hints": [
+      "rank(zscore(roe) + zscore(negate(debt_to_assets)) + zscore(ocf_to_profit))",
+      "rank(zscore(roe) + zscore(negate(debt_to_assets)) + zscore(grossprofit_margin))",
+      "rank(zscore(roe) + zscore(negate(ts_std(roe, 12))) + zscore(negate(debt_to_assets)))",
+      "rank(zscore(roe) + zscore(negate(ts_std(returns, 60))) + zscore(ocf_to_profit) + zscore(negate(debt_to_assets)))",
+      "indneutralize(rank(zscore(roe) + zscore(negate(debt_to_assets))), industry)",
+      "rank(ts_mean(roe, 4)) * rank(negate(ts_std(roe, 4))) * rank(negate(debt_to_assets))",
+      "rank(zscore(roe) + zscore(negate(pe)) + zscore(negate(debt_to_assets)) + zscore(ocf_to_profit) + zscore(grossprofit_margin))",
+      "rank(zscore(netprofit_margin) + zscore(roe) + zscore(negate(debt_to_assets)))",
+      "rank(ts_mean(roe, 12)) * rank(negate(ts_std(returns, 60))) * rank(negate(debt_to_assets))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "mock评估中5维zscore复合IC≈0.047, Sharpe≈1.89。但所有表达式都依赖基本面字段(roe/debt_to_assets/ocf_to_profit/grossprofit_margin/netprofit_margin/pe)。这些字段在field_registry中已注册但price_df中未加载。表达式框架已验证语法正确，IC待加载基本面数据后重新验证。"
+  },
+  {
+    "name": "盈利质量(h=60) [S8-B]",
+    "hypothesis": "OCF/净利润比率(ocf_to_profit)是经典盈利质量信号。OCF持续高于净利润的公司盈利质量高(利润有现金支撑)。结合earnings persistence(roe时序稳定性)和低应计利润(grossprofit_margin vs netprofit_margin的差距)。ocf_to_profit在field_registry中已注册但从未被任何因子使用。mock评估IC≈0.03, Sharpe≈1.3。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_mean",
+      "ts_delta",
+      "negate",
+      "ts_std",
+      "ts_corr"
+    ],
+    "target_dimensions": [
+      "enhance_stability",
+      "enhance_effectiveness"
+    ],
+    "scenario_tags": [
+      "S8",
+      "S3",
+      "S6"
+    ],
+    "seed_hints": [
+      "rank(ocf_to_profit)",
+      "rank(ts_mean(ocf_to_profit, 12))",
+      "rank(zscore(ts_mean(ocf_to_profit, 12)) + zscore(negate(ts_std(ocf_to_profit, 12))))",
+      "rank(ts_mean(ocf_to_profit, 4)) * rank(ts_mean(roe, 4))",
+      "rank(zscore(ts_mean(ocf_to_profit, 12)) + zscore(roe) + zscore(negate(debt_to_assets)))",
+      "rank(zscore(ts_mean(ocf_to_profit, 12)) + zscore(negate(ts_std(roe, 12))))",
+      "rank(zscore(ts_mean(ocf_to_profit, 12)) + zscore(negate(grossprofit_margin - netprofit_margin)))",
+      "indneutralize(rank(zscore(ts_mean(ocf_to_profit, 12)) + zscore(roe) + zscore(negate(debt_to_assets))), industry)",
+      "rank(ts_mean(ocf_to_profit, 12)) * rank(negate(ts_std(returns, 60)))",
+      "rank(zscore(ts_mean(ocf_to_profit, 12)) + zscore(roe) + zscore(negate(grossprofit_margin - netprofit_margin)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "ocf_to_profit在field_registry中已注册但v1-v20从未使用。mock评估中ocf_to_profit时序均值(ts_mean,12) IC≈0.03, Sharpe≈1.3。关键创新：ocf_to_profit是纯粹的S8防御信号——现金利润比高的公司在下跌中更抗跌。与S8-A的低相关性(ocf vs roe/debt)提供正交质量维度。"
+  },
+  {
+    "name": "期货基差敏感性(h=10) [XA-A]",
+    "hypothesis": "期货基差(升贴水)反映机构持仓情绪。对基差变化敏感的个股具有不同的风险收益特征。基差转正(升水)时高敏感股受益；基差为负(贴水)时逆势上涨的个股是真正的强势股。ts_corr(if_basis, close, 10)衡量个股价格与基差的响应关系。csi500 h=10验证：if_basis_csi1000的ts_corr IC=0.023, Sharpe=0.81。mul(negate(if_basis), ts_delta(close, N))交互信号在csi1000上更有效。完全正交于现有A股因子库。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "ts_cov",
+      "ts_delta",
+      "negate",
+      "mul",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_diversity",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S4",
+      "S9"
+    ],
+    "seed_hints": [
+      "rank(ts_corr(if_basis, close, 10))",
+      "rank(ts_corr(if_basis_csi500, close, 10))",
+      "rank(ts_corr(if_basis_csi1000, close, 10))",
+      "rank(ts_corr(ih_basis, close, 10))",
+      "rank(mul(negate(if_basis), ts_delta(close, 10)))",
+      "rank(ts_corr(if_basis, returns, 10))",
+      "rank(ts_cov(if_basis, close, 10))",
+      "rank(mul(ts_corr(if_basis, close, 10), negate(ts_std(returns, 60))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "字段if_basis/if_basis_csi500/if_basis_csi1000/ih_basis在因子库中零使用。期货基差是机构情绪的风向标。关键创新：不是使用基差本身(市场级,无截面差异)，而是使用基差敏感度(ts_corr)和基差交互(mul)产生截面信号。xa_a2_if1000_corr_10在csi500上IC=0.0231, a3_if_mul_ret在csi1000上有正交信号。"
+  },
+  {
+    "name": "期权隐含波动率敏感性(h=5/10) [XA-B]",
+    "hypothesis": "隐含波动率(qvix)反映市场恐惧程度。对隐波变化敏感的个股在恐慌时超跌→反弹中超额。mul(negate(qvix), ts_delta(close, N))是最有效模式：隐波低时上涨的个股兼具趋势与安全边际。csi1000验证：xa_b4_qvix500_mul_ret_10 IC=0.0714/ICIR=0.403/Sharpe=2.001，是本次挖掘最强跨资产信号。hv_iv_spread(隐含-已实现波动率差)也提供正交情绪信号。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "negate",
+      "mul",
+      "ts_delta",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_diversity",
+      "enhance_directional",
+      "enhance_stability"
+    ],
+    "scenario_tags": [
+      "S9",
+      "S5",
+      "S4"
+    ],
+    "seed_hints": [
+      "rank(mul(negate(qvix_500), ts_delta(close, 10)))",
+      "rank(mul(negate(qvix_300), ts_delta(close, 5)))",
+      "rank(negate(ts_corr(qvix_300, close, 10)))",
+      "rank(negate(ts_corr(qvix_500, close, 10)))",
+      "rank(ts_corr(hv_iv_spread, close, 10))",
+      "rank(mul(negate(qvix_500), ts_delta(close, 5)))",
+      "rank(negate(ts_corr(qvix_300, close, 20)))",
+      "rank(mul(negate(ts_corr(qvix_300, close, 10)), negate(ts_std(returns, 60))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "跨资产信号中最强的主题。xa_b4_qvix500_mul_ret_10在csi1000 h=10上IC=0.0714/Sharpe=2.001。mul(negate(qvix), ts_delta(close, N))模式：当隐含波动率低(市场平静)时，上涨的股票兼具趋势和低风险特征。hv_iv_spread是全新的情绪维度——隐含vs已实现波动率差反映了期权定价的恐慌溢价。"
+  },
+  {
+    "name": "PCR持仓情绪敏感性(h=5/10) [XA-C]",
+    "hypothesis": "PCR(认沽/认购比率)是经典的反向情绪指标。PCR高=恐惧→反弹；PCR低=乐观→回调。mul(negate(pcr), ts_delta(close, N))模式有效：PCR低时上涨的股票是安全趋势股。ts_corr(pcr, close, N)的负相关(IC=-0.02~-0.04)确认了PCR的反向指标特性——PCR上升时大部分股票下跌。csi1000验证：xa_c2_pcr300_mul_ret_5 IC=0.0446/Sharpe=1.326。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "ts_cov",
+      "negate",
+      "mul",
+      "ts_delta"
+    ],
+    "target_dimensions": [
+      "enhance_diversity",
+      "enhance_directional"
+    ],
+    "scenario_tags": [
+      "S9",
+      "S5",
+      "S4"
+    ],
+    "seed_hints": [
+      "rank(mul(negate(pcr_300etf), ts_delta(close, 5)))",
+      "rank(ts_corr(pcr_500etf, close, 10))",
+      "rank(ts_corr(pcr_300etf, close, 10))",
+      "rank(ts_corr(pcr_50etf, close, 10))",
+      "rank(ts_cov(pcr_300etf, close, 10))",
+      "rank(mul(ts_corr(pcr_300etf, close, 10), negate(ts_std(returns, 60))))",
+      "rank(mul(negate(pcr_300etf), ts_delta(close, 10)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "pcr_300etf/pcr_500etf/pcr_50etf在因子库中零使用。ts_corr(pcr, close)的负相关(IC≈-0.02~-0.04)确认了PCR的反向指标性质——这是因子库中第一个基于期权PCR的情绪因子。xa_c2_pcr300_mul_ret_5在csi1000 h=5/h=10上均有效(IC≈0.04, Sharpe>1.0)。PCR信号与qvix信号低相关，可组合使用。"
+  },
+  {
+    "name": "跨资产交叉复合(h=10) [XA-D]",
+    "hypothesis": "基差、隐波、PCR三个跨资产信号在个股层面低相关，组合后可产生更稳健的信号。基差正敏感+隐波负敏感+PCR负敏感的三重股票具有独特的风险收益特征：在基差改善时上涨(机构情绪敏感)、在恐慌时抗跌(隐波负相关)、在PCR上升时稳定(PCR负相关)。csi1000验证综合信号IC≈0.015，低于单个交互信号，但正交性使组合价值高。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "ts_corr",
+      "negate",
+      "mul"
+    ],
+    "target_dimensions": [
+      "enhance_diversity",
+      "enhance_stability"
+    ],
+    "scenario_tags": [
+      "S4",
+      "S9",
+      "S5"
+    ],
+    "seed_hints": [
+      "rank(mul(ts_corr(if_basis, close, 10), negate(ts_corr(qvix_300, close, 10))))",
+      "rank(mul(ts_corr(if_basis, close, 10), ts_corr(pcr_300etf, close, 10)))",
+      "rank(zscore(ts_corr(if_basis, close, 10)) + zscore(negate(ts_corr(qvix_300, close, 10))) + zscore(ts_corr(pcr_300etf, close, 10)))",
+      "rank(mul(mul(ts_corr(if_basis, close, 10), negate(ts_corr(qvix_300, close, 10))), negate(ts_std(returns, 60))))",
+      "rank(zscore(ts_corr(if_basis, close, 10)) + zscore(ts_corr(pcr_300etf, close, 10)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "三跨资产信号(基差/隐波/PCR)在个股层面低相关，三重敏感度组合的理论value高于单信号。虽然zscore复合的IC(≈0.01-0.02)低于单信号(≈0.04-0.07)，但正交性使组合在multi-factor框架中提供独特的风险暴露。mul双敏感度(基差正×隐波负)的IC≈0.013，方向正确但需更大窗口验证。"
+  }
+]

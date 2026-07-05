@@ -1,0 +1,135 @@
+{
+  "date": "2026-06-12",
+  "pool": "CSI1000",
+  "total_stocks": 987,
+  "resonance_stocks": 280,
+  "picks": [
+    {
+      "rank": 1,
+      "stock_code": "sz.001218",
+      "F7_zscore": 1.6777,
+      "F15_zscore": 3.1236,
+      "score": 4.8013,
+      "close": 25.42,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u5f3a\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 2,
+      "stock_code": "sz.001358",
+      "F7_zscore": 0.741,
+      "F15_zscore": 3.0687,
+      "score": 3.8097,
+      "close": 24.55,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u4e2d\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 3,
+      "stock_code": "sz.001336",
+      "F7_zscore": 0.8872,
+      "F15_zscore": 2.7768,
+      "score": 3.664,
+      "close": 24.39,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u4e2d\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 4,
+      "stock_code": "sz.002111",
+      "F7_zscore": 1.3098,
+      "F15_zscore": 2.2981,
+      "score": 3.6079,
+      "close": 9.59,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u4e2d\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 5,
+      "stock_code": "sz.002327",
+      "F7_zscore": 1.2578,
+      "F15_zscore": 2.0282,
+      "score": 3.286,
+      "close": 7.16,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u4e2d\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 6,
+      "stock_code": "sz.002528",
+      "F7_zscore": 1.6455,
+      "F15_zscore": 1.4782,
+      "score": 3.1237,
+      "close": 4.88,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u5f3a\u52a8\u91cf; \u4e2d\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 7,
+      "stock_code": "sz.002633",
+      "F7_zscore": 1.1116,
+      "F15_zscore": 1.9555,
+      "score": 3.0672,
+      "close": 16.69,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u4e2d\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 8,
+      "stock_code": "sz.002462",
+      "F7_zscore": 0.2942,
+      "F15_zscore": 2.725,
+      "score": 3.0193,
+      "close": 13.57,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 9,
+      "stock_code": "sz.000488",
+      "F7_zscore": 0.2251,
+      "F15_zscore": 2.7893,
+      "score": 3.0144,
+      "close": 2.17,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u5f3a\u8d44\u91d1\u6d41"
+    },
+    {
+      "rank": 10,
+      "stock_code": "sz.002662",
+      "F7_zscore": 0.6156,
+      "F15_zscore": 2.354,
+      "score": 2.9696,
+      "close": 3.31,
+      "has_lhb_today": false,
+      "lhb_has_inst": false,
+      "lhb_net_buy": 0.0,
+      "strategy_note": "\u4e2d\u52a8\u91cf; \u5f3a\u8d44\u91d1\u6d41"
+    }
+  ],
+  "stats": {
+    "F7_pos": 503,
+    "F15_pos": 494,
+    "resonance": 280,
+    "lhb_today": 6,
+    "lhb_inst": 4
+  }
+}

@@ -100,6 +100,7 @@ TUSHARE_FIELDS: frozenset[str] = frozenset({
    "limit_status",
     # Stk limit (pro.stk_limit): daily limit-up/down price levels
     "up_limit", "down_limit",
+    "pre_close",
     "pct_chg",
     # Money flow (pro.moneyflow): large/small order direction & volume
    "buy_lg_vol", "sell_lg_vol",
@@ -346,7 +347,7 @@ FIELD_ALIAS_MAP: dict[str, str] = {
     "pe_ratio":          "pe",
     "pb_ratio":          "pb",
     "ps_ratio":          "ps",
-    "pe_ttm":            "pe",         # user wrote pe_ttm → evaluator looks up pe
+    "pe_ttm":            "pe_ttm",     # canonical: keep pe_ttm (tushare daily_basic)
     "roe_avg":           "roe",
     "div_yield":         "dividend_yield",
     # 旧 alias (pre-P1.6 命名, GA 模板还在用)

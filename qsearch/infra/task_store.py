@@ -1,5 +1,7 @@
 """In-memory task store, rate limiter, and shared helpers for API workers."""
 
+from __future__ import annotations
+
 import asyncio
 import logging
 import re

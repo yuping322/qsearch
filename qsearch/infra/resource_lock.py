@@ -19,6 +19,8 @@ timeout by logging a warning and yielding False instead of raising.
 
 """
 
+from __future__ import annotations
+
 import errno
 import fcntl
 import logging

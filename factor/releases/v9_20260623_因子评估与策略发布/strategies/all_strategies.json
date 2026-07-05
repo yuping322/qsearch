@@ -1,0 +1,272 @@
+{
+  "S10_最优复合": {
+    "description": "枚举最优: 价值+换手率+动量+技术+低波",
+    "factors": [
+      "pb_inv",
+      "turnover_reverse",
+      "high_pct_52w",
+      "vwap_ratio",
+      "low_vol_20"
+    ],
+    "weights": [
+      0.25,
+      0.25,
+      0.2,
+      0.15,
+      0.15
+    ],
+    "performance": {
+      "ann_ret": 0.2005,
+      "ann_vol": 0.1772,
+      "sharpe": 1.132,
+      "max_dd": -0.1402,
+      "calmar": 1.4299,
+      "win_rate": 0.6061,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S1_价值动量趋势": {
+    "description": "价值+动量+趋势, S4加强版(引入换手率反转)",
+    "factors": [
+      "pb_inv",
+      "high_pct_52w",
+      "vwap_ratio",
+      "pe_inv",
+      "turnover_reverse"
+    ],
+    "weights": [
+      0.25,
+      0.2,
+      0.2,
+      0.15,
+      0.2
+    ],
+    "performance": {
+      "ann_ret": 0.2766,
+      "ann_vol": 0.1932,
+      "sharpe": 1.4319,
+      "max_dd": -0.1458,
+      "calmar": 1.8973,
+      "win_rate": 0.6212,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S2_多源Alpha增强": {
+    "description": "价值+换手率+动量+资金流, 多源分散",
+    "factors": [
+      "pb_inv",
+      "turnover_reverse",
+      "high_pct_52w",
+      "vwap_ratio",
+      "net_inflow_20"
+    ],
+    "weights": [
+      0.25,
+      0.2,
+      0.2,
+      0.2,
+      0.15
+    ],
+    "performance": {
+      "ann_ret": 0.3121,
+      "ann_vol": 0.1862,
+      "sharpe": 1.6759,
+      "max_dd": -0.1425,
+      "calmar": 2.1906,
+      "win_rate": 0.6326,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S3_价值低波防御": {
+    "description": "价值+低波动, 防御型低回撤",
+    "factors": [
+      "pb_inv",
+      "low_vol_20",
+      "low_vol_60",
+      "vwap_ratio",
+      "turnover_reverse"
+    ],
+    "weights": [
+      0.25,
+      0.2,
+      0.15,
+      0.2,
+      0.2
+    ],
+    "performance": {
+      "ann_ret": 0.1943,
+      "ann_vol": 0.1822,
+      "sharpe": 1.0664,
+      "max_dd": -0.1612,
+      "calmar": 1.2052,
+      "win_rate": 0.6061,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S4_最强ICAlpha": {
+    "description": "IC最强4因子等权: pb_inv+ps_inv+vwap_ratio+turnover_reverse",
+    "factors": [
+      "pb_inv",
+      "ps_inv",
+      "vwap_ratio",
+      "turnover_reverse"
+    ],
+    "weights": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "performance": {
+      "ann_ret": 0.3242,
+      "ann_vol": 0.2202,
+      "sharpe": 1.4726,
+      "max_dd": -0.1947,
+      "calmar": 1.6658,
+      "win_rate": 0.5985,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S5_极致低回撤": {
+    "description": "双低波+低换手+价值+反Beta, 极致回撤控制",
+    "factors": [
+      "low_vol_20",
+      "low_turnover_20",
+      "turnover_reverse",
+      "pb_inv",
+      "anti_beta"
+    ],
+    "weights": [
+      0.25,
+      0.2,
+      0.2,
+      0.2,
+      0.15
+    ],
+    "performance": {
+      "ann_ret": 0.1402,
+      "ann_vol": 0.1761,
+      "sharpe": 0.7959,
+      "max_dd": -0.1998,
+      "calmar": 0.7017,
+      "win_rate": 0.5871,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S6_均衡多源Alpha": {
+    "description": "价值+动量+资金流+低波, 均衡分散",
+    "factors": [
+      "pb_inv",
+      "turnover_reverse",
+      "high_pct_52w",
+      "vwap_ratio",
+      "net_inflow_20",
+      "low_vol_20"
+    ],
+    "weights": [
+      0.2,
+      0.2,
+      0.2,
+      0.15,
+      0.15,
+      0.1
+    ],
+    "performance": {
+      "ann_ret": 0.2389,
+      "ann_vol": 0.1726,
+      "sharpe": 1.3841,
+      "max_dd": -0.1409,
+      "calmar": 1.695,
+      "win_rate": 0.5985,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S7_学术价值质量": {
+    "description": "学术因子组合, 价值+低波+趋势+质量",
+    "factors": [
+      "ac_value_pb",
+      "ac_low_vol",
+      "ac_52w_high",
+      "ac_fscore",
+      "ac_mom_reversal"
+    ],
+    "weights": [
+      0.25,
+      0.25,
+      0.2,
+      0.15,
+      0.15
+    ],
+    "performance": {
+      "ann_ret": 0.2114,
+      "ann_vol": 0.1884,
+      "sharpe": 1.1221,
+      "max_dd": -0.1575,
+      "calmar": 1.3421,
+      "win_rate": 0.5871,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S8_VWAP动量增强": {
+    "description": "VWAP主导+动量+价值, S12优化版",
+    "factors": [
+      "vwap_ratio",
+      "pb_inv",
+      "mom_10",
+      "high_pct_52w",
+      "anti_beta"
+    ],
+    "weights": [
+      0.3,
+      0.25,
+      0.15,
+      0.2,
+      0.1
+    ],
+    "performance": {
+      "ann_ret": 0.3723,
+      "ann_vol": 0.2156,
+      "sharpe": 1.7263,
+      "max_dd": -0.1792,
+      "calmar": 2.0771,
+      "win_rate": 0.6326,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  },
+  "S9_资金流Alpha": {
+    "description": "资金流多维度驱动: 大小单+净流入+换手率",
+    "factors": [
+      "net_inflow_20",
+      "sell_reverse",
+      "neg_buy_lg_vol",
+      "pb_inv",
+      "turnover_reverse"
+    ],
+    "weights": [
+      0.25,
+      0.15,
+      0.15,
+      0.25,
+      0.2
+    ],
+    "performance": {
+      "ann_ret": 0.2313,
+      "ann_vol": 0.2148,
+      "sharpe": 1.0765,
+      "max_dd": -0.2533,
+      "calmar": 0.9131,
+      "win_rate": 0.5909,
+      "turnover_pct": NaN,
+      "n": 264
+    }
+  }
+}

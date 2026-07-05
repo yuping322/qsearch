@@ -14,6 +14,8 @@ Evaluator — 多维评估引擎 (真实数据版)
 回退机制: 若无 DataProvider 或 ExpressionParser，使用模拟数据 (用于测试)。
 """
 
+from __future__ import annotations
+
 import copy
 import hashlib
 import logging

@@ -1,0 +1,35 @@
+{
+  "strategy_name": "S6_MultiSource",
+  "version": "2.0",
+  "generated_at": "2026-06-17 18:30",
+  "description": "多源全组合 - OHLCV+MoneyFlow+MarginTrade 9因子等权",
+  "backtest_config": {
+    "pool": "csi500",
+    "period": "2020-01 ~ 2025-12",
+    "rebalance_freq_days": 5,
+    "top_pct": 0.10,
+    "cost_rate": 0.0015,
+    "n_groups": 10,
+    "long_only": true
+  },
+  "performance": {
+    "sharpe": 0.730,
+    "ann_ret_pct": 14.48,
+    "ann_vol_pct": 19.83,
+    "mdd_pct": -34.80,
+    "calmar": 0.42,
+    "win_rate": 0.532,
+    "n_trading_days": 1450
+  },
+  "factors": [
+    {"id": "high_pct_52w", "source": "OHLCV", "weight": 1/9, "direction": 1},
+    {"id": "vwap_ratio", "source": "OHLCV", "weight": 1/9, "direction": 1},
+    {"id": "vol_20", "source": "OHLCV", "weight": 1/9, "direction": -1},
+    {"id": "zs_close_20", "source": "OHLCV", "weight": 1/9, "direction": 1},
+    {"id": "mom_5", "source": "OHLCV", "weight": 1/9, "direction": 1},
+    {"id": "cov_ret_vol_5", "source": "OHLCV", "weight": 1/9, "direction": 1},
+    {"id": "mf_buy_ratio", "source": "MoneyFlow", "weight": 1/9, "direction": 1},
+    {"id": "mf_neg_sell", "source": "MoneyFlow", "weight": 1/9, "direction": 1},
+    {"id": "rzye_avdiff_20", "source": "MarginTrade", "weight": 1/9, "direction": 1}
+  ]
+}

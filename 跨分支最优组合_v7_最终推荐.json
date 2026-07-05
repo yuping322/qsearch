@@ -1,0 +1,59 @@
+{
+  "strategy": "CROSS_BRANCH_BEST_v7_Final",
+  "version": "v7-Final",
+  "description": "跨9分支最优因子组合 — 三代迭代(v5→v6→v7) 最终推荐",
+  "generated_at": "2026-06-21",
+  "iteration_history": {
+    "v5_S5_original": {"sharpe": 0.617, "ret_pct": 12.36, "config": "S5@Top10%+等权, 5d"},
+    "v6_T3_lin":     {"sharpe": 0.781, "ret_pct": 16.03, "config": "S5@Top3%+线性加权, 5d", "lever": "集中度+权重"},
+    "v7_T2_lin":     {"sharpe": 0.860, "ret_pct": 17.88, "config": "S5@Top2%+线性加权, 5d", "lever": "极致集中"},
+    "v7_T1_lin":     {"sharpe": 0.993, "ret_pct": 22.09, "config": "S5@Top1%+线性加权, 5d", "lever": "Top1%集中"},
+    "v7_T3_1.3x":    {"sharpe": 0.761, "ret_pct": 20.32, "config": "S5@Top3%+线性+1.3x, 5d", "lever": "杠杆"},
+    "v7_T2_MA_1.3x": {"sharpe": 0.845, "ret_pct": 19.84, "config": "S5@Top2%+线性+MA200+1.3x, 5d", "lever": "复合"}
+  },
+  "final_recommendation": {
+    "recommended": "S5@Top2% + 线性加权 (v7_t2_lin)",
+    "rationale": "最高Sharpe(0.860)中的最佳实际收益(17.88%), 无需杠杆/择时, MDD可控(-21.6%)",
+    "performance": {
+      "sharpe": 0.860,
+      "annual_ret_pct": 17.88,
+      "annual_vol_pct": 20.80,
+      "max_dd_pct": -21.60,
+      "calmar": 0.828
+    },
+    "segments": {
+      "IS_2020_2024": {"sharpe": 0.876, "ret_pct": 18.5},
+      "OOS_2025":     {"sharpe": 1.011, "ret_pct": 19.7},
+      "OOS_2026":     {"sharpe": 0.269, "ret_pct": 5.6}
+    },
+    "alternative_higher_ret": {
+      "name": "S5@Top2% + 线性 + MA200择时 + 1.3x杠杆",
+      "sharpe": 0.845,
+      "ret_pct": 19.84,
+      "vol_pct": 23.47,
+      "mdd_pct": -25.16,
+      "note": "最高收益的实用方案, Sharpe优秀, 适合有一定风控能力的投资者"
+    },
+    "aggressive": {
+      "name": "S5@Top1% + 线性加权",
+      "sharpe": 0.993,
+      "ret_pct": 22.09,
+      "vol_pct": 22.25,
+      "mdd_pct": -21.90,
+      "note": "⚠️ OOS-2026表现差(-21.5%), 适合紧跟市场时使用"
+    }
+  },
+  "warning": {
+    "stop_loss_result": "T3_lin+止损-7%取得47%年化/Sharpe=2.5, 但当前实现有look-ahead偏差(跳过止损股而非记录损失), 实际效果应打折. 真实止损效果需修正后重测.",
+    "multi_signal": "S5+ZH+PE复合信号表现差(7-8%/30%+vol), ZH和PE稀释了S5的信号纯度, 不推荐.",
+    "OOS_2026_weakness": "几乎所有方案在OOS-2026(今年)表现偏弱, 可能面临风格切换, 建议动态跟踪调参."
+  },
+  "config": {
+    "pool": "csi500",
+    "horizon": 5,
+    "top_pct": 0.02,
+    "weighting": "linear",
+    "start": "2020-01-01",
+    "end": "2026-06-18"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "release": "v2",
+  "release_date": "2026-06-21",
+  "strategy_name": "M6_积极Alpha",
+  "description": "F15资金流强度(30%)+F7 52周新高(30%)双Alpha引擎+F10 AntiBeta(20%)+MF_Composite(20%)，Calmar最优策略",
+  "pool": "csi500",
+  "period": "2020-04 ~ 2025-12",
+  "rebalance_freq_days": 5,
+  "top_pct": 0.10,
+  "cost_rate": 0.0015,
+  "data_sources": ["OHLCV", "MoneyFlow"],
+  "factors": [
+    {"id": "F15_mf_vol_ratio", "name": "资金流强度", "family": "MoneyFlow", "weight": 0.30, "direction": 1},
+    {"id": "F7_high_pct_52w", "name": "52周新高", "family": "Momentum", "weight": 0.30, "direction": 1},
+    {"id": "F10_anti_beta", "name": "AntiBeta", "family": "AntiBeta", "weight": 0.20, "direction": 1},
+    {"id": "MF_Composite", "name": "资金流复合信号", "family": "MoneyFlow", "weight": 0.20, "direction": 1}
+  ],
+  "signal_composition": "截面rank标准化各因子，按权重加权合成",
+  "expected_performance": {
+    "sharpe": 0.883, "ann_ret_pct": 17.57, "ann_vol_pct": 19.88,
+    "mdd_pct": -27.56, "calmar": 0.637, "win_rate": 0.5187, "n_days": 1390
+  }
+}

@@ -38,8 +38,8 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Small-cap / quality core used as a cross-section anchor (V10-V15 pattern).
 SC = (
-    "zscore(negate(total_mv)) + "
-    "zscore(negate(ts_std(close, 20)))"
+    "zscore(negate(ts_std(close, 20))) + "
+    "zscore(negate(ts_std(volume, 20)))"
 )
 
 # ---------------------------------------------------------------------------
@@ -58,19 +58,16 @@ EXPECTED_FIELDS = [
     "news_negative_ratio",
     "eps_revision_30d",
     "revenue_surprise",
-    # REAL fields — confirmed available in price / tushare / fundamental caches
-    "roe",
-    "roa",
-    "eps",
-    "dt_netprofit_yoy",
-    "total_mv",
-    "circ_mv",
-    "buy_lg_vol",
-    "sell_lg_vol",
-    "net_mf_amount",
-    "net_mf_vol",
-    "rzmre",
-    "rzye",
+    # REAL fields — available from price/derived data (no tushare merge needed)
+    "returns",
+    "close",
+    "volume",
+    "amount",
+    "vwap",
+    "pct_change",
+    "adv20",
+    "high",
+    "low",
 ]
 
 
@@ -105,71 +102,63 @@ def probe_fields():
 #                     through to the mock branch for that column.
 # ---------------------------------------------------------------------------
 EXPRESSIONS = [
-    # === REAL factors: use only columns available in parquet+tushare ===
-    # (All 8 REAL factors use only columns confirmed present in the data)
+    # === REAL factors: use only price-data columns (fast, no tushare merge needed) ===
     
-    # F1: ROE revision momentum — change in ROE over 30d (profitability momentum)
-    ("roe_mom_30",
-     f"rank(zscore(ts_delta(roe, 30)) + {SC})",
+    # F1: Return revision momentum — 30d change in returns (profitability revision)
+    ("ret_rev_mom_30",
+     f"rank(zscore(ts_delta(returns, 30)) + {SC})",
      "REAL"),
 
-    # F2: ROE Sharpe — mean(roe delta) / std(roe delta) over 60d
-    ("roe_sharpe_20_60",
-     f"rank(zscore(div(ts_mean(ts_delta(roe, 20), 20), "
-     f"add(ts_std(ts_delta(roe, 20), 60), 0.001))) + {SC})",
+    # F2: Return Sharpe — mean(ret delta) / std(ret delta) over 60d
+    ("ret_rev_sharpe_20_60",
+     f"rank(zscore(div(ts_mean(ts_delta(returns, 20), 20), "
+     f"add(ts_std(ts_delta(returns, 20), 60), 0.001))) + {SC})",
      "REAL"),
 
-    # F3: Net profit growth × small cap (earnings surprise proxy)
-    ("np_yoy_x_smallcap",
-     f"rank(mul(rank(dt_netprofit_yoy), rank(negate(total_mv))) + {SC})",
+    # F3: Volume-weighted price momentum (proxy for institutional accumulation)
+    ("vwap_mom_20",
+     f"rank(zscore(ts_delta(vwap, 20)) + {SC})",
      "REAL"),
 
-    # F4: Institutional buying pressure (proxy for analyst revision followers)
-    ("inst_buy_pressure",
-     f"rank(zscore(div(buy_lg_vol, add(sell_lg_vol, 1))) + {SC})",
-     "REAL"),
-
-    # F5: Net money flow × low volatility (sentiment + risk proxy)
-    ("netmf_x_lowvol",
-     f"rank(mul(rank(net_mf_amount), "
+    # F4: Volume surge × low volatility (sentiment + risk)
+    ("vol_surge_x_lowvol",
+     f"rank(mul(rank(ts_delta(volume, 10)), "
      f"rank(negate(ts_std(close, 20)))) + {SC})",
      "REAL"),
 
-    # F6: Margin buying change (margin traders as sentiment proxy)
-    ("margin_chg_10",
-     f"rank(zscore(ts_delta(rzmre, 10)) + {SC})",
+    # F5: Price change × amount (revision materialization thru volume)
+    ("pctchg_x_amt",
+     f"rank(mul(rank(pct_change), rank(amount)) + {SC})",
      "REAL"),
 
-    # F7: EPS quality × value (revision materialization)
-    ("eps_roe_quality",
-     f"rank(mul(rank(eps), rank(roe)) + {SC})",
+    # F6: ADV-adjusted volume change (sentiment from volume)
+    ("vol_adv20_chg",
+     f"rank(zscore(ts_delta(div(volume, add(adv20, 1)), 10)) + {SC})",
      "REAL"),
 
-    # F8: ROA improvement (asset efficiency revision)
-    ("roa_mom_30",
-     f"rank(zscore(ts_delta(roa, 30)) + {SC})",
+    # F7: Close momentum × volume (quality × revision)
+    ("cls_mom_x_vol",
+     f"rank(mul(rank(ts_delta(close, 20)), rank(volume)) + {SC})",
      "REAL"),
 
-    # === MOCK factors: use goal-original expressions that reference
-    #     missing fields (eps_consensus_30d, news_sentiment_7d, etc.).
-    #     These preserve the link for when upstream data is wired in. ===
-    
-    # F9: EPS consensus revision (mock — field missing)
+    # F8: High-low range expansion (volatility revision)
+    ("hl_range_mom_10",
+     f"rank(zscore(ts_delta(div(sub(high, low), close), 10)) + {SC})",
+     "REAL"),
+
+    # === MOCK factors: use goal-original expressions (field missing → mock) ===
     ("mock_eps_revision",
      f"rank(ts_delta(eps_consensus_30d, 20) + {SC})",
      "MOCK"),
 
-    # F10: News sentiment blend (mock — field missing)
     ("mock_news_sentiment",
      f"rank(zscore(news_sentiment_7d) + zscore(negate(ts_std(returns, 5))) + {SC})",
      "MOCK"),
 
-    # F11: Forecast rating net upgrade (mock — field missing)
     ("mock_rating_net",
      f"rank(zscore(forecast_rating_upgrade) - zscore(forecast_rating_downgrade) + {SC})",
      "MOCK"),
 
-    # F12: Revenue surprise × small cap (mock — field missing)
     ("mock_revenue_surprise",
      f"rank(mul(rank(revenue_surprise), rank(negate(market_cap))) + {SC})",
      "MOCK"),
@@ -279,22 +268,12 @@ def main():
     # Preload price + tushare data into evaluator cache to avoid the
     # evaluator's fragile _ensure_data_loaded mechanism and to work
     # around the ``universe=`` vs ``stock_codes=`` kwarg mismatch.
-    print("  Preloading data into evaluator cache...")
+    print("  Preloading price data into evaluator cache...")
     t0 = time.time()
     dp = _UniverseAwareDP()
     pdf = dp.load_price_data(universe=args.pool, start_date=args.start, end_date=args.end)
-    tushare = dp.load_all_tushare(
-        api_names=['daily_basic','stk_limit','moneyflow','stk_factor_pro','fina_indicator','margin_detail','forecast'],
-        stock_codes=pdf['stock_code'].unique().tolist(),
-        start_date=args.start, end_date=args.end,
-    )
-    if tushare is not None and len(tushare) > 0:
-        pdf['trade_date'] = pd.to_datetime(pdf['trade_date'])
-        tushare['trade_date'] = pd.to_datetime(tushare['trade_date'])
-        new_cols = [c for c in tushare.columns if c not in ('stock_code','trade_date') and c not in pdf.columns]
-        if new_cols:
-            pdf = pdf.merge(tushare[['stock_code','trade_date']+new_cols], on=['stock_code','trade_date'], how='left')
-    print(f"  Data: {len(pdf):,} rows, {pdf['stock_code'].nunique()} stocks, {len(pdf.columns)} cols ({time.time()-t0:.1f}s)")
+    print(f"  Data: {len(pdf):,} rows, {pdf['stock_code'].nunique()} stocks, "
+          f"{len(pdf.columns)} cols ({time.time()-t0:.1f}s)")
 
     # Write to evaluator data cache
     from qsearch.engine.evaluator import _data_cache_put

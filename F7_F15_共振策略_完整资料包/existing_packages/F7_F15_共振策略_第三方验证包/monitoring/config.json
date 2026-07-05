@@ -1,0 +1,28 @@
+{
+  "name": "M6_积极Alpha",
+  "top_pct": 0.10,
+  "rebalance_freq": 5,
+  "weights": {
+    "F7": 0.30,
+    "F15": 0.30,
+    "F10": 0.20,
+    "MF_Composite": 0.20
+  },
+  "factors": {
+    "F7": "close / 252日high_max — 锚定效应趋势动量, 2019-2025全样本IC均值≈0.04",
+    "F15": "大单买入量/总大单量 — 知情交易者资金偏好, 全样本IC≈0.05",
+    "F10": "负60日滚动Beta — 低Beta股票下行保护",
+    "MF_Composite": "买入比rank+卖出反向rank+净流入5日rank — 多维资金流增强"
+  },
+  "data_paths": {
+    "project_root": "../../..",
+    "stocks": "../../../data/stocks",
+    "moneyflow": "../../../data/tushare/moneyflow",
+    "industry": "../../../output/stock_industry_info.parquet",
+    "benchmark": "../../../data/benchmark"
+  },
+  "backtest_periods": {
+    "3month": {"start": "2026-03-01", "label": "backtest_3month"},
+    "1month": {"start": "2026-05-12", "label": "backtest_1month"}
+  }
+}

@@ -1,418 +1,512 @@
 #!/usr/bin/env python3
 """
-Cross-Asset Factor Mining v2 — Three Strategies in Parallel
-
-Strategy A (Time Series): Cross-asset variables predicting index forward returns
-Strategy B (Sensitivity): ts_corr / ts_cov of stock returns vs cross-asset variables
-Strategy D (Regime Switching): where(condition, stock_factor_A, stock_factor_B)
-
-All strategies evaluated on multiple pools and horizons.
-Output: ranked factors with IC/IR stats and orthogonal notes.
+Cross-Asset Factor Mining v2 — Direct pandas/numpy computation + analysis_v2 evaluation
+Much faster than expression engine for cross-asset factors.
 """
-from __future__ import annotations
-
-import argparse, json, logging, sys, time
+import sys, os, time, json, warnings, gc
 from pathlib import Path
+from datetime import datetime
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-logger = logging.getLogger("mine_cross_asset_v2")
+BASE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE))
+sys.path.insert(0, '/Users/yuping/Downloads/git/analysis_v2')
+warnings.filterwarnings('ignore')
 
-from qsearch.lib.expression import compute_factor_values
+from analysis_v2.evaluation.quality_gate import QualityGate
+from analysis_v2.evaluation.scoring import FactorScorer
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+POOL = 'csi500'
+START = '2021-01-04'
+END = '2026-06-18'
+OUTPUT_DIR = BASE / 'output' / 'cross_asset_v4'
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+log = print
 
-# ═══ 1. DATA LOADING ═══
+# ══════════════════════════════════════════════════════════════════════
+# FACTOR GENERATORS — each takes (df_grouped, cross_data) returns a Series
+# ══════════════════════════════════════════════════════════════════════
 
-def load_data(pool: str, start_date: str, end_date: str) -> pd.DataFrame:
-    from qsearch.data.provider import DataProvider
-    dp = DataProvider(cache_dir=str(REPO_ROOT / "data"))
-    df = dp.load_price_data(pool, start_date, end_date)
-    logger.info("Loaded %s: %d rows, %d stocks, %d dates",
-                pool, len(df), df["stock_code"].nunique(), df["trade_date"].nunique())
-    return df
+def make_corr_factor(cross_col, window, sign=-1):
+    """Rolling correlation between returns and a cross-asset series."""
+    def compute(df_grp, cross_df):
+        # Align cross-asset data with stock group
+        result = []
+        for stock_code, grp in df_grp:
+            grp = grp.sort_values('trade_date')
+            ca = cross_df.reindex(grp['trade_date']).values.flatten()
+            ret = grp['ret_1d'].values
+            corr = pd.Series(np.nan, index=grp.index)
+            for i in range(window, len(grp)):
+                x = ca[i-window:i]
+                y = ret[i-window:i]
+                mask = ~(np.isnan(x) | np.isnan(y))
+                if mask.sum() >= window // 2:
+                    with np.errstate(invalid='ignore'):
+                        c = np.corrcoef(x[mask], y[mask])[0,1]
+                    if not np.isnan(c):
+                        corr.iloc[i] = c
+            result.append(sign * corr)
+        return pd.concat(result)
+    compute.__name__ = f"corr_{cross_col}_{window}_{sign}"
+    return compute
 
-def add_forward_returns(df: pd.DataFrame, horizons: list[int]) -> pd.DataFrame:
-    df = df.sort_values(["stock_code", "trade_date"]).copy()
-    for h in horizons:
-        col = f"ret_{h}d"
-        if col not in df.columns:
-            df[col] = df.groupby("stock_code")["close"].pct_change(periods=-h).shift(-h)
-    return df
+def make_reversal_factor(cross_col, window=5, sign=-1):
+    """Short-term reversal of cross-asset sensitivity (key for 5d signal)."""
+    def compute(df_grp, cross_df):
+        result = []
+        for stock_code, grp in df_grp:
+            grp = grp.sort_values('trade_date')
+            ca = cross_df.reindex(grp['trade_date']).values.flatten()
+            ret = grp['ret_1d'].values
+            corr = pd.Series(np.nan, index=grp.index)
+            for i in range(window, len(grp)):
+                x = ca[i-window:i]
+                y = ret[i-window:i]
+                mask = ~(np.isnan(x) | np.isnan(y))
+                if mask.sum() >= max(3, window // 2):
+                    with np.errstate(invalid='ignore'):
+                        c = np.corrcoef(x[mask], y[mask])[0,1]
+                    if not np.isnan(c):
+                        corr.iloc[i] = c
+            result.append(sign * corr)
+        return pd.concat(result)
+    compute.__name__ = f"rev_{cross_col}_{window}_{sign}"
+    return compute
 
-# ═══ 2. IC COMPUTATION ═══
+def make_cov_factor(cross_col, window, sign=-1):
+    """Rolling covariance between returns and a cross-asset series."""
+    def compute(df_grp, cross_df):
+        result = []
+        for stock_code, grp in df_grp:
+            grp = grp.sort_values('trade_date')
+            ca = cross_df.reindex(grp['trade_date']).values.flatten()
+            ret = grp['ret_1d'].values
+            cov = pd.Series(np.nan, index=grp.index)
+            for i in range(window, len(grp)):
+                x = ca[i-window:i]
+                y = ret[i-window:i]
+                mask = ~(np.isnan(x) | np.isnan(y))
+                if mask.sum() >= window // 2:
+                    with np.errstate(invalid='ignore'):
+                        c = np.cov(x[mask], y[mask])[0,1]
+                    if not np.isnan(c):
+                        cov.iloc[i] = c
+            result.append(sign * cov)
+        return pd.concat(result)
+    compute.__name__ = f"cov_{cross_col}_{window}_{sign}"
+    return compute
 
-def _daily_ic(factor_vals: pd.Series, fwd_ret: pd.Series) -> float | None:
-    mask = factor_vals.notna() & fwd_ret.notna()
-    if mask.sum() < 10:
-        return None
-    try:
-        ic, _ = spearmanr(factor_vals[mask], fwd_ret[mask])
-        return ic if not np.isnan(ic) else None
-    except Exception:
-        return None
+def make_defensive_factor(cross_col, ret_vol_window=20):
+    """Low-vol stocks when cross-asset signal is high."""
+    def compute(df_grp, cross_df):
+        result = []
+        for stock_code, grp in df_grp:
+            grp = grp.sort_values('trade_date')
+            ca = cross_df.reindex(grp['trade_date']).values.flatten()
+            ret = grp['ret_1d'].values
+            vol = pd.Series(np.nan, index=grp.index)
+            ca_s = pd.Series(np.nan, index=grp.index)
+            for i in range(ret_vol_window, len(grp)):
+                r = ret[i-ret_vol_window:i]
+                mask = ~np.isnan(r)
+                if mask.sum() >= ret_vol_window // 2:
+                    vol.iloc[i] = np.nanstd(r[mask])
+                if not np.isnan(ca[i]):
+                    ca_s.iloc[i] = ca[i]
+            # Cross-sectional ranks
+            result.append((-1) * vol.rank(pct=True) * ca_s.rank(pct=True))
+        return pd.concat(result)
+    compute.__name__ = f"def_{cross_col}_{ret_vol_window}"
+    return compute
 
-def eval_expression_all_horizons(expr: str, df: pd.DataFrame, horizons: list[int]) -> list[dict]:
-    try:
-        t0 = time.time()
-        factor_vals = compute_factor_values(expr, df)
-        if factor_vals is None or not isinstance(factor_vals, pd.Series):
-            return []
-    except Exception as e:
-        logger.debug("Expr failed: %s -> %s", expr[:60], e)
-        return []
+def make_regime_factor(corr_window, cross_col, sign=-1):
+    """Regime-weighted: basis sensitivity × cross-asset regime."""
+    def compute(df_grp, cross_df):
+        result = []
+        for stock_code, grp in df_grp:
+            grp = grp.sort_values('trade_date')
+            ca = cross_df.reindex(grp['trade_date']).values.flatten()
+            ret = grp['ret_1d'].values
+            sens = pd.Series(np.nan, index=grp.index)
+            for i in range(corr_window, len(grp)):
+                x = ca[i-corr_window:i]
+                y = ret[i-corr_window:i]
+                mask = ~(np.isnan(x) | np.isnan(y))
+                if mask.sum() >= corr_window // 2:
+                    with np.errstate(invalid='ignore'):
+                        c = np.corrcoef(x[mask], y[mask])[0,1]
+                    if not np.isnan(c):
+                        sens.iloc[i] = sign * c
+            ca_r = pd.Series(ca, index=grp.index).rank(pct=True)
+            result.append(sens.rank(pct=True) * ca_r)
+        return pd.concat(result)
+    compute.__name__ = f"reg_{corr_window}_{cross_col}_{sign}"
+    return compute
 
-    if factor_vals.nunique() <= 1:
-        return []
+def make_pcr_factor(cross_col, window=20, sign=-1):
+    """PCR-based: correlation with PCR changes."""
+    def compute(df_grp, cross_df):
+        result = []
+        for stock_code, grp in df_grp:
+            grp = grp.sort_values('trade_date')
+            ca = cross_df.reindex(grp['trade_date']).values.flatten()
+            ca_delta = np.diff(ca, prepend=ca[0])
+            ret = grp['ret_1d'].values
+            corr = pd.Series(np.nan, index=grp.index)
+            for i in range(window, len(grp)):
+                x = ca_delta[i-window:i]
+                y = ret[i-window:i]
+                mask = ~(np.isnan(x) | np.isnan(y))
+                if mask.sum() >= window // 2:
+                    with np.errstate(invalid='ignore'):
+                        c = np.corrcoef(x[mask], y[mask])[0,1]
+                    if not np.isnan(c):
+                        corr.iloc[i] = sign * c
+            result.append(corr)
+        return pd.concat(result)
+    compute.__name__ = f"pcr_{cross_col}_{window}_{sign}"
+    return compute
 
-    results = []
-    for h in horizons:
-        fwd_col = f"ret_{h}d"
-        if fwd_col not in df.columns:
+def make_hybrid_factor(signals, prefix='hybrid'):
+    """Composite of multiple cross-asset z-scores."""
+    def compute(df_grp, cross_df):
+        components = []
+        for i, (sig_type, cross_col, window, sig) in enumerate(signals):
+            comp = []
+            for stock_code, grp in df_grp:
+                grp = grp.sort_values('trade_date')
+                ca = cross_df.reindex(grp['trade_date']).values.flatten()
+                ret = grp['ret_1d'].values
+                vals = pd.Series(np.nan, index=grp.index)
+                for j in range(window, len(grp)):
+                    x = ca[j-window:j]
+                    y = ret[j-window:j]
+                    mask = ~(np.isnan(x) | np.isnan(y))
+                    if mask.sum() >= window // 2:
+                        with np.errstate(invalid='ignore'):
+                            if sig_type == 'corr':
+                                c = np.corrcoef(x[mask], y[mask])[0,1]
+                            elif sig_type == 'cov':
+                                c = np.cov(x[mask], y[mask])[0,1]
+                            if not np.isnan(c):
+                                vals.iloc[j] = sig * c
+                comp.append(vals)
+            components.append(pd.concat(comp))
+        # Combine with z-scores
+        combined = None
+        for c in components:
+            z = (c - c.groupby(c.index.get_level_values(0) if isinstance(c.index, pd.MultiIndex) else c.index).transform('mean')) / c.groupby(c.index.get_level_values(0) if isinstance(c.index, pd.MultiIndex) else c.index).transform('std')
+            if combined is None:
+                combined = z
+            else:
+                combined = combined.add(z, fill_value=0)
+        return combined
+    compute.__name__ = f"hybrid_{prefix}"
+    return compute
+
+
+# ══════════════════════════════════════════════════════════════════════
+# FACTOR DEFINITIONS
+# ══════════════════════════════════════════════════════════════════════
+
+# Each factor entry: (name, generator_function, cross_col, [params])
+# Using factory functions to create callables
+
+FACTOR_DEFS = []
+
+# A. CORRELATION-BASED (Basis Momentum)
+cross_series = ['if_basis', 'if_basis_csi500', 'if_basis_csi1000', 'ih_basis', 
+                'qvix_300', 'qvix_500', 'qvix_50', 
+                'pcr_300etf', 'pcr_50etf',
+                'hv_iv_spread', 'rv_300_20d']
+
+for cs in cross_series[:4]:  # Basis series - negate
+    for w in [20, 40]:
+        FACTOR_DEFS.append((f"ca_mom_{cs}_{w}", make_corr_factor(cs, w, sign=-1), cs, w, -1))
+        FACTOR_DEFS.append((f"ca_cov_{cs}_{w}", make_cov_factor(cs, w, sign=-1), cs, w, -1))
+
+for cs in cross_series[4:8]:  # QVIX/PCR - keep sign
+    for w in [20, 40]:
+        FACTOR_DEFS.append((f"ca_mom_{cs}_{w}", make_corr_factor(cs, w, sign=1), cs, w, 1))
+
+for cs in cross_series[8:]:  # HV-IV, RV - experiment with sign
+    for w in [20, 40]:
+        FACTOR_DEFS.append((f"ca_mom_{cs}_{w}", make_corr_factor(cs, w, sign=1), cs, w, 1))
+
+# B. REVERSAL FACTORS (5d) — these generated the strongest signals in V3
+for cs in cross_series:
+    FACTOR_DEFS.append((f"ca_rev_{cs}_5", make_reversal_factor(cs, 5, sign=-1), cs, 5, -1))
+
+# C. DEFENSIVE FACTORS
+for cs in ['qvix_300', 'hv_iv_spread', 'pcr_300etf', 'if_basis']:
+    FACTOR_DEFS.append((f"ca_def_{cs}", make_defensive_factor(cs, 20), cs, 20, None))
+
+# D. REGIME-WEIGHTED FACTORS
+for cs in ['qvix_300', 'hv_iv_spread', 'pcr_300etf']:
+    for w in [20, 40]:
+        FACTOR_DEFS.append((f"ca_reg_{cs}_{w}", make_regime_factor(w, cs, sign=-1), cs, w, -1))
+
+# E. PCR factors
+for cs in ['pcr_300etf', 'pcr_50etf']:
+    for w in [20, 40]:
+        FACTOR_DEFS.append((f"ca_pcr_{cs}_{w}", make_pcr_factor(cs, w, sign=-1), cs, w, -1))
+
+
+def safe_groupby(df, by):
+    """Thread-safe groupby."""
+    for k, g in df.groupby(by, sort=False):
+        yield k, g
+
+
+def compute_all_factors(price_df):
+    """Compute all cross-asset factors."""
+    log(f"\n[Compute] Loading and computing factors...")
+    t0 = time.time()
+
+    # Prepare cross-asset data as separate DataFrames
+    cross_data = {}
+    for cs in cross_series:
+        if cs in price_df.columns:
+            ca = price_df[['trade_date', cs]].drop_duplicates('trade_date').set_index('trade_date')
+            cross_data[cs] = ca
+
+    # Group price data by stock
+    df_grouped = list(price_df.groupby('stock_code', sort=False))
+
+    # Compute each factor
+    factor_series = {}
+    n = len(FACTOR_DEFS)
+    for i, (name, gen_func, cs, window, sign) in enumerate(FACTOR_DEFS):
+        if cs not in cross_data:
+            log(f"  [{i+1}/{n}] SKIP {name:<40s} (no cross data: {cs})")
             continue
-        tmp = df[["trade_date"]].copy()
-        tmp["f"] = factor_vals
-        tmp["r"] = df[fwd_col]
-        tmp = tmp.dropna(subset=["f", "r"])
-        if len(tmp) < 100:
+        try:
+            vals = gen_func(df_grouped, cross_data[cs])
+            if vals is None or len(vals) == 0 or vals.nunique() <= 1:
+                log(f"  [{i+1}/{n}] FAIL {name:<40s} (const/no data)")
+                continue
+            factor_series[name] = vals
+            nnz = vals.notna().sum()
+            log(f"  [{i+1}/{n}] OK   {name:<40s} (values={nnz:>6d}, unique={vals.nunique():>5d})")
+        except Exception as e:
+            log(f"  [{i+1}/{n}] ERR  {name:<40s} {e}")
+
+    log(f"\n  Computed {len(factor_series)}/{n} factors in {time.time()-t0:.1f}s")
+    return factor_series, cross_data
+
+
+def build_returns_panels(price_df):
+    """Build forward returns panels."""
+    close_pivot = price_df.pivot_table(index='trade_date', columns='stock_code', values='close', aggfunc='first').sort_index()
+    returns_panels = {}
+    for h in [1, 5, 10, 20]:
+        r = close_pivot.pct_change(h).shift(-h)
+        r = r.iloc[:-h]
+        returns_panels[h] = r.dropna(how='all')
+    return returns_panels
+
+
+def evaluate_factors(factor_series_dict, price_df, returns_panels, batch_name='eval'):
+    """Evaluate factors using QualityGate + FactorScorer."""
+    qg = QualityGate(config={
+        'ic_threshold': 0.03, 'ic_ir_threshold': 0.3, 'spread_threshold': 0.02,
+        'rolling_window': 60, 'groups': 5, 'min_periods': 30,
+        'periods': [1, 5, 10, 20],
+    })
+    scorer = FactorScorer()
+
+    names = list(factor_series_dict.keys())
+    results = {}
+    
+    log(f"\n[Eval] Evaluating {len(names)} factors...")
+    t0 = time.time()
+
+    for i, name in enumerate(names):
+        s = factor_series_dict[name]
+        # Build panel
+        tmp = price_df[['trade_date', 'stock_code']].copy()
+        idx = s.index if hasattr(s, 'index') else price_df.index
+        tmp = tmp.loc[idx] if hasattr(tmp, 'loc') else tmp
+        vals = s.values if hasattr(s, 'values') else s
+        tmp[name] = vals
+        panel = tmp.pivot_table(index='trade_date', columns='stock_code', values=name, aggfunc='first').sort_index()
+        
+        if panel.empty or len(panel) < 30:
             continue
 
-        def _ic(g):
-            return _daily_ic(g["f"], g["r"])
-        ic_by_date = tmp.groupby("trade_date", sort=True).apply(_ic, include_groups=False)
-        ic_by_date = ic_by_date.dropna()
-        if len(ic_by_date) < 20:
-            continue
+        try:
+            rets = {}
+            for h in [1, 5, 10, 20]:
+                if h not in returns_panels:
+                    continue
+                cd = panel.index.intersection(returns_panels[h].index)
+                cs = panel.columns.intersection(returns_panels[h].columns)
+                rets[h] = returns_panels[h].loc[cd, cs]
 
-        ic_vals = ic_by_date.values
-        mean_ic = float(np.mean(ic_vals))
-        std_ic = float(np.std(ic_vals))
-        ic_ir = mean_ic / max(std_ic, 1e-8)
-        pos_pct = float(np.mean(ic_vals > 0))
-        t_stat = mean_ic / max(std_ic / np.sqrt(len(ic_vals)), 1e-8)
+            qgr = qg.validate_factor(panel, rets, name)
+            sc = scorer.score(qgr, period=5, factor_name=name)
+            
+            if qgr.ic_analysis is None:
+                continue
 
-        results.append({
-            "expression": expr,
-            "horizon": h,
-            "n_days": len(ic_by_date),
-            "mean_ic": round(mean_ic, 5),
-            "std_ic": round(std_ic, 5),
-            "ic_ir": round(ic_ir, 3),
-            "pos_pct": round(pos_pct, 3),
-            "t_stat": round(t_stat, 3),
-            "mean_ic_abs": round(abs(mean_ic), 5),
-        })
+            ic = qgr.ic_analysis
+            grp = qgr.group_analysis
+            stb = qgr.stability_analysis
+            cap = qgr.capacity_analysis
+
+            results[name] = {
+                'factor': name,
+                'score': sc.total_score,
+                'grade': sc.grade,
+                'ic_mean': float(ic.ic_mean) if ic else 0,
+                'ic_std': float(ic.ic_std) if ic else 0,
+                'ic_ir': float(ic.ic_ir) if ic else 0,
+                'ann_spread': float(grp.annualized_spread),
+                'monotonicity': float(grp.monotonicity),
+                'max_dd': float(grp.max_drawdown),
+                'roll_ic_mean': float(stb.rolling_ic_mean),
+                'roll_ic_std': float(stb.rolling_ic_std),
+                'turnover': float(stb.turnover_ratio),
+                'coverage': float(cap.coverage_ratio),
+                'n_eff': float(cap.avg_effective_stocks),
+                'status': qgr.status,
+                'dim_ic': sc.dimension_scores.get('ic', 0),
+                'dim_ir': sc.dimension_scores.get('ir', 0),
+                'dim_spread': sc.dimension_scores.get('spread', 0),
+                'dim_stability': sc.dimension_scores.get('stability', 0),
+                'dim_capacity': sc.dimension_scores.get('capacity', 0),
+            }
+            log(f"  [{i+1:2d}/{len(names):2d}] {name:<36s} Score={sc.total_score:5.1f} Grade={sc.grade:>2s} IC={ic.ic_mean:+.4f} IR={ic.ic_ir:.3f} Spread={grp.annualized_spread:+.4f}")
+
+        except Exception as e:
+            log(f"  [{i+1:2d}/{len(names):2d}] {name:<36s} ERR: {e}")
+
+    log(f"  Evaluated {len(results)} factors in {time.time()-t0:.1f}s")
     return results
 
-# ═══ 3. STRATEGY DEFINITIONS ═══
-
-# Cross-asset variables available in the data
-CA_VARS = ["if_basis", "if_basis_csi500", "ih_basis", "if_basis_csi1000",
-           "qvix_300", "qvix_500", "qvix_50",
-           "pcr_50etf", "pcr_300etf", "pcr_500etf",
-           "hv_iv_spread"]
-CA_VARS_BASICS = ["if_basis", "if_basis_csi500", "ih_basis",
-                  "qvix_300", "qvix_50",
-                  "pcr_50etf", "pcr_300etf",
-                  "hv_iv_spread"]
-CA_VARS_QM = ["qvix_300", "qvix_50"]
-CA_VARS_PCR = ["pcr_50etf", "pcr_300etf"]
-CA_VARS_BASIS = ["if_basis", "if_basis_csi500", "ih_basis"]
-
-def build_sensitivity_expressions() -> list[tuple[str, str, str]]:
-    """Strategy B: Stock sensitivity to cross-asset variables."""
-    exprs = []
-    # ts_corr(returns, ca_var, window)
-    for ca_var in CA_VARS_BASICS:
-        for w in [5, 10, 20, 40, 60]:
-            name = f"corr_returns_{ca_var}_{w}"
-            expr = f"ts_corr(returns, {ca_var}, {w})"
-            exprs.append(("B_corr", name, expr))
-
-    # ts_cov(returns, ca_var, window) — raw covariance, captures magnitude
-    for ca_var in CA_VARS_BASICS[:6]:  # subset to avoid too many
-        for w in [10, 20, 40]:
-            name = f"cov_returns_{ca_var}_{w}"
-            expr = f"ts_cov(returns, {ca_var}, {w})"
-            exprs.append(("B_cov", name, expr))
-
-    # ts_delta sensitivity: 1-period change in cross-asset * returns interaction
-    # This captures how stock returns react to CA changes
-    for ca_var in CA_VARS_BASICS[:5]:
-        name = f"z_corr_{ca_var}_20"
-        expr = f"ts_zscore(ts_corr(returns, {ca_var}, 20), 30)"
-        exprs.append(("B_zcorr", name, expr))
-
-    # Lead-lag: correlation of returns with lagged CA changes
-    for ca_var in CA_VARS_BASICS[:5]:
-        for lag in [1, 2, 5]:
-            name = f"corr_returns_lag{lag}_{ca_var}_20"
-            expr = f"ts_corr(returns, ts_delta({ca_var}, {lag}), 20)"
-            exprs.append(("B_lag", name, expr))
-
-    # Cross-asset alpha: ts_corr of stock ret with CA ret direction
-    # ts_corr(ts_std(returns,20), ca_var, 20) — vol reacts to macro
-    for ca_var in ["if_basis"]:
-        for w in [10, 20]:
-            name = f"corr_vol_{ca_var}_{w}"
-            expr = f"ts_corr(ts_std(returns,5), {ca_var}, {w})"
-            exprs.append(("B_vol", name, expr))
-
-    return exprs
-
-def build_where_expressions() -> list[tuple[str, str, str]]:
-    """Strategy D: regime-switching where() expressions."""
-    exprs = []
-
-    # Regime conditions from cross-asset variables
-    regimes = []
-
-    # hv_iv_spread conditions (vol spread regime)
-    for var in ["hv_iv_spread"]:
-        for comp, neg in [("< 0", 1), ("> 0", -1)]:
-            label = f"hv_iv_{'neg' if '<' in comp else 'pos'}"
-            regimes.append((f"{var} {comp}", neg, label))
-
-    # qvix conditions (vol level regime)
-    for var in ["qvix_300"]:
-        for mult in [1.0, 1.5]:
-            regimes.append((f"{var} > {mult}*ts_mean({var},20)", 1, f"qvix_high_{mult}x"))
-            regimes.append((f"{var} < {mult}*ts_mean({var},20)", -1, f"qvix_low_{mult}x"))
-
-    # if_basis conditions (futures basis regime)
-    regimes.append(("if_basis < 0", 1, "basis_neg"))
-    regimes.append(("if_basis > 0", -1, "basis_pos"))
-    regimes.append(("if_basis < ts_mean(if_basis,20)", 1, "basis_below_ma"))
-    regimes.append(("if_basis > ts_mean(if_basis,20)", -1, "basis_above_ma"))
-
-    # pcr conditions (put/call regime)
-    regimes.append(("pcr_50etf > ts_mean(pcr_50etf,20)", 1, "pcr_high"))
-    regimes.append(("pcr_50etf < ts_mean(pcr_50etf,20)", -1, "pcr_low"))
-
-    # Multi-condition regimes (combining two CA variables)
-    # hv_iv_spread < 0 AND qvix_300 high = panic + high IV = strong recovery
-    regimes.append(("hv_iv_spread < 0 & qvix_300 > ts_mean(qvix_300,20)", 1, "panic_high_iv"))
-    # hv_iv_spread > 0 AND qvix_300 low = complacency + low IV = risk
-    regimes.append(("hv_iv_spread > 0 & qvix_300 < ts_mean(qvix_300,20)", -1, "complacent_low_iv"))
-    # if_basis negative AND hv_iv_spread negative = stress
-    regimes.append(("if_basis < 0 & hv_iv_spread < 0", 1, "stress"))
-    # if_basis positive AND hv_iv_spread positive = calm
-    regimes.append(("if_basis > 0 & hv_iv_spread > 0", -1, "calm"))
-
-    # Stock-level factors to pair with regimes
-    stock_factors = [
-        ("stdvol", "rank(-ts_std(returns,20))"),
-        ("amount", "rank(amount)"),
-        ("mom20", "rank(ts_mean(returns,20))"),
-        ("ret1d", "returns"),
-        ("vwap_dev", "rank(close/vwap-1)"),
-        ("adv20", "rank(adv20)"),
-        ("skew", "rank(ts_std(returns,5)/ts_std(returns,20))"),  # vol ratio
-    ]
-
-    for (cond, neg, clabel) in regimes:
-        for sf_name, sf_expr in stock_factors:
-            name = f"where_{clabel}_{sf_name}"
-            # where(condition, stock_factor * neg, -stock_factor * neg)
-            if neg > 0:
-                expr = f"where({cond}, {sf_expr}, (-1)*({sf_expr}))"
-            else:
-                expr = f"where({cond}, (-1)*({sf_expr}), {sf_expr})"
-            exprs.append(("D_where", name, expr))
-
-    return exprs
-
-def build_cross_expression_expressions() -> list[tuple[str, str, str]]:
-    """Extended cross-asset expressions — additional interaction patterns."""
-    exprs = []
-
-    # Raw cross-asset × stock-level (monotonic transform, but useful as baseline)
-    # Using raw CA values (not z-scored) to keep magnitude information
-    for ca_var in ["if_basis", "if_basis_csi500", "qvix_300", "hv_iv_spread"]:
-        for sf_name, sf_expr in [
-            ("stdvol", "rank(-ts_std(returns,20))"),
-            ("amount", "rank(amount)"),
-        ]:
-            name = f"raw_{ca_var}_x_{sf_name}"
-            expr = f"(-1)*{ca_var}*{sf_expr}"
-            exprs.append(("M_raw", name, expr))
-
-        # z-scored version
-        for sf_name, sf_expr in [
-            ("stdvol", "rank(-ts_std(returns,20))"),
-            ("amount", "rank(amount)"),
-        ]:
-            name = f"z_{ca_var}_x_{sf_name}"
-            expr = f"(-1)*ts_zscore({ca_var},20)*{sf_expr}"
-            exprs.append(("M_z", name, expr))
-
-    # Regime interaction with ts_zscore (continuous regime, not binary)
-    for ca_var in ["if_basis", "qvix_300", "hv_iv_spread"]:
-        for sf_name, sf_expr in [
-            ("stdvol", "ts_zscore(rank(-ts_std(returns,20)),20)"),
-            ("amount", "ts_zscore(rank(amount),20)"),
-        ]:
-            name = f"z_{ca_var}_x_z_{sf_name}"
-            expr = f"(-1)*ts_zscore({ca_var},20)*{sf_expr}"
-            exprs.append(("M_zxz", name, expr))
-
-    # Cross-asset trend direction
-    for ca_var in ["if_basis", "qvix_300", "pcr_50etf", "hv_iv_spread"]:
-        for sf_name, sf_expr in [
-            ("stdvol", "rank(-ts_std(returns,20))"),
-        ]:
-            # Trend = sign of (short MA - long MA)
-            name = f"trend_{ca_var}_20_60_x_{sf_name}"
-            expr = f"(-1)*sign(ts_mean({ca_var},20)-ts_mean({ca_var},60))*{sf_expr}"
-            exprs.append(("M_trend", name, expr))
-
-    return exprs
-
-def build_ts_momentum_expressions() -> list[tuple[str, str, str]]:
-    """Time-series momentum / acceleration of CA variables as stock factors."""
-    exprs = []
-    # These are pure CA time-series signals that predict stock returns uniformly
-    # Since they're market-level, they need a stock-level multiplier
-    for ca_var in ["if_basis", "qvix_300", "hv_iv_spread", "pcr_50etf"]:
-        # CA momentum: sign of CA change direction
-        for sf_name, sf_expr in [("stdvol", "rank(-ts_std(returns,20))")]:
-            name = f"ts_mom_{ca_var}_d5_x_{sf_name}"
-            expr = f"(-1)*sign(ts_delta({ca_var},5))*{sf_expr}"
-            exprs.append(("M_tsmom", name, expr))
-
-    return exprs
-
-
-# ═══ 4. MAIN ═══
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--pool", default="csi500", choices=["hs300", "csi500", "csi1000"])
-    parser.add_argument("--start-date", default="2015-01-01")
-    parser.add_argument("--end-date", default="2025-12-31")
-    parser.add_argument("--horizons", nargs="+", type=int, default=[1, 5, 10, 20])
-    parser.add_argument("--strategies", nargs="+", default=["B", "D", "M"],
-                        choices=["A", "B", "D", "M"],
-                        help="A=time-series, B=sensitivity, D=where(), M=extended")
-    parser.add_argument("--top-n", type=int, default=30)
-    parser.add_argument("--output", default="")
-    args = parser.parse_args()
+    t_start = time.time()
+    log("=" * 80)
+    log("  CROSS-ASSET FACTOR MINING v2")
+    log(f"  {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    log(f"  Pool: {POOL}  |  Range: {START} ~ {END}")
+    log("=" * 80)
 
     # Load data
-    logger.info("=" * 60)
-    logger.info("Cross-Asset Factor Mining v2")
-    logger.info("  Pool:      %s", args.pool)
-    logger.info("  Date:      %s ~ %s", args.start_date, args.end_date)
-    logger.info("  Horizons:  %s", args.horizons)
-    logger.info("  Strategies: %s", args.strategies)
+    log("\n[Data] Loading...")
+    from qsearch.data.provider import DataProvider
+    dp = DataProvider(cache_dir=str(BASE / 'data'))
+    df = dp.load_price_data(POOL, START, END)
+    df['trade_date'] = pd.to_datetime(df['trade_date'])
+    log(f"  {len(df)} rows, {df['stock_code'].nunique()} stocks, {df['trade_date'].nunique()} dates")
 
-    df = load_data(args.pool, args.start_date, args.end_date)
-    if len(df) < 100:
-        logger.error("Insufficient data")
-        return
-    df = add_forward_returns(df, args.horizons)
+    # Add daily returns
+    df = df.sort_values(['stock_code', 'trade_date']).copy()
+    df['ret_1d'] = df.groupby('stock_code')['close'].pct_change()
 
-    # Build expression list
-    all_expressions = []
-    if "B" in args.strategies:
-        all_expressions.extend(build_sensitivity_expressions())
-    if "D" in args.strategies:
-        all_expressions.extend(build_where_expressions())
-    if "M" in args.strategies:
-        all_expressions.extend(build_cross_expression_expressions())
-        all_expressions.extend(build_ts_momentum_expressions())
+    # Compute factors
+    factor_series, cross_data = compute_all_factors(df)
 
-    logger.info("Testing %d expressions...", len(all_expressions))
-
-    # Evaluate all
-    all_results = []
-    total = len(all_expressions)
-    for idx, (cat, name, expr) in enumerate(all_expressions):
-        t0 = time.time()
-        results = eval_expression_all_horizons(expr, df, args.horizons)
-        dt = time.time() - t0
-        for r in results:
-            r["category"] = cat
-            r["name"] = name
-            all_results.append(r)
-        n_ok = len(results)
-        if results:
-            best_ic = max(results, key=lambda x: abs(x["mean_ic"]))
-            logger.info("[%d/%d] %s: %d horizons, best IC=%+.4f IR=%.2f (%.1fs)",
-                        idx+1, total, name, n_ok, best_ic["mean_ic"], best_ic["ic_ir"], dt)
-        else:
-            logger.debug("[%d/%d] %s: skipped (%.1fs)", idx+1, total, name, dt)
-
-    # Print results
-    if not all_results:
-        logger.error("No valid results!")
+    if len(factor_series) == 0:
+        log("[FATAL] No factors computed!")
         return
 
-    df_r = pd.DataFrame(all_results)
-    n_success = df_r["expression"].nunique()
+    # Build returns panels
+    returns_panels = build_returns_panels(df)
 
-    # Per-horizon top
-    for h in sorted(df_r["horizon"].unique()):
-        sub = df_r[df_r["horizon"] == h].sort_values("mean_ic_abs", ascending=False)
-        print(f"\n{'='*80}")
-        print(f"  {args.pool.upper()} — {h}d HORIZON — Top {min(args.top_n, len(sub))}")
-        print(f"{'='*80}")
-        print(f"  {'Category':12s} {'Expr Name':36s} {'IC':>8s} {'IR':>6s} {'Pos%':>5s} {'t':>7s} {'N':>5s}")
-        print(f"  {'-'*12} {'-'*36} {'-'*8} {'-'*6} {'-'*5} {'-'*7} {'-'*5}")
-        for _, r in sub.head(args.top_n).iterrows():
-            print(f"  {r['category']:12s} {r['name'][:36]:36s} {r['mean_ic']:+8.4f} {r['ic_ir']:6.2f} {r['pos_pct']:4.0%} {r['t_stat']:+7.1f} {r['n_days']:5d}")
+    # Evaluate
+    log(f"\n{'='*70}")
+    log("EVALUATION")
+    log(f"{'='*70}")
+    
+    results = evaluate_factors(factor_series, df, returns_panels, 'new')
 
-    # Overall ranking (mean |IC| across horizons)
-    print(f"\n{'='*80}")
-    print(f"  OVERALL RANKING (mean |IC| across horizons)")
-    print(f"{'='*80}")
-    aggr = df_r.groupby(["expression","name","category"]).agg(
-        avg_ic=("mean_ic", "mean"),
-        avg_abs_ic=("mean_ic_abs", "mean"),
-        avg_ir=("ic_ir", "mean"),
-        best_ic=("mean_ic", lambda x: max(x, key=abs)),
-        best_ir=("ic_ir", lambda x: max(x, key=abs)),
-        n_horizons=("horizon", "nunique"),
-    ).reset_index()
-    aggr = aggr.sort_values("avg_abs_ic", ascending=False)
+    if not results:
+        log("[FATAL] No factors evaluated!")
+        return
 
-    print(f"  {'Category':12s} {'Name':36s} {'Avg|IC|':>7s} {'AvgIC':>8s} {'AvgIR':>6s} {'BestIC':>8s} {'BestIR':>6s} {'N_h':>4s}")
-    print(f"  {'-'*12} {'-'*36} {'-'*7} {'-'*8} {'-'*6} {'-'*8} {'-'*6} {'-'*4}")
-    for _, r in aggr.head(args.top_n * 2).iterrows():
-        print(f"  {r['category']:12s} {r['name'][:36]:36s} {r['avg_abs_ic']:7.4f} {r['avg_ic']:+8.4f} {r['avg_ir']:6.2f} {r['best_ic']:+8.4f} {r['best_ir']:6.2f} {r['n_horizons']:4d}")
+    # Ranking
+    df_results = pd.DataFrame(list(results.values()))
+    df_results = df_results.sort_values('score', ascending=False).reset_index(drop=True)
+    df_results.index += 1
+    df_results.index.name = 'rank'
 
-    # Best per strategy
-    print(f"\n{'='*80}")
-    print(f"  BEST PER STRATEGY")
-    print(f"{'='*80}")
-    for cat in sorted(df_r["category"].unique()):
-        cdf = df_r[df_r["category"] == cat]
-        if cdf.empty:
-            continue
-        best = cdf.loc[cdf["mean_ic_abs"].idxmax()]
-        print(f"  {cat:12s}: {best['name'][:40]:40s} IC={best['mean_ic']:+7.4f} IR={best['ic_ir']:5.2f} h={best['horizon']}d")
+    csv_path = OUTPUT_DIR / 'cross_asset_v4_evaluation.csv'
+    df_results.to_csv(csv_path, float_format='%.6f')
 
-    # Save
-    output_path = args.output or str(REPO_ROOT / "output" / f"cross_asset_mining_v2_{args.pool}.csv")
-    df_r.to_csv(output_path, index=False)
-    logger.info("Saved %d results to %s", len(df_r), output_path)
+    log(f"\n{'Rank':>5} {'Factor':<36s} {'Score':>6s} {'Grade':>4s} {'IC_mean':>8s} {'IC_IR':>7s} {'Sprd':>8s} {'Cov':>6s}")
+    log(f"{'─'*80}")
+    for _, r in df_results.head(30).iterrows():
+        log(f" {r.name:>4d}  {r['factor']:<36s} {r['score']:>6.1f} {r['grade']:>4s} {r['ic_mean']:>+8.5f} {r['ic_ir']:>7.4f} {r['ann_spread']:>+8.4f} {r['coverage']:>6.1%}")
 
-    # Summary
-    print(f"\n{'='*80}")
-    print(f"  SUMMARY")
-    print(f"{'='*80}")
-    print(f"  Expressions tested:  {total}")
-    print(f"  Successful:          {n_success} ({round(n_success/total*100)}%)")
-    print(f"  Total results:       {len(all_results)} (expr × horizon)")
-    # Top 10 by mean |IC|
-    print(f"\n  TOP 10 FACTORS (by mean |IC|):")
-    for _, r in aggr.head(10).iterrows():
-        print(f"    {r['avg_abs_ic']:.4f}  {r['avg_ic']:+6.4f}  IR={r['avg_ir']:.2f}  [{r['category']}] {r['name']}")
-    print(f"{'='*80}")
+    log(f"\nGrade Distribution:")
+    for g in ['A+','A','A-','B+','B','B-','C+','C','C-','D']:
+        cnt = (df_results['grade'] == g).sum()
+        if cnt:
+            bar = '█' * max(1, cnt)
+            log(f"  {g:3s} | {cnt:3d} | {bar}")
+
+    # Generate output panel with best factors
+    log(f"\n{'='*70}")
+    log("GENERATING OUTPUT PANEL")
+    log(f"{'='*70}")
+
+    # Select best factors (score >= 70)
+    best = df_results[df_results['score'] >= 60]
+    if len(best) == 0:
+        best = df_results.head(10)
+
+    selected = best['factor'].tolist()
+    log(f"  Selected {len(selected)} factors")
+
+    # Build the panel using long format
+    tmp = df[['trade_date', 'stock_code']].copy()
+    for name in selected:
+        if name in factor_series:
+            s = factor_series[name]
+            tmp[name] = s.values if hasattr(s, 'values') else s
+
+    out_csv = OUTPUT_DIR / 'cross_asset_v4_factors_csi500.csv'
+    out_parquet = OUTPUT_DIR / 'cross_asset_v4_factors_csi500.parquet'
+    tmp.to_csv(out_csv, index=False, float_format='%.8f')
+    tmp.to_parquet(out_parquet, index=False)
+
+    log(f"  CSV: {out_csv} ({len(tmp)} rows, {len(selected)+2} cols)")
+    log(f"  Parquet: {out_parquet}")
+
+    # Save metadata
+    meta = {
+        'generated_at': datetime.now().isoformat(),
+        'pool': POOL,
+        'date_range': [START, END],
+        'n_factors_total': len(factor_series),
+        'n_factors_evaluated': len(results),
+        'n_factors_selected': len(selected),
+        'best_factor': {
+            'name': df_results.iloc[0]['factor'],
+            'score': df_results.iloc[0]['score'],
+            'grade': df_results.iloc[0]['grade'],
+            'ic_mean': df_results.iloc[0]['ic_mean'],
+            'ic_ir': df_results.iloc[0]['ic_ir'],
+        },
+        'grade_distribution': df_results['grade'].value_counts().to_dict(),
+    }
+    with open(OUTPUT_DIR / 'cross_asset_v4_metadata.json', 'w') as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
+
+    elapsed = time.time() - t_start
+    log(f"\n{'='*80}")
+    log(f"  DONE: {elapsed:.1f}s")
+    log(f"  Best: {df_results.iloc[0]['factor']} (Score={df_results.iloc[0]['score']:.1f}, Grade={df_results.iloc[0]['grade']})")
+    if df_results.iloc[0]['grade'] in ('A', 'A+'):
+        log(f"  🎉 ACHIEVED A GRADE!")
+    else:
+        log(f"  Gap to A: {90 - df_results.iloc[0]['score']:.1f} pts")
+    log(f"{'='*80}")
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

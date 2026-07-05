@@ -1,0 +1,125 @@
+{
+  "strategy": "S5+v8_best+LHB 三级融合策略",
+  "version": "v3",
+  "generated_at": "2026-06-25",
+  "factors": [
+    "f7",
+    "f15",
+    "f3",
+    "f1",
+    "f2",
+    "lhb"
+  ],
+  "period": "555 trading days (2.2 years)",
+  "start_date": "2024-03-04",
+  "end_date": "2026-06-17",
+  "ann_return_pct": 7.73,
+  "benchmark_ann_return_pct": 23.92,
+  "excess_ann_return_pct": -15.16,
+  "total_return_pct": 17.82,
+  "sharpe": 0.493,
+  "benchmark_sharpe": 1.009,
+  "excess_sharpe": -0.942,
+  "max_drawdown_pct": -17.21,
+  "calmar": 0.449,
+  "win_rate_pct": 54.4,
+  "volatility_pct": 18.66,
+  "final_nav": 1.1782,
+  "final_bm_nav": 1.6038,
+  "yearly": {
+    "2024": {
+      "ann_ret_pct": 18.76,
+      "sharpe": 0.9,
+      "nav_return_pct": 14.38,
+      "n_trading_days": 204
+    },
+    "2025": {
+      "ann_ret_pct": 2.54,
+      "sharpe": 0.164,
+      "nav_return_pct": 1.27,
+      "n_trading_days": 243
+    },
+    "2026": {
+      "ann_ret_pct": 6.14,
+      "sharpe": 0.296,
+      "nav_return_pct": 1.71,
+      "n_trading_days": 108
+    }
+  },
+  "avg_factor_weights": {
+    "f7": 0.1147,
+    "f15": 0.1053,
+    "f3": 0.2091,
+    "f1": 0.1941,
+    "f2": 0.2073,
+    "lhb": 0.1696
+  },
+  "n_periods": 111,
+  "ic_summary": [
+    {
+      "factor": "f7",
+      "mean_ic": -4e-05,
+      "std_ic": 0.20687,
+      "ir": -0.0,
+      "positive_pct": 49.8,
+      "t_stat": -0.005,
+      "latest_60d": 0.03025
+    },
+    {
+      "factor": "f15",
+      "mean_ic": -0.00648,
+      "std_ic": 0.06746,
+      "ir": -0.096,
+      "positive_pct": 46.8,
+      "t_stat": -2.349,
+      "latest_60d": -0.01069
+    },
+    {
+      "factor": "f3",
+      "mean_ic": 0.04108,
+      "std_ic": 0.23477,
+      "ir": 0.175,
+      "positive_pct": 57.0,
+      "t_stat": 4.279,
+      "latest_60d": -0.04456
+    },
+    {
+      "factor": "f1",
+      "mean_ic": 0.02428,
+      "std_ic": 0.19778,
+      "ir": 0.123,
+      "positive_pct": 53.7,
+      "t_stat": 3.002,
+      "latest_60d": -0.07314
+    },
+    {
+      "factor": "f2",
+      "mean_ic": 0.02487,
+      "std_ic": 0.19358,
+      "ir": 0.128,
+      "positive_pct": 50.8,
+      "t_stat": 3.141,
+      "latest_60d": -0.01721
+    },
+    {
+      "factor": "lhb",
+      "mean_ic": 0.01029,
+      "std_ic": 0.05667,
+      "ir": 0.182,
+      "positive_pct": 47.3,
+      "t_stat": 4.439,
+      "latest_60d": 0.01432
+    }
+  ],
+  "holding_period_win_rate": 56.8,
+  "params": {
+    "ic_window": 30,
+    "weight_method": "positive",
+    "smooth_alpha": 0.85,
+    "base_top_n": 50,
+    "dispersion_adaptive": true,
+    "cost": 0.0015,
+    "start_test": "2024-03-01",
+    "ic_lookahead_fix": "shift5 applied"
+  }
+}

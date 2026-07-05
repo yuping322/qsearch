@@ -1,546 +1,410 @@
 #!/usr/bin/env python3
 """
-Cross-Asset Factor Mining v3 — Deep expansion with 10 new strategy categories.
-
-Builds on v2 results: the best signals came from raw cross-asset × stock-level
-interactions (M_qvix_raw ~0.050 |IC|, L_spread ~0.036 |IC|).
-
-v3 explores:
-  CA_NEW_RAW     : More raw cross-asset × stock characteristic interactions
-  CA_NEW_SPREAD  : Cross-asset spreads and divergences
-  CA_NEW_COND    : Conditional / gated cross-asset where(cond, long, short)
-  CA_NEW_ACCEL   : Changes in cross-asset variables × stock characteristics
-  CA_NEW_SENS    : Cross-asset sensitivity (z-scored corr/cov)
-  CA_NEW_REGIME  : Multi-variable regime interactions
-  CA_NEW_VOLRP   : Volatility risk premium (hv_iv spread) interactions
-  CA_NEW_TAIL    : Tail risk / extreme cross-asset signals
-  CA_NEW_MULTI   : Composite multi-cross-asset signals
-  CA_NEW_HIDDEN  : Cross-asset modulated traditional factor weights
-
-Usage:
-    .venv/bin/python scripts/mine_cross_asset_v3.py --pool csi500 --output output/mine_v3_csi500.csv
+Cross-Asset Factor Mining v3 — Vectorized rolling correlation + 5d primary period
+Target: A grade (score >= 90) via reversal factors at 5d horizon
 """
-from __future__ import annotations
-
-import argparse
-import logging
-import sys
-import time
+import sys, os, time, json, warnings, gc
 from pathlib import Path
-
+from datetime import datetime
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+BASE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE))
+sys.path.insert(0, '/Users/yuping/Downloads/git/analysis_v2')
+warnings.filterwarnings('ignore')
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-)
-logger = logging.getLogger("mine_cross_asset_v3")
+from analysis_v2.evaluation.quality_gate import QualityGate
+from analysis_v2.evaluation.scoring import FactorScorer
 
-from qsearch.lib.expression import compute_factor_values
+POOL = 'csi500'
+START = '2021-01-04'
+END = '2026-06-18'
+OUTPUT_DIR = BASE / 'output' / 'cross_asset_v5'
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+log = print
+
+# Cross-asset series (from data)
+CROSS_SERIES = [
+    'if_basis', 'if_basis_csi500', 'ih_basis', 'if_basis_csi1000',
+    'qvix_300', 'qvix_500', 'qvix_50',
+    'pcr_50etf', 'pcr_300etf', 'pcr_500etf',
+    'rv_300_20d', 'hv_iv_spread',
+]
+
+# ══════════════════════════════════════════════════════════════════════
+# VECTORIZED FACTOR COMPUTATION
+# ══════════════════════════════════════════════════════════════════════
+
+def rolling_corr(returns_panel, ca_series, window, min_periods=None):
+    """
+    Vectorized rolling correlation between each stock's returns and a cross-asset series.
+    Uses covariance formula: corr = (E[XY] - E[X]E[Y]) / (std(X) * std(Y))
+    
+    returns_panel: DataFrame (dates × stocks)
+    ca_series: Series (dates,)
+    Returns: DataFrame (dates × stocks) of rolling correlations
+    """
+    if min_periods is None:
+        min_periods = max(3, window // 2)
+    
+    # Align indices
+    common_idx = returns_panel.index.intersection(ca_series.index)
+    rp = returns_panel.loc[common_idx]
+    ca = ca_series.loc[common_idx]
+    
+    # Rolling means
+    r_mean = rp.rolling(window, min_periods=min_periods).mean()
+    ca_mean = ca.rolling(window, min_periods=min_periods).mean()
+    
+    # Rolling cross-moment: E[XY]
+    r_ca = rp.mul(ca, axis=0)
+    r_ca_mean = r_ca.rolling(window, min_periods=min_periods).mean()
+    
+    # Covariance = E[XY] - E[X]E[Y]
+    cov = r_ca_mean - r_mean.mul(ca_mean, axis=0)
+    
+    # Rolling std (using ddof=0 to match np.corrcoef)
+    r_std = rp.rolling(window, min_periods=min_periods).std(ddof=0)
+    ca_std = ca.rolling(window, min_periods=min_periods).std(ddof=0)
+    
+    # Correlation
+    denom = r_std.mul(ca_std, axis=0)
+    corr = cov.div(denom.where(denom > 1e-12, np.nan))
+    
+    return corr.clip(-1, 1)
 
 
-# ═══ 1. DATA LOADING ═══
+def compute_factors_vectorized(returns_panel, ca_panel_dict):
+    """
+    Compute all factors using vectorized operations.
+    
+    Returns: dict {factor_name: panel (dates × stocks)}
+    """
+    factor_panels = {}
+    
+    # For each cross-asset series
+    for name, ca_panel in ca_panel_dict.items():
+        ca_series = ca_panel.iloc[:, 0]  # single column
+        
+        # Skip if no overlap
+        common = returns_panel.index.intersection(ca_series.index)
+        if len(common) < 60:
+            continue
+        
+        # 1. REVERSAL FACTORS (-corr, short window) — key for 5d signal
+        for w in [5, 10, 3]:
+            corr = rolling_corr(returns_panel, ca_series, w)
+            fname = f"ca_rev_{name}_{w}"
+            factor_panels[fname] = -corr
+        
+        # 2. MOMENTUM FACTORS (+corr, longer window)
+        for w in [20, 40]:
+            corr = rolling_corr(returns_panel, ca_series, w)
+            fname = f"ca_mom_{name}_{w}"
+            factor_panels[fname] = corr
+        
+        # 3. REGIME-WEIGHTED REVERSAL
+        for w in [5, 10]:
+            corr = rolling_corr(returns_panel, ca_series, w)
+            # Weight by z-scored cross-asset level
+            ca_z = (ca_series - ca_series.rolling(60).mean()) / ca_series.rolling(60).std()
+            ca_weight = ca_z.clip(-3, 3) / 3.0
+            weighted = -corr.mul(ca_weight, axis=0)
+            fname = f"ca_reg_{name}_{w}"
+            factor_panels[fname] = weighted
+    
+    return factor_panels
 
-def load_data(pool: str, start_date: str, end_date: str) -> pd.DataFrame:
-    from qsearch.data.provider import DataProvider
 
-    dp = DataProvider(cache_dir="data")
-    logger.info("Loading %s %s~%s ...", pool, start_date, end_date)
+def compute_hybrid_factors(factor_panels):
+    """Compute composite factors from individual cross-asset factors."""
+    hybrids = {}
+    
+    # Group factors by type
+    rev_5d = {k: v for k, v in factor_panels.items() if 'rev_' in k and k.endswith('_5')}
+    rev_10d = {k: v for k, v in factor_panels.items() if 'rev_' in k and k.endswith('_10')}
+    mom_20d = {k: v for k, v in factor_panels.items() if 'mom_' in k and k.endswith('_20')}
+    mom_40d = {k: v for k, v in factor_panels.items() if 'mom_' in k and k.endswith('_40')}
+    reg_5d = {k: v for k, v in factor_panels.items() if 'reg_' in k and k.endswith('_5')}
+    
+    def compute_ensemble(factors_dict, name):
+        if len(factors_dict) < 2:
+            return None
+        # Z-score and average
+        zscores = []
+        for fname, panel in factors_dict.items():
+            z = panel.sub(panel.mean(skipna=True)).div(panel.std(skipna=True).clip(lower=1e-12))
+            zscores.append(z)
+        avg = sum(zscores) / len(zscores)
+        return avg.clip(-5, 5)
+    
+    if len(rev_5d) >= 2:
+        hybrids['ca_ens_rev5'] = compute_ensemble(rev_5d, 'ens_rev5')
+    if len(rev_10d) >= 2:
+        hybrids['ca_ens_rev10'] = compute_ensemble(rev_10d, 'ens_rev10')
+    if len(mom_20d) >= 2:
+        hybrids['ca_ens_mom20'] = compute_ensemble(mom_20d, 'ens_mom20')
+    if len(mom_40d) >= 2:
+        hybrids['ca_ens_mom40'] = compute_ensemble(mom_40d, 'ens_mom40')
+    if len(reg_5d) >= 2:
+        hybrids['ca_ens_reg5'] = compute_ensemble(reg_5d, 'ens_reg5')
+    
+    # All-reversal ensemble
+    all_rev = {**rev_5d, **rev_10d}
+    if len(all_rev) >= 3:
+        hybrids['ca_ens_allrev'] = compute_ensemble(all_rev, 'ens_allrev')
+    
+    # All-momentum ensemble
+    all_mom = {**mom_20d, **mom_40d}
+    if len(all_mom) >= 3:
+        hybrids['ca_ens_allmom'] = compute_ensemble(all_mom, 'ens_allmom')
+    
+    return hybrids
+
+
+# ══════════════════════════════════════════════════════════════════════
+# EVALUATION
+# ══════════════════════════════════════════════════════════════════════
+
+def evaluate_factors(factor_panels, returns_panels):
+    """Evaluate factors using QualityGate with 5d primary period."""
+    qg = QualityGate(config={
+        'ic_threshold': 0.03, 'ic_ir_threshold': 0.3, 'spread_threshold': 0.02,
+        'rolling_window': 60, 'groups': 5, 'min_periods': 30,
+        'periods': [5],  # KEY: use 5d as primary period
+    })
+    scorer = FactorScorer()
+    
+    names = sorted(factor_panels.keys())
+    results = {}
+    
+    log(f"\n[Eval] Evaluating {len(names)} factors at 5d...")
     t0 = time.time()
-    df = dp.load_price_data(pool, start_date, end_date)
-    logger.info(
-        "Loaded: %d rows, %d stocks, %d dates (%.1fs)",
-        len(df),
-        df["stock_code"].nunique(),
-        df["trade_date"].nunique(),
-        time.time() - t0,
-    )
-    return df
-
-
-def add_forward_returns(df: pd.DataFrame, horizons: list[int]) -> pd.DataFrame:
-    df = df.sort_values(["stock_code", "trade_date"]).copy()
-    for h in horizons:
-        col = f"ret_{h}d"
-        if col not in df.columns:
-            df[col] = df.groupby("stock_code")["close"].pct_change(periods=-h).shift(-h)
-    return df
-
-
-# ═══ 2. IC COMPUTATION ═══
-
-def _daily_ic(factor_vals: pd.Series, fwd_ret: pd.Series) -> float | None:
-    mask = factor_vals.notna() & fwd_ret.notna()
-    if mask.sum() < 10:
-        return None
-    try:
-        ic, _ = spearmanr(factor_vals[mask], fwd_ret[mask])
-        return ic if not np.isnan(ic) else None
-    except Exception:
-        return None
-
-
-def eval_expression_all_horizons(
-    expr: str, df: pd.DataFrame, horizons: list[int]
-) -> list[dict]:
-    try:
-        t0 = time.time()
-        factor_vals = compute_factor_values(expr, df)
-        if factor_vals is None or not isinstance(factor_vals, pd.Series):
-            return []
-    except Exception as e:
-        logger.debug("Expr failed: %s -> %s", expr[:80], e)
-        return []
-
-    if factor_vals.nunique() <= 1:
-        return []
-
-    results = []
-    for h in horizons:
-        fwd_col = f"ret_{h}d"
-        if fwd_col not in df.columns:
+    
+    for i, name in enumerate(names):
+        panel = factor_panels[name]
+        
+        # Need at least 60 trading days of data
+        if panel.shape[0] < 60:
             continue
-        tmp = df[["trade_date"]].copy()
-        tmp["f"] = factor_vals
-        tmp["r"] = df[fwd_col]
-        tmp = tmp.dropna(subset=["f", "r"])
-        if len(tmp) < 100:
+        
+        # Prepare returns dict with only 5d returns
+        r5 = returns_panels[5]
+        common_dates = panel.index.intersection(r5.index)
+        common_symbols = panel.columns.intersection(r5.columns)
+        
+        if len(common_dates) < 30 or len(common_symbols) < 20:
             continue
-
-        def _ic(g):
-            return _daily_ic(g["f"], g["r"])
-
-        ic_by_date = tmp.groupby("trade_date", sort=True).apply(
-            _ic, include_groups=False
-        )
-        ic_by_date = ic_by_date.dropna()
-        if len(ic_by_date) < 20:
+        
+        ret = {5: r5.loc[common_dates, common_symbols]}
+        fp = panel.loc[common_dates, common_symbols]
+        
+        if fp.empty or fp.isna().all().all():
             continue
-
-        ic_vals = ic_by_date.values
-        mean_ic = float(np.mean(ic_vals))
-        std_ic = float(np.std(ic_vals))
-        ic_ir = mean_ic / max(std_ic, 1e-8)
-        pos_pct = float(np.mean(ic_vals > 0))
-        t_stat = mean_ic / max(std_ic / np.sqrt(len(ic_vals)), 1e-8)
-
-        results.append(
-            {
-                "expression": expr,
-                "horizon": h,
-                "n_days": len(ic_by_date),
-                "mean_ic": round(mean_ic, 5),
-                "std_ic": round(std_ic, 5),
-                "ic_ir": round(ic_ir, 3),
-                "pos_pct": round(pos_pct, 3),
-                "t_stat": round(t_stat, 3),
-                "mean_ic_abs": round(abs(mean_ic), 5),
+        
+        try:
+            qgr = qg.validate_factor(fp, ret, name)
+            sc = scorer.score(qgr, period=5, factor_name=name)
+            
+            if qgr.ic_analysis is None:
+                continue
+            
+            ic = qgr.ic_analysis
+            grp = qgr.group_analysis
+            stb = qgr.stability_analysis
+            cap = qgr.capacity_analysis
+            
+            results[name] = {
+                'factor': name,
+                'score': sc.total_score,
+                'grade': sc.grade,
+                'ic_mean': float(ic.ic_mean) if ic else 0,
+                'ic_std': float(ic.ic_std) if ic else 0,
+                'ic_ir': float(ic.ic_ir) if ic else 0,
+                'ann_spread': float(grp.annualized_spread),
+                'monotonicity': float(grp.monotonicity),
+                'max_dd': float(grp.max_drawdown),
+                'roll_ic_mean': float(stb.rolling_ic_mean),
+                'roll_ic_std': float(stb.rolling_ic_std),
+                'turnover': float(stb.turnover_ratio),
+                'coverage': float(cap.coverage_ratio),
+                'n_eff': float(cap.avg_effective_stocks),
+                'status': qgr.status,
+                'dim_ic': sc.dimension_scores.get('ic', 0),
+                'dim_ir': sc.dimension_scores.get('ir', 0),
+                'dim_spread': sc.dimension_scores.get('spread', 0),
+                'dim_stability': sc.dimension_scores.get('stability', 0),
+                'dim_capacity': sc.dimension_scores.get('capacity', 0),
             }
-        )
+            log(f"  [{i+1:2d}/{len(names):2d}] {name:<32s} Score={sc.total_score:5.1f} Grade={sc.grade:>2s} IC={ic.ic_mean:+.4f} IR={ic.ic_ir:.3f} Sprd={grp.annualized_spread:+.4f}")
+        
+        except Exception as e:
+            log(f"  [{i+1:2d}/{len(names):2d}] {name:<32s} ERR: {e}")
+    
+    log(f"  Evaluated {len(results)} factors in {time.time()-t0:.1f}s")
     return results
 
 
-# ═══ 3. EXPRESSION DEFINITIONS ═══
-
-def build_expressions() -> list[tuple[str, str, str]]:
-    """Returns list of (category, name, expression)."""
-    exprs = []
-
-    # ──────────────────────────────────────────────
-    # 1. CA_NEW_RAW: More raw cross-asset × stock-level
-    #    Based on the insight that M_qvix_raw gave best avg |IC|
-    # ──────────────────────────────────────────────
-    raw_stock_factors = [
-        # QVIX × stock characteristics (beyond amount and stdvol)
-        ("qvix_300", "rank(market_cap)", "(-1)*qvix_300*rank(market_cap)"),
-        ("qvix_300", "rank(close/vwap-1)", "(-1)*qvix_300*rank(close/vwap-1)"),
-        ("qvix_300", "rank(turnover_rate)", "(-1)*qvix_300*rank(turnover_rate)"),
-        ("qvix_300", "rank(ts_mean(returns,20))", "(-1)*qvix_300*rank(ts_mean(returns,20))"),
-        ("qvix_300", "rank(ts_std(returns,5))", "(-1)*qvix_300*rank(ts_std(returns,5))"),
-        # qvix_50 × more stock characteristics
-        ("qvix_50", "rank(market_cap)", "(-1)*qvix_50*rank(market_cap)"),
-        ("qvix_50", "rank(close/vwap-1)", "(-1)*qvix_50*rank(close/vwap-1)"),
-        ("qvix_50", "rank(adv20)", "(-1)*qvix_50*rank(adv20)"),
-        ("qvix_50", "rank(turnover_rate)", "(-1)*qvix_50*rank(turnover_rate)"),
-        # hv_iv_spread × stock characteristics
-        ("hv_iv", "rank(amount)", "hv_iv_spread*rank(amount)"),
-        ("hv_iv", "rank(market_cap)", "hv_iv_spread*rank(market_cap)"),
-        ("hv_iv", "rank(-ts_std(returns,20))", "hv_iv_spread*rank(-ts_std(returns,20))"),
-        ("hv_iv", "rank(ts_mean(returns,20))", "hv_iv_spread*rank(ts_mean(returns,20))"),
-        # if_basis × more stock characteristics
-        ("if_basis", "rank(turnover_rate)", "if_basis*rank(turnover_rate)"),
-        ("if_basis", "rank(market_cap)", "if_basis*rank(market_cap)"),
-        # PCR × more stock characteristics
-        ("pcr50", "rank(amount)", "pcr_50etf*rank(amount)"),
-        ("pcr50", "rank(market_cap)", "pcr_50etf*rank(market_cap)"),
-        ("pcr50", "rank(-ts_std(returns,20))", "pcr_50etf*rank(-ts_std(returns,20))"),
-        ("pcr50", "rank(turnover_rate)", "pcr_50etf*rank(turnover_rate)"),
-        # rv_300_20d (realized vol) × stock characteristics
-        ("rv300", "rank(amount)", "rv_300_20d*rank(amount)"),
-        ("rv300", "rank(market_cap)", "rv_300_20d*rank(market_cap)"),
-        ("rv300", "rank(-ts_std(returns,20))", "rv_300_20d*rank(-ts_std(returns,20))"),
-    ]
-    for ca_var, stock_var, expr in raw_stock_factors:
-        exprs.append(("CA_NEW_RAW", f"{ca_var}_x_{stock_var}", expr))
-
-    # ──────────────────────────────────────────────
-    # 2. Independent cross-asset variables as standalone (non-z-scored)
-    # ──────────────────────────────────────────────
-    standalone = [
-        ("CA_RAW", "raw_if_basis_neg", "(-1)*if_basis"),
-        ("CA_RAW", "raw_ih_basis_neg", "(-1)*ih_basis"),
-        ("CA_RAW", "raw_qvix_300_neg", "(-1)*qvix_300"),
-        ("CA_RAW", "raw_qvix_50_neg", "(-1)*qvix_50"),
-        ("CA_RAW", "raw_hv_iv_spread", "hv_iv_spread"),
-        ("CA_RAW", "raw_pcr_50etf", "pcr_50etf"),
-        ("CA_RAW", "raw_rv_300_20d", "(-1)*rv_300_20d"),
-    ]
-    for cat, name, expr in standalone:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 3. CA_NEW_SPREAD: Cross-asset divergences
-    # ──────────────────────────────────────────────
-    spreads = [
-        # Basis spreads
-        ("CA_NEW_SPREAD", "if_minus_ih_abs", "(-1)*abs(if_basis-ih_basis)*rank(amount)"),
-        ("CA_NEW_SPREAD", "if_minus_ic_abs", "(-1)*abs(if_basis-if_basis_csi500)*rank(amount)"),
-        ("CA_NEW_SPREAD", "ic_minus_ih", "(-1)*(if_basis_csi500-ih_basis)*rank(amount)"),
-        ("CA_NEW_SPREAD", "ic_minus_ih_abs", "(-1)*abs(if_basis_csi500-ih_basis)*rank(amount)"),
-        # PCR spreads
-        ("CA_NEW_SPREAD", "pcr50_minus_300", "(pcr_50etf-pcr_300etf)*rank(amount)"),
-        ("CA_NEW_SPREAD", "pcr50_minus_500", "(pcr_50etf-pcr_500etf)*rank(amount)"),
-        # QVIX spreads
-        ("CA_NEW_SPREAD", "qvix300_minus_50", "(-1)*(qvix_300-qvix_50)*rank(amount)"),
-        # More combos
-        ("CA_NEW_SPREAD", "pcr300_minus_500", "(pcr_300etf-pcr_500etf)*rank(amount)"),
-        ("CA_NEW_SPREAD", "if_minus_ic_stdvol", "(-1)*(if_basis-if_basis_csi500)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_SPREAD", "ic_minus_ih_stdvol", "(-1)*(if_basis_csi500-ih_basis)*rank(-ts_std(returns,20))"),
-        # Average basis (composite sentiment)
-        ("CA_NEW_SPREAD", "avg_basis_neg_amount", "(-1)*ts_mean(if_basis, if_basis_csi500)*rank(amount)"),
-        ("CA_NEW_SPREAD", "avg_basis_neg_stdvol", "(-1)*ts_mean(if_basis, if_basis_csi500)*rank(-ts_std(returns,20))"),
-        # Sign of basis divergence
-        ("CA_NEW_SPREAD", "divergence_basis_dir_amount", "sign(if_basis-if_basis_csi500)*rank(amount)"),
-        ("CA_NEW_SPREAD", "divergence_pcr_dir_amount", "sign(pcr_50etf-pcr_300etf)*rank(amount)"),
-    ]
-    for cat, name, expr in spreads:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 4. CA_NEW_COND: Conditional / gated cross-asset
-    # ──────────────────────────────────────────────
-    cond = [
-        # Basis positive vs negative × stock char
-        ("CA_NEW_COND", "basis_pos_ret", "where(if_basis>0, rank(ts_mean(returns,20)), rank(-ts_mean(returns,20)))"),
-        ("CA_NEW_COND", "basis_pos_amount", "where(if_basis>0, rank(amount), rank(-amount))"),
-        ("CA_NEW_COND", "basis_pos_stdvol", "where(if_basis>0, rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-        # QVIX high/low regime
-        ("CA_NEW_COND", "qvix_high_lowvol", "where(qvix_300>ts_mean(qvix_300,20), rank(-ts_std(returns,20)), rank(ts_mean(returns,20)))"),
-        ("CA_NEW_COND", "qvix_high_amount", "where(qvix_300>ts_mean(qvix_300,20), rank(amount), -rank(amount))"),
-        # PCR high/low = put/call skew
-        ("CA_NEW_COND", "pcr_high_lowvol", "where(pcr_50etf>ts_mean(pcr_50etf,20), rank(-ts_std(returns,20)), rank(ts_mean(returns,20)))"),
-        # hv_iv spread positive/negative
-        ("CA_NEW_COND", "hviv_pos_amount", "where(hv_iv_spread>0, rank(amount), rank(-amount))"),
-        ("CA_NEW_COND", "hviv_pos_stdvol", "where(hv_iv_spread>0, rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-        # Joint condition: basis AND qvix
-        ("CA_NEW_COND", "basis_neg_qvix_high_amount", "where(if_basis<0 and qvix_300>ts_mean(qvix_300,20), rank(-amount), rank(amount))"),
-        ("CA_NEW_COND", "basis_neg_qvix_high_lowvol", "where(if_basis<0 and qvix_300>ts_mean(qvix_300,20), rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-        # Basis extreme negative
-        ("CA_NEW_COND", "basis_extreme_neg_amount", "where(if_basis < ts_mean(if_basis,20)-1.5*ts_std(if_basis,20), rank(amount), rank(-amount))"),
-        ("CA_NEW_COND", "basis_extreme_neg_stdvol", "where(if_basis < ts_mean(if_basis,20)-1.5*ts_std(if_basis,20), rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-        # Multiple conditions: PCR and basis agreeing
-        ("CA_NEW_COND", "basis_neg_pcr_high_stdvol", "where(if_basis<0 and pcr_50etf>ts_mean(pcr_50etf,20), rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-    ]
-    for cat, name, expr in cond:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 5. CA_NEW_ACCEL: Cross-asset acceleration/momentum
-    # ──────────────────────────────────────────────
-    accel = [
-        # Delta of cross-asset × stock characteristic
-        ("CA_NEW_ACCEL", "d_basis_5_amount", "ts_delta(if_basis,5)*rank(amount)"),
-        ("CA_NEW_ACCEL", "d_basis_5_stdvol", "(-1)*ts_delta(if_basis,5)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_ACCEL", "d_basis_20_amount", "ts_delta(if_basis,20)*rank(amount)"),
-        ("CA_NEW_ACCEL", "d_qvix_5_stdvol", "(-1)*ts_delta(qvix_300,5)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_ACCEL", "d_qvix_5_amount", "ts_delta(qvix_300,5)*rank(amount)"),
-        ("CA_NEW_ACCEL", "d_qvix_1_amount", "ts_delta(qvix_300,1)*rank(amount)"),
-        ("CA_NEW_ACCEL", "d_hviv_5_amount", "ts_delta(hv_iv_spread,5)*rank(amount)"),
-        ("CA_NEW_ACCEL", "d_hviv_5_stdvol", "ts_delta(hv_iv_spread,5)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_ACCEL", "d_pcr50_5_amount", "(-1)*ts_delta(pcr_50etf,5)*rank(amount)"),
-        ("CA_NEW_ACCEL", "d_pcr50_5_stdvol", "(-1)*ts_delta(pcr_50etf,5)*rank(-ts_std(returns,20))"),
-        # Cross-asset velocity squared / acceleration
-        ("CA_NEW_ACCEL", "dd_qvix_5_10_amount", "ts_delta(ts_delta(qvix_300,5),10)*rank(amount)"),
-        ("CA_NEW_ACCEL", "dd_basis_5_10_stdvol", "ts_delta(ts_delta(if_basis,5),10)*rank(-ts_std(returns,20))"),
-        # Rate of change
-        ("CA_NEW_ACCEL", "roc_basis_20_amount", "(if_basis/ts_mean(abs(if_basis),20)-1)*rank(amount)"),
-        ("CA_NEW_ACCEL", "roc_qvix_20_stdvol", "(-1)*(qvix_300/ts_mean(qvix_300,20)-1)*rank(-ts_std(returns,20))"),
-        # Basis momentum interaction with stock momentum
-        ("CA_NEW_ACCEL", "d_basis_x_ret_20", "sign(ts_delta(if_basis,5))*rank(ts_mean(returns,20))"),
-        ("CA_NEW_ACCEL", "d_qvix_x_ret_20", "(-1)*sign(ts_delta(qvix_300,5))*rank(ts_mean(returns,20))"),
-        # Joint delta
-        ("CA_NEW_ACCEL", "d_basis_d_qvix_amount", "ts_delta(if_basis,5)*ts_delta(qvix_300,5)*rank(amount)"),
-    ]
-    for cat, name, expr in accel:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 6. CA_NEW_SENS: Cross-asset sensitivity enhancements
-    # ──────────────────────────────────────────────
-    sens = [
-        # Z-scored corr/cov
-        ("CA_NEW_SENS", "z_basis_corr_40", "ts_zscore(ts_corr(returns,if_basis,40), 30)"),
-        ("CA_NEW_SENS", "z_basis_cov_40", "ts_zscore(ts_cov(returns,if_basis,40), 30)"),
-        ("CA_NEW_SENS", "z_qvix_corr_20", "ts_zscore(ts_corr(returns,qvix_300,20), 30)"),
-        ("CA_NEW_SENS", "z_hviv_corr_20", "ts_zscore(ts_corr(returns,hv_iv_spread,20), 30)"),
-        ("CA_NEW_SENS", "z_pcr_corr_20", "ts_zscore(ts_corr(returns,pcr_50etf,20), 30)"),
-        # Corr vs cov interaction
-        ("CA_NEW_SENS", "basis_corr_minus_cov", "ts_corr(returns,if_basis,40)-ts_cov(returns,if_basis,40)"),
-        # Multi-window sensitivity
-        ("CA_NEW_SENS", "multi_basis_20_40_60", "ts_mean(ts_corr(returns,if_basis,20),ts_corr(returns,if_basis,40),ts_corr(returns,if_basis,60))"),
-        ("CA_NEW_SENS", "multi_qvix_10_20_40", "ts_mean(ts_corr(returns,qvix_300,10),ts_corr(returns,qvix_300,20),ts_corr(returns,qvix_300,40))"),
-        # Rank-based sensitivity (non-parametric)
-        ("CA_NEW_SENS", "rank_basis_corr_40", "rank(ts_corr(rank(returns),rank(if_basis),40))"),
-        ("CA_NEW_SENS", "rank_qvix_corr_20", "rank(ts_corr(rank(returns),rank(qvix_300),20))"),
-        # Sensitivity conditioned on vol
-        ("CA_NEW_SENS", "basis_corr_x_stdvol", "ts_corr(returns,if_basis,40)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_SENS", "qvix_corr_x_stdvol", "ts_corr(returns,qvix_300,20)*rank(-ts_std(returns,20))"),
-    ]
-    for cat, name, expr in sens:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 7. CA_NEW_REGIME: Multi-variable regime
-    # ──────────────────────────────────────────────
-    regime = [
-        # Joint regime classification
-        ("CA_NEW_REGIME", "bear_panic_amount", "where(if_basis<0 and qvix_300>1.5*ts_mean(qvix_300,20), rank(-amount), rank(amount))"),
-        ("CA_NEW_REGIME", "bull_euphoria_amount", "where(if_basis>0 and qvix_300<0.8*ts_mean(qvix_300,20), rank(amount), rank(-amount))"),
-        ("CA_NEW_REGIME", "basis_down_vol_up_stdvol", "where(ts_delta(if_basis,5) and ts_delta(qvix_300,5)>0, rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-        # Regime with 3 states
-        ("CA_NEW_REGIME", "three_regime_amount",
-         "where(if_basis>0.5*ts_std(if_basis,20), rank(amount), "
-         "where(if_basis<-0.5*ts_std(if_basis,20), rank(-amount), 0))"),
-        # Regime using cross-asset as stock selector
-        ("CA_NEW_REGIME", "regime_rotation", "where(if_basis - ih_basis > 0, rank(market_cap), rank(-market_cap))"),
-        # Basis regime with size rotation
-        ("CA_NEW_REGIME", "basis_size_rotation", "where(if_basis_csi500 - if_basis > 0, rank(-market_cap), rank(market_cap))"),
-        # Confirmation: both basis and PCR bearish
-        ("CA_NEW_REGIME", "dual_bear_amount", "where(if_basis<0 and pcr_50etf>1.1*ts_mean(pcr_50etf,20), rank(-amount), rank(amount))"),
-        ("CA_NEW_REGIME", "dual_bear_stdvol", "where(if_basis<0 and pcr_50etf>1.1*ts_mean(pcr_50etf,20), rank(-ts_std(returns,20)), rank(ts_std(returns,20)))"),
-    ]
-    for cat, name, expr in regime:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 8. CA_NEW_VOLRP: Volatility Risk Premium
-    # ──────────────────────────────────────────────
-    volrp = [
-        # hv_iv interactions
-        ("CA_NEW_VOLRP", "hv_iv_z_amount", "ts_zscore(hv_iv_spread,20)*rank(amount)"),
-        ("CA_NEW_VOLRP", "hv_iv_z_stdvol", "ts_zscore(hv_iv_spread,20)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_VOLRP", "hv_iv_z_ret_20", "ts_zscore(hv_iv_spread,20)*rank(ts_mean(returns,20))"),
-        # QVIX vol of vol
-        ("CA_NEW_VOLRP", "qvix_vol_stdvol", "(-1)*ts_std(qvix_300,20)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_VOLRP", "qvix_vol_amount", "(-1)*ts_std(qvix_300,20)*rank(amount)"),
-        # QVIX z-score × stock factors
-        ("CA_NEW_VOLRP", "z_qvix_20_amount", "(-1)*ts_zscore(qvix_300,20)*rank(amount)"),
-        ("CA_NEW_VOLRP", "z_qvix_20_stdvol", "(-1)*ts_zscore(qvix_300,20)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_VOLRP", "z_qvix_60_amount", "(-1)*ts_zscore(qvix_300,60)*rank(amount)"),
-        ("CA_NEW_VOLRP", "z_qvix_60_stdvol", "(-1)*ts_zscore(qvix_300,60)*rank(-ts_std(returns,20))"),
-        # QVIX / RV ratio (vol risk premium proxy)
-        ("CA_NEW_VOLRP", "qvix_rv_ratio", "(-1)*max(qvix_300-rv_300_20d,0)*rank(amount)"),
-        ("CA_NEW_VOLRP", "qvix_rv_ratio_stdvol", "(-1)*max(qvix_300-rv_300_20d,0)*rank(-ts_std(returns,20))"),
-        # QVIX acceleration
-        ("CA_NEW_VOLRP", "accel_qvix_5_amount", "(-1)*ts_delta(ts_delta(qvix_300,5),5)*rank(amount)"),
-    ]
-    for cat, name, expr in volrp:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 9. CA_NEW_MULTI: Composite multi-cross-asset
-    # ──────────────────────────────────────────────
-    multi = [
-        # Simple sum/average of cross-asset signals
-        ("CA_NEW_MULTI", "sum_basis_pcr_stdvol", "((-1)*if_basis + (-1)*ts_zscore(pcr_50etf,20))*rank(-ts_std(returns,20))"),
-        ("CA_NEW_MULTI", "sum_basis_qvix_stdvol", "((-1)*if_basis + (-1)*ts_zscore(qvix_300,20))*rank(-ts_std(returns,20))"),
-        ("CA_NEW_MULTI", "sum_all_stdvol", "((-1)*if_basis + (-1)*if_basis_csi500 + (-1)*qvix_300 + (-1)*ts_zscore(pcr_50etf,20))*rank(-ts_std(returns,20))/4"),
-        # Cross-asset agreement (all signals same direction)
-        ("CA_NEW_MULTI", "agree_basis_qvix_amount", "where(sign(if_basis)==sign(1-ts_zscore(qvix_300,20)), rank(amount), 0)"),
-        # Best single cross-asset factor weighted by cross-asset confidence
-        ("CA_NEW_MULTI", "basis_hviv_conf_stdvol", "(-1)*if_basis*(1+abs(hv_iv_spread)/ts_mean(abs(hv_iv_spread),20))*rank(-ts_std(returns,20))"),
-        # Cross-asset factor with momentum confirmation
-        ("CA_NEW_MULTI", "basis_trend_stdvol", "(-1)*ts_mean(if_basis,5)*rank(-ts_std(returns,20))"),
-        ("CA_NEW_MULTI", "basis_trend_20_amount", "(-1)*ts_mean(if_basis,20)*rank(amount)"),
-        # Mean reversion in cross-asset space
-        ("CA_NEW_MULTI", "basis_deviation_20_amount", "(ts_mean(if_basis,5)-ts_mean(if_basis,20))*rank(amount)"),
-    ]
-    for cat, name, expr in multi:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 10. CA_NEW_TAIL: Tail risk / extreme cross-asset
-    # ──────────────────────────────────────────────
-    tail = [
-        # Extreme QVIX
-        ("CA_NEW_TAIL", "qvix_extreme_high", "where(qvix_300 > ts_mean(qvix_300,60)+2*ts_std(qvix_300,60), rank(-ts_std(returns,20)), 0)"),
-        # Extreme basis
-        ("CA_NEW_TAIL", "basis_extreme_neg", "where(if_basis < ts_mean(if_basis,60)-2*ts_std(if_basis,60), rank(amount), 0)"),
-        ("CA_NEW_TAIL", "basis_extreme_pos", "where(if_basis > ts_mean(if_basis,60)+2*ts_std(if_basis,60), rank(-amount), 0)"),
-        # Large change in any cross-asset variable
-        ("CA_NEW_TAIL", "large_basis_jump", "where(abs(ts_delta(if_basis,1)) > ts_std(if_basis,20), sign(ts_delta(if_basis,1))*rank(-ts_std(returns,20)), 0)"),
-        ("CA_NEW_TAIL", "large_qvix_jump", "where(abs(ts_delta(qvix_300,1)) > ts_std(qvix_300,20), sign(ts_delta(qvix_300,1))*rank(amount), 0)"),
-        # Cross-asset volatility regime change
-        ("CA_NEW_TAIL", "vol_regime_change", "where(ts_delta(qvix_300,5)>2*ts_std(ts_delta(qvix_300,5),20), rank(-ts_std(returns,20)), rank(ts_mean(returns,20)))"),
-        # PCR extreme
-        ("CA_NEW_TAIL", "pcr_extreme_amount", "where(pcr_50etf > ts_mean(pcr_50etf,20)+2*ts_std(pcr_50etf,20), rank(-amount), rank(amount))"),
-        # Basis floor / ceiling
-        ("CA_NEW_TAIL", "basis_floor_amount", "max(if_basis, ts_mean(if_basis,20)-1.5*ts_std(if_basis,20))*rank(amount)"),
-    ]
-    for cat, name, expr in tail:
-        exprs.append((cat, name, expr))
-
-    # ──────────────────────────────────────────────
-    # 11. CA_NEW_HIDDEN: Cross-asset modulated factors
-    #   Using cross-asset to modulate traditional factor weights
-    # ──────────────────────────────────────────────
-    hidden = [
-        # Cross-asset weighted value factor
-        ("CA_NEW_HIDDEN", "ca_weighted_pe", "rank(-pe)*(1+abs(ts_zscore(if_basis,20)))"),
-        ("CA_NEW_HIDDEN", "ca_weighted_momentum", "rank(ts_mean(returns,20))*abs(ts_zscore(qvix_300,20))"),
-        ("CA_NEW_HIDDEN", "ca_weighted_stdvol", "rank(-ts_std(returns,20))*abs(ts_zscore(if_basis,20))"),
-        # Cross-asset modulated low-vol
-        ("CA_NEW_HIDDEN", "ca_mod_lowvol", "rank(-ts_std(returns,10))*max(ts_zscore(qvix_300,20),0)+rank(ts_mean(returns,10))*min(ts_zscore(qvix_300,20),0)"),
-        # Cross-asset modulated amount
-        ("CA_NEW_HIDDEN", "ca_mod_amount", "rank(amount)*(-ts_zscore(qvix_300,20))"),
-        # Trend following with cross-asset acceleration
-        ("CA_NEW_HIDDEN", "ca_trend_accel", "rank(ts_mean(returns,20))*sign(ts_delta(if_basis,5))"),
-        # Cross-asset x reversal
-        ("CA_NEW_HIDDEN", "ca_reversal", "rank(-1*ts_delta(close,5))*sign(ts_delta(if_basis,5))"),
-    ]
-    for cat, name, expr in hidden:
-        exprs.append((cat, name, expr))
-
-    return exprs
-
-
-# ═══ 4. OUTPUT ═══
-
-def print_results(
-    results: list[dict],
-    pool: str,
-    top_n: int = 20,
-    top_overall: int = 30,
-):
-    if not results:
-        print("  No results.")
-        return
-    df_r = pd.DataFrame(results)
-
-    # Overall ranking
-    print(f"\n{'='*80}")
-    print(f"  OVERALL RANKING (mean |IC|) — {pool}")
-    print(f"{'='*80}")
-    agg = df_r.groupby("expression")["mean_ic_abs"].mean().sort_values(ascending=False).head(top_overall)
-    print("  {:70s} {:>7s} {:>8s}".format("Expression", "Avg|IC|", "Horizons"))
-    print(f"  {'-'*70} {'-'*7} {'-'*8}")
-    for expr in agg.index:
-        sub = df_r[df_r["expression"] == expr]
-        horizons = ",".join(str(h) for h in sorted(sub["horizon"].values))
-        ics = ",".join(f"{r['mean_ic']:+.4f}" for _, r in sub.iterrows())
-        print(f"  {expr[:68]:70s} {agg[expr]:.4f}   [{horizons}] {ics}")
-
-    # Best per category
-    print(f"\n{'='*80}")
-    print(f"  BEST PER CATEGORY")
-    print(f"{'='*80}")
-    for cat in sorted(df_r["category"].unique()):
-        cdf = df_r[df_r["category"] == cat]
-        best = cdf.loc[cdf["mean_ic_abs"].idxmax()]
-        print(f"  {cat:20s}: IC={best['mean_ic']:+7.4f} IR={best['ic_ir']:5.2f} h={best['horizon']}d | {best['expression'][:60]}")
-
-    # Top by IC_IR (risk-adjusted)
-    print(f"\n{'='*80}")
-    print(f"  TOP BY IC_IR (risk-adjusted)")
-    print(f"{'='*80}")
-    top_ir = df_r.sort_values("ic_ir", ascending=False).head(20)
-    print(f"  {'Expression':65s} {'IC_IR':>6s} {'IC':>8s} {'Hor':>4s}")
-    for _, r in top_ir.iterrows():
-        print(f"  {r['expression'][:62]:65s} {r['ic_ir']:6.2f} {r['mean_ic']:+8.4f} {r['horizon']:3d}d")
-
-
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--pool", default="csi500")
-    parser.add_argument("--start-date", default="2015-01-01")
-    parser.add_argument("--end-date", default="2025-12-31")
-    parser.add_argument("--horizons", nargs="+", type=int, default=[5, 10, 20])
-    parser.add_argument("--top-n", type=int, default=20)
-    parser.add_argument("--top-overall", type=int, default=50)
-    parser.add_argument("--output", default="output/mine_v3_results.csv")
-    parser.add_argument("--category", default=None, help="Filter: only run specific category")
-    args = parser.parse_args()
-
-    logger.info("=" * 60)
-    logger.info("Cross-Asset Factor Mining v3")
-    logger.info("  Pool:      %s", args.pool)
-    logger.info("  Date:      %s ~ %s", args.start_date, args.end_date)
-    logger.info("  Horizons:  %s", args.horizons)
-
-    df = load_data(args.pool, args.start_date, args.end_date)
-    if len(df) < 100:
-        logger.error("Insufficient data loaded")
+    t_start = time.time()
+    log("=" * 80)
+    log("  CROSS-ASSET FACTOR MINING v3 (Vectorized + 5d Primary)")
+    log(f"  {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    log(f"  Pool: {POOL}  |  Range: {START} ~ {END}")
+    log("=" * 80)
+    
+    # ── Load Data ──
+    log("\n[Data] Loading price data...")
+    from qsearch.data.provider import DataProvider
+    dp = DataProvider(cache_dir=str(BASE / 'data'))
+    df = dp.load_price_data(POOL, START, END)
+    df['trade_date'] = pd.to_datetime(df['trade_date'])
+    log(f"  {len(df)} rows, {df['stock_code'].nunique()} stocks, {df['trade_date'].nunique()} dates")
+    
+    df = df.sort_values(['stock_code', 'trade_date']).copy()
+    df['ret_1d'] = df.groupby('stock_code')['close'].pct_change()
+    
+    # ── Build Returns Panel (dates x stocks) ──
+    log("\n[Data] Building returns panels...")
+    close_pivot = df.pivot_table(index='trade_date', columns='stock_code', values='close', aggfunc='first').sort_index()
+    ret_1d_panel = close_pivot.pct_change().fillna(0)
+    
+    returns_panels = {}
+    for h in [1, 5, 10, 20]:
+        r = close_pivot.pct_change(h).shift(-h)
+        if h > 1:
+            r = r.iloc[:-h]
+        returns_panels[h] = r.dropna(how='all')
+        log(f"  {h:2d}d returns: {returns_panels[h].shape}")
+    
+    # ── Cross-Asset Data ──
+    log("\n[Data] Preparing cross-asset panels...")
+    ca_panel_dict = {}
+    for cs in CROSS_SERIES:
+        if cs not in df.columns:
+            log(f"  SKIP {cs} (not in data)")
+            continue
+        ca_ts = df[['trade_date', cs]].drop_duplicates('trade_date').set_index('trade_date').sort_index()[cs]
+        # Keep only the date range we need
+        ca_ts = ca_ts.loc[ca_ts.index.intersection(ret_1d_panel.index)]
+        if len(ca_ts) < 60:
+            continue
+        ca_panel_dict[cs] = ca_ts.to_frame()
+        log(f"  {cs:<25s} {len(ca_ts)} dates")
+    
+    # ── Compute Factors (Vectorized) ──
+    log(f"\n[Compute] Computing factors for {len(ca_panel_dict)} cross-asset series...")
+    t0 = time.time()
+    factor_panels = compute_factors_vectorized(ret_1d_panel, ca_panel_dict)
+    
+    # Add hybrid factors
+    hybrid_panels = compute_hybrid_factors(factor_panels)
+    factor_panels.update(hybrid_panels)
+    
+    log(f"  Computed {len(factor_panels)} factors in {time.time()-t0:.1f}s")
+    
+    if len(factor_panels) == 0:
+        log("[FATAL] No factors computed!")
         return
-    df = add_forward_returns(df, args.horizons)
+    
+    # ── Evaluate ──
+    log(f"\n{'='*70}")
+    log("EVALUATION (5d primary period)")
+    log(f"{'='*70}")
+    
+    results = evaluate_factors(factor_panels, returns_panels)
+    
+    if not results:
+        log("[FATAL] No factors evaluated!")
+        return
+    
+    # ── Ranking ──
+    df_results = pd.DataFrame(list(results.values()))
+    df_results = df_results.sort_values('score', ascending=False).reset_index(drop=True)
+    df_results.index += 1
+    df_results.index.name = 'rank'
+    
+    csv_path = OUTPUT_DIR / 'cross_asset_v5_evaluation.csv'
+    df_results.to_csv(csv_path, float_format='%.6f')
+    
+    log(f"\n{'Rank':>5} {'Factor':<32s} {'Score':>6s} {'Grade':>4s} {'IC_5d':>8s} {'IR_5d':>7s} {'Sprd':>8s} {'Cov':>6s}")
+    log(f"{'─'*80}")
+    for _, r in df_results.head(30).iterrows():
+        log(f" {r.name:>4d}  {r['factor']:<32s} {r['score']:>6.1f} {r['grade']:>4s} {r['ic_mean']:>+8.5f} {r['ic_ir']:>7.4f} {r['ann_spread']:>+8.4f} {r['coverage']:>6.1%}")
+    
+    log(f"\nGrade Distribution:")
+    for g in ['A+','A','A-','B+','B','B-','C+','C','C-','D']:
+        cnt = (df_results['grade'] == g).sum()
+        if cnt:
+            bar = '█' * max(1, cnt)
+            log(f"  {g:3s} | {cnt:3d} | {bar}")
+    
+    # ── Generate Output Panel ──
+    log(f"\n{'='*70}")
+    log("GENERATING OUTPUT PANEL")
+    log(f"{'='*70}")
+    
+    # Select factors with score >= 60 or top 10
+    best = df_results[df_results['score'] >= 60]
+    if len(best) == 0:
+        best = df_results.head(10)
+    
+    selected = best['factor'].tolist()
+    selected_scores = {fn: float(df_results[df_results['factor'] == fn]['score'].iloc[0]) for fn in selected}
+    log(f"  Selected {len(selected)} factors:")
+    for fn, s in sorted(selected_scores.items(), key=lambda x: -x[1]):
+        g = df_results[df_results['factor'] == fn]['grade'].iloc[0]
+        log(f"    {s:5.1f} [{g:2s}] {fn}")
+    
+    # Build long-format output
+    out_df = df[['trade_date', 'stock_code']].copy()
+    for name in selected:
+        if name in factor_panels:
+            panel = factor_panels[name]
+            # Map from panel format back to long format
+            values = panel.stack().reindex(pd.MultiIndex.from_frame(out_df[['trade_date', 'stock_code']]))
+            out_df[name] = values.values
+    
+    out_csv = OUTPUT_DIR / 'cross_asset_v5_factors_csi500.csv'
+    out_parquet = OUTPUT_DIR / 'cross_asset_v5_factors_csi500.parquet'
+    out_df.to_csv(out_csv, index=False, float_format='%.8f')
+    out_df.to_parquet(out_parquet, index=False)
+    
+    log(f"  CSV: {out_csv} ({len(out_df)} rows, {len(selected)+2} cols)")
+    log(f"  Parquet: {out_parquet}")
+    
+    # ── Metadata ──
+    meta = {
+        'generated_at': datetime.now().isoformat(),
+        'pool': POOL,
+        'date_range': [START, END],
+        'primary_period': 5,
+        'n_factors_total': len(factor_panels),
+        'n_factors_evaluated': len(results),
+        'n_factors_selected': len(selected),
+        'best_factor': {
+            'name': df_results.iloc[0]['factor'],
+            'score': df_results.iloc[0]['score'],
+            'grade': df_results.iloc[0]['grade'],
+            'ic_mean': df_results.iloc[0]['ic_mean'],
+            'ic_ir': df_results.iloc[0]['ic_ir'],
+        },
+        'grade_distribution': df_results['grade'].value_counts().to_dict(),
+    }
+    with open(OUTPUT_DIR / 'cross_asset_v5_metadata.json', 'w') as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
+    
+    elapsed = time.time() - t_start
+    log(f"\n{'='*80}")
+    log(f"  DONE: {elapsed:.1f}s")
+    log(f"  Best: {df_results.iloc[0]['factor']} (Score={df_results.iloc[0]['score']:.1f}, Grade={df_results.iloc[0]['grade']})")
+    if df_results.iloc[0]['grade'] in ('A', 'A+'):
+        log(f"  🎉 ACHIEVED A GRADE!")
+    else:
+        log(f"  Gap to A: {90 - df_results.iloc[0]['score']:.1f} pts")
+    log(f"{'='*80}")
 
-    all_exprs = build_expressions()
-    if args.category:
-        all_exprs = [e for e in all_exprs if e[0] == args.category]
-        logger.info("Filtered to category: %s (%d expressions)", args.category, len(all_exprs))
 
-    logger.info("Testing %d expressions...", len(all_exprs))
-
-    all_results = []
-    total = len(all_exprs)
-    for idx, (cat, name, expr) in enumerate(all_exprs):
-        t0 = time.time()
-        results = eval_expression_all_horizons(expr, df, args.horizons)
-        dt = time.time() - t0
-        for r in results:
-            r["category"] = cat
-            r["name"] = name
-            all_results.append(r)
-        if results:
-            best_ic = max(results, key=lambda x: abs(x["mean_ic"]))
-            logger.info(
-                "  [%d/%d] %s: %d horizons OK, best IC=%+.4f IR=%.2f (%.1fs)",
-                idx + 1, total, name, len(results),
-                best_ic["mean_ic"], best_ic["ic_ir"], dt,
-            )
-        elif (idx + 1) % 20 == 0:
-            logger.info("  [%d/%d] %s: no valid results", idx + 1, total, name)
-
-    print_results(all_results, args.pool, args.top_n, args.top_overall)
-
-    if args.output:
-        out_path = Path(args.output)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(all_results).to_csv(out_path, index=False)
-        logger.info("Saved %d results to %s", len(all_results), out_path)
-
-    n_success = len(set(r["expression"] for r in all_results))
-    print(f"\n{'='*80}")
-    print(f"  SUMMARY")
-    print(f"{'='*80}")
-    print(f"  Expressions tested:  {total}")
-    print(f"  Successful:          {n_success} ({round(n_success / total * 100) if total else 0}%)")
-    print(f"  Total results:       {len(all_results)} (expr × horizon)")
-    print(f"{'='*80}")
-
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

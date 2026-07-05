@@ -10,6 +10,8 @@ FamilyBalancer — 算子家族均衡器 (百分比动态上限版)
   - 示例: total_zoo=1464, ts_corr 占比上限 20% → 动态上限 = max(30, 292) = 292
 """
 
+from __future__ import annotations
+
 from typing import Optional
 import logging
 

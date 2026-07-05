@@ -7,6 +7,8 @@ Enhanced with MUTATE_NONLINEAR and MUTATE_INTERACTION strategies
 from XTQuant QuantaAlpha framework.
 """
 
+from __future__ import annotations
+
 import logging
 import re
 from dataclasses import dataclass

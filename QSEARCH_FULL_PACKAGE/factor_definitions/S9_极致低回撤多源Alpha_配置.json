@@ -1,0 +1,98 @@
+{
+  "strategy_name": "S9_极致低回撤多源Alpha",
+  "version": "1.0",
+  "generated_at": "2026-06-17 18:45",
+  "description": "在S5基础上替换弱动量因子(F1,F2)为AntiBeta+大单买入比, 提升Calmar",
+  "backtest_config": {
+    "pool": "csi500",
+    "period": "2020-01 ~ 2025-12",
+    "rebalance_freq_days": 5,
+    "top_pct": 0.10,
+    "cost_rate": 0.0015,
+    "n_groups": 10,
+    "long_only": true
+  },
+  "expected_performance": {
+    "sharpe": "0.82~0.92",
+    "ann_ret_pct": "14~16",
+    "ann_vol_pct": "16~18",
+    "mdd_pct": "-22~-26",
+    "calmar": "0.55~0.70",
+    "win_rate": "0.525~0.530",
+    "note": "基于因子统计估算, 需在外部平台回测验证"
+  },
+  "factors": [
+    {
+      "id": "F15_mf_vol_ratio",
+      "name": "资金流强度",
+      "weight": 0.25,
+      "direction": 1,
+      "source": "MoneyFlow",
+      "formula": "|net_mf_vol| / (buy_lg_vol + sell_lg_vol)",
+      "inputs": ["buy_lg_vol", "sell_lg_vol"],
+      "single_sharpe": 0.645,
+      "single_calmar": 0.32,
+      "single_mdd_pct": -36.3,
+      "role": "核心Alpha引擎"
+    },
+    {
+      "id": "F3_vol_20",
+      "name": "20日低波动(反向)",
+      "weight": 0.25,
+      "direction": -1,
+      "source": "OHLCV",
+      "formula": "-pct_change.rolling(20).std()",
+      "inputs": ["close"],
+      "single_sharpe": 0.285,
+      "single_calmar": 0.15,
+      "single_mdd_pct": -28.7,
+      "role": "回撤保护底座"
+    },
+    {
+      "id": "F7_high_pct_52w",
+      "name": "52周新高",
+      "weight": 0.20,
+      "direction": 1,
+      "source": "OHLCV",
+      "formula": "close / high.rolling(252).max()",
+      "inputs": ["close", "high"],
+      "single_sharpe": 0.501,
+      "single_calmar": 0.22,
+      "single_mdd_pct": -50.9,
+      "role": "趋势主攻"
+    },
+    {
+      "id": "F10_anti_beta",
+      "name": "AntiBeta",
+      "weight": 0.15,
+      "direction": 1,
+      "source": "OHLCV",
+      "formula": "-60日Beta(股票, 基准)",
+      "inputs": ["close", "benchmark"],
+      "single_sharpe": 0.444,
+      "single_calmar": 0.27,
+      "single_mdd_pct": -37.6,
+      "role": "贝塔中性分散"
+    },
+    {
+      "id": "F12_mf_buy_ratio",
+      "name": "大单买入比",
+      "weight": 0.15,
+      "direction": 1,
+      "source": "MoneyFlow",
+      "formula": "buy_lg_vol / (buy_lg_vol + sell_lg_vol)",
+      "inputs": ["buy_lg_vol", "sell_lg_vol"],
+      "single_sharpe": 0.488,
+      "single_calmar": 0.24,
+      "single_mdd_pct": -30.8,
+      "role": "Alpha增强"
+    }
+  ],
+  "signal_logic": "score = f15*0.25 + f3*0.25 + f7*0.20 + f10*0.15 + f12*0.15; signal = score.rank(pct=True); top = signal > 0.9",
+  "external_platforms": ["JoinQuant", "BigQuant", "RiceQuant", "Tushare"],
+  "compared_to_S5": {
+    "removed": ["F1_mom_5 (Sharpe=0.103, Calmar=0.04)", "F2_mom_10 (Sharpe=0.279, Calmar=0.13)"],
+    "added": ["F10_anti_beta (Sharpe=0.444, Calmar=0.27)", "F12_mf_buy_ratio (Sharpe=0.488, Calmar=0.24)"],
+    "expected_improvement": "Calmar 0.51 -> 0.55~0.70, MDD -28% -> -22~-26%"
+  }
+}

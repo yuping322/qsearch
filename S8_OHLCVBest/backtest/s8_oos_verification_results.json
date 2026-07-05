@@ -1,0 +1,48 @@
+{
+  "strategy": "S8_OOS_VERIFICATION",
+  "pool": "csi500",
+  "FULL_2020_2026": {
+    "sharpe": 0.223,
+    "annual_ret_pct": 6.81,
+    "annual_vol_pct": 21.52,
+    "max_dd_pct": 46.57,
+    "calmar": 0.146,
+    "win_rate": 0.505,
+    "n_periods": 313,
+    "n_days": 1565,
+    "total_ret_pct": 32.89
+  },
+  "IS_2020_2024": {
+    "sharpe": 0.166,
+    "annual_ret_pct": 5.69,
+    "annual_vol_pct": 22.31,
+    "max_dd_pct": 46.57,
+    "calmar": 0.122,
+    "win_rate": 0.496,
+    "n_periods": 242,
+    "n_days": 1210,
+    "total_ret_pct": 17.24
+  },
+  "OOS_2025": {
+    "sharpe": 0.865,
+    "annual_ret_pct": 17.99,
+    "annual_vol_pct": 18.48,
+    "max_dd_pct": 9.03,
+    "calmar": 1.992,
+    "win_rate": 0.583,
+    "n_periods": 48,
+    "n_days": 240,
+    "total_ret_pct": 16.76
+  },
+  "OOS_2026": {
+    "sharpe": 1.614,
+    "annual_ret_pct": 39.85,
+    "annual_vol_pct": 23.45,
+    "max_dd_pct": 6.45,
+    "calmar": 6.183,
+    "win_rate": 0.636,
+    "n_periods": 22,
+    "n_days": 110,
+    "total_ret_pct": 17.6
+  }
+}

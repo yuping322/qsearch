@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A+ Factor Mining v17 — 现金流质量因子 (Cash Flow Quality Route)."""
+"""A+ Factor Mining v17 — 资金流+融资融券深化 (MoneyFlow + Margin Deep Route)."""
 import sys, os, json, time, warnings
 from datetime import datetime
 warnings.filterwarnings("ignore")
@@ -8,60 +8,71 @@ os.environ["QUANTGPT_EVAL_CACHE"] = "0"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "theme_eval")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-SC = "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap))"
-SC_NO_MC = "zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count))"
-
 EXPRESSIONS = [
-    # F1: Pure cash flow quality
-    ("ocf_to_profit_pure", "rank(zscore(ocf_to_profit))"),
-    ("ocfps_pure", "rank(zscore(ocfps))"),
-    ("netprofit_margin_pure", "rank(zscore(netprofit_margin))"),
-    ("grossprofit_margin_pure", "rank(zscore(grossprofit_margin))"),
-    # F2: Cash flow + small-cap concentration
-    ("ocf_to_profit_gdhs", f"rank(zscore(ocf_to_profit) + {SC})"),
-    ("ocfps_gdhs", f"rank(zscore(ocfps) + {SC})"),
-    ("netprofit_margin_gdhs", f"rank(zscore(netprofit_margin) + {SC})"),
-    ("grossprofit_margin_gdhs", f"rank(zscore(grossprofit_margin) + {SC})"),
-    # F3: Earnings quality composites
-    ("ocf_profit_margin_gdhs", f"rank(zscore(ocf_to_profit) + zscore(netprofit_margin) + {SC})"),
-    ("ocfps_grossmargin_gdhs", f"rank(zscore(ocfps) + zscore(grossprofit_margin) + {SC})"),
-    ("ocf_profit_ep_gdhs", f"rank(zscore(ocf_to_profit) + zscore(eps) + {SC})"),
-    ("ocfps_roe_gdhs", f"rank(zscore(ocfps) + zscore(roe) + {SC})"),
-    # F4: Cash flow + valuation
-    ("ocf_to_profit_pe_gdhs", f"rank(zscore(ocf_to_profit) + zscore(negate(pe)) + {SC})"),
-    ("ocfps_pb_gdhs", f"rank(zscore(ocfps) + zscore(negate(pb)) + {SC})"),
-    # F5: Cash flow + ESG
-    ("ocf_to_profit_esg_gdhs", f"rank(zscore(ocf_to_profit) + zscore(esg_hz_score) + {SC})"),
-    ("ocfps_esg_gdhs", f"rank(zscore(ocfps) + zscore(esg_hz_score) + {SC})"),
-    # F6: Cash flow + repurchase
-    ("ocf_to_profit_repurchase_gdhs", f"rank(zscore(ocf_to_profit) + zscore(repurchase_amount) + {SC})"),
-    ("ocfps_repurchase_gdhs", f"rank(zscore(ocfps) + zscore(repurchase_amount) + {SC})"),
-    # F7: Earnings quality × profit growth
-    ("ocf_to_profit_np_yoy_gdhs", f"rank(zscore(ocf_to_profit) + zscore(netprofit_yoy) + {SC})"),
-    ("ocfps_np_yoy_gdhs", f"rank(zscore(ocfps) + zscore(netprofit_yoy) + {SC})"),
-    # F8: Cash flow + money flow interaction
-    ("ocf_to_profit_netmf_gdhs", f"rank(zscore(ocf_to_profit) + zscore(net_mf_vol) + {SC})"),
-    ("ocfps_netmf_gdhs", f"rank(zscore(ocfps) + zscore(net_mf_vol) + {SC})"),
-    # F9: Accrual quality (OCF/profit ratio × PE — high OCF + low PE)
-    ("accrual_quality_gdhs", f"rank(zscore(ocf_to_profit) + zscore(negate(pe)) + zscore(negate(turnover_rate_f)) + {SC})"),
-    # F10: Cash flow volatility signal
-    ("ocfps_delta_20_gdhs", f"rank(zscore(negate(ts_delta(ocfps, 20))) + {SC})"),
-    ("ocf_profit_delta_gdhs", f"rank(zscore(negate(ts_delta(ocf_to_profit, 20))) + {SC})"),
-    # F11: Cash flow + HSGT (foreign buying quality stocks)
-    ("ocf_to_profit_hsgt_gdhs", f"rank(zscore(ocf_to_profit) + zscore(hsgt_hold_pct) + {SC})"),
-    ("ocfps_hsgt_gdhs", f"rank(zscore(ocfps) + zscore(hsgt_hold_pct) + {SC})"),
-    # F12: Cash flow + forecast (growth + quality)
-    ("ocf_to_profit_forecast_gdhs", f"rank(zscore(ocf_to_profit) + zscore(forecast_positive_ratio) + {SC})"),
-    ("ocfps_forecast_gdhs", f"rank(zscore(ocfps) + zscore(forecast_positive_ratio) + {SC})"),
-    # F13: Industry cash flow quality
-    ("ind_ocf_profit_gdhs", f"rank(indneutralize(ocf_to_profit, industry) + {SC_NO_MC})"),
-    ("ind_ocfps_gdhs", f"rank(indneutralize(ocfps, industry) + {SC_NO_MC})"),
+    # F1: Money flow — large order signals
+    ("buy_lg_amount_pure", "rank(zscore(buy_lg_amount))"),
+    ("sell_lg_amount_pure", "rank(negate(zscore(sell_lg_amount)))"),
+    ("net_mf_amount_pure", "rank(zscore(net_mf_amount))"),
+    ("buy_lg_vol_pure", "rank(zscore(buy_lg_vol))"),
+    ("sell_lg_vol_pure", "rank(negate(zscore(sell_lg_vol)))"),
+    ("net_mf_vol_pure", "rank(zscore(net_mf_vol))"),
+
+    # F2: Money flow composites
+    ("buy_sell_ratio_gdhs", "rank(zscore(buy_lg_amount) + zscore(negate(sell_lg_amount)))"),
+    ("net_mf_both", "rank(zscore(net_mf_amount) + zscore(net_mf_vol))"),
+
+    # F3: Margin/financing
+    ("rzye_pure", "rank(negate(zscore(rzye)))"),
+    ("rzmre_pure", "rank(zscore(rzmre))"),
+    ("rzye_rzmre", "rank(zscore(rzye) + zscore(rzmre))"),
+
+    # F4: Margin + money flow (net buying with margin)
+    ("rzye_netmf", "rank(zscore(negate(rzye)) + zscore(net_mf_amount))"),
+    ("rzmre_netmf", "rank(zscore(rzmre) + zscore(net_mf_amount))"),
+
+    # F5: Large order asymmetry
+    ("big_order_net", "rank(zscore(buy_lg_amount) + zscore(negate(sell_lg_amount)) + zscore(net_mf_amount))"),
+
+    # F6: Money flow + turnover
+    ("netmf_turnover", "rank(zscore(net_mf_vol) + zscore(negate(turnover_rate_f)))"),
+    ("buy_lg_turnover", "rank(zscore(buy_lg_amount) + zscore(negate(turnover_rate_f)))"),
+
+    # F7: Money flow + valuation
+    ("netmf_pe", "rank(zscore(net_mf_amount) + zscore(negate(pe)))"),
+    ("buy_lg_pe", "rank(zscore(buy_lg_amount) + zscore(negate(pe)))"),
+    ("netmf_pb", "rank(zscore(net_mf_amount) + zscore(negate(pb)))"),
+
+    # F8: Time-series money flow
+    ("netmf_delta_5", "rank(zscore(ts_delta(net_mf_amount, 5)))"),
+    ("netmf_tsmean_5", "rank(zscore(ts_mean(net_mf_amount, 5)))"),
+    ("buy_lg_delta_5", "rank(zscore(ts_delta(buy_lg_amount, 5)))"),
+
+    # F9: Margin time-series
+    ("rzye_delta_5", "rank(zscore(negate(ts_delta(rzye, 5))))"),
+    ("rzye_tsmean_5", "rank(zscore(negate(ts_mean(rzye, 5))))"),
+
+    # F10: Large order × elite order
+    ("lg_elg_ratio", "rank(zscore(buy_lg_vol) + zscore(buy_elg_vol) + zscore(negate(sell_lg_vol)) + zscore(negate(sell_elg_vol)))"),
+
+    # F11: Money flow + free share
+    ("netmf_freeshare", "rank(zscore(net_mf_vol) + zscore(free_share))"),
+
+    # F12: Money flow + total MV
+    ("netmf_circmv", "rank(zscore(net_mf_vol) + zscore(negate(circ_mv)))"),
+    ("buy_lg_smallcap", "rank(zscore(buy_lg_amount) + zscore(negate(circ_mv)))"),
+
+    # F13: Volume ratio + money flow
+    ("volratio_netmf", "rank(zscore(volume_ratio) + zscore(net_mf_vol))"),
+
+    # F14: Corr between money flow and price
+    ("corr_netmf_close_10", "rank(negate(zscore(ts_corr(net_mf_amount, close, 10))))"),
+    ("corr_buy_lg_close_10", "rank(negate(zscore(ts_corr(buy_lg_amount, close, 10))))"),
 ]
 
 def run_pool(pool="hs300", horizon=5, workers=4):
-    print(f"\n{'='*65}")
-    print(f"  V17 Cash Flow Quality Mining — {pool} h={horizon}")
-    print(f"{'='*65}")
+    print(f"\n{"="*65}")
+    print(f"  V17 MoneyFlow+Margin Deep — {pool} h={horizon}")
+    print(f"{"="*65}")
     formulas = [e[1] for e in EXPRESSIONS]
     names = [e[0] for e in EXPRESSIONS]
     from qsearch.engine.evaluator import Evaluator
@@ -94,8 +105,8 @@ def run_pool(pool="hs300", horizon=5, workers=4):
     strong = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.10)
     tier1 = sum(1 for d in output_results if d["metric_path"] in ("full","ic_approx") and abs(d["rank_ic"]) >= 0.15)
     print(f"  |IC|>=0.02: {full_pass}  |IC|>=0.10: {strong}  |IC|>=0.15: {tier1}")
-    for i, d in enumerate(output_results[:10]):
-        print(f"  {d['name'][:30]:<30s} IC={d['rank_ic']:+.4f} S={d['sharpe']:+.3f} {d['metric_path']}")
+    for i, d in enumerate(output_results[:12]):
+        print(f"  {d["name"][:30]:<30s} IC={d["rank_ic"]:+.4f} S={d["sharpe"]:+.3f} {d["metric_path"]}")
     print(f"  Saved: {out_path}")
     return output_results
 
@@ -105,7 +116,7 @@ def main():
     parser.add_argument("--pool", default="csi500")
     parser.add_argument("--pool2", default=None)
     parser.add_argument("--horizon", type=int, default=5)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     run_pool(args.pool, args.horizon, args.workers)
     if args.pool2:

@@ -1,0 +1,13 @@
+{
+  "factor_id": "F7_high_pct_52w",
+  "name": "52周新高",
+  "family": "Momentum",
+  "single_sharpe": 0.501,
+  "single_calmar": 0.22,
+  "single_mdd": -50.9,
+  "formula": "close / high.rolling(252).max()",
+  "data_source": "OHLCV",
+  "rank_csi500": 2,
+  "tushare_fields": ["close", "high"],
+  "platform_code": "close / high.rolling(252).max()"
+}

@@ -4,6 +4,8 @@ This module provides functions to rebuild or recompute metrics for existing
 entries in the AlphaZoo database after schema changes or metric corrections.
 """
 
+from __future__ import annotations
+
 import sqlite3
 import logging
 import re

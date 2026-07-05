@@ -1,0 +1,370 @@
+[
+  {
+    "factor_name": "mom_5",
+    "ic_1d_mean": -0.02198,
+    "ic_1d_ir": -0.1219,
+    "ic_1d_pos_ratio": 0.4568,
+    "spread_ann": 0.0693,
+    "spread_ir": 0.0233
+  },
+  {
+    "factor_name": "mom_10",
+    "ic_1d_mean": -0.01902,
+    "ic_1d_ir": -0.1035,
+    "ic_1d_pos_ratio": 0.4462,
+    "spread_ann": 0.0877,
+    "spread_ir": 0.0294
+  },
+  {
+    "factor_name": "mom_20",
+    "ic_1d_mean": -0.01905,
+    "ic_1d_ir": -0.0975,
+    "ic_1d_pos_ratio": 0.4591,
+    "spread_ann": 0.1091,
+    "spread_ir": 0.033
+  },
+  {
+    "factor_name": "mom_60",
+    "ic_1d_mean": -0.01549,
+    "ic_1d_ir": -0.0737,
+    "ic_1d_pos_ratio": 0.4674,
+    "spread_ann": 0.0206,
+    "spread_ir": 0.0057
+  },
+  {
+    "factor_name": "low_vol_20",
+    "ic_1d_mean": 0.04,
+    "ic_1d_ir": 0.1845,
+    "ic_1d_pos_ratio": 0.5697,
+    "spread_ann": -0.0928,
+    "spread_ir": -0.0255
+  },
+  {
+    "factor_name": "low_vol_60",
+    "ic_1d_mean": 0.03957,
+    "ic_1d_ir": 0.1651,
+    "ic_1d_pos_ratio": 0.5636,
+    "spread_ann": -0.0311,
+    "spread_ir": -0.0082
+  },
+  {
+    "factor_name": "vwap_ratio",
+    "ic_1d_mean": 0.03415,
+    "ic_1d_ir": 0.2108,
+    "ic_1d_pos_ratio": 0.6,
+    "spread_ann": 0.272,
+    "spread_ir": 0.0994
+  },
+  {
+    "factor_name": "zs_close_20",
+    "ic_1d_mean": -0.02151,
+    "ic_1d_ir": -0.1228,
+    "ic_1d_pos_ratio": 0.4462,
+    "spread_ann": 0.1297,
+    "spread_ir": 0.046
+  },
+  {
+    "factor_name": "bollinger",
+    "ic_1d_mean": -0.02151,
+    "ic_1d_ir": -0.1228,
+    "ic_1d_pos_ratio": 0.4462,
+    "spread_ann": 0.1297,
+    "spread_ir": 0.046
+  },
+  {
+    "factor_name": "high_pct_52w",
+    "ic_1d_mean": 0.00839,
+    "ic_1d_ir": 0.043,
+    "ic_1d_pos_ratio": 0.529,
+    "spread_ann": 0.1111,
+    "spread_ir": 0.0362
+  },
+  {
+    "factor_name": "cov_ret_vol_5",
+    "ic_1d_mean": 0.02876,
+    "ic_1d_ir": 0.2146,
+    "ic_1d_pos_ratio": 0.5939,
+    "spread_ann": -0.0513,
+    "spread_ir": -0.0222
+  },
+  {
+    "factor_name": "cov_vr_10",
+    "ic_1d_mean": 0.01542,
+    "ic_1d_ir": 0.1357,
+    "ic_1d_pos_ratio": 0.547,
+    "spread_ann": -0.0524,
+    "spread_ir": -0.0294
+  },
+  {
+    "factor_name": "low_turnover_20",
+    "ic_1d_mean": 0.03739,
+    "ic_1d_ir": 0.1914,
+    "ic_1d_pos_ratio": 0.5839,
+    "spread_ann": 0.0016,
+    "spread_ir": 0.0005
+  },
+  {
+    "factor_name": "turnover_reverse",
+    "ic_1d_mean": 0.0466,
+    "ic_1d_ir": 0.2614,
+    "ic_1d_pos_ratio": 0.5968,
+    "spread_ann": 0.0186,
+    "spread_ir": 0.0059
+  },
+  {
+    "factor_name": "buy_ratio",
+    "ic_1d_mean": -0.01287,
+    "ic_1d_ir": -0.1786,
+    "ic_1d_pos_ratio": 0.4298,
+    "spread_ann": -0.0243,
+    "spread_ir": -0.0208
+  },
+  {
+    "factor_name": "sell_reverse",
+    "ic_1d_mean": 0.01123,
+    "ic_1d_ir": 0.0684,
+    "ic_1d_pos_ratio": 0.5437,
+    "spread_ann": -0.0197,
+    "spread_ir": -0.007
+  },
+  {
+    "factor_name": "net_inflow_5",
+    "ic_1d_mean": -0.0074,
+    "ic_1d_ir": -0.0545,
+    "ic_1d_pos_ratio": 0.4833,
+    "spread_ann": -0.0076,
+    "spread_ir": -0.0038
+  },
+  {
+    "factor_name": "net_inflow_20",
+    "ic_1d_mean": -0.00395,
+    "ic_1d_ir": -0.0286,
+    "ic_1d_pos_ratio": 0.4947,
+    "spread_ann": 0.128,
+    "spread_ir": 0.0606
+  },
+  {
+    "factor_name": "neg_buy_lg_vol",
+    "ic_1d_mean": 0.01379,
+    "ic_1d_ir": 0.0846,
+    "ic_1d_pos_ratio": 0.5399,
+    "spread_ann": 0.0155,
+    "spread_ir": 0.0055
+  },
+  {
+    "factor_name": "rzye_delta_5",
+    "ic_1d_mean": -0.02015,
+    "ic_1d_ir": -0.2536,
+    "ic_1d_pos_ratio": 0.3871,
+    "spread_ann": -0.129,
+    "spread_ir": -0.0855
+  },
+  {
+    "factor_name": "rzye_avdiff_10",
+    "ic_1d_mean": -0.0227,
+    "ic_1d_ir": -0.2771,
+    "ic_1d_pos_ratio": 0.3864,
+    "spread_ann": -0.1439,
+    "spread_ir": -0.0921
+  },
+  {
+    "factor_name": "rzye_mom_20",
+    "ic_1d_mean": -0.01917,
+    "ic_1d_ir": -0.2224,
+    "ic_1d_pos_ratio": 0.4076,
+    "spread_ann": -0.136,
+    "spread_ir": -0.0822
+  },
+  {
+    "factor_name": "pe_inv",
+    "ic_1d_mean": 0.02386,
+    "ic_1d_ir": 0.195,
+    "ic_1d_pos_ratio": 0.5576,
+    "spread_ann": 0.2102,
+    "spread_ir": 0.1012
+  },
+  {
+    "factor_name": "pb_inv",
+    "ic_1d_mean": 0.05237,
+    "ic_1d_ir": 0.3279,
+    "ic_1d_pos_ratio": 0.6348,
+    "spread_ann": 0.5811,
+    "spread_ir": 0.2107
+  },
+  {
+    "factor_name": "ps_inv",
+    "ic_1d_mean": 0.04371,
+    "ic_1d_ir": 0.2984,
+    "ic_1d_pos_ratio": 0.6106,
+    "spread_ann": 0.5438,
+    "spread_ir": 0.2156
+  },
+  {
+    "factor_name": "market_cap",
+    "ic_1d_mean": 0.01762,
+    "ic_1d_ir": 0.1199,
+    "ic_1d_pos_ratio": 0.5634,
+    "spread_ann": 0.3205,
+    "spread_ir": 0.1344
+  },
+  {
+    "factor_name": "anti_beta",
+    "ic_1d_mean": 0.00568,
+    "ic_1d_ir": 0.0557,
+    "ic_1d_pos_ratio": 0.5015,
+    "spread_ann": -0.0031,
+    "spread_ir": -0.0019
+  },
+  {
+    "factor_name": "ac_mom_reversal",
+    "ic_1d_mean": 0.02198,
+    "ic_1d_ir": 0.1219,
+    "ic_1d_pos_ratio": 0.5432,
+    "spread_ann": -0.072,
+    "spread_ir": -0.0241
+  },
+  {
+    "factor_name": "ac_low_vol",
+    "ic_1d_mean": 0.04,
+    "ic_1d_ir": 0.1845,
+    "ic_1d_pos_ratio": 0.5697,
+    "spread_ann": -0.0928,
+    "spread_ir": -0.0255
+  },
+  {
+    "factor_name": "ac_mom_60",
+    "ic_1d_mean": -0.01395,
+    "ic_1d_ir": -0.0728,
+    "ic_1d_pos_ratio": 0.4864,
+    "spread_ann": 0.0727,
+    "spread_ir": 0.0226
+  },
+  {
+    "factor_name": "ac_trend",
+    "ic_1d_mean": -0.01276,
+    "ic_1d_ir": -0.0668,
+    "ic_1d_pos_ratio": 0.472,
+    "spread_ann": 0.0249,
+    "spread_ir": 0.0079
+  },
+  {
+    "factor_name": "ac_52w_high",
+    "ic_1d_mean": 0.00728,
+    "ic_1d_ir": 0.0373,
+    "ic_1d_pos_ratio": 0.5221,
+    "spread_ann": 0.1079,
+    "spread_ir": 0.035
+  },
+  {
+    "factor_name": "ac_vol_mom",
+    "ic_1d_mean": 0.01507,
+    "ic_1d_ir": 0.0779,
+    "ic_1d_pos_ratio": 0.5311,
+    "spread_ann": -0.067,
+    "spread_ir": -0.0209
+  },
+  {
+    "factor_name": "ac_industry_mom",
+    "ic_1d_mean": 0.0182,
+    "ic_1d_ir": 0.0939,
+    "ic_1d_pos_ratio": 0.5424,
+    "spread_ann": -0.1295,
+    "spread_ir": -0.0393
+  },
+  {
+    "factor_name": "ac_residual_mom",
+    "ic_1d_mean": -0.01535,
+    "ic_1d_ir": -0.0897,
+    "ic_1d_pos_ratio": 0.4523,
+    "spread_ann": 0.0187,
+    "spread_ir": 0.0065
+  },
+  {
+    "factor_name": "ac_value_pb",
+    "ic_1d_mean": 0.05237,
+    "ic_1d_ir": 0.3279,
+    "ic_1d_pos_ratio": 0.6348,
+    "spread_ann": 0.5811,
+    "spread_ir": 0.2107
+  },
+  {
+    "factor_name": "ac_small_mv",
+    "ic_1d_mean": 0.01762,
+    "ic_1d_ir": 0.1199,
+    "ic_1d_pos_ratio": 0.5634,
+    "spread_ann": 0.3205,
+    "spread_ir": 0.1344
+  },
+  {
+    "factor_name": "ac_earnings_mom",
+    "ic_1d_mean": NaN,
+    "ic_1d_ir": 0.0,
+    "ic_1d_pos_ratio": NaN,
+    "spread_ann": NaN,
+    "spread_ir": 0.0
+  },
+  {
+    "factor_name": "ac_pair_trade",
+    "ic_1d_mean": 0.01591,
+    "ic_1d_ir": 0.1187,
+    "ic_1d_pos_ratio": 0.5455,
+    "spread_ann": -0.0145,
+    "spread_ir": -0.0061
+  },
+  {
+    "factor_name": "ac_fscore",
+    "ic_1d_mean": 0.02541,
+    "ic_1d_ir": 0.1467,
+    "ic_1d_pos_ratio": 0.5545,
+    "spread_ann": 0.0282,
+    "spread_ir": 0.0103
+  },
+  {
+    "factor_name": "short_term_reversal",
+    "ic_1d_mean": 0.02161,
+    "ic_1d_ir": 0.1272,
+    "ic_1d_pos_ratio": 0.5667,
+    "spread_ann": -0.1103,
+    "spread_ir": -0.0384
+  },
+  {
+    "factor_name": "high_low_range",
+    "ic_1d_mean": -0.0477,
+    "ic_1d_ir": -0.2618,
+    "ic_1d_pos_ratio": 0.3955,
+    "spread_ann": -0.0202,
+    "spread_ir": -0.0064
+  },
+  {
+    "factor_name": "close_position",
+    "ic_1d_mean": -0.02663,
+    "ic_1d_ir": -0.1781,
+    "ic_1d_pos_ratio": 0.4053,
+    "spread_ann": -0.1421,
+    "spread_ir": -0.0614
+  },
+  {
+    "factor_name": "volume_ratio_5",
+    "ic_1d_mean": -0.01501,
+    "ic_1d_ir": -0.1381,
+    "ic_1d_pos_ratio": 0.4462,
+    "spread_ann": -0.0423,
+    "spread_ir": -0.0231
+  },
+  {
+    "factor_name": "bias_ratio",
+    "ic_1d_mean": -0.02181,
+    "ic_1d_ir": -0.114,
+    "ic_1d_pos_ratio": 0.4485,
+    "spread_ann": 0.0996,
+    "spread_ir": 0.0319
+  },
+  {
+    "factor_name": "amihud_illiq",
+    "ic_1d_mean": -0.00342,
+    "ic_1d_ir": -0.0224,
+    "ic_1d_pos_ratio": 0.5068,
+    "spread_ann": 0.1194,
+    "spread_ir": 0.0492
+  }
+]

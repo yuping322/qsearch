@@ -1,0 +1,517 @@
+{
+  "release": "v8",
+  "release_date": "20260623",
+  "generated_at": "2026-06-23 12:03:47",
+  "n_factors": 46,
+  "n_trading_days": 1321,
+  "factor_clusters": {
+    "n_clusters": 13,
+    "cluster_members": {
+      "C1": [
+        "vwap_ratio",
+        "short_term_reversal"
+      ],
+      "C2": [
+        "high_pct_52w",
+        "ac_52w_high"
+      ],
+      "C3": [
+        "ac_fscore",
+        "ac_mom_reversal"
+      ],
+      "C4": [
+        "ac_industry_mom",
+        "ac_vol_mom"
+      ],
+      "C5": [
+        "cov_vr_10"
+      ],
+      "C6": [
+        "market_cap",
+        "ac_small_mv"
+      ],
+      "C7": [
+        "pb_inv",
+        "ac_value_pb",
+        "ps_inv"
+      ],
+      "C8": [
+        "pe_inv"
+      ],
+      "C9": [
+        "neg_buy_lg_vol",
+        "sell_reverse"
+      ],
+      "C10": [
+        "turnover_reverse",
+        "low_turnover_20",
+        "low_vol_20",
+        "ac_low_vol",
+        "low_vol_60"
+      ],
+      "C11": [
+        "cov_ret_vol_5"
+      ],
+      "C12": [
+        "ac_pair_trade"
+      ],
+      "C13": [
+        "anti_beta"
+      ]
+    }
+  },
+  "ic_summary": {
+    "ic_mean_avg": 0.0065,
+    "ic_ir_avg": 0.0285,
+    "n_positive_ic": 25,
+    "n_stable_a_plus": 7
+  },
+  "ic_stable_factors": {
+    "pb_inv": "A+",
+    "ac_value_pb": "A+",
+    "ps_inv": "A+",
+    "turnover_reverse": "A+",
+    "cov_ret_vol_5": "A+",
+    "vwap_ratio": "A+",
+    "pe_inv": "A+"
+  },
+  "top_factors_by_ir": [
+    {
+      "name": "pb_inv",
+      "ic_ir": 0.328,
+      "ic_mean": 0.05237,
+      "test_ic_ir": 0.222
+    },
+    {
+      "name": "ac_value_pb",
+      "ic_ir": 0.328,
+      "ic_mean": 0.05237,
+      "test_ic_ir": 0.222
+    },
+    {
+      "name": "ps_inv",
+      "ic_ir": 0.298,
+      "ic_mean": 0.04371,
+      "test_ic_ir": 0.237
+    },
+    {
+      "name": "turnover_reverse",
+      "ic_ir": 0.261,
+      "ic_mean": 0.0466,
+      "test_ic_ir": 0.22
+    },
+    {
+      "name": "cov_ret_vol_5",
+      "ic_ir": 0.215,
+      "ic_mean": 0.02876,
+      "test_ic_ir": 0.155
+    },
+    {
+      "name": "vwap_ratio",
+      "ic_ir": 0.211,
+      "ic_mean": 0.03415,
+      "test_ic_ir": 0.259
+    },
+    {
+      "name": "pe_inv",
+      "ic_ir": 0.195,
+      "ic_mean": 0.02386,
+      "test_ic_ir": 0.229
+    },
+    {
+      "name": "low_turnover_20",
+      "ic_ir": 0.191,
+      "ic_mean": 0.03739,
+      "test_ic_ir": 0.137
+    },
+    {
+      "name": "low_vol_20",
+      "ic_ir": 0.185,
+      "ic_mean": 0.04,
+      "test_ic_ir": 0.111
+    },
+    {
+      "name": "ac_low_vol",
+      "ic_ir": 0.185,
+      "ic_mean": 0.04,
+      "test_ic_ir": 0.111
+    },
+    {
+      "name": "low_vol_60",
+      "ic_ir": 0.165,
+      "ic_mean": 0.03957,
+      "test_ic_ir": 0.071
+    },
+    {
+      "name": "ac_fscore",
+      "ic_ir": 0.147,
+      "ic_mean": 0.02541,
+      "test_ic_ir": 0.233
+    },
+    {
+      "name": "cov_vr_10",
+      "ic_ir": 0.136,
+      "ic_mean": 0.01542,
+      "test_ic_ir": 0.168
+    },
+    {
+      "name": "short_term_reversal",
+      "ic_ir": 0.127,
+      "ic_mean": 0.02161,
+      "test_ic_ir": 0.206
+    },
+    {
+      "name": "ac_mom_reversal",
+      "ic_ir": 0.122,
+      "ic_mean": 0.02198,
+      "test_ic_ir": 0.221
+    }
+  ],
+  "strategy_comparison": {
+    "S4_价值趋势": {
+      "full_sharpe": 0.692,
+      "full_mdd": -0.289,
+      "test_sharpe": 0.996,
+      "test_ann_ret": 0.2064,
+      "calmar": 0.51,
+      "turnover": 1.0614
+    },
+    "S2_多源Alpha": {
+      "full_sharpe": 0.922,
+      "full_mdd": -0.1821,
+      "test_sharpe": 0.836,
+      "test_ann_ret": 0.1283,
+      "calmar": 0.858,
+      "turnover": 0.3742
+    },
+    "S3_低波资金流": {
+      "full_sharpe": 0.355,
+      "full_mdd": -0.2035,
+      "test_sharpe": 0.127,
+      "test_ann_ret": 0.0181,
+      "calmar": 0.283,
+      "turnover": 0.3118
+    },
+    "S5_学术精选": {
+      "full_sharpe": 0.266,
+      "full_mdd": -0.2669,
+      "test_sharpe": -0.12,
+      "test_ann_ret": -0.0181,
+      "calmar": 0.172,
+      "turnover": 0.4407
+    },
+    "S1_价值低波防御": {
+      "full_sharpe": 0.071,
+      "full_mdd": -0.2977,
+      "test_sharpe": -0.356,
+      "test_ann_ret": -0.055,
+      "calmar": 0.042,
+      "turnover": 0.6416
+    }
+  },
+  "best_strategy": {
+    "name": "S2_多源Alpha",
+    "desc": "Alpha驱动 — 低PB + 换手率反转 + 52周新高 + 资金流, 最优低回撤组合",
+    "factors": [
+      "pb_inv",
+      "turnover_reverse",
+      "high_pct_52w",
+      "net_inflow_20"
+    ],
+    "weights": [
+      0.3,
+      0.25,
+      0.25,
+      0.2
+    ],
+    "full_sharpe": 0.922,
+    "full_calmar": 0.858,
+    "full_mdd": -0.182,
+    "full_ann_ret": 0.156,
+    "test_sharpe": 0.836,
+    "test_ann_ret": 0.128,
+    "test_mdd": -0.1
+  },
+  "reuse_path": "factor/v8_20260623_因子综合评价与最优策略发布/daily_data/FACTOR_SIGNALS_CSI500.parquet",
+  "optimal_strategies_v8": {
+    "top1": {
+      "name": "top1",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": 0.861,
+      "full_calmar": 0.707,
+      "full_ann_ret": 0.1775,
+      "full_mdd": -0.2511,
+      "test_sharpe": 1.233,
+      "test_ann_ret": 0.2407,
+      "test_mdd": -0.1304,
+      "turnover": 0.9184,
+      "combo_score": 1.313
+    },
+    "top2": {
+      "name": "top2",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": 0.315,
+      "full_calmar": 0.204,
+      "full_ann_ret": 0.0563,
+      "full_mdd": -0.2762,
+      "test_sharpe": 0.35,
+      "test_ann_ret": 0.0568,
+      "test_mdd": -0.1692,
+      "turnover": 0.871,
+      "combo_score": 0.098
+    },
+    "top3": {
+      "name": "top3",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": 0.041,
+      "full_calmar": 0.018,
+      "full_ann_ret": 0.009,
+      "full_mdd": -0.5028,
+      "test_sharpe": 0.38,
+      "test_ann_ret": 0.0807,
+      "test_mdd": -0.1891,
+      "turnover": 1.288,
+      "combo_score": 0.01
+    },
+    "top4": {
+      "name": "top4",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": 0.198,
+      "full_calmar": 0.109,
+      "full_ann_ret": 0.0363,
+      "full_mdd": -0.3341,
+      "test_sharpe": 0.03,
+      "test_ann_ret": 0.0049,
+      "test_mdd": -0.1987,
+      "turnover": 0.8412,
+      "combo_score": 0.005
+    },
+    "top5": {
+      "name": "top5",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": 0.016,
+      "full_calmar": 0.009,
+      "full_ann_ret": 0.0027,
+      "full_mdd": -0.3074,
+      "test_sharpe": -0.007,
+      "test_ann_ret": -0.0011,
+      "test_mdd": -0.1659,
+      "turnover": 0.3223,
+      "combo_score": 0.0
+    },
+    "top6": {
+      "name": "top6",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": -0.317,
+      "full_calmar": -0.124,
+      "full_ann_ret": -0.0556,
+      "full_mdd": -0.4479,
+      "test_sharpe": -0.363,
+      "test_ann_ret": -0.0569,
+      "test_mdd": -0.2231,
+      "turnover": 0.7608,
+      "combo_score": -0.0
+    },
+    "top7": {
+      "name": "top7",
+      "desc": "VWAP主导增强策略(测试期表现最好)",
+      "factors": [
+        "vwap_ratio",
+        "pb_inv",
+        "mom_10",
+        "high_pct_52w",
+        "anti_beta"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.2,
+        0.1
+      ],
+      "full_sharpe": -0.049,
+      "full_calmar": -0.022,
+      "full_ann_ret": -0.0105,
+      "full_mdd": -0.4732,
+      "test_sharpe": 0.077,
+      "test_ann_ret": 0.014,
+      "test_mdd": -0.2111,
+      "turnover": 1.0405,
+      "combo_score": -0.003
+    },
+    "S2_多源Alpha": {
+      "name": "S2_多源Alpha",
+      "desc": "Alpha驱动",
+      "full_sharpe": 0.9222,
+      "full_calmar": 0.8575,
+      "full_ann_ret": 0.1561,
+      "full_mdd": -0.1821,
+      "test_sharpe": 0.8358,
+      "test_ann_ret": 0.1283,
+      "test_mdd": -0.1423,
+      "turnover": 0.3742
+    },
+    "S4_价值趋势": {
+      "name": "S4_价值趋势",
+      "desc": "趋势跟踪",
+      "full_sharpe": 0.6917,
+      "full_calmar": 0.5098,
+      "full_ann_ret": 0.1473,
+      "full_mdd": -0.289,
+      "test_sharpe": 0.9959,
+      "test_ann_ret": 0.2064,
+      "test_mdd": -0.1395,
+      "turnover": 1.0614
+    }
+  },
+  "final_recommendation": {
+    "primary": {
+      "strategy": "S2_多源Alpha",
+      "reason": "全期最高Calmar(0.858) + 最低MDD(-18.2%) + 稳定test Sharpe(0.836) + 最低换手率(37.4%)",
+      "scenario": "低回撤高收益首选",
+      "annual_return_est": "15.6% (含0.15%成本)",
+      "max_drawdown_est": "-18.2%",
+      "sharpe_ratio_est": 0.922
+    },
+    "secondary": {
+      "strategy": "S4_价值趋势",
+      "reason": "测试期Sharpe最高(0.996)但换手率高(106%) + 回撤较大(-28.9%)",
+      "scenario": "测试环境趋势型 / 换手容忍度高的场景",
+      "annual_return_est": "14.7% (含0.15%成本)",
+      "max_drawdown_est": "-28.9%",
+      "sharpe_ratio_est": 0.692
+    },
+    "stable_factors": {
+      "description": "7个A+因子(train+test均有效, 适合跨项目复用)",
+      "count": 7,
+      "factors": {
+        "pb_inv": {
+          "tier": "A+",
+          "ic_ir": 0.328,
+          "test_ic_ir": 0.222,
+          "mo_ic_ir": 1.261
+        },
+        "ac_value_pb": {
+          "tier": "A+",
+          "ic_ir": 0.328,
+          "test_ic_ir": 0.222,
+          "mo_ic_ir": 1.261
+        },
+        "ps_inv": {
+          "tier": "A+",
+          "ic_ir": 0.298,
+          "test_ic_ir": 0.237,
+          "mo_ic_ir": 1.188
+        },
+        "turnover_reverse": {
+          "tier": "A+",
+          "ic_ir": 0.261,
+          "test_ic_ir": 0.22,
+          "mo_ic_ir": 1.16
+        },
+        "vwap_ratio": {
+          "tier": "A+",
+          "ic_ir": 0.211,
+          "test_ic_ir": 0.259,
+          "mo_ic_ir": 0.879
+        },
+        "pe_inv": {
+          "tier": "A+",
+          "ic_ir": 0.195,
+          "test_ic_ir": 0.229,
+          "mo_ic_ir": 0.816
+        },
+        "cov_ret_vol_5": {
+          "tier": "A+",
+          "ic_ir": 0.215,
+          "test_ic_ir": 0.155,
+          "mo_ic_ir": 0.777
+        }
+      }
+    }
+  }
+}

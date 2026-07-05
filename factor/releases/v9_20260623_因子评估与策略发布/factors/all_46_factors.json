@@ -1,0 +1,462 @@
+{
+  "rzye_avdiff_10": {
+    "family": "融余",
+    "ic_mean": -0.022737,
+    "ic_ir": -0.277422,
+    "ic_mean_5d": -0.027585,
+    "ic_ir_5d": -0.356693,
+    "annualized_spread": -0.146467,
+    "total_score": 56.7,
+    "grade": "B-"
+  },
+  "ps_inv": {
+    "family": "价值",
+    "ic_mean": 0.04373,
+    "ic_ir": 0.298499,
+    "ic_mean_5d": 0.086944,
+    "ic_ir_5d": 0.60793,
+    "annualized_spread": 0.540335,
+    "total_score": 56.63,
+    "grade": "B-"
+  },
+  "pb_inv": {
+    "family": "价值",
+    "ic_mean": 0.052398,
+    "ic_ir": 0.32796,
+    "ic_mean_5d": 0.101522,
+    "ic_ir_5d": 0.645177,
+    "annualized_spread": 0.578801,
+    "total_score": 56.36,
+    "grade": "B-"
+  },
+  "ac_value_pb": {
+    "family": "学术",
+    "ic_mean": 0.052398,
+    "ic_ir": 0.32796,
+    "ic_mean_5d": 0.101522,
+    "ic_ir_5d": 0.645177,
+    "annualized_spread": 0.578801,
+    "total_score": 56.36,
+    "grade": "B-"
+  },
+  "pe_inv": {
+    "family": "价值",
+    "ic_mean": 0.023871,
+    "ic_ir": 0.194995,
+    "ic_mean_5d": 0.046192,
+    "ic_ir_5d": 0.384224,
+    "annualized_spread": 0.212113,
+    "total_score": 53.29,
+    "grade": "B-"
+  },
+  "rzye_delta_5": {
+    "family": "融余",
+    "ic_mean": -0.020172,
+    "ic_ir": -0.253746,
+    "ic_mean_5d": -0.023482,
+    "ic_ir_5d": -0.310086,
+    "annualized_spread": -0.125617,
+    "total_score": 53.2,
+    "grade": "B-"
+  },
+  "rzye_mom_20": {
+    "family": "融余",
+    "ic_mean": -0.019207,
+    "ic_ir": -0.222683,
+    "ic_mean_5d": -0.030044,
+    "ic_ir_5d": -0.377857,
+    "annualized_spread": -0.13707,
+    "total_score": 52.94,
+    "grade": "B-"
+  },
+  "vwap_ratio": {
+    "family": "技术",
+    "ic_mean": 0.034131,
+    "ic_ir": 0.210651,
+    "ic_mean_5d": 0.014943,
+    "ic_ir_5d": 0.098007,
+    "annualized_spread": 0.273704,
+    "total_score": 52.62,
+    "grade": "B-"
+  },
+  "close_position": {
+    "family": "其他技术",
+    "ic_mean": -0.026608,
+    "ic_ir": -0.177909,
+    "ic_mean_5d": -0.010794,
+    "ic_ir_5d": -0.076824,
+    "annualized_spread": -0.138603,
+    "total_score": 50.19,
+    "grade": "B-"
+  },
+  "ac_small_mv": {
+    "family": "学术",
+    "ic_mean": 0.017634,
+    "ic_ir": 0.120027,
+    "ic_mean_5d": 0.03857,
+    "ic_ir_5d": 0.253971,
+    "annualized_spread": 0.318741,
+    "total_score": 49.02,
+    "grade": "C+"
+  },
+  "market_cap": {
+    "family": "价值",
+    "ic_mean": 0.017634,
+    "ic_ir": 0.120027,
+    "ic_mean_5d": 0.03857,
+    "ic_ir_5d": 0.253971,
+    "annualized_spread": 0.318741,
+    "total_score": 49.02,
+    "grade": "C+"
+  },
+  "zs_close_20": {
+    "family": "技术",
+    "ic_mean": -0.021517,
+    "ic_ir": -0.1229,
+    "ic_mean_5d": -0.01962,
+    "ic_ir_5d": -0.125136,
+    "annualized_spread": 0.130697,
+    "total_score": 47.65,
+    "grade": "C+"
+  },
+  "bollinger": {
+    "family": "技术",
+    "ic_mean": -0.021517,
+    "ic_ir": -0.1229,
+    "ic_mean_5d": -0.01962,
+    "ic_ir_5d": -0.125136,
+    "annualized_spread": 0.130697,
+    "total_score": 47.65,
+    "grade": "C+"
+  },
+  "ac_industry_mom": {
+    "family": "学术",
+    "ic_mean": 0.018223,
+    "ic_ir": 0.094062,
+    "ic_mean_5d": 0.02532,
+    "ic_ir_5d": 0.14154,
+    "annualized_spread": -0.130282,
+    "total_score": 46.2,
+    "grade": "C+"
+  },
+  "short_term_reversal": {
+    "family": "其他技术",
+    "ic_mean": 0.021611,
+    "ic_ir": 0.127203,
+    "ic_mean_5d": 0.00799,
+    "ic_ir_5d": 0.048338,
+    "annualized_spread": -0.107282,
+    "total_score": 44.18,
+    "grade": "C+"
+  },
+  "net_inflow_20": {
+    "family": "资金流",
+    "ic_mean": -0.003928,
+    "ic_ir": -0.028464,
+    "ic_mean_5d": 0.001602,
+    "ic_ir_5d": 0.012348,
+    "annualized_spread": 0.127755,
+    "total_score": 44.16,
+    "grade": "C+"
+  },
+  "amihud_illiq": {
+    "family": "其他技术",
+    "ic_mean": -0.003419,
+    "ic_ir": -0.022443,
+    "ic_mean_5d": -0.004625,
+    "ic_ir_5d": -0.030197,
+    "annualized_spread": 0.119232,
+    "total_score": 43.77,
+    "grade": "C+"
+  },
+  "mom_20": {
+    "family": "动量",
+    "ic_mean": -0.019082,
+    "ic_ir": -0.097625,
+    "ic_mean_5d": -0.023697,
+    "ic_ir_5d": -0.133053,
+    "annualized_spread": 0.1099,
+    "total_score": 43.45,
+    "grade": "C+"
+  },
+  "low_vol_20": {
+    "family": "低波",
+    "ic_mean": 0.040053,
+    "ic_ir": 0.184666,
+    "ic_mean_5d": 0.050105,
+    "ic_ir_5d": 0.242466,
+    "annualized_spread": -0.094952,
+    "total_score": 42.82,
+    "grade": "C+"
+  },
+  "ac_low_vol": {
+    "family": "学术",
+    "ic_mean": 0.040053,
+    "ic_ir": 0.184666,
+    "ic_mean_5d": 0.050105,
+    "ic_ir_5d": 0.242466,
+    "annualized_spread": -0.094952,
+    "total_score": 42.82,
+    "grade": "C+"
+  },
+  "bias_ratio": {
+    "family": "技术",
+    "ic_mean": -0.021828,
+    "ic_ir": -0.114113,
+    "ic_mean_5d": -0.021589,
+    "ic_ir_5d": -0.126566,
+    "annualized_spread": 0.099754,
+    "total_score": 42.78,
+    "grade": "C+"
+  },
+  "ac_52w_high": {
+    "family": "学术",
+    "ic_mean": 0.00729,
+    "ic_ir": 0.037351,
+    "ic_mean_5d": 0.00321,
+    "ic_ir_5d": 0.016606,
+    "annualized_spread": 0.122138,
+    "total_score": 42.58,
+    "grade": "C+"
+  },
+  "high_pct_52w": {
+    "family": "动量",
+    "ic_mean": 0.008406,
+    "ic_ir": 0.043107,
+    "ic_mean_5d": 0.004738,
+    "ic_ir_5d": 0.024502,
+    "annualized_spread": 0.115441,
+    "total_score": 41.91,
+    "grade": "C+"
+  },
+  "mom_10": {
+    "family": "动量",
+    "ic_mean": -0.019043,
+    "ic_ir": -0.103592,
+    "ic_mean_5d": -0.022098,
+    "ic_ir_5d": -0.133356,
+    "annualized_spread": 0.089383,
+    "total_score": 41.07,
+    "grade": "C+"
+  },
+  "cov_ret_vol_5": {
+    "family": "量价协方差",
+    "ic_mean": 0.028794,
+    "ic_ir": 0.21468,
+    "ic_mean_5d": 0.035729,
+    "ic_ir_5d": 0.27291,
+    "annualized_spread": -0.049555,
+    "total_score": 40.36,
+    "grade": "C+"
+  },
+  "mom_5": {
+    "family": "动量",
+    "ic_mean": -0.021977,
+    "ic_ir": -0.121797,
+    "ic_mean_5d": -0.017939,
+    "ic_ir_5d": -0.110462,
+    "annualized_spread": 0.070443,
+    "total_score": 39.93,
+    "grade": "C"
+  },
+  "ac_mom_reversal": {
+    "family": "学术",
+    "ic_mean": 0.021977,
+    "ic_ir": 0.121797,
+    "ic_mean_5d": 0.017939,
+    "ic_ir_5d": 0.110462,
+    "annualized_spread": -0.069067,
+    "total_score": 39.75,
+    "grade": "C"
+  },
+  "cov_vr_10": {
+    "family": "量价协方差",
+    "ic_mean": 0.015432,
+    "ic_ir": 0.135731,
+    "ic_mean_5d": 0.014496,
+    "ic_ir_5d": 0.131608,
+    "annualized_spread": -0.052155,
+    "total_score": 38.96,
+    "grade": "C"
+  },
+  "volume_ratio_5": {
+    "family": "技术",
+    "ic_mean": -0.015007,
+    "ic_ir": -0.138147,
+    "ic_mean_5d": -0.008818,
+    "ic_ir_5d": -0.083418,
+    "annualized_spread": -0.041705,
+    "total_score": 38.22,
+    "grade": "C"
+  },
+  "buy_ratio": {
+    "family": "资金流",
+    "ic_mean": -0.012858,
+    "ic_ir": -0.17833,
+    "ic_mean_5d": -0.006535,
+    "ic_ir_5d": -0.094658,
+    "annualized_spread": -0.024218,
+    "total_score": 37.32,
+    "grade": "C"
+  },
+  "ac_mom_60": {
+    "family": "学术",
+    "ic_mean": -0.013978,
+    "ic_ir": -0.072939,
+    "ic_mean_5d": -0.026102,
+    "ic_ir_5d": -0.142913,
+    "annualized_spread": 0.071222,
+    "total_score": 37.19,
+    "grade": "C"
+  },
+  "high_low_range": {
+    "family": "其他技术",
+    "ic_mean": -0.047736,
+    "ic_ir": -0.261781,
+    "ic_mean_5d": -0.050794,
+    "ic_ir_5d": -0.289326,
+    "annualized_spread": -0.01951,
+    "total_score": 37.09,
+    "grade": "C"
+  },
+  "ac_vol_mom": {
+    "family": "学术",
+    "ic_mean": 0.015089,
+    "ic_ir": 0.077969,
+    "ic_mean_5d": 0.021251,
+    "ic_ir_5d": 0.115985,
+    "annualized_spread": -0.06483,
+    "total_score": 36.91,
+    "grade": "C"
+  },
+  "turnover_reverse": {
+    "family": "换手率",
+    "ic_mean": 0.046659,
+    "ic_ir": 0.261472,
+    "ic_mean_5d": 0.052569,
+    "ic_ir_5d": 0.311819,
+    "annualized_spread": 0.016282,
+    "total_score": 35.56,
+    "grade": "C"
+  },
+  "ac_fscore": {
+    "family": "学术",
+    "ic_mean": 0.025406,
+    "ic_ir": 0.146655,
+    "ic_mean_5d": 0.022151,
+    "ic_ir_5d": 0.140776,
+    "annualized_spread": 0.024496,
+    "total_score": 35.05,
+    "grade": "C"
+  },
+  "ac_pair_trade": {
+    "family": "学术",
+    "ic_mean": 0.015944,
+    "ic_ir": 0.118879,
+    "ic_mean_5d": 0.015182,
+    "ic_ir_5d": 0.113818,
+    "annualized_spread": -0.01499,
+    "total_score": 33.43,
+    "grade": "C"
+  },
+  "low_vol_60": {
+    "family": "低波",
+    "ic_mean": 0.039621,
+    "ic_ir": 0.165217,
+    "ic_mean_5d": 0.050687,
+    "ic_ir_5d": 0.218077,
+    "annualized_spread": -0.029181,
+    "total_score": 32.9,
+    "grade": "C"
+  },
+  "ac_residual_mom": {
+    "family": "学术",
+    "ic_mean": -0.015369,
+    "ic_ir": -0.089774,
+    "ic_mean_5d": -0.024363,
+    "ic_ir_5d": -0.15013,
+    "annualized_spread": 0.021008,
+    "total_score": 31.79,
+    "grade": "C"
+  },
+  "ac_trend": {
+    "family": "学术",
+    "ic_mean": -0.012785,
+    "ic_ir": -0.066942,
+    "ic_mean_5d": -0.026409,
+    "ic_ir_5d": -0.143457,
+    "annualized_spread": 0.023761,
+    "total_score": 30.58,
+    "grade": "C"
+  },
+  "mom_60": {
+    "family": "动量",
+    "ic_mean": -0.01552,
+    "ic_ir": -0.073845,
+    "ic_mean_5d": -0.031913,
+    "ic_ir_5d": -0.159625,
+    "annualized_spread": 0.019884,
+    "total_score": 30.58,
+    "grade": "C"
+  },
+  "low_turnover_20": {
+    "family": "换手率",
+    "ic_mean": 0.037448,
+    "ic_ir": 0.191606,
+    "ic_mean_5d": 0.048693,
+    "ic_ir_5d": 0.265839,
+    "annualized_spread": 0.001438,
+    "total_score": 30.38,
+    "grade": "C"
+  },
+  "net_inflow_5": {
+    "family": "资金流",
+    "ic_mean": -0.007368,
+    "ic_ir": -0.054284,
+    "ic_mean_5d": 0.001335,
+    "ic_ir_5d": 0.010616,
+    "annualized_spread": -0.007921,
+    "total_score": 29.95,
+    "grade": "C-"
+  },
+  "ac_earnings_mom": {
+    "family": "学术",
+    "ic_mean": 0.0,
+    "ic_ir": 0.0,
+    "ic_mean_5d": NaN,
+    "ic_ir_5d": 0.0,
+    "annualized_spread": 0.0,
+    "total_score": 29.85,
+    "grade": "C-"
+  },
+  "anti_beta": {
+    "family": "动量+",
+    "ic_mean": 0.0057,
+    "ic_ir": 0.055869,
+    "ic_mean_5d": 0.00515,
+    "ic_ir_5d": 0.050594,
+    "annualized_spread": -0.002565,
+    "total_score": 29.84,
+    "grade": "C-"
+  },
+  "neg_buy_lg_vol": {
+    "family": "资金流",
+    "ic_mean": 0.013817,
+    "ic_ir": 0.084672,
+    "ic_mean_5d": 0.014561,
+    "ic_ir_5d": 0.090926,
+    "annualized_spread": 0.013133,
+    "total_score": 29.82,
+    "grade": "C-"
+  },
+  "sell_reverse": {
+    "family": "资金流",
+    "ic_mean": 0.011258,
+    "ic_ir": 0.068546,
+    "ic_mean_5d": 0.013383,
+    "ic_ir_5d": 0.082961,
+    "annualized_spread": -0.018451,
+    "total_score": 29.81,
+    "grade": "C-"
+  }
+}

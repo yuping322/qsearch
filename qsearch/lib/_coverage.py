@@ -1,3 +1,4 @@
+from typing import Optional
 """Operator coverage map — data-driven view of which (op_a, op_b) pairs
 have been tried and how well they worked.
 
@@ -113,7 +114,7 @@ class OperatorCoverageMap:
     # ── public read API ────────────────────────────────────────────
 
     def get_cold_pairs(
-        self, min_attempts: int = 0, limit: int | None = None
+        self, min_attempts: int = 0, limit: Optional[int] = None
     ) -> list[tuple[str, str]]:
         """Return (op_a, op_b) pairs tried at most `min_attempts` times.
 

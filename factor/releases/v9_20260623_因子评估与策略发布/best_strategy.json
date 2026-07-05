@@ -1,0 +1,21 @@
+{
+  "name": "S2_多源Alpha增强",
+  "description": "价值+换手率+动量+资金流, 多源分散",
+  "factors": {
+    "pb_inv": 0.25,
+    "turnover_reverse": 0.2,
+    "high_pct_52w": 0.2,
+    "vwap_ratio": 0.2,
+    "net_inflow_20": 0.15
+  },
+  "performance": {
+    "ann_ret": 0.3121,
+    "ann_vol": 0.1862,
+    "sharpe": 1.6759,
+    "max_dd": -0.1425,
+    "calmar": 2.1906,
+    "win_rate": 0.6326,
+    "turnover_pct": NaN,
+    "n": 264
+  }
+}

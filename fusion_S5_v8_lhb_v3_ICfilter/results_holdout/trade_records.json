@@ -1,0 +1,562 @@
+[
+  {
+    "entry": "2025-01-02",
+    "exit": "2025-01-09",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.031137
+  },
+  {
+    "entry": "2025-01-09",
+    "exit": "2025-01-16",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.017987
+  },
+  {
+    "entry": "2025-01-16",
+    "exit": "2025-01-23",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.004084
+  },
+  {
+    "entry": "2025-01-23",
+    "exit": "2025-02-07",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.015692
+  },
+  {
+    "entry": "2025-02-07",
+    "exit": "2025-02-14",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.001657
+  },
+  {
+    "entry": "2025-02-14",
+    "exit": "2025-02-21",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.01362
+  },
+  {
+    "entry": "2025-02-21",
+    "exit": "2025-02-28",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.002052
+  },
+  {
+    "entry": "2025-02-28",
+    "exit": "2025-03-07",
+    "n_stocks": 20,
+    "pos_pct": 0.75,
+    "top_n": 20,
+    "period_return": 0.004072
+  },
+  {
+    "entry": "2025-03-07",
+    "exit": "2025-03-14",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.023926
+  },
+  {
+    "entry": "2025-03-14",
+    "exit": "2025-03-21",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.010982
+  },
+  {
+    "entry": "2025-03-21",
+    "exit": "2025-03-28",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.005647
+  },
+  {
+    "entry": "2025-03-28",
+    "exit": "2025-04-07",
+    "n_stocks": 24,
+    "pos_pct": 1.0,
+    "top_n": 24,
+    "period_return": -0.093314
+  },
+  {
+    "entry": "2025-04-07",
+    "exit": "2025-04-14",
+    "n_stocks": 20,
+    "pos_pct": 0.12,
+    "top_n": 20,
+    "period_return": 0.046793
+  },
+  {
+    "entry": "2025-04-14",
+    "exit": "2025-04-21",
+    "n_stocks": 20,
+    "pos_pct": 0.12,
+    "top_n": 20,
+    "period_return": -0.004266
+  },
+  {
+    "entry": "2025-04-21",
+    "exit": "2025-04-28",
+    "n_stocks": 20,
+    "pos_pct": 0.12,
+    "top_n": 20,
+    "period_return": 0.022037
+  },
+  {
+    "entry": "2025-04-28",
+    "exit": "2025-05-08",
+    "n_stocks": 20,
+    "pos_pct": 0.12,
+    "top_n": 20,
+    "period_return": 0.020393
+  },
+  {
+    "entry": "2025-05-08",
+    "exit": "2025-05-15",
+    "n_stocks": 30,
+    "pos_pct": 1.0,
+    "top_n": 30,
+    "period_return": 0.006565
+  },
+  {
+    "entry": "2025-05-15",
+    "exit": "2025-05-22",
+    "n_stocks": 30,
+    "pos_pct": 1.0,
+    "top_n": 30,
+    "period_return": 0.009495
+  },
+  {
+    "entry": "2025-05-22",
+    "exit": "2025-05-29",
+    "n_stocks": 27,
+    "pos_pct": 1.0,
+    "top_n": 27,
+    "period_return": 0.003718
+  },
+  {
+    "entry": "2025-05-29",
+    "exit": "2025-06-06",
+    "n_stocks": 25,
+    "pos_pct": 1.0,
+    "top_n": 25,
+    "period_return": 0.006481
+  },
+  {
+    "entry": "2025-06-06",
+    "exit": "2025-06-13",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.011036
+  },
+  {
+    "entry": "2025-06-13",
+    "exit": "2025-06-20",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.017768
+  },
+  {
+    "entry": "2025-06-20",
+    "exit": "2025-06-27",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.018322
+  },
+  {
+    "entry": "2025-06-27",
+    "exit": "2025-07-04",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.016221
+  },
+  {
+    "entry": "2025-07-04",
+    "exit": "2025-07-11",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.014508
+  },
+  {
+    "entry": "2025-07-11",
+    "exit": "2025-07-18",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.008843
+  },
+  {
+    "entry": "2025-07-18",
+    "exit": "2025-07-25",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.038089
+  },
+  {
+    "entry": "2025-07-25",
+    "exit": "2025-08-01",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.021505
+  },
+  {
+    "entry": "2025-08-01",
+    "exit": "2025-08-08",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.008254
+  },
+  {
+    "entry": "2025-08-08",
+    "exit": "2025-08-15",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.002546
+  },
+  {
+    "entry": "2025-08-15",
+    "exit": "2025-08-22",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.017236
+  },
+  {
+    "entry": "2025-08-22",
+    "exit": "2025-08-29",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.00897
+  },
+  {
+    "entry": "2025-08-29",
+    "exit": "2025-09-05",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.009763
+  },
+  {
+    "entry": "2025-09-05",
+    "exit": "2025-09-12",
+    "n_stocks": 20,
+    "pos_pct": 0.75,
+    "top_n": 20,
+    "period_return": 0.006981
+  },
+  {
+    "entry": "2025-09-12",
+    "exit": "2025-09-19",
+    "n_stocks": 20,
+    "pos_pct": 0.75,
+    "top_n": 20,
+    "period_return": -0.020643
+  },
+  {
+    "entry": "2025-09-19",
+    "exit": "2025-09-26",
+    "n_stocks": 20,
+    "pos_pct": 0.38,
+    "top_n": 20,
+    "period_return": -0.013954
+  },
+  {
+    "entry": "2025-09-26",
+    "exit": "2025-10-13",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.029772
+  },
+  {
+    "entry": "2025-10-13",
+    "exit": "2025-10-20",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.032178
+  },
+  {
+    "entry": "2025-10-20",
+    "exit": "2025-10-27",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.012545
+  },
+  {
+    "entry": "2025-10-27",
+    "exit": "2025-11-03",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.000317
+  },
+  {
+    "entry": "2025-11-03",
+    "exit": "2025-11-10",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.011783
+  },
+  {
+    "entry": "2025-11-10",
+    "exit": "2025-11-17",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.00068
+  },
+  {
+    "entry": "2025-11-17",
+    "exit": "2025-11-24",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.036696
+  },
+  {
+    "entry": "2025-11-24",
+    "exit": "2025-12-01",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.00133
+  },
+  {
+    "entry": "2025-12-01",
+    "exit": "2025-12-08",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -9.1e-05
+  },
+  {
+    "entry": "2025-12-08",
+    "exit": "2025-12-15",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -0.018627
+  },
+  {
+    "entry": "2025-12-15",
+    "exit": "2025-12-22",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.014118
+  },
+  {
+    "entry": "2025-12-22",
+    "exit": "2025-12-29",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -0.005861
+  },
+  {
+    "entry": "2025-12-29",
+    "exit": "2026-01-07",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.016991
+  },
+  {
+    "entry": "2026-01-07",
+    "exit": "2026-01-14",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.017261
+  },
+  {
+    "entry": "2026-01-14",
+    "exit": "2026-01-21",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": 0.03632
+  },
+  {
+    "entry": "2026-01-21",
+    "exit": "2026-01-28",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.008799
+  },
+  {
+    "entry": "2026-01-28",
+    "exit": "2026-02-04",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.020777
+  },
+  {
+    "entry": "2026-02-04",
+    "exit": "2026-02-11",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.021603
+  },
+  {
+    "entry": "2026-02-11",
+    "exit": "2026-02-26",
+    "n_stocks": 20,
+    "pos_pct": 0.75,
+    "top_n": 20,
+    "period_return": 0.038807
+  },
+  {
+    "entry": "2026-02-26",
+    "exit": "2026-03-05",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -0.033243
+  },
+  {
+    "entry": "2026-03-05",
+    "exit": "2026-03-12",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.050381
+  },
+  {
+    "entry": "2026-03-12",
+    "exit": "2026-03-19",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.059465
+  },
+  {
+    "entry": "2026-03-19",
+    "exit": "2026-03-26",
+    "n_stocks": 20,
+    "pos_pct": 0.75,
+    "top_n": 20,
+    "period_return": -0.036281
+  },
+  {
+    "entry": "2026-03-26",
+    "exit": "2026-04-02",
+    "n_stocks": 20,
+    "pos_pct": 0.25,
+    "top_n": 20,
+    "period_return": 0.016195
+  },
+  {
+    "entry": "2026-04-02",
+    "exit": "2026-04-10",
+    "n_stocks": 20,
+    "pos_pct": 0.25,
+    "top_n": 20,
+    "period_return": -0.005251
+  },
+  {
+    "entry": "2026-04-10",
+    "exit": "2026-04-17",
+    "n_stocks": 20,
+    "pos_pct": 0.25,
+    "top_n": 20,
+    "period_return": 0.012721
+  },
+  {
+    "entry": "2026-04-17",
+    "exit": "2026-04-24",
+    "n_stocks": 20,
+    "pos_pct": 0.25,
+    "top_n": 20,
+    "period_return": 0.013187
+  },
+  {
+    "entry": "2026-04-24",
+    "exit": "2026-05-06",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.008374
+  },
+  {
+    "entry": "2026-05-06",
+    "exit": "2026-05-13",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.004099
+  },
+  {
+    "entry": "2026-05-13",
+    "exit": "2026-05-20",
+    "n_stocks": 20,
+    "pos_pct": 1.0,
+    "top_n": 20,
+    "period_return": -0.035869
+  },
+  {
+    "entry": "2026-05-20",
+    "exit": "2026-05-27",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -0.005374
+  },
+  {
+    "entry": "2026-05-27",
+    "exit": "2026-06-03",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": 0.017222
+  },
+  {
+    "entry": "2026-06-03",
+    "exit": "2026-06-10",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -0.006058
+  },
+  {
+    "entry": "2026-06-10",
+    "exit": "2026-06-17",
+    "n_stocks": 20,
+    "pos_pct": 0.5,
+    "top_n": 20,
+    "period_return": -0.014513
+  }
+]
