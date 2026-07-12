@@ -1,0 +1,52 @@
+schema_version: strategy_card/1.0
+strategy_id: moneyflow_repair
+version: structure_repair_v1
+display_name: 资金流结构修复
+role: Window
+status: rejected
+hypothesis:
+  economic_logic: 资金承接、低估值、稳定量价、低波低换手共同识别短期错杀修复。
+  expected_edge: 低拥挤修复窗口内获得 D3/D5 正超额，并与 E5c 低相关。
+  falsification: 固定候选在统一 T+1 执行、成本和 lockbox 后仍为负。
+signal_definition:
+  beta: repair_window
+  alpha: flow + value + stable_pv + lowvol + lowturn + small_size
+  selection: daily top 30 current reconstruction
+  side: long
+  hold_days: 5
+  rebalance: daily
+  overlay_semantics: none
+regime:
+  expected: [low_crowding_repair]
+  forbidden: [systematic_selloff, liquidity_stress]
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+    - {logical_name: moneyflow, known_at: T_after_close}
+    - {logical_name: daily_basic, known_at: T_after_close}
+    - {logical_name: stock_daily, known_at: T_close}
+  point_in_time_risks: [vendor_moneyflow_definition, unit_inference]
+research:
+  experiment_family: moneyflow_repair
+  experiment_id: mf_structure_001
+  parent_version: null
+  search_count_at_registration: 1
+  research_period: [2021-01-01, 2023-12-31]
+  validation_period: [2024-01-01, 2024-12-31]
+  lockbox_period: [2025-01-01, 2026-12-31]
+expected_defects: [reversal_catch_falling, capacity_small, cost_sensitive, data_vendor_risk, weak_year_reverse]
+risk_budget: {max_portfolio_weight: 0.20, max_single_name_weight: 0.05, max_industry_weight: 0.30}
+admission:
+  minimum_role: Watch
+  requested_role: Window
+  hard_blocks: [current_version_cost_fail, no_true_daily_pnl, no_lockbox]
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-12T12:00:00+08:00
+  code_entrypoint: scripts/short_alpha_review.py::load_structure_repair
+  notes: Reject applies to this implementation; family remains eligible for a new registered version.

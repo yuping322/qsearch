@@ -1,0 +1,332 @@
+# jk2bt 第一批 strategy_card 待登记清单
+#
+# 说明：
+# - 这些不是已验证策略，只是 external_unverified 候选。
+# - 后续应逐个拆成 short_alpha_admission_system/strategy_cards/*.yaml。
+# - 本文件是便于人工审阅的扁平 TODO 清单；正式卡需按 strategy_card/1.0 的 external_source 字段组重排。
+# - source_claims 不进入准入结论。
+
+cards:
+  - strategy_id: jk2bt_r01_mispricing_rebound
+    version: v0_source
+    role: Window
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/30 错杀反弹，掌握人性规律，开启投资新纪元.txt
+    source_title: 错杀反弹，掌握人性规律，开启投资新纪元
+    strategy_family: R
+    loss_cluster: 阴跌亏
+    role_tier: S1
+    hypothesis: 小票池恐慌杀跌后，非基本面原因被抛售的股票存在短期修复。
+    expected_regime: [恐慌杀跌后, 小票修复, 反弹窗口]
+    expected_defects: [接飞刀, 样本稀疏, 与小市值风险重叠, 选不满]
+    forbidden_use: [单边阴跌, 流动性持续收缩]
+    data_sources: [daily_price, valuation, limit_history]
+    known_time: T_close_or_intraday
+    signal_timing: intraday
+    rebalance_frequency: daily
+    holding_period: D1-D5
+    entry_rule: 小票池恐慌信号触发后，买入低市值候选。
+    exit_rule: 涨停打开、持有期或回撤规则退出。
+    requires_intraday_data: true
+    requires_external_data: false
+    pre_admission_tests: [真实成本重跑, 恐慌定义复核, 与moneyflow_repair同口径对照]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_d05_leading_limit_board
+    version: v0_source
+    role: Window
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/02 连板龙头策略.txt
+    source_title: 连板龙头策略
+    strategy_family: D
+    loss_cluster: 退潮亏
+    role_tier: S2
+    hypothesis: 最高连板股聚集市场注意力，情绪扩散期存在次日接力溢价。
+    expected_regime: [连板高度打开, 题材主线清晰, 涨停扩散]
+    expected_defects: [容量小, 退潮失效, 成本敏感, 涨停不可买]
+    forbidden_use: [连板高度下降, 炸板潮, 核按钮高发]
+    data_sources: [daily_price, limit_history, intraday_price]
+    known_time: T_close
+    signal_timing: next_open
+    rebalance_frequency: daily
+    holding_period: D1-D3
+    entry_rule: 选取昨日最高连板股票，次日开盘买入或排板。
+    exit_rule: 非涨停且满足持有期或盈利条件时退出。
+    requires_intraday_data: true
+    requires_external_data: false
+    pre_admission_tests: [涨停不可买过滤, 排板成交验证, 真实成本重跑]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_d01_first_limit_low_open
+    version: v0_source
+    role: Window
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/78 首板低开策略-终极版 最大回撤15%，年化50%.txt
+    source_title: 首板低开策略-终极版
+    strategy_family: D
+    loss_cluster: 退潮亏
+    role_tier: S2
+    hypothesis: 昨日首板次日低开或微高开，短线恐慌盘可能被修复资金承接。
+    expected_regime: [题材活跃, 首板次日分歧, 情绪未退潮]
+    expected_defects: [容量小, 成本敏感, 选不满, 退潮失效, 换手高]
+    forbidden_use: [退潮期, 开盘一字不可买, 炸板率上升]
+    data_sources: [daily_price, limit_history, open_price, intraday_price]
+    known_time: next_open
+    signal_timing: next_open
+    rebalance_frequency: daily
+    holding_period: same_day
+    entry_rule: 昨日首板，今日开盘满足低开/微高开区间后买入。
+    exit_rule: 午盘盈利卖出，尾盘未封板卖出。
+    requires_intraday_data: true
+    requires_external_data: false
+    pre_admission_tests: [同日开盘信号支持, 午盘退出支持, 真实成本重跑]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_x04_microcap_breadth
+    version: v0_source
+    role: Watch
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/37 微盘股扩散指数双均线择时.txt
+    source_title: 微盘股扩散指数双均线择时
+    strategy_family: X
+    loss_cluster: 切换亏
+    role_tier: S4
+    hypothesis: 微盘内部上涨家数扩散收缩时，小票策略风险上升。
+    expected_regime: [微盘拥挤, 小票风格切换, 流动性收缩]
+    expected_defects: [钝化, 踏空, 弱期反向]
+    forbidden_use: [单边强趋势中过度减仓]
+    data_sources: [daily_price, universe, market_breadth]
+    known_time: T_close
+    signal_timing: T_close
+    rebalance_frequency: daily
+    holding_period: gate
+    entry_rule: 扩散指数均线状态决定小票策略是否开仓。
+    exit_rule: gate_off 时降低或关闭相关策略仓位。
+    requires_intraday_data: false
+    requires_external_data: false
+    pre_admission_tests: [gate单独评审, 2024微盘崩盘回放, 踏空成本评估]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_x01_st_pre_filter
+    version: v0_source
+    role: Watch
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/86 预判st并过滤避雷代码 740（50只）.txt
+    source_title: 预判ST并过滤避雷代码
+    strategy_family: X
+    loss_cluster: 独立
+    role_tier: S4
+    hypothesis: 国九条/ST 风险可通过财报硬指标提前过滤，减少小票策略尾部亏损。
+    expected_regime: [年报季, 小票暴雷期, 退市规则收紧]
+    expected_defects: [规则变化, 数据链, 踏空]
+    forbidden_use: [财报字段未PIT, 规则口径不明]
+    data_sources: [financials, st_status, daily_price]
+    known_time: filing_known_time
+    signal_timing: event_after_close
+    rebalance_frequency: event
+    holding_period: gate
+    entry_rule: 满足潜在 ST/退市风险条件的股票进入禁买池。
+    exit_rule: 风险解除或新财报更新后移出禁买池。
+    requires_intraday_data: false
+    requires_external_data: true
+    pre_admission_tests: [财报PIT校验, 最新退市规则比对, 误杀率统计]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_d14_lhb_first_second_board
+    version: v0_source
+    role: Overlay
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/96 首版+2版龙虎榜挖掘V2.0，年化1400.txt
+    source_title: 首版+2版龙虎榜挖掘V2.0
+    strategy_family: D
+    loss_cluster: 退潮亏
+    role_tier: S3
+    hypothesis: 龙虎榜净买入和买入集中度代表游资真实参与，首板/二板阶段有事件后效。
+    expected_regime: [游资活跃, 题材发酵, 首板二板接力]
+    expected_defects: [样本稀疏, 容量小, 数据PIT, 退潮失效]
+    forbidden_use: [龙虎榜发布时间不可确认, T+1开盘不可买]
+    data_sources: [lhb, daily_price, limit_history, concept_or_industry]
+    known_time: event_after_close
+    signal_timing: event_after_close
+    rebalance_frequency: event
+    holding_period: D1-D3
+    entry_rule: 前一日龙虎榜净买入/买入占比过滤，并叠加首板/二板和概念共振。
+    exit_rule: 不封板或到达持有期退出。
+    requires_intraday_data: true
+    requires_external_data: true
+    pre_admission_tests: [LHB PIT复核, T+1执行收益, 与现有lhb_overlay合流]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_t01_ma_compression_breakout
+    version: v0_source
+    role: Window
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/41 均线黏合，突破前三十个交易日最高点选股法.txt
+    source_title: 均线黏合，突破前三十个交易日最高点选股法
+    strategy_family: T
+    loss_cluster: 震荡亏
+    role_tier: S1
+    hypothesis: 窄幅整理后放量突破，筹码阻力较小，短中期趋势可能延续。
+    expected_regime: [趋势启动, 放量突破, 市场风险偏好改善]
+    expected_defects: [震荡磨损, 假突破, 换手高]
+    forbidden_use: [缩量震荡, 弱市假突破]
+    data_sources: [daily_price, volume]
+    known_time: T_close
+    signal_timing: T_close
+    rebalance_frequency: daily
+    holding_period: D3-D10
+    entry_rule: 均线黏合后突破近 30 日高点。
+    exit_rule: 跌破趋势或持有期退出。
+    requires_intraday_data: false
+    requires_external_data: false
+    pre_admission_tests: [全样本重跑, 成本敏感, 与D/R簇条件相关]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_e01_profit_gap_pead
+    version: v0_source
+    role: Window
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/73 实现净利润跳空策略.txt
+    source_title: 实现净利润跳空策略
+    strategy_family: E
+    loss_cluster: 独立
+    role_tier: S1
+    hypothesis: 业绩改善叠加价格跳空后，市场对信息消化不足，存在公告后漂移。
+    expected_regime: [财报季, 业绩超预期, 行业事件聚集]
+    expected_defects: [样本稀疏, 窗口爆发, PIT财报风险, 空窗期资金闲置]
+    forbidden_use: [公告日期不可得, 用事后财报字段]
+    data_sources: [financials, announcement_date, daily_price, industry]
+    known_time: announcement_after_close
+    signal_timing: event_after_close
+    rebalance_frequency: event
+    holding_period: D20-D30
+    entry_rule: 净利润改善、价格跳空且行业聚集后买入。
+    exit_rule: 固定刷新周期或大盘风控退出。
+    requires_intraday_data: false
+    requires_external_data: true
+    pre_admission_tests: [财报PIT校验, 公告日重建, 低相关贡献评审]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_i03_size_style_switch
+    version: v0_source
+    role: Watch
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/27 根据动量模型切换大小盘板块选股策略.txt
+    source_title: 根据动量模型切换大小盘板块选股策略
+    strategy_family: I
+    loss_cluster: 切换亏
+    role_tier: S4
+    hypothesis: 大小盘风格一旦选边会持续一段时间，可作为顶层仓位和策略簇开关。
+    expected_regime: [风格趋势, 大小盘分化]
+    expected_defects: [切换亏, 月频滞后, 踏空]
+    forbidden_use: [风格反复横跳]
+    data_sources: [index_price, style_proxy, daily_price]
+    known_time: T_close
+    signal_timing: T_close
+    rebalance_frequency: weekly_or_monthly
+    holding_period: gate
+    entry_rule: 根据大盘/小盘动量强弱选择策略簇或指数暴露。
+    exit_rule: 风格信号反转时切换。
+    requires_intraday_data: false
+    requires_external_data: false
+    pre_admission_tests: [gate单独评审, 条件相关, 与微盘开关冲突检查]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_a01_fund_premium_discount
+    version: v0_source
+    role: Window
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/62 基金溢价（模拟效果好！）.txt
+    source_title: 基金溢价
+    strategy_family: A
+    loss_cluster: 结构亏
+    role_tier: S2
+    hypothesis: ETF/基金折溢价偏离反映结构性供需，存在回归或扩张交易机会。
+    expected_regime: [跨境ETF稀缺, 主题基金炒作, 折溢价异常]
+    expected_defects: [容量小, 数据链, 结构亏, 规则变化]
+    forbidden_use: [IOPV或净值不可及时获得, 临停或规则变化]
+    data_sources: [fund_nav, iopv, etf_price, volume]
+    known_time: T1_0915
+    signal_timing: next_open
+    rebalance_frequency: daily
+    holding_period: D1-D5
+    entry_rule: 开盘前/开盘时识别折价或溢价异常基金并交易。
+    exit_rule: 溢价回落或不再入选时卖出。
+    requires_intraday_data: true
+    requires_external_data: true
+    pre_admission_tests: [IOPV数据链自建, 多资产schema, 真实成交验证]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_f04_cgo_disposition
+    version: v0_source
+    role: Watch
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/37 研究 处置效应的CGO因子（行为金融学因子）.ipynb
+    source_title: 处置效应的CGO因子
+    strategy_family: F
+    loss_cluster: 阴跌亏
+    role_tier: F
+    hypothesis: 市场浮亏/浮盈筹码结构影响投资者卖出行为，可增强错杀反弹识别。
+    expected_regime: [恐慌错杀, 筹码修复]
+    expected_defects: [计算重, 口径复杂, 需要因子重训]
+    forbidden_use: [无法重建筹码成本, 全样本事后计算]
+    data_sources: [daily_price, turnover, volume]
+    known_time: T_close
+    signal_timing: T_close
+    rebalance_frequency: daily
+    holding_period: factor_material
+    entry_rule: 不直接交易，作为 R 簇增强因子。
+    exit_rule: 不适用。
+    requires_intraday_data: false
+    requires_external_data: false
+    pre_admission_tests: [因子重算, 与R簇边际贡献, 泄漏检查]
+    source_quality: external_unverified
+    search_count: 1
+    status: research
+
+  - strategy_id: jk2bt_f07_auction_volume_ratio
+    version: v0_source
+    role: Watch
+    source_repo: /Users/yuping/Downloads/git/jk2bt-main/strategies
+    source_path: /Users/yuping/Downloads/git/jk2bt-main/strategies/96 集合竞价量比策略V1.txt
+    source_title: 集合竞价量比策略V1
+    strategy_family: F
+    loss_cluster: 退潮亏
+    role_tier: F
+    hypothesis: 竞价量比反映开盘前真实抢筹，可增强 D 簇竞价策略。
+    expected_regime: [题材活跃, 竞价抢筹, 高关注股票]
+    expected_defects: [竞价数据链, 撮合风险, 成本敏感]
+    forbidden_use: [竞价数据不可复现, 撤单影响无法处理]
+    data_sources: [auction_tick, daily_price, limit_history]
+    known_time: T1_0925
+    signal_timing: auction_0926
+    rebalance_frequency: daily
+    holding_period: factor_material
+    entry_rule: 不直接交易，作为 D 簇竞价增强因子。
+    exit_rule: 不适用。
+    requires_intraday_data: true
+    requires_external_data: false
+    pre_admission_tests: [竞价数据链, 竞价撮合验证, 与D簇边际贡献]
+    source_quality: external_unverified
+    search_count: 1
+    status: research

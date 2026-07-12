@@ -1,0 +1,52 @@
+schema_version: strategy_card/1.0
+strategy_id: industry_heat
+version: focused_d3_v1
+display_name: 行业热度 beta + 低换手涨停 alpha
+role: Window
+status: research
+hypothesis:
+  economic_logic: beta_mom5 与 limit_hot 识别板块扩散窗口，板块内低换手和封板强度筛选短期强股。
+  expected_edge: 可交易热度窗口内获得成本后 D3 超额，并补充 E5c 的进攻窗口。
+  falsification: 真实重叠 D3、T+1 执行后 validation/lockbox 不为正，或同亏重叠使组合恶化。
+signal_definition:
+  beta: beta_mom5 + limit_hot
+  alpha: limit_turnover_event + low_turn_strong
+  selection: reuse focused_stock_signals current selection
+  side: long
+  hold_days: 3
+  rebalance: daily
+  overlay_semantics: none
+regime:
+  expected: [limit_diffusion, industry_momentum]
+  forbidden: [limit_recession, opening_unbuyable]
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+    - {logical_name: focused_stock_signals, known_at: T_after_close}
+    - {logical_name: stock_daily, known_at: T_close}
+    - {logical_name: limit_list_d, known_at: T_after_close}
+  point_in_time_risks: [limit_publish_time, historical_limit_coverage]
+research:
+  experiment_family: industry_heat_low_turn
+  experiment_id: ih_focused_001
+  parent_version: null
+  search_count_at_registration: 1
+  research_period: [2021-01-01, 2023-12-31]
+  validation_period: [2024-01-01, 2024-12-31]
+  lockbox_period: [2025-01-01, 2026-12-31]
+expected_defects: [capacity_small, sparse_selection, recession_failure, cost_sensitive, industry_concentrated]
+risk_budget: {max_portfolio_weight: 0.30, max_single_name_weight: 0.10, max_industry_weight: 1.00}
+admission:
+  minimum_role: Watch
+  requested_role: Window
+  hard_blocks: [no_true_daily_pnl, no_tradability, no_lockbox]
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-12T12:00:00+08:00
+  code_entrypoint: scripts/short_alpha_review.py::load_industry_heat
+  notes: Current source is non-overlap D3; rolling D3 accounting is pending.
