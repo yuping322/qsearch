@@ -1,0 +1,51 @@
+schema_version: strategy_card/1.0
+strategy_id: e5c
+version: legacy_proxy_v1
+display_name: E5c 中短周期因子底座
+role: Core
+status: research
+hypothesis:
+  economic_logic: 中期结构、趋势低波与平滑 IC 因子共同筛出具有延续性的股票。
+  expected_edge: 在可成交和滚动资金会计后仍提供正的中短周期超额。
+  falsification: 真实 T+1 执行的 validation/lockbox 成本后均不为正，或组合边际贡献为负。
+signal_definition:
+  beta: factor_basis_mom_ic + factor_basis_mtrend_lowvol
+  alpha: factor_basis_ic_sma20
+  selection: daily top percentile from current E5c reconstruction
+  side: long
+  hold_days: 10
+  rebalance: daily
+  overlay_semantics: none
+regime:
+  expected: [broad_equity_normal]
+  forbidden: [execution_unverified]
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+    - {logical_name: e5c_factor_cache, known_at: T_after_close}
+    - {logical_name: stock_daily, known_at: T_close}
+  point_in_time_risks: [factor_cache_producer_version, current_proxy_formula]
+research:
+  experiment_family: e5c
+  experiment_id: e5c_legacy_proxy_001
+  parent_version: null
+  search_count_at_registration: 1
+  research_period: [2021-01-01, 2023-12-31]
+  validation_period: [2024-01-01, 2024-12-31]
+  lockbox_period: [2025-01-01, 2026-12-31]
+expected_defects: [cost_sensitive, weak_year_reverse, execution_proxy, drawdown_clustered]
+risk_budget: {max_portfolio_weight: 0.45, max_single_name_weight: 0.03, max_industry_weight: 0.30}
+admission:
+  minimum_role: Watch
+  requested_role: Core
+  hard_blocks: [no_true_daily_pnl, no_tradability, no_lockbox, source_proxy]
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-12T12:00:00+08:00
+  code_entrypoint: scripts/short_alpha_review.py::load_e5c
+  notes: Current result is close-to-close D10 proxy and cannot be promoted live.

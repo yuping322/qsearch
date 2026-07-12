@@ -37,6 +37,7 @@ qsearch-universes = "qsearch.cli.universes:main"
 pipeline-run = "qsearch.pipeline.runner:main"
 psmart = "qsearch.pipeline.runner:psmart_main"
 factor-governor = "qsearch.governor.main:main"
+qsearch-beta-alpha = "qsearch.beta_alpha_framework.__main__:main"
 
 [project.optional-dependencies]
 postgresql = ["asyncpg>=0.29"]

@@ -246,10 +246,11 @@ def load_lhb() -> pd.DataFrame:
         [
             lhb["lhb_reason"].astype(str).str.contains("涨幅|收盘价格涨幅", na=False),
             lhb["lhb_reason"].astype(str).str.contains("跌幅|收盘价格跌幅", na=False),
+            lhb["lhb_reason"].astype(str).str.contains("连续三个交易日", na=False),
             lhb["lhb_reason"].astype(str).str.contains("换手", na=False),
             lhb["lhb_reason"].astype(str).str.contains("振幅", na=False),
         ],
-        ["up", "down", "turnover", "amplitude"],
+        ["up", "down", "triple_day", "turnover", "amplitude"],
         default="other",
     )
     for c in ["lhb_net_buy", "lhb_buy", "lhb_sell", "lhb_amount", "float_mv", "lhb_turnover"]:
@@ -472,6 +473,7 @@ def event_study(panel: pd.DataFrame) -> pd.DataFrame:
         ("lhb_any", "lhb_event_score", lambda g: g["lhb_event"].fillna(False)),
         ("lhb_inst_buy", "lhb_event_score", lambda g: g["is_inst_buy"].fillna(False)),
         ("lhb_net_buy_pos", "lhb_event_score", lambda g: g["lhb_net_buy"].fillna(0) > 0),
+        ("lhb_triple_day", "lhb_event_score", lambda g: g["reason_group"].eq("triple_day")),
         ("limit_up", "limit_mom", lambda g: g["is_limit_up"].fillna(False)),
         ("limit_down", "limit_reversal", lambda g: g["is_limit_down"].fillna(False)),
         ("limit_expansion_day", "limit_mom", lambda g: g["limit_expansion"].fillna(0) > 0),
@@ -509,6 +511,7 @@ def event_study_yearly(panel: pd.DataFrame) -> pd.DataFrame:
         ("lhb_any", lambda g: g["lhb_event"].fillna(False)),
         ("lhb_inst_buy", lambda g: g["is_inst_buy"].fillna(False)),
         ("lhb_net_buy_pos", lambda g: g["lhb_net_buy"].fillna(0) > 0),
+        ("lhb_triple_day", lambda g: g["reason_group"].eq("triple_day")),
         ("limit_up", lambda g: g["is_limit_up"].fillna(False)),
         ("limit_down", lambda g: g["is_limit_down"].fillna(False)),
     ]
@@ -563,6 +566,7 @@ def _daily_filter(panel: pd.DataFrame, col: str, direction: str = "high") -> pd.
 
 def event_strategy_specs(panel: pd.DataFrame) -> list[tuple[str, pd.Series]]:
     lhb_combo = panel["is_inst_buy"].fillna(False) | (panel["lhb_net_buy"].fillna(0) > 0)
+    lhb_triple_day = panel["reason_group"].eq("triple_day")
     neglect_hi = _daily_filter(panel, "neglect", "high")
     turnover_hi = _daily_filter(panel, "turnover_reverse", "high")
     factor_mom_pos = panel["factor_mom"].fillna(0) > 0
@@ -578,6 +582,9 @@ def event_strategy_specs(panel: pd.DataFrame) -> list[tuple[str, pd.Series]]:
         ("lhb_net_buy_pos_all", panel["lhb_net_buy"].fillna(0) > 0),
         ("lhb_net_buy_pos_factor_mom_pos", (panel["lhb_net_buy"].fillna(0) > 0) & factor_mom_pos),
         ("lhb_net_buy_pos_neglect_hi", (panel["lhb_net_buy"].fillna(0) > 0) & neglect_hi),
+        ("lhb_triple_day_all", lhb_triple_day),
+        ("lhb_triple_day_net_buy_pos", lhb_triple_day & (panel["lhb_net_buy"].fillna(0) > 0)),
+        ("lhb_triple_day_net_buy_pos_neglect_hi", lhb_triple_day & (panel["lhb_net_buy"].fillna(0) > 0) & neglect_hi),
         ("lhb_combo_all", lhb_combo),
         ("lhb_combo_factor_mom_pos", lhb_combo & factor_mom_pos),
         ("lhb_combo_neglect_hi", lhb_combo & neglect_hi),
@@ -2770,6 +2777,9 @@ def write_capacity_control_markdown(
     decision = capacity.get("focused_capacity_decision", pd.DataFrame())
     report = capacity.get("focused_capacity_control_report", pd.DataFrame())
     yearly = capacity.get("focused_capacity_control_yearly", pd.DataFrame())
+    if not yearly.empty and "config_id" not in yearly.columns and "portfolio" in yearly.columns:
+        yearly = yearly.copy()
+        yearly["config_id"] = yearly["portfolio"].map(_config_id_from_portfolio)
     key_cols = [
         "config_id",
         "compromise_type",
