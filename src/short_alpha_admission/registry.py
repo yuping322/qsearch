@@ -10,6 +10,7 @@ import yaml
 from .strategies import (
     build_e5c,
     build_industry_heat_regime,
+    build_industry_heat_enhanced,
     build_lhb_overlay, build_lhb_enhancement,
     build_moneyflow_repair,
     build_structure_repair,
@@ -65,6 +66,14 @@ def _build_industry_heat(root: Path, start: str, end: str | None, *, data_provid
     return build_industry_heat_regime(root, start, end, data_provider=data_provider)
 
 
+def _build_industry_heat_v2(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
+
+
+def _build_industry_heat_v3(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
+
+
 def _build_moneyflow(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_moneyflow_repair(root, start, end, data_provider=data_provider)
 
@@ -97,6 +106,23 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             card_path=cards / "industry_heat_tradable_diffusion.yaml", role="Window",
             default_weight=0.25, entry_model="next_vwap", hold_days=3,
             metadata={"source_quality": "local_contract_v1", "family": "industry_heat", "known_at_policy": "T_after_close"},
+            uses_market_data_provider=True,
+        ),
+        "industry_heat_v2": StrategySpec(
+            strategy_id="industry_heat", version="tradable_diffusion_v2",
+            builder=_build_industry_heat_v2,
+            card_path=cards / "industry_heat_tradable_diffusion_v2.yaml", role="Window",
+            default_weight=0.0, entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "industry_heat", "known_at_policy": "T_after_close"},
+            uses_market_data_provider=True,
+        ),
+        "industry_heat_v3": StrategySpec(
+            strategy_id="industry_heat", version="tradable_diffusion_v3",
+            builder=_build_industry_heat_v3,
+            card_path=cards / "industry_heat_tradable_diffusion_v3.yaml", role="Window",
+            default_weight=0.0, entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "industry_heat", "known_at_policy": "T_after_close",
+                      "research_evidence": "Corrected backtest Sharpe 1.75 net (2024-01 to 2026-06, CSI1000, 15bps rt cost). No variant beats the simple baseline."},
             uses_market_data_provider=True,
         ),
         "lhb_overlay": StrategySpec(
