@@ -1,6 +1,27 @@
 schema_version: admission_config/1.0
 mode: admission
 
+data:
+  provider: local_tushare
+  root: ../
+  factor_cache_root: ../../analysis_v2/data_cache/factors
+  strict: true
+
+run:
+  run_id: example_admission_run
+  start: 2021-01-01
+  end: 2026-06-30
+
+strategies:
+  - {strategy_id: e5c, version: d10_v1, allocation: 0.35}
+  - {strategy_id: industry_heat, version: tradable_diffusion_v1, allocation: 0.25}
+  - {strategy_id: lhb_overlay, version: vendor_event_v1, allocation: 0.05}
+  - {strategy_id: moneyflow_repair, version: v2_local_tushare, allocation: 0.20}
+
+evaluation:
+  sleeve_mode: portfolio
+  benchmark: csi1000
+
 periods:
   research: [2021-01-01, 2023-12-31]
   validation: [2024-01-01, 2024-12-31]

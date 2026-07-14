@@ -1,0 +1,25 @@
+schema_version: market_regime/1.0
+model_version: short_alpha_regime_v1
+as_of_policy: T_after_close
+
+dimensions:
+  trend: [all_a_ret_5d, all_a_ret_20d, csi1000_ma_position]
+  volatility: [all_a_realized_vol_20d, qvix]
+  liquidity: [all_a_amount, all_a_amount_ratio_20d, all_a_turnover]
+  limit_ecology: [limit_up_count, limit_down_count, broken_board_rate, max_limit_height]
+  industry_diffusion: [positive_industry_ratio, hot_industry_count, industry_heat_hhi]
+  repair: [decline_with_net_inflow_breadth, rebound_breadth]
+  stress: [index_crash_flag, limit_down_diffusion, qvix_extreme, liquidity_dry_up]
+
+states:
+  - RISK_ON_DIFFUSION
+  - RISK_ON_CONCENTRATED
+  - NEUTRAL_ROTATION
+  - REPAIR_WINDOW
+  - RECESSION
+  - STRESS
+  - UNKNOWN
+
+unknown_policy:
+  default_weight_multiplier: 0.0
+  require_explicit_strategy_support: true

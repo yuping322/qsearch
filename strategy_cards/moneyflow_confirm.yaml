@@ -1,0 +1,55 @@
+schema_version: strategy_card/1.1
+strategy_id: moneyflow_confirm
+version: v1
+display_name: 资金流确认覆层
+status: import_validation
+hypothesis:
+  economic_logic: 资金流净买入强度对结构层选出的标的做权重微调。单独IC接近零（Rank IC 0.005），不作为独立alpha来源。
+  expected_edge: 对结构层选中股票中资金流最强的部分集中少量仓位，改善整体持仓的短期催化质量。
+  falsification: 叠加于结构层后组合边际贡献为负，或无区分度的随机分配效果相当。
+signal_definition:
+  beta: flow_confirm
+  alpha: net_mf_amount_intensity
+  selection: daily top 10 csi1000 by flow ratio
+  side: long
+  hold_days: 5
+  rebalance: daily
+  overlay_semantics: weight_adjustment
+parameters:
+  pool: csi1000
+  top_n: 10
+regime:
+  expected: [low_crowding_repair, neutral_rotation]
+  forbidden: [systematic_selloff, liquidity_stress]
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+    - {logical_name: stock_daily, known_at: T_close}
+    - {logical_name: moneyflow, known_at: T_after_close}
+  point_in_time_risks: [vendor_moneyflow_definition, policy_publish_time, local_cache_coverage]
+evidence:
+  external_project: qsearch_moneyflow_research
+  external_evidence_id: mf_confirm_001
+  external_code_revision: local_tushare_contract_v1
+  experiment_family: moneyflow_confirm
+  final_experiment_id: mf_confirm_001
+  trial_census_status: missing
+  research_period: [2021-01-01, 2023-12-31]
+  validation_period: [2024-01-01, 2024-12-31]
+  lockbox_period: [2025-01-01, 2026-12-31]
+expected_defects: [moneyflow_short_history, weak_standalone_alpha, high_turnover_candidate, capacity_tiny, no_trial_census]
+risk_budget: {max_portfolio_weight: 0.05, max_single_name_weight: 0.02, max_industry_weight: 0.20}
+admission:
+  minimum_decision: Watch
+  requested_role: Overlay
+  hard_blocks: [moneyflow_coverage_gap, historical_st_pit_missing, no_trial_census]
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-14T12:00:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/moneyflow.py::build_moneyflow_confirm
+  notes: Pure moneyflow overlay with near-zero standalone IC. Not intended as independent alpha; only used as thin weight adjustment on structure_repair selections. Max portfolio weight 5%.

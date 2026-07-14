@@ -1,0 +1,31 @@
+{
+  "schema_version": "trial_census/1.0",
+  "external_project": "qsearch_industry_heat_research",
+  "experiment_family": "industry_heat_beta_alpha_window",
+  "census_as_of": "2026-07-13",
+  "research_window": ["2021-01-01", "2026-06-30"],
+  "search_started_at": "2026-07-13T09:30:00+08:00",
+  "search_ended_at": "2026-07-13T11:00:00+08:00",
+  "trial_count_total": 20,
+  "trial_count_evaluated": 20,
+  "trial_count_discarded": 19,
+  "trial_count_selected": 1,
+  "parameter_dimensions": {
+    "market_gate": ["all", "r5/r20/r60 trend", "MA20/MA60", "volatility", "PCR"],
+    "gate_operator": ["and", "or"],
+    "alpha": "non-limit low-turnover strength",
+    "beta": "top5 industry beta_mom5 + limit_hot",
+    "execution": "T+1 VWAP, 15bp one-way, 2% participation"
+  },
+  "selection_procedure": "Evaluate the predeclared gate menu with the shared execution and rolling D3 ledger; select the single gate that remains positive in validation and lockbox.",
+  "final_experiment_ids": ["ih_tradable_diffusion_v1"],
+  "evidence_source": "output/industry_heat_beta_alpha_research/trial_metrics.csv",
+  "completeness": "partial",
+  "known_omissions": [
+    "Earlier non-limit, relative-strength, and enriched-source trials were recorded separately and are not fully represented in this 20-trial table.",
+    "The final candidate was selected after observing the full-period screen; lockbox evidence is therefore mechanical validation, not a pristine untouched discovery holdout.",
+    "Option PCR publication timestamp is not available in the local cache."
+  ],
+  "prepared_by": "short_alpha_research",
+  "created_at": "2026-07-13T11:10:00+08:00"
+}

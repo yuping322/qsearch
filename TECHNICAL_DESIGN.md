@@ -1,5 +1,7 @@
 # 详细技术设计
 
+文档性质：目标设计。当前真实完成度只以 `CURRENT_STATE.md` 为准；当前阶段的逐批实施、接口和验收只以 `CORE_FRAMEWORK_IMPLEMENTATION_PLAN.md` 为准。本文中的 class、目录和 CLI 若尚未出现在代码中，表示待实现接口，不表示已有能力。
+
 ## 1. 设计目标
 
 目标不是重写大框架，而是在现有 qsearch 和 analysis_v2 基础上，搭一条短周期进攻策略准入流水线。
@@ -12,19 +14,17 @@
 3. 加入可成交性过滤；
 4. 加入 holdout / lockbox；
 5. gate 单独评审；
-6. 输出六张终审表和 decision_memo；
+6. 输出标准 review outputs、decision_table 和 decision_memo；
 7. 能复用 analysis_v2 的成熟组件，但主流程不被它卡死。
 ```
 
 ## 2. 总体实现路径
 
-不要一上来包化。
-
-建议三阶段：
+项目按三阶段演进，当前已完成 Stage 2 的第一版骨架，Stage 1 入口只保留为 legacy reference，Stage 3 尚未完成。
 
 ### Stage 1：增强现有脚本
 
-继续使用：
+历史入口：
 
 ```text
 scripts/short_alpha_review.py
@@ -33,14 +33,14 @@ scripts/short_alpha_review.py
 增加：
 
 - `strategy_card` 读取；
-- `entry_assumption`；
+- `entry_model`；
 - `tradability`；
 - `daily_strategy_pnl`；
 - `lockbox split`；
 - `gate_review_board`；
 - `style_attribution` 占位。
 
-### Stage 2：抽核心模块
+### Stage 2：抽核心模块（已完成第一版）
 
 当脚本超过维护边界后，迁移到：
 
@@ -60,12 +60,10 @@ decision.py
 runner.py
 ```
 
-### Stage 3：接入准入制度
+### Stage 3：接入准入制度（进行中）
 
 加入：
 
-- rejected candidate registry；
-- failure_kb；
 - live decay monitor；
 - paper trading protocol。
 
@@ -77,23 +75,20 @@ runner.py
 
 先验登记，防止事后解释。
 
-建议 dataclass：
+稳定对象至少需要下列字段；完整定义只以 [schema/strategy_card.schema.md](schema/strategy_card.schema.md) 为准：
 
 ```python
 @dataclass(frozen=True)
 class StrategyCard:
     strategy_id: str
     version: str
-    role: str
-    hypothesis: str
-    expected_regime: list[str]
+    hypothesis: StrategyHypothesis
+    expected_regimes: tuple[str, ...]
     expected_defects: list[str]
-    forbidden_use: list[str]
-    data_sources: list[str]
-    known_time: str
-    search_count: int
+    execution: ExecutionIntent
+    evidence: EvidenceDeclaration
+    admission: AdmissionRequest
     status: str
-    owner_notes: str = ""
 ```
 
 存储：
@@ -108,49 +103,9 @@ strategy_cards/{strategy_id}.yaml
 
 所有策略统一信号表。
 
-必需字段：
+字段、主键、时间规则和拒绝表只以 [schema/signal_board.schema.md](schema/signal_board.schema.md) 为准。核心语义是：一行表示某个 `strategy_id + strategy_version` 在 `signal_date` 对一只股票做出的目标仓位决策；它不是成交，也不包含未来收益。
 
-```python
-SIGNAL_COLUMNS = [
-    "trade_date",
-    "stock_code",
-    "strategy_id",
-    "strategy_name",
-    "signal_type",
-    "score_raw",
-    "score",
-    "rank_pct",
-    "side",
-    "hold_days",
-    "target_weight",
-    "beta_tag",
-    "alpha_tag",
-    "capacity_tag",
-    "defect_tags",
-    "known_time",
-    "entry_assumption",
-    "source_quality",
-]
-```
-
-执行增强字段：
-
-```python
-EXECUTION_COLUMNS = [
-    "next_open",
-    "next_vwap",
-    "next_close",
-    "open_gap",
-    "is_limit_open",
-    "is_suspended",
-    "is_st",
-    "can_enter",
-    "fill_ratio",
-    "raw_ret",
-    "tradable_ret",
-    "tradable_decay",
-]
-```
+SignalBoard 保存 `entry_model/known_at/decision_at` 等决策意图。`entry_price/open_gap/limit_state/can_enter/fill_ratio/fee/impact/reject_reason` 由 execution 层写入独立 ExecutionRecord。同一信号需要压测多种执行场景，执行结果不得回写覆盖原始信号。
 
 ### 3.3 TrancheLedger
 
@@ -206,7 +161,7 @@ source_quality
 
 ```text
 single_strategy_board
-period_yearly_board
+period_board
 execution_cost_board
 tradability_board
 overlap_risk_board
@@ -384,6 +339,15 @@ gate_signal_daily
 strategy_daily_pnl
 ```
 
+`gate_signal_daily` 最少包含：
+
+```text
+gate_id, gate_version, target_strategy_id, trade_date,
+known_at, gate_on, gate_strength, reason_codes, source_quality
+```
+
+Gate 不生成逐股票 SignalBoard，也不占用 Core/Window/Overlay admission role。
+
 输出：
 
 ```text
@@ -394,7 +358,8 @@ gate_review_board
 
 ```text
 gate_id
-strategy_id
+gate_version
+target_strategy_id
 period
 gate_on_days
 gate_off_days
@@ -499,16 +464,16 @@ analysis_v2/backtesting/attribution.py
 
 ## 11. Decision Engine
 
-决策标签：
+决策输出分三层：
 
 ```text
-Core
-Window
-Overlay
-Watch
-Reject
-Retired
+decision: Promote / Watch / DataBlocked / Reject
+admission_role: Core / Window / Overlay / None
+lifecycle_status: imported / import_validation / admission_validated /
+                  paper / shadow / small_live / scale / degrade / retired
 ```
+
+Gate 是独立评审和激活规则，不作为普通持仓 admission role。DataBlocked 保持当前 lifecycle status，只记录 blocker；Retired 是生命周期状态，不是一次评审结论。
 
 ### Core 规则
 
@@ -555,12 +520,14 @@ Reject if:
 CLI：
 
 ```bash
-python3 scripts/short_alpha_review.py \
-  --mode admission \
-  --strategies e5c,industry_heat,moneyflow_repair,lhb_overlay \
-  --config configs/short_alpha_admission.yaml \
-  --out output/short_alpha_review/latest
+python short_alpha_admission_system/run_multi_admission.py \
+  --strategies e5c,industry_heat,lhb_overlay,moneyflow_repair \
+  --start 2021-01-01 \
+  --end 2026-06-30 \
+  --run-id <immutable_run_id>
 ```
+
+该 CLI 当前已完成信号、执行、会计、终审 boards、Decision、Regime/Activation 和组合输出；下面的 `run_admission` 伪代码保留为模块边界说明。全历史准入仍需在数据补齐和长期 paper 后单独确认。
 
 主流程：
 
@@ -569,17 +536,17 @@ def run_admission(cfg):
     cards = load_strategy_cards(cfg)
     signals = build_all_signals(cards, cfg)
     validate_signal_schema(signals)
-    enriched = attach_execution_fields(signals, cfg)
-    tradable = apply_tradability(enriched, cfg)
-    daily_pnl = build_daily_pnl(tradable, cfg)
+    executions = apply_execution(signals, cfg)
+    daily_pnl = build_daily_pnl(executions, cfg)
 
     boards = {}
     boards["single"] = single_strategy_review(daily_pnl)
     boards["period"] = period_review(daily_pnl)
-    boards["execution"] = execution_cost_review(tradable)
-    boards["overlap"] = overlap_risk_review(daily_pnl, tradable)
+    boards["execution"] = execution_cost_review(executions)
+    boards["tradability"] = tradability_review(executions)
+    boards["overlap"] = overlap_risk_review(daily_pnl, executions)
     boards["gate"] = gate_review(daily_pnl, cfg)
-    boards["style"] = style_attribution(tradable, cfg)
+    boards["style"] = style_attribution(executions, cfg)
     boards["combo"] = combo_marginal_review(daily_pnl, cfg)
 
     decisions = decision_engine(boards, cards)
@@ -634,7 +601,7 @@ daily_strategy_pnl.parquet
 holdings.parquet
 
 single_strategy_board.csv
-period_yearly_board.csv
+period_board.csv
 execution_cost_board.csv
 tradability_board.csv
 overlap_risk_board.csv
@@ -718,45 +685,45 @@ tests/test_short_alpha_decision.py
 
 ## 17. 当前技术判断
 
-现有 `scripts/short_alpha_review.py` 已经证明：
+当前 generic runner 已经证明：
 
 - 四类策略可以统一进表；
-- 相关、同亏、持仓重叠、组合边际贡献可以自动生成；
-- 框架可运行。
+- T+1 可成交过滤和 D3/D5/D10 滚动资金会计可以共用；
+- 四策略组合 PnL、持仓、现金和 manifest 可以生成；
+- 历史 paper signal/order/fill 日志可以生成。
 
-但它仍是 research-grade。
+但它仍是 engineering replay，不是完整 admission-grade。
 
 要升级 admission-grade，最重要的不是新策略，而是补：
 
 ```text
-strategy_card
-tradability
-daily pnl accounting
-lockbox
-gate review
-style attribution
-failure registry
+generic period/cost/tradability review boards
+overlap and marginal contribution
+source-level PIT and data health
+lockbox/overfitting/style evidence
+market regime and activation plan
+incremental paper and human review packet
 ```
 
-这些补完后，才适合把更多子调研并行接入。
+这些补完后，才适合接收更多外部已验证候选的正式迁入。
 
 ## 18. 当前实现到目标实现的差距
 
-| 领域 | 当前脚本 | admission v1 目标 | 优先级 |
+| 领域 | 当前实现 | admission v1 目标 | 优先级 |
 |---|---|---|---:|
-| metadata | `STRATEGY_META` 写死 | YAML card + registry + version hash | P0 |
-| signal | DataFrame 约定 | schema 1.0 + rejection table | P0 |
-| execution | 固定双边 bp | T+1 price、limit、gap、fill、impact | P0 |
-| accounting | 持有期观察收益 | tranche/trade/holding/daily PnL | P0 |
-| periods | 分年 | 固定 research/validation/lockbox | P0 |
-| inputs | 绝对/相邻路径 | data catalog + fingerprint | P0 |
-| dependency | 直接读 analysis_v2 目录 | pinned wheel + bridge | P1 |
+| metadata | YAML card + code registry 双重声明，已有强校验 | card/profile 生成 runtime spec，执行风险上限 | P0 |
+| signal | schema 1.1 validator | rejection table + source PIT evidence | P0 |
+| execution | T+1、limit、gap、fill、线性 ADV | 历史 ST、冲击模型和完整拒绝归因 | P0 |
+| accounting | 滚动 tranche/holding/daily PnL | paper fill 和组合交易账本统一 | P0 |
+| periods | generic 只有分年，专项入口有 period | 所有策略固定 research/validation/lockbox | P0 |
+| inputs | 部分相邻路径和输出 hash | data catalog + 全部原始输入 fingerprint | P0 |
+| dependency | metrics 用 pinned wheel；E5c 仍读相邻 factor cache | wheel bridge + 显式只读数据 catalog | P1 |
 | gate | 尚无标准表 | gate on/off/误判/lockbox | P1 |
 | style | 尚无 | holdings 暴露 + residual return | P1 |
-| overfitting | 尚无 registry | trial/failure registry + adjusted evidence | P1 |
-| lifecycle | memo 文本 | 状态机 + paper/live monitor | P2 |
+| overfitting | 尚无统一证据 | trial census/metrics + 本项目 lockbox 证据 | P1 |
+| lifecycle | paper replay + 文档状态 | 状态机 + incremental paper/live monitor | P2 |
 
-当前 `signal_board` 有 240,062 行，但缺 strategy version、精确 known_at 和 entry model；当前 `strategy_daily` 有 3,139 行，但混合了 D10 proxy、非重叠 D3、vendor 事件收益和 D5 proxy。迁移时必须先命名为 legacy observation，不能直接改文件名后当统一 daily PnL。
+旧 baseline 的混合收益仍只作 migration evidence。当前 generic run 已有 strategy version、known_at、entry model 和统一 rolling daily PnL；精确 source publish timestamp 仍未解决。
 
 ## 19. 稳定程序接口
 
@@ -772,22 +739,23 @@ class StrategyAdapter(Protocol):
     ) -> InputValidationResult: ...
 
     def build_signals(
-        self, card: StrategyCard, context: ResearchContext
+        self, card: StrategyCard, profile: ParameterProfile, context: SignalContext
     ) -> SignalBuildResult: ...
 ```
 
 `SignalBuildResult` 包含 valid candidates、adapter rejections、input fingerprints 和 warnings。adapter 不计算未来收益，不返回 decision。
 
-### 19.2 ExternalSignalAdapter
+### 19.2 StrategyImportReader
 
 ```python
-class ExternalSignalAdapter:
-    def inspect_bundle(path: Path) -> DeliveryInspection: ...
-    def load_manifest(path: Path) -> IntegrationManifest: ...
-    def load_signals(manifest: IntegrationManifest) -> pd.DataFrame: ...
+class StrategyImportReader:
+    def inspect_package(path: Path) -> ImportInspection: ...
+    def load_manifest(path: Path) -> StrategyImportManifest: ...
+    def load_reference_signals(manifest: StrategyImportManifest) -> pd.DataFrame: ...
+    def load_trial_census(manifest: StrategyImportManifest) -> TrialCensusResult: ...
 ```
 
-它是所有并行子调研的默认接入方式。只有需要从原始数据每日重建的正式策略才升级为专属 adapter。
+它只用于候选迁入阶段，读取外部最终信号和证据做对照。迁入完成后，生产运行使用本地正式策略模块，不长期依赖外部包。
 
 ### 19.3 Execution
 
@@ -856,7 +824,7 @@ card 的信号定义、known_at、持有期硬约束不能被 CLI 偷改。想�
 |---|---|
 | `config/short_alpha_admission/periods.yaml` | 三段日期和 lock policy |
 | `execution_a_share.yaml` | 涨跌停、lot、费用、participation |
-| `research.yaml` | proxy/fallback 允许项 |
+| `import_validation.yaml` | 外部迁入包、proxy 和对照规则 |
 | `admission.yaml` | hard blocks 和正式输出 |
 | `live_readiness.yaml` | paper/live 对照和降级阈值 |
 
@@ -875,7 +843,7 @@ e5c_factor_cache:
   uri: /configured/path
   format: analysis_v2_factor_cache_v1
   producer: analysis_v2
-  producer_commit: a7e555...
+  producer_commit: befafac075435132fee4ff38640d0c25f77e0cfb
 ```
 
 DataCatalog 负责路径解析、存在性、schema、覆盖日期和 fingerprint。adapter 不拼相邻项目路径。
@@ -898,15 +866,16 @@ output/short_alpha_review/runs/{run_id}/
 
 ## 23. 迁移验收命令
 
-目标命令：
+当前可运行命令：
 
 ```bash
-python scripts/run_short_alpha_admission.py validate-config --config config/short_alpha_admission/research.yaml
-python scripts/run_short_alpha_admission.py run --mode legacy_compat --strategies industry_heat
-python scripts/run_short_alpha_admission.py compare --baseline legacy_baseline_20260712 --candidate <run_id>
-python scripts/run_short_alpha_admission.py run --mode admission --strategies industry_heat
-python -m pytest tests/short_alpha_admission/unit tests/short_alpha_admission/contract -q
+python short_alpha_admission_system/run_multi_admission.py --strategies industry_heat --run-id <run_id>
+python short_alpha_admission_system/run_multi_admission.py --strategies e5c,industry_heat,lhb_overlay,moneyflow_repair --run-id <run_id>
+python short_alpha_admission_system/run_paper.py --strategies e5c,industry_heat,lhb_overlay,moneyflow_repair --run-id <paper_run_id>
+python -m pytest tests/test_short_alpha_registry.py tests/test_short_alpha_admission_migration.py tests/test_regime_activation.py -q
 ```
+
+`validate-import`、统一 `compare` 和分层 package CLI 仍是目标接口，尚未实现。
 
 第一批完成标准：
 
@@ -916,7 +885,9 @@ python -m pytest tests/short_alpha_admission/unit tests/short_alpha_admission/co
 - raw/tradable 差异可归因；
 - lockbox 非空且不可在 config override 中改写；
 - run manifest 可重放；
-- 子调研 bundle 通过 ExternalSignalAdapter contract test。
+- 外部 import package 通过 StrategyImportReader contract test；
+- 能生成 RegimeSnapshot 和 ActivationPlan；
+- 未达到 `admission_validated` 的策略不能启用。
 
 ## 24. 分批开发与提交边界
 
@@ -936,7 +907,7 @@ python -m pytest tests/short_alpha_admission/unit tests/short_alpha_admission/co
 
 - parquet/csv 只从配置允许根目录读取，manifest 路径需防止越界；
 - YAML 使用安全 loader；
-- 不执行子调研 manifest 中的任意命令，reproduce command 仅记录；
+- 不执行外部 import manifest 中的任意命令，reproduce command 仅记录；
 - 外部 bundle 文件大小、schema 和 hash 先校验再读取；
 - 明确限制单次 signals 行数，防止错误笛卡尔积耗尽内存；
 - 对日期/股票分区读取，避免四策略全量一次性 concat；
@@ -945,3 +916,72 @@ python -m pytest tests/short_alpha_admission/unit tests/short_alpha_admission/co
 ## 26. 最终技术选择
 
 本项目保持轻量，但关键边界要硬：策略研究可灵活，交付 schema、真实资金会计、lockbox、依赖版本和决策证据不可灵活。已有 `short_alpha_review.py` 先作为可运行基线，按 [MIGRATION_PLAN.md](MIGRATION_PLAN.md) 逐函数迁入；`analysis_v2` 按固定 artifact 使用，具体见 [ANALYSIS_V2_REUSE_MAP.md](ANALYSIS_V2_REUSE_MAP.md)。
+
+## 27. 市场状态与启停接口
+
+```python
+def build_regime_snapshot(
+    as_of_date: date,
+    market: RegimeMarketData,
+    config: RegimeConfig,
+) -> RegimeSnapshot: ...
+
+def build_activation_plan(
+    snapshot: RegimeSnapshot,
+    strategies: list[StrategyRuntimeState],
+    profiles: ApprovedProfileRegistry,
+    policy: ActivationPolicy,
+) -> ActivationPlan: ...
+```
+
+`RegimeSnapshot` 只描述市场，不读取策略收益后修改状态。`ActivationPlan` 负责策略启停、权重倍率和 profile 选择，不修改参数内容。
+
+运行时序：
+
+```text
+market data health check
+  -> regime features
+  -> regime snapshot
+  -> admission/lifecycle health
+  -> approved profile lookup
+  -> activation policy
+  -> activation plan
+  -> strategy signals
+```
+
+若市场数据缺失、regime 为 UNKNOWN、没有 approved profile 或策略未达到最低准入状态，默认 `enabled=false`。
+
+## 28. 参数档案接口
+
+```python
+@dataclass(frozen=True)
+class ParameterProfile:
+    profile_id: str
+    strategy_id: str
+    strategy_version: str
+    parameters: Mapping[str, JsonValue]
+    eligible_regimes: tuple[str, ...]
+    forbidden_regimes: tuple[str, ...]
+    evidence_run_id: str
+    capacity_limit: float | None
+    risk_limits: RiskLimits
+    approved_at: datetime
+    status: Literal["approved", "retired"]
+```
+
+Profile 读取后不可修改，内容 hash 写入 activation plan。正式工程不提供 optimizer、grid search 或最近收益自动调参接口。参数变化必须从外部以新 profile 或新 strategy version 重新迁入。
+
+## 29. 每日正式输出
+
+```text
+output/short_alpha_review/runtime/{trade_date}/
+  regime_snapshot.json
+  activation_plan.json
+  active_strategy_signals.parquet
+  health_checks.json
+  manifest.json
+```
+
+`activation_plan.json` 对每个策略记录：是否启用、profile ID、权重倍率、reason codes、hard blocks、policy version 和 profile hash。策略无信号与策略被关闭是两个不同状态，必须分别记录。
+
+详细规则见 [MARKET_REGIME_AND_ACTIVATION.md](MARKET_REGIME_AND_ACTIVATION.md)。

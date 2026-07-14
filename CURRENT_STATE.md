@@ -1,137 +1,108 @@
 # 当前程序进展与可信边界
 
-## 1. 本文用途
+盘点日期：`2026-07-13`。
 
-本文固定“现在已经有什么”这一基线。后续设计、迁移和子调研都必须以这里为起点，不能重复建设，也不能把代理结果误写成正式终审结果。
+本文是当前实际完成度的唯一权威文档。代码能生成回测文件，不等于策略收益已经通过终审，更不等于已经允许实盘。
 
-盘点日期：`2026-07-12`。
+## 1. 一句话状态
 
-当前入口：`scripts/short_alpha_review.py`。
+四条策略线已经接入同一个 registry、配置、Project-owned Local Provider、数据健康、PIT 检查、执行、滚动持仓、日度账本、组合和终审输出框架。上一轮发现的 allocation 重复、turnover 重复、错误 Promote 和 paper 未来数据问题已经修复；下一阶段重点是长期 paper 和数据质量，不是马上优化参数或自动开仓。
 
-当前输出：`output/short_alpha_review/latest/`。
+## 2. 四条策略迁移状态
 
-## 2. 当前程序已经完成
+| 注册版本 | 信号实现 | 执行/会计 | 工程状态 | 当前不能忽略的问题 |
+|---|---|---|---|---|
+| `e5c/d10_v1` | `strategies/e5c.py` | T+1 open、滚动 D10、手数和容量限制 | 已迁移 | 公式仍是 reconstruction proxy；需继续验证因子生产版本 |
+| `industry_heat/tradable_diffusion_v1` | `strategies/industry_heat_regime.py` | T+1 VWAP、滚动 D3 | 已迁移 | PCR 发布时间假设、历史 ST、研究期弱、成本和容量敏感 |
+| `lhb_overlay/vendor_event_v1` | `strategies/lhb.py` | T+1 VWAP、滚动 D3 | 已迁移 | LHB 真实发布时间未证明；事件样本和分类仍需长期 paper |
+| `moneyflow_repair/v2_local_tushare` | `strategies/moneyflow.py` | T+1 VWAP、滚动 D5 | 已迁移 | 单位已收口；历史 ST、CSI1000 快照和资金流本地覆盖仍是 WARN |
 
-| 能力 | 当前实现 | 完成度 | 备注 |
-|---|---|---:|---|
-| 四策略读取 | `load_e5c/load_industry_heat/load_structure_repair/load_lhb_overlay` | 已完成 | 输入质量并不一致 |
-| 股票代码统一 | `to_stock_code` | 已完成 | 仍需覆盖北交所和异常代码测试 |
-| 信号统一表 | `finalize_signal` | 部分完成 | 缺执行、版本和 provenance 字段 |
-| 策略日表 | `standard_daily` | 部分完成 | 目前混有事件收益、非重叠收益、持有期收益 |
-| 成本敏感 | `cost_sensitivity` | 研究可用 | 固定双边 bp，未按真实换手和成交填充计算 |
-| 分年表现 | `yearly_board` | 已完成 | 尚无 research/validation/lockbox 固定切分 |
-| 收益相关 | `pivot_returns` | 研究可用 | 输入还不是统一真实 daily PnL |
-| 回撤/同亏 | `drawdown_frame/crash_overlap` | 研究可用 | 受 daily PnL 口径影响 |
-| 持仓重叠 | `expand_active_holdings/holding_overlap` | 已完成第一版 | 按目标持有期展开，不含真实卖出和成交失败 |
-| 容量表 | `capacity_board` | 代理 | 仅成交额比例估计，缺冲击成本和单票成交限制 |
-| 组合与边际贡献 | `combo_board/pair_combo_board` | 研究可用 | 固定默认权重，缺资金占用和动态空仓处理 |
-| 决策表和 memo | `decision_table/write_memo` | 第一版 | 规则仍写死在脚本中，尚未由 strategy card 驱动 |
+“已迁移”只表示能由统一框架重放，不表示 Promote。旧 `focused_d3_v2`、`structure_repair` 仍只作为 legacy reference 或 diff alias。
 
-## 3. 当前策略数据链
+## 3. 已完成的通用能力
 
-### 3.1 E5c
+| 能力 | 当前事实 |
+|---|---|
+| Registry 与 card | 校验策略 ID、版本、持有期、entry model、角色和 allocation |
+| Config | `config/admission.yaml` 固定四策略、研究/验证/lockbox 分段和 12 个执行场景 |
+| Signal schema | 主键、权重、`known_at <= decision_at`、schema/version/run/source fingerprint |
+| Local Tushare Provider | 统一字段、单位、PIT policy、主键、严格缺文件阈值和实际读取文件 SHA256 |
+| Data Catalog | card 声明快照保留为辅助诊断；实际读取、覆盖率和数据版本写入 `data_snapshot.json`、`data_read_audit.csv`、`data_coverage_board.csv` |
+| 执行 | T+1 open/VWAP/close，停牌、涨跌停、ST、跳空、最低成交额、参与率、100 股取整、部分成交 |
+| 账本 | D3/D5/D10 重叠 tranche、延迟退出、进出成本、现金、资金占用、turnover、NAV |
+| 统一终审 | 单策略、period/year、成本执行、capacity、PnL/drawdown overlap、持仓 overlap、style、leave-one-out |
+| Decision | 工程状态与收益结论分离，生成 `Promote/Watch/Reject/DataBlocked` 建议 |
+| Regime/Activation | 生成市场状态、策略开关、profile、倍率、hard block 和 reason code；默认关闭，无自动开仓 |
+| Paper 日级 | T 日信号、订单、模拟 fill、PnL、偏差和 manifest；同日同配置幂等，禁止 live routing |
+| 可复现性 | run staging/publish、manifest、卡片/依赖/输入指纹和 Git 状态 |
+| analysis_v2 | 固定 wheel `2.0.1` 仍可用于 metrics bridge，但 Local Tushare 路径不再强依赖；缺失时 manifest 明确标记 `UNAVAILABLE` |
 
-输入：
+## 4. 已验证运行
 
-```text
-analysis_v2/data_cache/factors/**/factors.parquet
-analysis_v2/data_cache/market_data/daily/stock_daily/date=*/data.parquet
-```
-
-当前计算：
-
-```text
-factor_basis_ic_sma20
-  + mean(factor_basis_mom_ic, factor_basis_mtrend_lowvol)
-  -> 日截面标准化
-  -> Top 选股
-  -> close 到未来第 hold_days 日 close
-```
-
-可信边界：这是 E5c 的重建 proxy，不是已有 E5c 生产策略的逐日成交复现。当前 `hold_days=10`，且每个信号日收益按独立 D10 观察值年化，不能代表每天滚动开仓后的真实资金曲线。
-
-### 3.2 行业热度
-
-输入：
+修复后的有效四策略工程 smoke：
 
 ```text
-output/d1d3_alpha_poc/focused_daily_signals.csv
-output/d1d3_alpha_poc/focused_stock_signals.csv
+output/short_alpha_review/runs/framework_fixed_v4_20260713/
 ```
 
-当前计算：直接复用已有非重叠 D3 日收益和股票信号。它是四个策略中最接近可用策略信号的数据源，但仍缺 `T+1 open/VWAP`、成交限制和真实滚动 D3 资金会计。
+该运行覆盖 `2025-01-01` 至 `2025-06-12`，四策略均完成同一 runner 的信号、执行、账本、终审和组合输出。组合资金占用峰值约 `59.9%`，组合超额恒等式误差为 `0`，主组合持仓只来自 `next_vwap_15bp_2pct`。
 
-### 3.3 资金流修复
+更早的 smoke（包括 `framework_smoke_core_v6_20260713`、`framework_fixed_v2_20260713`）保留作问题复盘，不再作为最新实现依据。
 
-输入：
+该运行覆盖 `2025-01-01` 至 `2026-06-12`，四策略均生成信号和账本，组合资金占用不超过 100%。它的用途是验证工程链路，不是收益结论。
+
+单策略全场景 smoke：
 
 ```text
-data/stocks/*.parquet
-data/tushare/moneyflow/*.parquet
-data/tushare/daily_basic/*.parquet
+output/short_alpha_review/runs/framework_all_scenarios_industry_20260713/
 ```
 
-当前计算由资金流、估值、量价稳定、低波、低换手、小市值共同打分。当前策略 ID 在元数据和 loader 中曾出现 `moneyflow_repair`/`structure_repair` 两种命名，迁移时必须统一为 `moneyflow_repair`，旧名称只保留 alias。
-
-可信边界：当前版本成本后失败，说明这个具体组合和执行代理不能准入；不代表所有资金流修复候选都应停止研究。
-
-### 3.4 LHB overlay
-
-输入：
+Local Tushare 数据层和资金流 v2 全量回放：
 
 ```text
-data/tushare/lhb_detail/lhb_detail_full.parquet
-data/lhb_full.parquet
+output/short_alpha_review/runs/local_tushare_moneyflow_v2_verified_20260713/
 ```
 
-当前筛选：`机构买入 OR 龙虎榜净买额 > 0`。
+该运行覆盖 `2025-01-01` 至 `2026-06-12`，共生成 `10,440` 条信号；`daily_basic`、`moneyflow` 和实际执行范围内 `stk_limit` 覆盖率分别为 `100%`、`98.09%`、`99.61%`。运行在 analysis_v2 不可用时仍为 `COMPLETE`。这证明本地数据工程链路，不构成策略收益终审。
 
-当前收益：供应商字段 `上榜后5日` 或 `上榜后2日`。
-
-可信边界：事件方向可以用于筛选候选，但收益列不能进入 admission/live 决策，必须重建 T+1 成交路径。
-
-## 4. 最近一次结果
-
-| strategy_id | 当前决策 | 0bp Sharpe | 15bp Sharpe | 当前主要判断 |
-|---|---|---:|---:|---|
-| `e5c` | Core | 0.64 | -0.32 | 保留主线，但结果来自 proxy |
-| `industry_heat` | Window | 2.64 | 2.36 | 优先补真实执行与弱期复盘 |
-| `lhb_overlay` | Watch | 0.19 | -0.19 | 仅事件证据，不能视为成交收益 |
-| `moneyflow_repair` | Reject | 0.14 | -1.34 | 拒绝当前实现，保留方向研究资格 |
-
-这些 Sharpe 不可横向当成完全同口径排名，因为四个输入的持有期和收益会计尚未统一。
-
-## 5. 已知数据和会计问题
-
-| 问题 | 影响 | 修复责任模块 |
-|---|---|---|
-| 无固定 `known_at` 时间戳 | LHB/盘后数据可能泄漏 | schema + PIT validator |
-| 无 T+1 可成交状态 | 高收益票可能实际买不到 | execution/tradability |
-| D3/D5/D10 不是统一 daily PnL | 相关、回撤和组合结果失真 | accounting/tranche |
-| 成本固定扣两次 | 不反映真实换手、空仓和部分成交 | execution/cost |
-| benchmark 不统一 | 超额不可完全比较 | review/benchmark |
-| 结果未固定 lockbox | 反复调研会污染测试期 | review/periods |
-| `search_count` 未落表 | DSR/PBO/FDR 无真实试验数 | registry/failure log |
-| analysis_v2 使用相邻路径 | 环境和版本不可复现 | bridge + immutable lock |
-
-## 6. 迁移前必须冻结的回归基线
-
-迁移不得追求指标完全相同但允许无解释漂移。先冻结以下文件及 hash：
+历史 paper 日级 smoke：
 
 ```text
-signal_board.parquet
-strategy_daily.parquet
-single_strategy_board.csv
-holding_overlap_matrix.csv
-decision_table.csv
-manifest.json
+output/short_alpha_review/paper/current/
 ```
 
-迁移验收分两层：
+## 5. 当前必须保留的阻塞和警告
 
-1. `legacy_compat` 模式：行数、主键集合、核心指标在数值容差内一致。
-2. `admission_v1` 模式：允许因执行/会计修正改变收益，但必须生成差异归因表，解释变化来自信号、成交、成本、资金占用还是基准。
+当前数据健康会按策略关联源数据，不再因为一个策略的数据问题全局阻塞其他策略。LHB 和 option PCR 仍为 `WARN`，原因是公告/发布时间仍采用假设；市场 regime 使用稳定 benchmark，但缺少涨跌停生态字段时会标记为 `UNKNOWN`，activation 默认关闭。
 
-## 7. 下一里程碑
+因此当前结论是：
 
-第一里程碑不是增加新策略，而是让 `industry_heat` 完整经过：strategy card -> signal schema -> T+1 tradability -> rolling D3 accounting -> lockbox -> decision。跑通后，再以同一接口迁入 E5c、LHB 和资金流修复。
+- 工程框架：已达到第一版可长期运行的基线，组合、场景隔离、账本、turnover 和决策门槛已加入测试。
+- 四策略收益：只完成同口径回放，尚未完成最终策略准入。
+- 市场启停：已经能生成可审计计划，但默认关闭并需要人工批准。
+- Paper：已经有 T 日待成交、T+1 模拟成交和历史持仓标记的日级可重复入口，但还不是连接行情和真实账户的服务。
+
+## 6. 下一步边界
+
+当前阶段只做通用框架收尾和长期 paper 基础，不新增策略、不新增结果展示、不做实盘路由、不做策略参数寻优。优先顺序是：
+
+1. 按同一 Local Tushare 契约迁移行业热度所需的 PIT 行业和 PCR 数据；
+2. 处理 E5c、LHB 的外部数据阻塞或明确降级边界；
+3. 补精确历史 ST、指数成分和资金流缺失缓存，再冻结四策略全历史 manifest；
+4. 以固定配置进入长期 paper，之后再单独评估策略参数是否适应当前市场。
+
+## 7. Forward Paper 就绪状态
+
+`run_paper.py` 已使用与 admission 相同的 Local Tushare Provider；不再走旧的直接文件读取路径。日级 paper 按 `--run-id` 隔离为独立 book，单日 session 不可变，book 根目录自动汇总信号、订单、成交、持仓、PnL 和数据健康，并可作为 `run_review.py --paper-dir` 的输入。
+
+每次运行前可执行：
+
+```bash
+PYTHONPATH=short_alpha_admission_system/src \
+  .venv/bin/python short_alpha_admission_system/run_paper.py \
+  --trade-date YYYY-MM-DD --run-id forward_paper_v1 --check-only
+```
+
+`BLOCK` 会阻止相关策略生成当天新信号；LHB 无事件当天为 `WARN`，不被误判为数据失效。详细日常流程见 [FORWARD_PAPER_TRADING.md](FORWARD_PAPER_TRADING.md)。
+
+截至本文盘点日，本地共同可执行数据仍只到 `2026-06-12`（`stk_limit` 为最早截止项）。因此功能已具备，但正式 forward 样本尚未开始；补齐数据后的历史日期只能标为 rehearsal/backfill，首个真正 forward session 必须在数据实时到达后创建。

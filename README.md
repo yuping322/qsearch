@@ -8,15 +8,23 @@
 
 | 文件 | 作用 |
 |---|---|
+| [PLAIN_LANGUAGE_OVERVIEW.md](PLAIN_LANGUAGE_OVERVIEW.md) | 先用大白话理解完整制度、当前边界和关键术语 |
 | [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) | 项目文件结构、阶段产物、目录职责 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 系统架构图、数据流、模块边界 |
 | [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) | 详细技术设计，后续开发按这份落地 |
-| [SUB_RESEARCH_GUIDE.md](SUB_RESEARCH_GUIDE.md) | 并行子调研要求、统一输出格式、提示词约束 |
+| [STRATEGY_IMPORT_GUIDE.md](STRATEGY_IMPORT_GUIDE.md) | 外部候选最后一步迁入当前工程的规范 |
+| [MARKET_REGIME_AND_ACTIVATION.md](MARKET_REGIME_AND_ACTIVATION.md) | 当前市场环境、策略启停和参数档案设计 |
 | [ANALYSIS_V2_REUSE_MAP.md](ANALYSIS_V2_REUSE_MAP.md) | `/Users/yuping/Downloads/git/analysis_v2` 可复用组件映射 |
+| [LOCAL_TUSHARE_PROVIDER.md](LOCAL_TUSHARE_PROVIDER.md) | 本地 Tushare 数据契约、PIT/单位规则和迁移边界 |
+| [FORWARD_PAPER_TRADING.md](FORWARD_PAPER_TRADING.md) | 固定四策略的日级 Forward Shadow Paper 操作、数据门槛与账本约定 |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | 当前程序真实完成度、结果可信边界和已知技术债 |
 | [MIGRATION_PLAN.md](MIGRATION_PLAN.md) | 把现有单脚本和研究成果迁入正式包的逐函数计划 |
-| [sub_research/jk2bt_strategy_inventory.md](sub_research/jk2bt_strategy_inventory.md) | `jk2bt-main/strategies` 策略接入盘点 |
-| [schema/](schema/) | strategy、signal、daily PnL、终审和子调研交付契约 |
+| [LEGACY_BASELINE.md](LEGACY_BASELINE.md) | 已冻结旧程序基线、hash 和验证命令 |
+| [NEXT_STAGE_BLUEPRINT.md](NEXT_STAGE_BLUEPRINT.md) | 外部策略研究、当前项目职责、展示方案和框架缺口 |
+| [schema/review_packet.schema.md](schema/review_packet.schema.md) | 人类可读 review packet 契约 |
+| [schema/review_note.schema.md](schema/review_note.schema.md) | 追加式人工批注契约 |
+| [CORE_FRAMEWORK_IMPLEMENTATION_PLAN.md](CORE_FRAMEWORK_IMPLEMENTATION_PLAN.md) | 当前阶段冻结范围与通用框架逐批开发方案 |
+| [schema/](schema/) | strategy、signal、daily PnL、终审和最终迁入契约 |
 | [strategy_cards/](strategy_cards/) | 四个现有策略的正式登记卡，不是示例配置 |
 | [config/admission.example.yaml](config/admission.example.yaml) | Admission 模式配置示例 |
 
@@ -24,62 +32,77 @@
 
 ```text
 README
+  -> PLAIN_LANGUAGE_OVERVIEW
   -> PROJECT_STRUCTURE
   -> ARCHITECTURE
   -> TECHNICAL_DESIGN
-  -> SUB_RESEARCH_GUIDE
+  -> STRATEGY_IMPORT_GUIDE
+  -> MARKET_REGIME_AND_ACTIVATION
   -> ANALYSIS_V2_REUSE_MAP
   -> CURRENT_STATE
+  -> CORE_FRAMEWORK_IMPLEMENTATION_PLAN
   -> MIGRATION_PLAN
-  -> sub_research/jk2bt_strategy_inventory
 ```
 
 当前定位：
 
 ```text
 README = 目标和原则
+PLAIN_LANGUAGE_OVERVIEW = 用大白话解释整套制度，并区分目标状态和当前状态
 PROJECT_STRUCTURE = 这个项目包以后怎么组织
 ARCHITECTURE = 系统长什么样
 TECHNICAL_DESIGN = 程序怎么写
-SUB_RESEARCH_GUIDE = 多个子调研怎么并行
+STRATEGY_IMPORT_GUIDE = 外部已验证策略最后怎样整理进来
+MARKET_REGIME_AND_ACTIVATION = 每天启用什么策略、使用哪个已批准参数档案
 ANALYSIS_V2_REUSE_MAP = 哪些已有代码能复用
 CURRENT_STATE = 今天已经能跑什么、哪些结果还不能信
+CORE_FRAMEWORK_IMPLEMENTATION_PLAN = 当前冻结范围内具体开发什么、按什么顺序验收
 MIGRATION_PLAN = 下一步具体移动哪些代码、怎么保持结果不变
-jk2bt_strategy_inventory = 外部策略库如何拆成候选 strategy card 和子调研
 ```
 
-## 0.1 当前基线（2026-07-12）
+## 0.1 当前基线（2026-07-13）
 
-当前可运行入口是 `scripts/short_alpha_review.py`。最近一次完整运行已生成：
+当前正式通用入口是：
 
 ```text
-output/short_alpha_review/latest/
-  signal_board.parquet
-  strategy_daily.parquet
-  single_strategy_board.csv
-  yearly_board.csv
-  cost_sensitivity.csv
-  capacity_board.csv
-  pnl_correlation_matrix.csv
-  drawdown_correlation_matrix.csv
-  crash_day_overlap_matrix.csv
-  holding_overlap_matrix.csv
-  combo_board.csv
-  marginal_contribution.csv
-  decision_table.csv
-  decision_memo.md
+short_alpha_admission_system/run_multi_admission.py
+short_alpha_admission_system/run_paper.py
 ```
 
-本次基线共接入 4 个策略、3,139 条策略日记录和 240,062 条信号记录。当前结论只能解释为研究基线：
+`scripts/short_alpha_review.py` 仅保留为冻结的 legacy 研究基线；`run_admission.py` 保留 Industry Heat 专项回归模式。四条策略线都已完成第一版工程迁移，但 generic runner 还没有补齐 schema 中声明的全部终审表和自动启停能力。
 
-| 策略 | 当前标签 | 可以相信的部分 | 还不能相信的部分 |
+| 策略 | 工程状态 | 可以相信的部分 | 还不能相信的部分 |
 |---|---|---|---|
-| `e5c` | Core（待真实执行） | 因子信号可重建、覆盖长 | 当前是 close-to-close D10 proxy，成本后结果不可作实盘结论 |
-| `industry_heat` | Window | 已有非重叠 D3 信号与日收益、当前候选最强 | 真实重叠持仓、开盘可买性、弱期仍需终审 |
-| `moneyflow_repair` | Reject（当前版本） | 当前统一重建版本成本后不通过 | 不能把“这个实现失败”扩大为“资金修复逻辑永远失败” |
-| `lhb_overlay` | Watch | 机构买入/净买入事件有研究价值 | 使用供应商事件后收益，不是 T+1 真实交易收益 |
+| `e5c/d10_v1` | 已迁移 | T+1 open、滚动 D10、资金占用可重放 | 因子公式和外部 cache 仍是 proxy |
+| `industry_heat/tradable_diffusion_v1` | 已迁移 | PIT 行业映射、T+1 VWAP、滚动 D3 已接通 | PCR 发布时间、历史 ST 和弱期仍需审计 |
+| `moneyflow_repair/v2_local_tushare` | 已迁移 | 本地数据契约、单位、PIT policy、T+1 VWAP、滚动 D5 已接通 | 历史 ST、CSI1000 快照与资金流覆盖仍是 WARN；不代表已获准入 |
+| `lhb_overlay/vendor_event_v1` | 已迁移 | T+1 VWAP、滚动 D3，供应商未来收益不入账 | 实际公告发布时间未知，仍只能 Watch |
 
 详细证据和字段差距见 [CURRENT_STATE.md](CURRENT_STATE.md)。
+
+文档权威顺序：实际完成度以 `CURRENT_STATE.md` 为准；字段语义以 `schema/` 为准；`TECHNICAL_DESIGN.md` 和 `ARCHITECTURE.md` 描述目标状态；`MIGRATION_PLAN.md` 与 `LEGACY_BASELINE.md` 保留历史迁移依据。
+
+## 0.3 人类 Review Packet
+
+从一个 immutable admission run 和可选 historical paper run 生成静态报告：
+
+```bash
+PYTHONPATH=short_alpha_admission_system/src \
+  python short_alpha_admission_system/run_review.py build \
+  --run-dir output/short_alpha_review/runs/<run_id> \
+  --paper-dir output/short_alpha_review/paper/<paper_run_id> \
+  --output-dir output/short_alpha_review/reviews/<packet_id>
+```
+
+本地打开静态文件即可阅读；需要追加人工批注时启动：
+
+```bash
+PYTHONPATH=short_alpha_admission_system/src \
+  python short_alpha_admission_system/run_review.py serve \
+  --packet output/short_alpha_review/reviews/<packet_id>
+```
+
+报告不会改变源 run。缺少 regime、decision、overlap 或归因 artifact 时，页面显示明确的 `DataBlocked`。
 
 ## 0.2 代码和策略卡的关系
 
@@ -91,13 +114,9 @@ output/short_alpha_review/latest/
 src/short_alpha_admission/strategies/
 ```
 
-探索中的代码位于：
+探索代码不放在本项目。四个现有策略要迁入正式代码目录，因为它们是第一批基线，即使 `moneyflow_repair` 当前是 Reject，也需要保留当前终审结论的可复现实现。迁移的是最终信号构造和必要 adapter，不是历史脚本、参数扫描和研究过程。
 
-```text
-research/workstreams/{task_id}/
-```
-
-四个现有策略都要迁入正式代码目录，因为它们是第一批基线，即使 `moneyflow_repair` 当前是 Reject，也需要保留可复现实现。迁移的是信号构造和必要 adapter，不是把所有历史脚本原样复制进来。
+后续新策略在任意外部项目开发。准备统一终审时，按 [STRATEGY_IMPORT_GUIDE.md](STRATEGY_IMPORT_GUIDE.md) 整理最终迁入包；本项目只约束迁入后的代码。
 
 ## 1. 目标定位
 
@@ -127,7 +146,8 @@ research/workstreams/{task_id}/
   -> correlation / crash / holding overlap
   -> style attribution
   -> combo marginal contribution
-  -> Core / Window / Overlay / Watch / Reject
+  -> decision: Promote / Watch / DataBlocked / Reject
+  -> admission role: Core / Window / Overlay / None
   -> paper / small live / scale / degrade / kill
 ```
 
@@ -152,21 +172,23 @@ research/workstreams/{task_id}/
 
 ## 3. 当前第一版接入对象
 
+四条线已经接入通用 registry 和 generic runner。这里的“接入”只表示工程上能使用统一 signal、execution、accounting、benchmark、manifest 和 paper log，不代表策略已经证明赚钱。
+
 第一批策略只保留四类。
 
 | strategy_id | 定位 | 当前角色 | 当前证据 | 当前问题 |
 |---|---|---|---|---|
-| `e5c` | 中短周期底座 | Core | 历史资料最完整，已有推荐配置 | 需要真实执行终审，proxy 成本后偏弱 |
-| `industry_heat` | 热板块 beta + 内部 alpha | Window / Core候选 | focused D3 当前最强 | 选股少、回撤深、退潮失效 |
-| `moneyflow_repair` | 错杀修复 | Window候选 | 结构化资金流有候选 | 当前统一重建口径成本后不过关 |
-| `lhb_overlay` | 事件增强 | Overlay / Watch | inst_buy、net_buy_pos 事件有效 | 样本稀疏，当前仍是事件后收益口径 |
+| `e5c` | 中短周期底座 | Core 候选 | T+1 open、滚动 D10 工程链已通 | 公式与 factor cache 仍是 proxy |
+| `industry_heat` | 热板块 beta + 内部 alpha | Window 候选 | tradable diffusion 有首轮准入证据 | 选股少、成本敏感、退潮失效 |
+| `moneyflow_repair` | 错杀修复 | Window 候选 | T+1 VWAP、滚动 D5 工程链已通 | 当前固定版本收益弱，单位/风格待审计 |
+| `lhb_overlay` | 事件增强 | Overlay / Watch | T+1 VWAP、滚动 D3 工程链已通 | 样本稀疏，真实发布时间未知 |
 
 阶段性判断：
 
-- `E5c` 保留为主线，但必须补真实执行口径；
-- `industry_heat` 是当前最值得继续打磨的短周期进攻窗口；
-- `moneyflow_repair` 不能因为旧 JSON 好看就直接 Promote，必须在统一口径下重做；
-- `LHB` 只能做 overlay，不做独立主策略。
+- `E5c` 保留为主线候选，但要先冻结真实公式和因子 PIT；
+- `industry_heat` 是当前最接近 Window 准入的版本，仍需长期 paper；
+- `moneyflow_repair` 当前版本不能 Promote，但资金修复逻辑可在外部继续研究新版本；
+- `LHB` 当前只按小权重 overlay 评审，不承担主仓位。
 
 ## 4. 系统边界
 
@@ -200,13 +222,12 @@ research/workstreams/{task_id}/
 |---|---|
 | `strategy_id` | 唯一 ID |
 | `hypothesis` | 经济逻辑 |
-| `role` | Core / Window / Overlay |
+| `admission.requested_role` | Core / Window / Overlay / None |
 | `expected_regime` | 预期适用市场状态 |
 | `expected_defects` | 预期缺点 |
 | `forbidden_use` | 禁用场景 |
 | `data_sources` | 数据来源 |
 | `known_time` | 数据可知时间 |
-| `search_count` | 同方向试验版本数 |
 | `owner_notes` | 人工备注 |
 
 ### 5.2 缺点不是问题，未知缺点才是问题
@@ -253,51 +274,18 @@ research/workstreams/{task_id}/
 
 ## 6. 统一信号 Schema
 
-所有策略必须输出统一信号表。
-
-建议表名：
+所有策略必须输出统一 `signal_board`。一行表示一个策略版本在 `signal_date` 对一只股票做出的目标仓位决策；它不是成交，也不包含未来收益。完整字段、主键和校验规则只以 [schema/signal_board.schema.md](schema/signal_board.schema.md) 为准，README 不再复制第二套字段定义。
 
 ```text
-signal_board
+signal_board: strategy_id/version, signal_date, stock_code, score/weight,
+              hold_days, entry_model, known_at, decision_at, source lineage
+execution_board: entry price/date, gap/limit/suspension, fill, fee, impact,
+                 reject reason
+daily_strategy_pnl: daily return, benchmark/excess, capital usage, turnover,
+                    active tranches/positions
 ```
 
-字段：
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `trade_date` | date | 信号日 T |
-| `stock_code` | string | 统一股票代码 |
-| `strategy_id` | string | 策略 ID |
-| `strategy_name` | string | 策略名称 |
-| `signal_type` | string | core / window / overlay / gate |
-| `score_raw` | float | 原始分数 |
-| `score` | float | 标准化分数 |
-| `rank_pct` | float | 当日排名百分位 |
-| `side` | string | long / short |
-| `hold_days` | int | 目标持有期 |
-| `target_weight` | float | 策略内目标权重 |
-| `beta_tag` | string | beta/gate 标签 |
-| `alpha_tag` | string | alpha 逻辑标签 |
-| `capacity_tag` | string | small / medium / large |
-| `defect_tags` | string | 缺点标签 |
-| `known_time` | string | T close / after close / next morning |
-| `entry_assumption` | string | next_open / next_vwap / next_close |
-| `source_quality` | string | proxy / validated / live |
-
-第一版 `scripts/short_alpha_review.py` 已经有基础 schema。
-
-下一轮要补的是：
-
-```text
-entry_assumption
-open_gap
-is_limit_open
-can_enter
-fill_ratio
-raw_ret
-tradable_ret
-tradable_decay
-```
+`open_gap/can_enter/fill_ratio/cost/return` 属于 execution 或 accounting，禁止回写覆盖原始信号。同一信号需要压测多种执行场景，分层后才能保持含义唯一。
 
 ## 7. 统一 Daily PnL
 
@@ -311,8 +299,8 @@ tradable_decay
 |---|---|
 | `signal_return` | 单次信号持有期收益 |
 | `tranche_return` | 一批仓位收益 |
-| `daily_strategy_return` | 策略每日真实收益 |
-| `daily_strategy_excess` | 策略每日真实超额 |
+| `daily_strategy_pnl.net_return` | 策略每日真实费后收益 |
+| `daily_strategy_pnl.net_excess` | 策略每日真实费后超额 |
 | `capital_usage` | 策略资金占用 |
 | `active_positions` | 活跃持仓数 |
 
@@ -321,8 +309,8 @@ D10 策略如果每天开仓，应理解为同时活着 10 批仓位。
 组合层只能用：
 
 ```text
-daily_strategy_return
-daily_strategy_excess
+daily_strategy_pnl.net_return
+daily_strategy_pnl.net_excess
 ```
 
 来算 Sharpe、回撤、相关性和组合边际贡献。
@@ -426,7 +414,7 @@ gate 最容易过拟合，所以 gate 也必须单独评审。
 - gate 不能只在单一年份有效；
 - gate 打开日不能过少到无法判断；
 - gate 本身必须有经济逻辑；
-- gate 修改次数要计入 `search_count`。
+- gate 进入本项目时必须已经固定版本；新增 gate 作为新版本重新迁入。
 
 ## 11. 风格归因
 
@@ -459,7 +447,9 @@ gate 最容易过拟合，所以 gate 也必须单独评审。
 beta timing / style timing / event beta
 ```
 
-## 12. 六张终审表升级版
+## 12. 标准终审输出
+
+正式输出不是固定“六张表”。当前 Schema 1.1 定义八类证据表加一张决策表，完整主键和共同字段见 [schema/review_outputs.schema.md](schema/review_outputs.schema.md)。
 
 ### 12.1 单策略终审表
 
@@ -485,7 +475,7 @@ single_strategy_board
 ### 12.2 分阶段/分年表
 
 ```text
-period_yearly_board
+period_board
 ```
 
 必须包含：
@@ -512,7 +502,15 @@ execution_cost_board
 - next close
 - tradable filtered
 
-### 12.4 相关与同亏表
+### 12.4 可成交性表
+
+```text
+tradability_board
+```
+
+包含不可买、部分成交、主要拒绝原因和 raw-to-tradable 衰减。
+
+### 12.5 相关与同亏表
 
 ```text
 overlap_risk_board
@@ -526,8 +524,10 @@ overlap_risk_board
 - market down 10% correlation
 - holding Jaccard
 - weight overlap
+- active day overlap
+- experiment family overlap
 
-### 12.5 Gate 评审表
+### 12.6 Gate 评审表
 
 ```text
 gate_review_board
@@ -535,7 +535,15 @@ gate_review_board
 
 包含 gate on/off 的收益差和错误率。
 
-### 12.6 组合边际贡献表
+### 12.7 风格归因表
+
+```text
+style_attribution_board
+```
+
+包含市值、波动、换手和行业暴露，以及风格中性后的收益。
+
+### 12.8 组合边际贡献表
 
 ```text
 combo_marginal_board
@@ -551,30 +559,21 @@ combo_marginal_board
 
 ## 13. 策略准入标签
 
-最终只允许这些标签：
+必须分开记录评审结论、准入角色和生命周期，不能放在一个标签字段里：
 
-| 标签 | 含义 |
-|---|---|
-| `Core` | 可成为主进攻组件 |
-| `Window` | 窗口型策略，状态对时进攻 |
-| `Overlay` | 事件增强，不独立大仓位 |
-| `Watch` | 逻辑有价值，但证据不足 |
-| `Reject` | 不进入策略库 |
-| `Retired` | 曾经可用，已失效 |
+| 维度 | 枚举 | 含义 |
+|---|---|---|
+| 评审结论 | `Promote/Watch/DataBlocked/Reject` | 当前证据是否允许推进 |
+| 准入角色 | `Core/Window/Overlay/None` | 通过后在组合中的用途 |
+| 生命周期 | `imported/.../paper/shadow/small_live/scale/degrade/retired` | 当前运行阶段 |
 
-准入不是永久的。
+`Gate` 是独立评审的开关/激活规则，不是普通持仓角色。`DataBlocked` 表示证据被数据、PIT、执行或会计问题阻塞，不应误写成策略逻辑失败。准入角色可以在重新评审后变化，生命周期也可以随时降级，但必须保留版本和原因。
 
-任何策略上线后都可能从：
+## 13.1 试验家族和选择偏差
 
-```text
-Core -> Window -> Watch -> Retired
-```
+外部研发不需要把失败代码搬进当前项目，但正式迁入必须提供 [schema/trial_census.schema.md](schema/trial_census.schema.md) 定义的最小试验普查。只有完整 census 和逐试验指标都存在时，DSR/PBO/FDR 才能作为正式数值证据；否则必须标记为 `summary_only/insufficient_sample/blocked`。
 
-或者直接：
-
-```text
-Window -> Reject
-```
+同一经济假设的不同 TopN、持有期、entry 或小改版属于同一 experiment family。相关、组合边际贡献和最终名额必须同时报告 family 内重复度，不能把高度相关的版本当成多个独立策略。
 
 ## 14. 上线生命周期
 
@@ -583,7 +582,9 @@ Window -> Reject
 生命周期：
 
 ```text
-Research
+Imported
+  -> Import Validation
+  -> Admission Validated
   -> Paper Trading
   -> Shadow Live
   -> Small Capital
@@ -637,22 +638,22 @@ Research
 
 ## 15. 第一阶段开发路线
 
-### Phase 1：Schema 与 E5c 全流程
+### Phase 1：Schema 与行业热度全流程
 
 目标：
 
 - 固化 `strategy_card`；
 - 固化 `signal_board`；
-- 固化 `daily_strategy_return`；
-- 用 E5c 一个策略完整跑通。
+- 固化 `daily_strategy_pnl`；
+- 用 industry heat 一个策略完整跑通。
 
 产物：
 
 ```text
-strategy_cards/e5c.yaml
-schema/signal_schema.md
-schema/daily_pnl_schema.md
-review/e5c_first_full_review.md
+strategy_cards/industry_heat.yaml
+schema/signal_board.schema.md
+schema/daily_pnl.schema.md
+review/industry_heat_first_full_review.md
 ```
 
 ### Phase 2：可成交性过滤
@@ -781,20 +782,9 @@ live/strategy_lifecycle.md
 
 ## 18. 当前最该做的下一步
 
-不要继续扩很多策略。
+四条线的工程迁移已经完成第一版。当前范围冻结为通用框架：配置与契约、PIT 数据健康、统一执行会计、终审表、组合重叠/边际贡献、市场状态接入和增量 paper。
 
-下一步只做三件事：
-
-1. 把 `strategy_card` 和 `signal_board` schema 固化；
-2. 用 E5c 跑通一条完整准入链路；
-3. 把可成交性过滤接进 `scripts/short_alpha_review.py`。
-
-等这三件事完成，再批量接：
-
-- industry_heat；
-- moneyflow_repair；
-- LHB overlay；
-- 新挖出来的情绪/事件/资金窗口策略。
+新增策略和结果展示暂缓。逐批开发和验收标准见 [CORE_FRAMEWORK_IMPLEMENTATION_PLAN.md](CORE_FRAMEWORK_IMPLEMENTATION_PLAN.md)。
 
 ## 19. 一句话结论
 

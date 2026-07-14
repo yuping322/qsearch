@@ -1,21 +1,22 @@
-schema_version: strategy_card/1.0
+schema_version: strategy_card/1.1
 strategy_id: lhb_overlay
 version: vendor_event_v1
-display_name: 龙虎榜机构买入/净买入增强
-role: Overlay
-status: research
+display_name: 龙虎榜净买入增强（供应商摘要版）
+status: import_validation
 hypothesis:
-  economic_logic: 机构席位买入或净买入为正的龙虎榜事件，对已有短周期主信号提供质量增强。
-  expected_edge: 与主策略交集或提权后改善 D3/D5 净收益，而非独立承担主仓位。
+  economic_logic: 龙虎榜净买入为正的盘后事件，对已有短周期主信号提供质量增强。
+  expected_edge: 与主策略交集或提权后改善 D3 净收益，而非独立承担主仓位。
   falsification: PIT T+1 事件收益不为正，或叠加后边际贡献为负。
 signal_definition:
   beta: event
-  alpha: inst_buy OR net_buy_positive
+  alpha: net_buy_positive
   selection: all eligible LHB events
   side: long
-  hold_days: 5
+  hold_days: 3
   rebalance: event_driven
   overlay_semantics: additive
+parameters:
+  variant: net_buy_pos
 regime:
   expected: [event_information_window]
   forbidden: [publish_time_unknown, opening_unbuyable]
@@ -27,26 +28,27 @@ execution:
   allow_renormalize_after_reject: false
 data:
   sources:
-    - {logical_name: lhb_top_list, known_at: T_after_close}
-    - {logical_name: lhb_top_inst, known_at: T_after_close}
+    - {logical_name: lhb_detail_summary, known_at: T_after_close_assumed}
     - {logical_name: stock_daily, known_at: T_close}
-  point_in_time_risks: [publish_time_uncertain, vendor_forward_return_present]
-research:
-  experiment_family: lhb_event_overlay
-  experiment_id: lhb_vendor_001
-  parent_version: null
-  search_count_at_registration: 1
+  point_in_time_risks: [publish_time_uncertain, summary_field_semantics, vendor_forward_return_columns_ignored]
+evidence:
+  external_project: qsearch_lhb_research
+  external_evidence_id: lhb_vendor_001
+  external_code_revision: current_workspace
+  experiment_family: lhb_overlay
+  final_experiment_id: lhb_vendor_001
+  trial_census_status: missing
   research_period: [2021-01-01, 2023-12-31]
   validation_period: [2024-01-01, 2024-12-31]
   lockbox_period: [2025-01-01, 2026-12-31]
-expected_defects: [sample_sparse, capacity_tiny, no_signal_periods, gap_sensitive, publish_time_uncertain]
+expected_defects: [sample_sparse, capacity_tiny, no_signal_periods, gap_sensitive, publish_time_uncertain, no_trial_census]
 risk_budget: {max_portfolio_weight: 0.05, max_single_name_weight: 0.02, max_industry_weight: 0.20}
 admission:
-  minimum_role: Watch
+  minimum_decision: Watch
   requested_role: Overlay
-  hard_blocks: [vendor_forward_return, no_pit_execution, no_lockbox]
+  hard_blocks: [publish_time_uncertain, no_trial_census]
 ownership:
   owner: short_alpha_research
   created_at: 2026-07-12T12:00:00+08:00
-  code_entrypoint: scripts/short_alpha_review.py::load_lhb_overlay
-  notes: Current event return columns are research evidence only.
+  code_entrypoint: src/short_alpha_admission/strategies/lhb.py::build_lhb_overlay
+  notes: Formal execution is T+1 VWAP with D3 accounting and excludes vendor forward returns; source publication timestamps remain unverified.

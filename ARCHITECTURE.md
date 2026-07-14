@@ -4,8 +4,10 @@
 
 ```mermaid
 flowchart TD
-  A["Candidate Strategy / Signal"] --> B["Strategy Card Registry"]
-  B --> C["Signal Adapter Layer"]
+  X["External Final Import Package"] --> Y["Import Validation"]
+  Y --> A["Formal Strategy Implementation"]
+  A --> B["Strategy Card Registry"]
+  B --> C["Formal Strategy Layer"]
   C --> D["Unified signal_board"]
 
   D --> E["Point-in-time / Known-time Check"]
@@ -25,10 +27,17 @@ flowchart TD
   L --> N
   M --> N
 
-  N --> O["Core / Window / Overlay / Watch / Reject"]
+  N --> O["Decision + Admission Role"]
   O --> P["Paper / Shadow / Small Live / Scale"]
   P --> Q["Live Decay Monitor"]
   Q --> R["Degrade / Kill / Retired"]
+
+  S["Daily Market Data"] --> T["Regime Snapshot"]
+  T --> U["Activation Policy"]
+  O --> U
+  V["Approved Parameter Profiles"] --> U
+  U --> W["Daily Activation Plan"]
+  W --> C
 ```
 
 ## 2. 数据流
@@ -45,12 +54,14 @@ flowchart LR
   end
 
   subgraph Admission["Short Alpha Admission"]
-    A1["Adapters"]
+    A1["Formal Strategies"]
     A2["Schema Validation"]
     A3["Execution Filters"]
     A4["Daily PnL Builder"]
     A5["Review Boards"]
     A6["Decision Memo"]
+    A7["Regime Classifier"]
+    A8["Activation Planner"]
   end
 
   subgraph Outputs["Outputs"]
@@ -60,6 +71,8 @@ flowchart LR
     O4["decision_table"]
     O5["decision_memo"]
     O6["strategy lifecycle status"]
+    O7["regime_snapshot"]
+    O8["activation_plan"]
   end
 
   Inputs --> A1
@@ -74,27 +87,32 @@ flowchart LR
   A6 --> O4
   A6 --> O5
   O4 --> O6
+  Inputs --> A7
+  A7 --> O7
+  O7 --> A8
+  O6 --> A8
+  A8 --> O8
 ```
 
 ## 3. 模块边界
 
-### 3.1 Adapter Layer
+### 3.1 Formal Strategy Layer
 
 职责：
 
 - 读取已有策略输出；
 - 转成统一 `signal_board`；
 - 不做终审判断；
-- 不在 adapter 内调参。
+- 不在正式策略模块内调参。
 
-第一批 adapter：
+第一批正式策略模块：
 
-| adapter | 来源 |
+| module | 迁移来源 |
 |---|---|
-| `E5cAdapter` | `analysis_v2/data_cache/factors` + E5c 配置 |
-| `IndustryHeatAdapter` | `output/d1d3_alpha_poc/focused_*` |
-| `MoneyflowRepairAdapter` | `data/stocks` + `data/tushare/moneyflow` |
-| `LHBOverlayAdapter` | `data/tushare/lhb_detail` / `data/lhb_full.parquet` |
+| `strategies/e5c.py` | `analysis_v2/data_cache/factors` + E5c 重建配置 |
+| `strategies/industry_heat_regime.py` | 正式原始行情、PIT 行业、limit 和 PCR 数据 |
+| `strategies/moneyflow.py` | `data/stocks` + `data/tushare/moneyflow` |
+| `strategies/lhb.py` | `data/tushare/lhb_detail` / `data/lhb_full.parquet` |
 
 ### 3.2 Schema Layer
 
@@ -149,16 +167,34 @@ flowchart LR
 - 记录准入状态；
 - 生成 memo。
 
+### 3.7 Regime Layer
+
+职责：
+
+- 使用正式 T 日市场数据生成 `RegimeSnapshot`；
+- 输出趋势、波动、流动性、涨停生态、行业扩散、修复和压力维度；
+- 不根据某个策略最近赚亏反向修改市场标签；
+- 数据不足时输出 `UNKNOWN`，不猜测。
+
+### 3.8 Activation Layer
+
+职责：
+
+- 检查策略 admission/lifecycle 状态；
+- 根据当前 regime 选择有限的 approved parameter profile；
+- 输出启停、权重倍率、profile、原因和 hard block；
+- 不搜索参数、不修改 profile、不自动扩大仓位。
+
 ## 4. 运行模式
 
-### Research Mode
+### Import Validation Mode
 
 用途：
 
-- 快速接入新策略；
-- 允许 proxy；
-- 允许缺失部分执行字段；
-- 输出 `Watch` 上限。
+- 校验外部最终迁入包；
+- 对比外部信号和本地正式实现；
+- proxy 或缺失执行字段只能阻止迁入，不能留在生产路径；
+- 输出差异和阻塞原因。
 
 ### Admission Mode
 
@@ -177,15 +213,25 @@ flowchart LR
 - Paper / Shadow / Small Capital 前检查；
 - 强制输出 fill ratio、滑点、容量、降级规则。
 
+### Daily Activation Mode
+
+用途：
+
+- 计算当前市场环境；
+- 读取已批准策略和参数档案；
+- 生成当日启停和权重计划；
+- 保存完整理由，供盘后回放和审计。
+
 ## 5. 与现有脚本关系
 
-当前已有：
+当前通用入口：
 
 ```text
-scripts/short_alpha_review.py
+short_alpha_admission_system/run_multi_admission.py
+short_alpha_admission_system/run_paper.py
 ```
 
-它是第一版 research/admission 混合入口。
+`scripts/short_alpha_review.py` 是冻结的第一版历史研究/终审混合入口，只作为 legacy reference。
 
 后续不是推倒重写，而是逐步把它内部函数拆成：
 
@@ -211,7 +257,7 @@ sequenceDiagram
   participant Reporter
 
   CLI->>Runner: config + strategy ids + run mode
-  Runner->>Registry: load cards and experiment lineage
+  Runner->>Registry: load formal cards and approved profiles
   Registry-->>Runner: validated cards
   loop each strategy version
     Runner->>Adapter: build or load signals
@@ -233,7 +279,7 @@ sequenceDiagram
 | 阶段 | 输入对象 | 输出对象 | 主键 |
 |---|---|---|---|
 | Registry | YAML card | `StrategyCard` | `strategy_id + version` |
-| Adapter | 原始研究产物/行情 | `CandidateSignal` | `strategy_id + version + signal_date + stock_code` |
+| Adapter | 正式数据源/迁入对照信号 | `CandidateSignal` | `strategy_id + version + signal_date + stock_code` |
 | Schema/PIT | CandidateSignal | `SignalRecord` + rejection | 同上 |
 | Execution | SignalRecord + T+1 市场数据 | `ExecutionRecord` | `signal_key + entry_model` |
 | Accounting | ExecutionRecord + 持有期价格 | `Trade/Tranche/Holding` | `tranche_id/trade_id` |
@@ -259,7 +305,7 @@ flowchart LR
 
 ## 9. 失败和降级路径
 
-| 故障 | Research mode | Admission mode | Live readiness |
+| 故障 | Import validation | Admission mode | Live readiness |
 |---|---|---|---|
 | strategy card 缺字段 | 失败 | 失败 | 失败 |
 | 部分信号 schema 错误 | 落 rejection 表，可继续 | 超过阈值失败 | 任一关键错误失败 |
@@ -272,7 +318,7 @@ flowchart LR
 
 ## 10. 模式权限矩阵
 
-| 能力 | Research | Admission | Live readiness |
+| 能力 | Import validation | Admission | Live readiness |
 |---|---:|---:|---:|
 | proxy source | 允许 | 只允许作为辅助证据 | 禁止 |
 | vendor forward return | 允许但强制标红 | 禁止作为收益输入 | 禁止 |

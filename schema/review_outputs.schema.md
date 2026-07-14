@@ -1,4 +1,4 @@
-# Review Outputs Schema 1.0
+# Review Outputs Schema 1.1
 
 ## 1. 必需终审表
 
@@ -13,6 +13,31 @@
 | `style_attribution_board.csv` | strategy + exposure + period | 风格暴露和残差收益 |
 | `combo_marginal_board.csv` | base combo + candidate + scenario | 边际贡献 |
 | `decision_table.csv` | strategy version + run ID | 标签、置信度、原因 |
+
+## 1.1 最低指标要求
+
+`single_strategy_board` 除常规 return/Sharpe/drawdown/turnover/active/empty/capacity 指标外，必须包含：
+
+```text
+best_year_contribution
+ex_best_year_return
+ex_best_year_sharpe
+top_5_day_contribution
+top_10_name_contribution
+weak_period_regime_tags
+```
+
+`overlap_risk_board` 必须同时包含：
+
+```text
+pnl_corr, drawdown_corr, same_crash_day_ratio, stress_corr,
+position_jaccard, weight_overlap, active_day_overlap,
+same_experiment_family, family_variant_corr
+```
+
+`combo_marginal_board` 必须报告候选加入前后的 Sharpe、return、max drawdown、crash-day loss、capital usage 及其 delta。不能只输出一个优化后的最终权重。
+
+Gate 记录使用 `gate_id + gate_version + target_strategy_id`；Gate 不是 admission role。
 
 ## 2. 所有表共同字段
 
@@ -40,7 +65,9 @@ lockbox_result
 combo_delta_sharpe
 combo_delta_max_drawdown
 same_crash_overlap
-search_count
+experiment_family
+overfitting_evidence_status
+trial_count_total
 dependency_version
 rule_version
 review_note
@@ -50,6 +77,6 @@ decision engine 只能读取已有 review outputs，不能在生成决策时临�
 
 ## 4. Manifest
 
-`manifest.json` 必须记录代码、配置、cards、输入 fingerprint、依赖 lock、schema、规则版本、运行警告、完整 artifact 列表及各 artifact hash。
+`manifest.json` 必须记录代码、配置、cards、输入 fingerprint、依赖 lock、schema、规则版本、运行警告、完整 artifact 列表及各 artifact hash。存在外部搜索历史时，还必须记录 trial census 和逐试验指标的 artifact hash、完整性等级及 overfitting evidence status。
 
 `latest/` 只能是指向某个 immutable run 的展示副本或软链接；正式复核引用 run ID，不能引用 latest。

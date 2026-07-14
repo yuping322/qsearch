@@ -1,4 +1,4 @@
-# signal_board Schema 1.0
+# signal_board Schema 1.1
 
 ## 1. 语义
 
@@ -14,15 +14,15 @@ run_id + strategy_id + strategy_version + signal_date + stock_code + signal_inst
 
 | 字段 | 类型 | 非空 | 约束 |
 |---|---|---:|---|
-| `run_id` | string | yes | 本次子调研/终审唯一 ID |
-| `schema_version` | string | yes | 固定 `signal_board/1.0` |
+| `run_id` | string | yes | 本次迁入验证/终审/正式运行唯一 ID |
+| `schema_version` | string | yes | 固定 `signal_board/1.1` |
 | `strategy_id` | string | yes | `[a-z0-9_]+` |
 | `strategy_version` | string | yes | 与 strategy card 完全一致 |
 | `signal_date` | date | yes | 产生信号的交易日 T |
 | `signal_instance` | string | yes | 默认 `close`；同日多批信号时区分 |
 | `stock_code` | string | yes | 股票主键，`sh.600000/sz.000001/bj.430047`；多资产候选暂用 `security_code` 补充 |
 | `side` | string | yes | `long/flat`；第一版不支持 short |
-| `signal_type` | string | yes | `core/window/overlay/gate` |
+| `signal_type` | string | yes | `holding/overlay`；Core/Window 是 admission role，不在这里重复 |
 | `score_raw` | float64 | no | 原始分数，不要求跨日可比 |
 | `score` | float64 | no | 策略内标准分数 |
 | `rank_pct` | float64 | no | `[0,1]`，越大越优 |
@@ -31,7 +31,7 @@ run_id + strategy_id + strategy_version + signal_date + stock_code + signal_inst
 | `entry_model` | string | yes | `next_open/next_vwap/next_close/same_day_open/same_day_auction/same_day_intraday` |
 | `known_at` | timestamp+tz | yes | 最晚一项特征可知时间 |
 | `decision_at` | timestamp+tz | yes | 决策生成时间 |
-| `source_quality` | string | yes | `external_unverified/proxy/research/validated/paper/live` |
+| `source_quality` | string | yes | `external_unverified/proxy/external_research/import_validated/admission_validated/paper/live` |
 | `source_artifact` | string | yes | 输入 run ID 或相对 artifact 路径 |
 
 ## 3. 分类与追踪字段
@@ -43,7 +43,8 @@ run_id + strategy_id + strategy_version + signal_date + stock_code + signal_inst
 | `regime_tag` | string | 生成信号时的市场状态 |
 | `capacity_tag` | string | `tiny/small/medium/large/unknown` |
 | `defect_tags` | list[string] 或 JSON string | strategy card 已登记缺点 |
-| `experiment_id` | string | 对应完整试验注册表 |
+| `experiment_family` | string | 同一经济假设下的搜索/变体家族 |
+| `experiment_id` | string | 对应外部 trial census 的最终候选 ID |
 | `parent_strategy_version` | string | 从哪个版本派生 |
 | `adapter_name` | string | 构造此行的 adapter |
 | `adapter_version` | string | adapter 版本/代码 SHA |
@@ -72,6 +73,7 @@ run_id + strategy_id + strategy_version + signal_date + stock_code + signal_inst
 兼容规则：
 
 - 股票策略仍以 `stock_code` 为主键；
+- Gate 不写逐股票 `signal_board`，使用独立 `gate_id + gate_version` 的日频开关记录；
 - ETF/基金/期货策略必须填 `security_code + asset_type`，并在进入正式多资产回测前单独评审；
 - `same_day_open/same_day_auction/same_day_intraday` 只能在 `decision_at < entry_at` 被严格证明时使用；
 - 竞价、排板、午盘卖出等策略如果没有对应分钟/竞价/tick 数据，必须 `source_quality=external_unverified` 或 `proxy`；
@@ -122,4 +124,4 @@ rejection 表保留原主键、`rule_id`、`severity`、`message` 和原始值�
 
 ## 8. 与现有脚本的映射
 
-现有 `trade_date` 迁为 `signal_date`；补 `run_id/schema_version/strategy_version/signal_instance/entry_model/decision_at/source_artifact/experiment_id`。现有 `known_time="T_close_or_after_close"` 必须拆为可比较 timestamp，不能继续用模糊文本进入 admission mode。
+现有 `trade_date` 迁为 `signal_date`；补 `run_id/schema_version/strategy_version/signal_instance/entry_model/decision_at/source_artifact/experiment_family/experiment_id`。现有 `known_time="T_close_or_after_close"` 必须拆为可比较 timestamp，不能继续用模糊文本进入 admission mode。
