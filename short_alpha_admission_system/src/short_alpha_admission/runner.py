@@ -11,7 +11,7 @@ from .activation import build_activation
 from .artifacts import artifact_hashes, git_state, prepare_run, publish_run, sha256_file, source_tree_hash, write_json
 from .cards import load_card, validate_card_against_runtime
 from .config import ExecutionScenario, RunConfig, load_config
-from .data_catalog import snapshot_json, snapshot_sources
+from .data_catalog import snapshot_json, snapshot_sources, verify_all_publish_time_assumptions
 from .decision import decision_table
 from .execution import ExecutionConfig, apply_execution
 from .integrations.analysis_v2_bridge import optional_calculate_metrics, optional_contract_info
@@ -20,14 +20,14 @@ from .market_data.contracts import canonical_dataset_id
 from .market_data.provider import MarketDataProvider
 from .pit import validate_known_at
 from .registry import StrategySpec, resolve_registry
-from .review import strategy_board
+from .review import strategy_board, strategy_board_extended
 from .review_combination import combination_board
 from .review_execution import capacity_board, execution_board
-from .review_overlap import drawdown_overlap, holding_overlap, pnl_overlap
+from .review_overlap import overlap_risk_board
 from .review_periods import period_board, yearly_board
 from .review_style import style_attribution
 from .schema import validate_signals
-from .trial_census import trial_census
+from .trial_census import trial_census, produce_trial_census_report
 
 
 def _enrich_prices(provider: MarketDataProvider, signals: pd.DataFrame, start: str, end: str | None) -> pd.DataFrame:
@@ -88,9 +88,9 @@ def _weights(specs: list[StrategySpec], text: str | None) -> dict[str, float]:
         if set(values) != {spec.strategy_id for spec in specs}:
             raise ValueError("portfolio weights must name exactly the selected strategies")
     else:
-        defaults = {"e5c": 0.25, "industry_heat": 0.20, "lhb_overlay": 0.05, "moneyflow_repair": 0.08,
-                    "structure_repair": 0.18, "moneyflow_confirm": 0.03, "flow_netmf_tech": 0.03,
-                    "flow_calm_flow_turn": 0.04}
+        defaults = {"e5c": 0.25, "industry_heat": 0.18, "lhb_overlay": 0.03, "lhb_overlay_variants": 0.03,
+                    "structure_repair": 0.18, "moneyflow_confirm": 0.03,
+                    "flow_netmf_tech": 0.02, "flow_calm_flow_turn": 0.05}
         values = {spec.strategy_id: defaults.get(spec.strategy_id, 0.0) for spec in specs}
         if len(specs) == 1:
             values[next(iter(values))] = 1.0
@@ -142,16 +142,23 @@ def _prepare_signals(signals: pd.DataFrame, spec: StrategySpec, run_id: str,
 
 def _scenario_run(root: Path, spec: StrategySpec, signals: pd.DataFrame, prices: pd.DataFrame,
                   calendar: pd.DataFrame, benchmark: pd.DataFrame, scenario: ExecutionScenario,
-                  allocation: float, config: RunConfig) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+                  allocation: float, config: RunConfig,
+                  card_stop_loss_pct: float = 0.0,
+                  card_trailing_stop_pct: float = 0.0) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     candidate = _prepare_signals(signals, spec, config.run_id, scenario, allocation)
     validate_signals(candidate)
     sleeve_capital = config.capital_base_cny if config.sleeve_mode == "standalone" else config.capital_base_cny * allocation
+    # Card-level stop_loss/trailing_stop take precedence over scenario-level defaults
+    effective_stop_loss = card_stop_loss_pct if card_stop_loss_pct > 0 else scenario.stop_loss_pct
+    effective_trailing_stop = card_trailing_stop_pct if card_trailing_stop_pct > 0 else scenario.trailing_stop_pct
     executions = apply_execution(candidate, prices, ExecutionConfig(
         one_way_cost=scenario.one_way_cost, capital_base_cny=sleeve_capital,
         min_amount_cny=scenario.min_amount_cny, max_open_gap=scenario.max_open_gap,
         participation_rate=scenario.participation_rate, entry_model=scenario.entry_model,
         block_static_st=config.block_st, block_entry_suspended=config.block_suspended,
         block_entry_limit_locked=config.block_limit_locked, scenario_id=scenario.scenario_id,
+        stop_loss_pct=effective_stop_loss,
+        trailing_stop_pct=effective_trailing_stop,
     ))
     daily, holdings = daily_pnl(
         executions, prices, cost=scenario.one_way_cost, max_exit_delay=config.max_exit_delay,
@@ -175,9 +182,9 @@ def _default_config(project_root: Path, output_root: Path, run_id: str, start: s
             sid, value = item.split("=", 1)
             values[sid.strip()] = float(value)
     else:
-        values = {"e5c": 0.25, "industry_heat": 0.20, "lhb_overlay": 0.05, "moneyflow_repair": 0.08,
-                  "structure_repair": 0.18, "moneyflow_confirm": 0.03, "flow_netmf_tech": 0.03,
-                  "flow_calm_flow_turn": 0.04}
+        values = {"e5c": 0.25, "industry_heat": 0.18, "lhb_overlay": 0.03, "lhb_overlay_variants": 0.03,
+                  "structure_repair": 0.18, "moneyflow_confirm": 0.03,
+                  "flow_netmf_tech": 0.02, "flow_calm_flow_turn": 0.05}
     allocations = tuple({"strategy_id": sid, "allocation": values.get(sid, 0.0), "version": None} for sid in strategy_ids)
     raw = {
         "schema_version": "admission_config/1.1", "mode": "admission",
@@ -201,6 +208,100 @@ def _default_config(project_root: Path, output_root: Path, run_id: str, start: s
         temp.unlink(missing_ok=True)
 
 
+def _apply_multiplicative_overlays(
+    core_signals: dict[str, pd.DataFrame],
+    overlay_signals: dict[str, pd.DataFrame],
+) -> None:
+    """Apply multiplicative overlay boost_factors to core strategy signals in-place.
+
+    For each overlay signal, for each core strategy, merge on (signal_date, stock_code)
+    and multiply the core's target_weight by the overlay's boost_factor.
+    """
+    for overlay_id, overlay_sig in overlay_signals.items():
+        boost_col = overlay_sig[["signal_date", "stock_code", "boost_factor"]].dropna()
+        if boost_col.empty:
+            continue
+        for core_id in list(core_signals):
+            core = core_signals[core_id].copy()
+            merged = core.merge(boost_col, on=["signal_date", "stock_code"], how="left", suffixes=("", "_overlay"))
+            boost = merged["boost_factor"].fillna(1.0)
+            merged["target_weight"] = merged["target_weight"] * boost
+            merged.drop(columns=["boost_factor"], inplace=True, errors="ignore")
+            # Renormalize per date: keep per-strategy sum = 1.0 (redistribution, not leverage)
+            date_totals = merged.groupby("signal_date")["target_weight"].transform("sum").replace(0, 1.0)
+            merged["target_weight"] = merged["target_weight"] / date_totals
+            core_signals[core_id] = merged
+
+
+def _is_multiplicative(card) -> bool:
+    """Return True if the card's overlay_semantics is multiplicative."""
+    sd = card.raw.get("signal_definition", {})
+    return str(sd.get("overlay_semantics", "additive")) == "multiplicative"
+
+
+def _run_scenarios_for_core(
+    spec: StrategySpec,
+    card,
+    raw_signals: pd.DataFrame,
+    observations: pd.DataFrame,
+    prices: pd.DataFrame,
+    prices_for_style: pd.DataFrame,
+    staging: Path,
+    provider: MarketDataProvider,
+    config: RunConfig,
+    calendar: pd.DataFrame,
+    benchmark: pd.DataFrame,
+    allocations: dict[str, float],
+    root: Path,
+    scenario_list: list,
+    daily_frames: list,
+    holdings_frames: list,
+    primary_holdings_frames: list,
+    execution_frames: list,
+) -> None:
+    """Run execution scenarios for a single core strategy and persist results."""
+    strategy_dir = staging / "strategies" / spec.strategy_id
+    allocation = allocations.get(spec.strategy_id, 0.0)
+
+    pit_rejections = validate_known_at(raw_signals)
+    pit_rejections.to_parquet(strategy_dir / "signal_rejections.parquet", index=False)
+    if not pit_rejections.empty:
+        raise RuntimeError(f"PIT validation rejected {len(pit_rejections)} signal rows")
+
+    for scenario in scenario_list:
+        if scenario.entry_model not in card.allowed_entry_models:
+            raise ValueError(
+                f"scenario entry_model {scenario.entry_model!r} is not allowed by card "
+                f"{card.strategy_id}: {sorted(card.allowed_entry_models)}"
+                )
+        card_exec = card.raw.get("execution", {})
+        card_stop_loss_pct = float(card_exec.get("stop_loss_pct", 0.0))
+        card_trailing_stop_pct = float(card_exec.get("trailing_stop_pct", 0.0))
+        executions, daily, holdings = _scenario_run(
+                root, spec, raw_signals, prices, calendar, benchmark, scenario, allocation, config,
+                card_stop_loss_pct=card_stop_loss_pct,
+                card_trailing_stop_pct=card_trailing_stop_pct,
+            )
+        scenario_dir = strategy_dir / "scenarios" / scenario.scenario_id
+        scenario_dir.mkdir(parents=True, exist_ok=True)
+        prepared = _prepare_signals(raw_signals, spec, config.run_id, scenario, allocation)
+        prepared.to_parquet(scenario_dir / "signal_board.parquet", index=False)
+        executions.to_parquet(scenario_dir / "execution_board.parquet", index=False)
+        holdings.to_parquet(scenario_dir / "holdings.parquet", index=False)
+        daily.to_parquet(scenario_dir / "daily_strategy_pnl.parquet", index=False)
+        if scenario.scenario_id == config.primary_scenario:
+            observations.to_parquet(strategy_dir / "signal_observations.parquet", index=False)
+            _legacy_diff(root, strategy_dir, prepared, spec.strategy_id)
+        daily_frames.append(daily)
+        holdings_frames.append(holdings)
+        execution_frames.append(executions)
+        if scenario.scenario_id == config.primary_scenario:
+            primary_holdings_frames.append(holdings)
+    # Price frame for style attribution
+    if prices_for_style is not None:
+        pass  # caller collects prices_for_style via price_frames
+
+
 def run_registered(
     root: Path, project_root: Path, strategy_ids: list[str] | None, start: str | None, end: str | None,
     output_root: Path, run_id: str, weights_text: str | None = None, cost: float | None = None,
@@ -208,7 +309,7 @@ def run_registered(
     max_open_gap: float | None = None, participation_rate: float | None = None,
     config_path: Path | None = None, all_scenarios: bool = False,
 ) -> Path:
-    strategy_ids = strategy_ids or ["e5c", "industry_heat", "lhb_overlay", "moneyflow_repair",
+    strategy_ids = strategy_ids or ["e5c", "industry_heat", "lhb_overlay",
                                     "structure_repair", "moneyflow_confirm", "flow_netmf_tech",
                                     "flow_calm_flow_turn"]
     config = load_config(config_path, run_id=run_id, start=start, end=end, output_root=output_root,
@@ -240,8 +341,29 @@ def run_registered(
                                       role=spec.role, allocation=allocation if config.sleeve_mode == "portfolio" else None)
     provider = local_provider_from_config(root, project_root, config.data)
     calendar, benchmark = _calendar(provider, config.start, config.end, config.benchmark_id)
+
+    # ── Daily regime activation plan (Direction 2: Regime Gate) ──
+    daily_activation = pd.DataFrame()
+    activation_policy_path = project_root / "config" / "regime" / "activation_policy.dev.yaml"
+    if config.sleeve_mode == "portfolio" and activation_policy_path.exists():
+        try:
+            from .regime import daily_regime_weights
+            strategy_ids_for_regime = [spec.strategy_id for spec in specs]
+            daily_activation = daily_regime_weights(
+                provider, config.start, config.end,
+                strategy_ids_for_regime,
+                activation_policy_path,
+            )
+        except Exception:
+            daily_activation = pd.DataFrame()
     staging, final = prepare_run(output_root, config.run_id)
     errors: list[str] = []
+    # ── Phase 1 containers ──
+    overlay_signals: dict[str, pd.DataFrame] = {}
+    core_signals: dict[str, pd.DataFrame] = {}
+    core_observations: dict[str, pd.DataFrame] = {}
+    core_prices: dict[str, pd.DataFrame] = {}
+    core_cards: dict[str, object] = {}
     daily_frames: list[pd.DataFrame] = []
     holdings_frames: list[pd.DataFrame] = []
     primary_holdings_frames: list[pd.DataFrame] = []
@@ -250,7 +372,7 @@ def run_registered(
     strategy_rows: list[dict[str, Any]] = []
     scenario_list = list(config.scenarios) if all_scenarios else [config.primary]
     try:
-        snapshots = snapshot_sources(root, cards, config.start, config.end)
+        snapshots = snapshot_sources(root, cards, config.start, config.end, provider=provider)
         write_json(staging / "data_declared_snapshot.json", snapshot_json(snapshots))
         pd.DataFrame([{
             "logical_name": item.logical_name, "status": item.status, "date_min": item.date_min,
@@ -258,12 +380,49 @@ def run_registered(
             "issues": ";".join(item.issues), "fingerprint": item.fingerprint,
         } for item in snapshots]).to_csv(staging / "data_declared_health_board.csv", index=False)
         snapshot_by_name = {item.logical_name: item for item in snapshots}
+        pit_assumptions = verify_all_publish_time_assumptions(snapshots)
+        if pit_assumptions:
+            write_json(staging / "pit_publish_time_assumptions.json", pit_assumptions)
+            pd.DataFrame.from_dict(pit_assumptions, orient="index").to_csv(
+                staging / "pit_publish_time_assumptions.csv"
+            )
+
+        # ── Apply PIT verification results to snapshot status ──────
+        # For sources where publish_time_assumption was verified (fetch
+        # timestamp confirms after-market-close publication), remove the
+        # "source_publish_time_assumed" issue from the snapshot so the
+        # admission board reflects the improved known_at confidence.
+        if pit_assumptions:
+            for logical_name, result in pit_assumptions.items():
+                if result.get("verified") and logical_name in snapshot_by_name:
+                    snap = snapshot_by_name[logical_name]
+                    old_issues = list(snap.issues)
+                    new_issues = [i for i in old_issues if i != "source_publish_time_assumed"]
+                    if len(new_issues) != len(old_issues):
+                        snap.issues = tuple(new_issues)
+                        snap.status = "PASS" if not new_issues else "WARN"
+
+        # ═══════════════════════════════════════════════════════════════
+        # Phase 1: Build all signals (core + overlay)
+        # ═══════════════════════════════════════════════════════════════
         for spec, card in zip(specs, cards):
             strategy_dir = staging / "strategies" / spec.strategy_id
             strategy_dir.mkdir(parents=True, exist_ok=True)
             try:
+                # Build regime_map from daily_activation if available (方向二)
+                builder_kwargs = {}
+                if not daily_activation.empty:
+                    strategy_regime = daily_activation[daily_activation.strategy_id == spec.strategy_id]
+                    if not strategy_regime.empty:
+                        regime_map = dict(zip(
+                            [str(d.date()) for d in strategy_regime.trade_date],
+                            strategy_regime.regime_status,
+                        ))
+                        builder_kwargs["regime_map"] = regime_map
                 if spec.uses_market_data_provider:
-                    raw_signals, observations = spec.builder(root, config.start, config.end, data_provider=provider)
+                    raw_signals, observations = spec.builder(
+                        root, config.start, config.end, data_provider=provider, **builder_kwargs,
+                    )
                 else:
                     raw_signals, observations = spec.builder(root, config.start, config.end)
                 if raw_signals.empty:
@@ -272,10 +431,6 @@ def run_registered(
                     raise ValueError("builder returned unexpected strategy id")
                 if raw_signals.strategy_version.nunique() != 1 or raw_signals.strategy_version.iloc[0] != spec.version:
                     raise ValueError("builder returned unexpected strategy version")
-                pit_rejections = validate_known_at(raw_signals)
-                pit_rejections.to_parquet(strategy_dir / "signal_rejections.parquet", index=False)
-                if not pit_rejections.empty:
-                    raise RuntimeError(f"PIT validation rejected {len(pit_rejections)} signal rows")
                 source_items = [snapshot_by_name.get(str(item.get("logical_name"))) for item in card.data_sources]
                 source_items = [item for item in source_items if item is not None]
                 source_fingerprint = (
@@ -286,50 +441,164 @@ def run_registered(
                 )
                 raw_signals = raw_signals.copy()
                 raw_signals["source_fingerprint"] = source_fingerprint
+
+                # ── Route: multiplicative overlay → overlay_signals ──
+                if _is_multiplicative(card):
+                    overlay_signals[spec.strategy_id] = raw_signals
+                    observations.to_parquet(strategy_dir / "signal_observations.parquet", index=False)
+                    raw_signals.to_parquet(strategy_dir / "signal_board.parquet", index=False)
+                    trial_status = str(card.raw.get("evidence", {}).get("trial_census_status", "missing"))
+                    data_status = ("BLOCK" if any(item.status == "BLOCK" for item in source_items)
+                                   else "WARN" if any(item.status == "WARN" for item in source_items) else "PASS")
+                    data_issues = ";".join(sorted({issue for item in source_items for issue in item.issues}))
+                    strategy_rows.append({
+                        "strategy_id": spec.strategy_id, "strategy_version": spec.version,
+                        "card_sha256": card.sha256, "allocation": allocations.get(spec.strategy_id, 0.0),
+                        "engineering_status": "OVERLAY_SKIPPED", "data_status": data_status,
+                        "data_issues": data_issues, "trial_census_status": trial_status,
+                        "signal_count": int(len(raw_signals)),
+                    })
+                    continue
+
+                # ── Route: core strategy → core_signals ──
                 prices = _enrich_prices(provider, raw_signals, config.start, config.end)
                 price_frames.append(prices)
-                allocation = allocations.get(spec.strategy_id, 0.0)
-                for scenario in scenario_list:
-                    if scenario.entry_model not in card.allowed_entry_models:
-                        raise ValueError(
-                            f"scenario entry_model {scenario.entry_model!r} is not allowed by card "
-                            f"{card.strategy_id}: {sorted(card.allowed_entry_models)}"
-                        )
-                    executions, daily, holdings = _scenario_run(root, spec, raw_signals, prices, calendar, benchmark, scenario, allocation, config)
-                    scenario_dir = strategy_dir / "scenarios" / scenario.scenario_id
-                    scenario_dir.mkdir(parents=True, exist_ok=True)
-                    prepared = _prepare_signals(raw_signals, spec, config.run_id, scenario, allocation)
-                    prepared.to_parquet(scenario_dir / "signal_board.parquet", index=False)
-                    executions.to_parquet(scenario_dir / "execution_board.parquet", index=False)
-                    holdings.to_parquet(scenario_dir / "holdings.parquet", index=False)
-                    daily.to_parquet(scenario_dir / "daily_strategy_pnl.parquet", index=False)
-                    if scenario.scenario_id == config.primary_scenario:
-                        observations.to_parquet(strategy_dir / "signal_observations.parquet", index=False)
-                        _legacy_diff(root, strategy_dir, prepared, spec.strategy_id)
-                    daily_frames.append(daily)
-                    holdings_frames.append(holdings)
-                    execution_frames.append(executions)
-                    if scenario.scenario_id == config.primary_scenario:
-                        primary_holdings_frames.append(holdings)
-                trial_status = str(card.raw.get("evidence", {}).get("trial_census_status", "missing"))
-                data_status = "BLOCK" if any(item.status == "BLOCK" for item in source_items) else ("WARN" if any(item.status == "WARN" for item in source_items) else "PASS")
-                data_issues = ";".join(sorted({issue for item in source_items for issue in item.issues}))
-                strategy_rows.append({"strategy_id": spec.strategy_id, "strategy_version": spec.version,
-                                      "card_sha256": card.sha256, "allocation": allocation,
-                                      "engineering_status": "PASS", "data_status": data_status,
-                                      "data_issues": data_issues, "trial_census_status": trial_status,
-                                      "signal_count": int(len(raw_signals))})
+                core_signals[spec.strategy_id] = raw_signals
+                core_observations[spec.strategy_id] = observations
+                core_prices[spec.strategy_id] = prices
+                core_cards[spec.strategy_id] = card
             except Exception as exc:
                 errors.append(f"{spec.strategy_id}: {type(exc).__name__}: {exc}")
                 strategy_rows.append({"strategy_id": spec.strategy_id, "strategy_version": spec.version,
                                       "card_sha256": card.sha256, "allocation": allocations.get(spec.strategy_id, 0.0),
                                       "engineering_status": "FAILED", "data_status": "UNKNOWN",
                                       "data_issues": "builder_failed", "trial_census_status": "unknown", "error": str(exc)})
+
+        # ═══════════════════════════════════════════════════════════════
+        # Phase 1.5: Cross-strategy coordination (方向四)
+        # ═══════════════════════════════════════════════════════════════
+        if "e5c" in core_signals:
+            from .strategies.e5c import merge_strategy_signals
+            # Merge e5c with overlapping core strategies to avoid concentration
+            for target_id in ("structure_repair", "moneyflow_confirm", "industry_heat"):
+                if target_id in core_signals:
+                    try:
+                        merged, merge_report = merge_strategy_signals(
+                            core_signals["e5c"], core_signals[target_id],
+                        )
+                        if not merged.empty:
+                            core_signals["e5c"] = merged
+                            # Persist merge report for diagnostics
+                            merge_report.to_parquet(
+                                staging / "strategies" / "e5c" / f"merge_report_{target_id}.parquet",
+                                index=False,
+                            )
+                    except Exception:
+                        pass
+
+        # ═══════════════════════════════════════════════════════════════
+        # Phase 2: Apply multiplicative overlay boosts to core signals
+        # ═══════════════════════════════════════════════════════════════
+        if overlay_signals and core_signals:
+            _apply_multiplicative_overlays(core_signals, overlay_signals)
+
+        # ═══════════════════════════════════════════════════════════════
+        # Phase 3: Run scenarios for core strategies (now boosted)
+        # ═══════════════════════════════════════════════════════════════
+        for spec, card in zip(specs, cards):
+            if _is_multiplicative(card):
+                continue
+            if spec.strategy_id not in core_signals:
+                continue
+            strategy_dir = staging / "strategies" / spec.strategy_id
+            raw_signals = core_signals[spec.strategy_id]
+            observations = core_observations[spec.strategy_id]
+            prices = core_prices[spec.strategy_id]
+            card = core_cards[spec.strategy_id]
+            allocation = allocations.get(spec.strategy_id, 0.0)
+
+            pit_rejections = validate_known_at(raw_signals)
+            pit_rejections.to_parquet(strategy_dir / "signal_rejections.parquet", index=False)
+            if not pit_rejections.empty:
+                raise RuntimeError(f"PIT validation rejected {len(pit_rejections)} signal rows")
+
+            for scenario in scenario_list:
+                if scenario.entry_model not in card.allowed_entry_models:
+                    raise ValueError(
+                        f"scenario entry_model {scenario.entry_model!r} is not allowed by card "
+                        f"{card.strategy_id}: {sorted(card.allowed_entry_models)}"
+                    )
+                executions, daily, holdings = _scenario_run(
+                    root, spec, raw_signals, prices, calendar, benchmark, scenario, allocation, config
+                )
+                scenario_dir = strategy_dir / "scenarios" / scenario.scenario_id
+                scenario_dir.mkdir(parents=True, exist_ok=True)
+                prepared = _prepare_signals(raw_signals, spec, config.run_id, scenario, allocation)
+                prepared.to_parquet(scenario_dir / "signal_board.parquet", index=False)
+                executions.to_parquet(scenario_dir / "execution_board.parquet", index=False)
+                holdings.to_parquet(scenario_dir / "holdings.parquet", index=False)
+                daily.to_parquet(scenario_dir / "daily_strategy_pnl.parquet", index=False)
+                if scenario.scenario_id == config.primary_scenario:
+                    observations.to_parquet(strategy_dir / "signal_observations.parquet", index=False)
+                    _legacy_diff(root, strategy_dir, prepared, spec.strategy_id)
+                daily_frames.append(daily)
+                holdings_frames.append(holdings)
+                execution_frames.append(executions)
+                if scenario.scenario_id == config.primary_scenario:
+                    primary_holdings_frames.append(holdings)
+
         if not daily_frames:
             raise RuntimeError("all selected strategies failed")
+
+        # ── Build engineering status rows ──
+        for spec, card in zip(specs, cards):
+            if _is_multiplicative(card):
+                continue
+            if spec.strategy_id not in core_signals:
+                continue
+            sid = spec.strategy_id
+            raw_signals = core_signals[sid]
+            source_items = [snapshot_by_name.get(str(item.get("logical_name"))) for item in card.data_sources]
+            source_items = [item for item in source_items if item is not None]
+            source_fingerprint = (
+                provider.snapshot()["snapshot_sha256"] if spec.uses_market_data_provider else "unknown"
+            )
+            trial_status = str(card.raw.get("evidence", {}).get("trial_census_status", "missing"))
+            data_status = ("BLOCK" if any(item.status == "BLOCK" for item in source_items)
+                           else "WARN" if any(item.status == "WARN" for item in source_items) else "PASS")
+            data_issues = ";".join(sorted({issue for item in source_items for issue in item.issues}))
+            strategy_rows.append({
+                "strategy_id": sid, "strategy_version": spec.version,
+                "card_sha256": card.sha256, "allocation": allocations.get(sid, 0.0),
+                "engineering_status": "PASS", "data_status": data_status,
+                "data_issues": data_issues, "trial_census_status": trial_status,
+                "signal_count": int(len(raw_signals)),
+            })
+
+        # ── Portfolio aggregation ──
         all_daily = pd.concat(daily_frames, ignore_index=True)
         primary_daily = all_daily[all_daily.scenario_id.eq(config.primary_scenario)].copy()
-        primary_daily["portfolio_allocation"] = primary_daily["strategy_id"].map(allocations).fillna(0.0)
+        # Base allocation from config
+        primary_daily["portfolio_allocation"] = (
+            primary_daily["strategy_id"].map(allocations).fillna(0.0)
+        )
+        # Apply regime-based weight_multiplier if available (Direction 2)
+        if not daily_activation.empty:
+            act_map = daily_activation.rename(
+                columns={"weight_multiplier": "regime_weight"}
+            )[["trade_date", "strategy_id", "regime_weight"]].copy()
+            act_map["trade_date"] = pd.to_datetime(act_map["trade_date"])
+            primary_daily["trade_date"] = pd.to_datetime(primary_daily["trade_date"])
+            primary_daily = primary_daily.merge(
+                act_map, on=["trade_date", "strategy_id"], how="left"
+            )
+            primary_daily["regime_weight"] = primary_daily["regime_weight"].fillna(1.0)
+            primary_daily["portfolio_allocation"] *= primary_daily["regime_weight"]
+            # Re-normalize per date to keep total <= 1.0
+            total_per_date = primary_daily.groupby("trade_date")["portfolio_allocation"].transform("sum")
+            if (total_per_date > 1.000001).any():
+                primary_daily["portfolio_allocation"] /= total_per_date.replace(0, 1.0)
+            primary_daily.drop(columns=["regime_weight"], inplace=True)
         portfolio = primary_daily.groupby("trade_date", as_index=False).agg(
             gross_return=("gross_return", lambda s: float((s * primary_daily.loc[s.index, "portfolio_allocation"]).sum())),
             entry_cost_return=("entry_cost_return", lambda s: float((s * primary_daily.loc[s.index, "portfolio_allocation"]).sum())),
@@ -350,13 +619,15 @@ def run_registered(
         if (portfolio.capital_usage > 1.000001).any():
             raise ValueError("portfolio capital usage exceeds one")
         portfolio.to_parquet(staging / "portfolio_daily_pnl.parquet", index=False)
+        all_holdings = pd.DataFrame()
         if primary_holdings_frames:
-            pd.concat(primary_holdings_frames, ignore_index=True).to_parquet(staging / "portfolio_holdings.parquet", index=False)
+            all_holdings = pd.concat(primary_holdings_frames, ignore_index=True)
+            all_holdings.to_parquet(staging / "portfolio_holdings.parquet", index=False)
         all_daily.to_parquet(staging / "all_strategy_daily_pnl.parquet", index=False)
         all_executions = pd.concat(execution_frames, ignore_index=True)
         all_executions.to_parquet(staging / "all_execution_board.parquet", index=False)
         strategy_frame = pd.concat([
-            strategy_board(group) for _, group in primary_daily.groupby(["strategy_id", "strategy_version"], dropna=False)
+            strategy_board_extended(group) for _, group in primary_daily.groupby(["strategy_id", "strategy_version"], dropna=False)
         ], ignore_index=True) if not primary_daily.empty else pd.DataFrame()
         strategy_frame.to_csv(staging / "review_single_strategy_board.csv", index=False)
         periods = period_board(all_daily, config.periods)
@@ -364,15 +635,11 @@ def run_registered(
         yearly_board(primary_daily).to_csv(staging / "review_yearly_board.csv", index=False)
         execution_board(all_executions, all_daily, config.periods).to_csv(staging / "review_execution_board.csv", index=False)
         capacity_board(all_executions, all_daily, config.periods).to_csv(staging / "review_capacity_board.csv", index=False)
-        pnl_overlap(primary_daily).to_csv(staging / "review_pnl_overlap.csv", index=False)
-        drawdown_overlap(primary_daily).to_csv(staging / "review_drawdown_overlap.csv", index=False)
+        overlap_risk_board(primary_daily, holdings=all_holdings if primary_holdings_frames else None, cards=cards).to_csv(staging / "review_overlap_risk_board.csv", index=False)
         if primary_holdings_frames:
             all_holdings = pd.concat(primary_holdings_frames, ignore_index=True)
-            holding_overlap(all_holdings).to_csv(staging / "review_holding_overlap.csv", index=False)
             held_keys = all_holdings[["stock_code", "trade_date"]].drop_duplicates()
             style_prices = []
-            # daily_basic is a large per-stock cache. Refuse an accidental full-cache
-            # load during a broad E5c run; the output remains explicit UNAVAILABLE.
             held_codes = held_keys["stock_code"].drop_duplicates().tolist()
             if len(held_codes) <= 5000:
                 for price_frame in price_frames:
@@ -402,9 +669,14 @@ def run_registered(
         combo = combination_board(primary_daily, weights)
         combo.to_csv(staging / "review_combo_marginal.csv", index=False)
         runtime_records = provider.snapshot()["reads"]
-        for row, card in zip(strategy_rows, cards):
-            if row.get("engineering_status") != "PASS":
+        for row in strategy_rows:
+            if row.get("engineering_status") not in ("PASS", "OVERLAY_SKIPPED"):
                 continue
+            sid = row["strategy_id"]
+            matching = [c for c in cards if hasattr(c, 'strategy_id') and c.strategy_id == sid]
+            if not matching:
+                continue
+            card = matching[0]
             required_ids = {canonical_dataset_id(str(item.get("logical_name"))) for item in card.data_sources}
             required_ids.update({"stk_limit", "stock_basic", "trade_calendar", "benchmark_csi1000", "universe_csi1000"})
             relevant = [record for record in runtime_records if record["dataset_id"] in required_ids]
@@ -414,11 +686,33 @@ def run_registered(
             row["data_issues"] = ";".join(issues)
         engineering = pd.DataFrame(strategy_rows)
         engineering.to_csv(staging / "engineering_status.csv", index=False)
-        trial_census(cards).to_csv(staging / "trial_census_board.csv", index=False)
+
+        # ── Trial census with signal detail ──
+        all_signal_frames: dict[str, pd.DataFrame] = {}
+        for spec in specs:
+            if spec.strategy_id in core_signals:
+                all_signal_frames[spec.strategy_id] = core_signals[spec.strategy_id]
+            elif spec.strategy_id in overlay_signals:
+                all_signal_frames[spec.strategy_id] = overlay_signals[spec.strategy_id]
+        # Build holdings dict for trial census outcome tracking
+        holdings_by_strategy: dict[str, pd.DataFrame] = {}
+        for h in primary_holdings_frames:
+            if not h.empty and "strategy_id" in h.columns:
+                sid = str(h["strategy_id"].iloc[0])
+                holdings_by_strategy[sid] = h
+
+        trial_report = produce_trial_census_report(
+            cards,
+            signal_frames=all_signal_frames if all_signal_frames else None,
+            holdings_frames=holdings_by_strategy if holdings_by_strategy else None,
+        )
+        trial_report["census"].to_csv(staging / "trial_census_board.csv", index=False)
+        trial_report["signal_detail"].to_csv(staging / "trial_census_signal_detail.csv", index=False)
+        if not trial_report["outcomes"].empty:
+            trial_report["outcomes"].to_csv(staging / "trial_census_signal_outcomes.csv", index=False)
+
         decisions = decision_table(strategy_frame, periods, engineering, primary_scenario=config.primary_scenario)
         decisions.to_csv(staging / "decision_table.csv", index=False)
-        # Regime must be calculated from a stable market reference, never from
-        # the union of stocks selected by the candidate strategies.
         regime_prices = provider.read("benchmark_csi1000", DataRequest.build(start=config.start, end=config.end)).copy()
         regime_prices["stock_code"] = "CSI1000"
         provider_snapshot = provider.snapshot()
@@ -433,17 +727,27 @@ def run_registered(
         pd.DataFrame(provider_snapshot["coverage"]).to_csv(staging / "data_coverage_board.csv", index=False)
         health_status = "BLOCK" if health_frame.status.eq("BLOCK").any() else "PASS"
         snapshot, activation = build_activation(
-            regime_prices, decisions, project_root / "config" / "regime" / "activation_policy.example.yaml",
+            regime_prices, decisions, project_root / "config" / "regime" / "activation_policy.dev.yaml",
             trade_date=config.end, health_status=health_status,
         )
         snapshot["input_fingerprints"] = [provider_snapshot["snapshot_sha256"]]
         write_json(staging / "regime_snapshot.json", snapshot)
         activation.to_csv(staging / "activation_plan.csv", index=False)
+        # Output daily regime activation plan if available
+        if not daily_activation.empty:
+            daily_activation.to_csv(staging / "activation_plan_daily.csv", index=False)
         write_json(staging / "data_read_audit.json", provider_snapshot)
         contract = optional_contract_info()
         metrics_result = optional_calculate_metrics(portfolio.set_index("trade_date")["net_return"])
         if metrics_result is not None:
             write_json(staging / "analysis_v2_metrics.json", metrics_result.__dict__)
+        # ── Admission-grade post-processing ──
+        from .runner_integration import integrate_admission_features
+        integrate_admission_features(
+            staging=staging, provider=provider, config=config,
+            specs=specs, holdings=all_holdings,
+            primary_daily=primary_daily, periods=periods,
+        )
         manifest = {
             "schema_version": "admission_manifest/1.1", "run_id": config.run_id, "mode": config.mode,
             "start": config.start, "end": config.end, "sleeve_mode": config.sleeve_mode,
@@ -470,7 +774,6 @@ def run_registered(
         write_json(staging / "run_status.json", {"schema_version": "run_status/1.0", "run_id": config.run_id,
                                                    "status": "PARTIAL" if errors else "COMPLETE", "errors": errors})
         publish_run(staging, final)
-        # Hash after publishing, then add a final manifest update in place.
         manifest["artifacts"] = artifact_hashes(final)
         write_json(final / "manifest.json", manifest)
         return final
