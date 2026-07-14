@@ -38,7 +38,7 @@ except ImportError:
 logger = logging.getLogger("dl_inc")
 
 # ── Config ────────────────────────────────────────────────────────
-END_DATE = "2026-06-23"   # YYYY-MM-DD
+END_DATE = "2026-07-14"   # YYYY-MM-DD
 END_DATE_TS = END_DATE.replace("-", "")  # YYYYMMDD for tushare API
 TODAY_TS = datetime.now().strftime("%Y%m%d")
 

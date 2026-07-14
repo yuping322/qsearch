@@ -38,7 +38,7 @@ setup_logging()
 logger = logging.getLogger("dl_ext")
 
 START_DATE = "2000-01-01"
- END_DATE = "2026-06-23"
+END_DATE = "2026-07-14"
 
 PER_THREAD_INTERVAL = 0.35  # seconds between requests per thread (~171 req/min)
 

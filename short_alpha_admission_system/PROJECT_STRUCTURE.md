@@ -8,8 +8,8 @@
 
 - 系统设计；
 - schema 约定；
-- 子调研任务；
-- 提示词约束；
+- 正式策略迁入契约；
+- 市场环境与策略启停规则；
 - 已有代码复用地图；
 - 后续开发计划；
 - 策略准入制度。
@@ -20,13 +20,14 @@
 output/short_alpha_review/
 ```
 
-正式代码入口仍然优先放在：
+当前正式通用入口是：
 
 ```text
-scripts/short_alpha_review.py
+short_alpha_admission_system/run_multi_admission.py
+short_alpha_admission_system/run_paper.py
 ```
 
-后续从单脚本升级为包，正式代码放在本独立项目内：
+正式包代码位于：
 
 ```text
 short_alpha_admission_system/src/short_alpha_admission/
@@ -37,12 +38,14 @@ short_alpha_admission_system/src/short_alpha_admission/
 ```text
 short_alpha_admission_system/
   README.md
+  PLAIN_LANGUAGE_OVERVIEW.md
   CURRENT_STATE.md
   MIGRATION_PLAN.md
   PROJECT_STRUCTURE.md
   ARCHITECTURE.md
   TECHNICAL_DESIGN.md
-  SUB_RESEARCH_GUIDE.md
+  STRATEGY_IMPORT_GUIDE.md
+  MARKET_REGIME_AND_ACTIVATION.md
   ANALYSIS_V2_REUSE_MAP.md
 
   schema/
@@ -50,14 +53,10 @@ short_alpha_admission_system/
     signal_board.schema.md
     daily_pnl.schema.md
     review_outputs.schema.md
-    research_delivery.schema.md
-
-  sub_research/
-    README.md
-    TASK_TEMPLATE.md
-    INTEGRATION_CHECKLIST.md
-    jk2bt_strategy_inventory.md
-    jk2bt_first_batch_cards.todo.yaml
+    strategy_import_package.schema.md
+    trial_census.schema.md
+    review_packet.schema.md
+    review_note.schema.md
 
   dependency/
     analysis_v2.lock.yaml
@@ -65,6 +64,11 @@ short_alpha_admission_system/
 
   config/
     admission.example.yaml
+    regime/
+      definitions.yaml
+      activation_policy.example.yaml
+    strategy_profiles/
+      README.md
 
   strategy_cards/
     e5c.yaml
@@ -73,15 +77,18 @@ short_alpha_admission_system/
     lhb_overlay.yaml
 
   src/short_alpha_admission/
+    market_data/
+      contracts.py               # 当前项目拥有的 PIT、单位、主键契约
+      local_tushare.py           # 第一阶段唯一只读数据 provider
+      provider.py                # 可替换 provider 协议
     strategies/
-
-  research/workstreams/
-    lhb_inst_buy_pit/           # 完整子调研示例
 ```
 
 上述文件已构成设计基线。后续新增任务文档和示例不能改变既有 schema 语义；schema 变更走版本升级和 change request。
 
 ## 3. 目标代码结构
+
+本节是后续拆包目标，不是当前目录清单。当前真实完成度以 `CURRENT_STATE.md` 为准；当前代码仍采用较扁平的 `data.py/execution.py/accounting.py/review.py/runner.py` 结构。
 
 ```text
 short_alpha_admission_system/src/short_alpha_admission/
@@ -100,16 +107,20 @@ short_alpha_admission_system/src/short_alpha_admission/
 
   registry/
     strategy_registry.py         # 发现、校验和版本化策略卡
-    experiment_registry.py       # search_count、失败版本、研究 lineage
     lifecycle.py                 # research -> retired 状态机
 
-  adapters/
-    base.py                      # StrategyAdapter Protocol
+  strategies/
+    base.py                      # FormalStrategy Protocol
     e5c.py
     industry_heat.py
     moneyflow_repair.py
     lhb_overlay.py
-    external.py                  # 子调研标准产物接入器
+    imported.py                  # 正式迁入包转换器
+
+  imports/
+    package_reader.py            # 迁入 manifest/artifact 校验
+    signal_comparator.py         # 外部信号与本地重建信号差异
+    trial_census.py              # 搜索历史普查和证据等级
 
   data/
     catalog.py                   # 数据逻辑名 -> 物理路径
@@ -135,18 +146,31 @@ short_alpha_admission_system/src/short_alpha_admission/
     combination.py
     decision.py
 
+  regime/
+    features.py                  # 正式市场状态特征
+    classifier.py                # 生成 RegimeSnapshot
+    snapshot.py                  # schema/序列化/回放
+
+  activation/
+    profile_registry.py          # approved parameter profiles
+    policy.py                    # 启停策略规则
+    planner.py                   # 生成每日 ActivationPlan
+    monitor.py                   # normal/reduced/disabled/review_required
+
   integrations/
     analysis_v2_bridge.py        # 唯一允许 import analysis_v2 的模块
     analysis_v2_contract.py      # 桥接返回值的本地稳定类型
 
   reporting/
-    tables.py
-    memo.py
-    manifest.py
+    source.py                   # immutable run/hash reader
+    builder.py                  # read-only presentation views
+    renderer.py                 # static HTML packet
+    server.py                   # localhost notes sidecar service
 
   orchestration/
+    import_validation_runner.py
     admission_runner.py
-    research_runner.py
+    daily_activation_runner.py
     live_readiness_runner.py
 
   runner.py
@@ -158,17 +182,19 @@ CLI 保持很薄：
 scripts/run_short_alpha_admission.py
 ```
 
-`scripts/short_alpha_review.py` 在迁移期间保留，只调用新 runner 或运行 `legacy_compat`，迁移完成后标记 deprecated，不立即删除。
+`scripts/short_alpha_review.py` 只保留冻结 legacy reference。`run_admission.py` 保留 Industry Heat 专项回归；通用运行走 `run_multi_admission.py`。
 
 ## 3.1 配置和登记文件
 
 ```text
-config/short_alpha_admission/
-  research.yaml
+short_alpha_admission_system/config/
+  import_validation.yaml
   admission.yaml
   live_readiness.yaml
   periods.yaml
   execution_a_share.yaml
+  regime/
+  strategy_profiles/
 
 short_alpha_admission_system/strategy_cards/
   e5c.yaml
@@ -181,11 +207,9 @@ short_alpha_admission_system/
     analysis_v2.lock.yaml
     analysis_v2_api_contract.md
   schema/
-  sub_research/
-  examples/
 ```
 
-配置负责“本次怎么跑”，strategy card 负责“策略是什么”。两者不得混用：调成本不产生策略新版本，改信号公式必须产生新版本。
+配置负责“本次怎么跑”，strategy card 负责“策略是什么”，strategy profile 负责“该策略在已批准环境下用哪组参数”。三者不得混用：调成本压测不产生策略新版本，改信号公式必须产生新版本，新增参数档案必须重新终审。
 
 ## 3.2 测试目录
 
@@ -201,7 +225,10 @@ tests/short_alpha_admission/
     test_decision.py
   contract/
     test_analysis_v2_bridge.py
-    test_external_adapter.py
+    test_strategy_import_package.py
+    test_trial_census.py
+    test_regime_snapshot.py
+    test_activation_policy.py
     test_output_schema.py
   integration/
     test_industry_heat_end_to_end.py
@@ -216,7 +243,7 @@ tests/short_alpha_admission/
 
 ## 4. 运行产物结构
 
-建议运行结果固定到：
+目标运行结果固定到。当前 generic runner 只生成其中的信号、执行、持仓、日度 PnL、基础汇总和 manifest；其余 review boards 仍待补：
 
 ```text
 output/short_alpha_review/
@@ -229,7 +256,7 @@ output/short_alpha_review/
     trade_ledger.parquet
 
     single_strategy_board.csv
-    period_yearly_board.csv
+    period_board.csv
     execution_cost_board.csv
     tradability_board.csv
     overlap_risk_board.csv
@@ -250,14 +277,15 @@ output/short_alpha_review/
 
 ## 5. 策略登记文件
 
-后续每个策略都应该有一张登记卡：
+当前登记卡使用正式策略 ID；同一 family 的不同版本允许使用独立文件：
 
 ```text
 strategy_cards/
   e5c.yaml
-  industry_heat_low_turn.yaml
-  moneyflow_repair_flow_stable_value_turn.yaml
-  lhb_inst_net_buy_overlay.yaml
+  industry_heat.yaml
+  industry_heat_tradable_diffusion.yaml
+  moneyflow_repair.yaml
+  lhb_overlay.yaml
 ```
 
 登记卡必须先于终审表存在。
@@ -267,57 +295,46 @@ strategy_cards/
 ```yaml
 strategy_id:
 version:
-role:
 hypothesis:
 expected_regime:
 expected_defects:
 forbidden_use:
 data_sources:
 known_time:
-search_count:
 owner_notes:
 status:
+admission:
+  minimum_decision:
+  requested_role:
 ```
 
-## 6. 子调研文件
+## 6. 外部策略迁入
 
-并行子调研不直接改主 runner。
+本项目不放外部研发代码，也不要求外部项目采用本项目目录和开发流程。候选准备终审时只提供一次性 `import_package`，本项目完成 schema/PIT/信号差异和统一收益重算。
 
-每个子调研先输出一份独立研究卡：
-
-```text
-sub_research/{topic}.md
-```
-
-并生成：
-
-```text
-output/short_alpha_review/sub_research/{topic}/
-```
-
-只有子调研结论进入 `Promote`，才合并进主终审 runner。
+迁入通过后，只保留正式 card、approved profiles、策略模块、测试和 admission run。临时 import package 可归档到外部制品存储，不进入正式源码目录。
 
 ## 7. 当前最小可交付
 
-第一版最小可交付不是完整包化，而是：
+第一版迁移最小可交付已经完成：
 
 ```text
 1. 有 strategy_card schema
 2. 有 signal_board schema
 3. 有 daily PnL 统一口径
 4. 有 tradability filter
-5. 有 lockbox split
-6. 有 gate review
-7. 能复跑 E5c 全流程
+5. 四策略 registry 和 manifest
+6. 四策略组合资金占用
+7. 历史 paper replay
 ```
 
-等 E5c 跑通，再接其他策略。
+下一阶段最小可交付是 generic review boards、PIT/data health、组合重叠/边际贡献、regime/activation 接入和增量 paper。新增策略与 HTML review packet 暂缓，详见 `CORE_FRAMEWORK_IMPLEMENTATION_PLAN.md`。
 
 ## 8. 目录所有权规则
 
 | 目录 | 可以放什么 | 禁止放什么 |
 |---|---|---|
-| `adapters/` | 输入读取和字段转换 | 收益门槛、组合决策、调参 |
+| `strategies/` | 正式信号定义和输入声明 | 收益门槛、组合决策、调参 |
 | `domain/` | 稳定数据类型和不变量 | 文件路径、全量 IO |
 | `execution/` | 成交、成本、资金会计 | 策略信号构造 |
 | `review/` | 只读评测和准入证据 | 修改原始信号 |
@@ -327,16 +344,16 @@ output/short_alpha_review/sub_research/{topic}/
 
 ## 9. 新策略接入后的文件落点
 
-一个子调研 Promote 后，最多新增四类文件：
+一个外部候选冻结并准备统一终审后，最多新增四类正式文件：
 
 ```text
 short_alpha_admission_system/strategy_cards/{strategy_id}.yaml
 short_alpha_admission_system/src/short_alpha_admission/strategies/{strategy_id}.py
-tests/short_alpha_admission/contract/test_{strategy_id}_adapter.py
+short_alpha_admission_system/tests/strategies/test_{strategy_id}.py
 output/short_alpha_review/runs/{run_id}/...
 ```
 
-如果子调研已按标准导出统一 `signal_board.parquet`，优先使用 `ExternalSignalAdapter`，不必为每个策略写定制 adapter。只有需要从原始数据稳定重建信号时才新增 adapter。
+外部 `signal_board.parquet` 只用于迁入对照。正式启用策略必须有本地稳定信号实现；不允许生产系统长期依赖某个外部项目的 latest 输出。
 
 ## 10. 数据与代码禁止混放
 

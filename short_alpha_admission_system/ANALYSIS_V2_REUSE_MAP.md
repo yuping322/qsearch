@@ -18,19 +18,29 @@
 | `pip install -e ../analysis_v2` 或 `sys.path` | 开发快 | 任意未提交修改会影响终审结果，环境不可复现 | 仅临时探索，禁止 admission |
 | 固定 commit/wheel + bridge | 可复现、可升级、边界清楚 | 需要 contract tests 和升级流程 | 采用 |
 
-当前 `analysis_v2` 声明版本为 `2.0.0`，最近提交为：
+当前已经形成可锁定发布版本：
 
 ```text
-a7e55576245b34614cabe35b4cd65a1887a6aacc
-2026-05-19 feat(factor_batch): refactor config, pipeline and types
+package: analysis_v2 2.0.1
+API: analysis_v2.integrations.short_alpha 1.0
+branch: codex/analysis-v2-short-alpha-v2.0.1
+tag: v2.0.1
+commit: befafac075435132fee4ff38640d0c25f77e0cfb
+wheel sha256: d259f6383448c75c8fcff63a125547b39f366a0617d125e8a66cf726d31ed6b7
 ```
 
-但当前工作树存在未提交修改，因此不能直接把当前目录打包后称为上述 commit。第一次固定依赖前必须二选一：
+发布版本从独立 clean worktree 构建，不包含主工作树里的其他未提交修改。主工作树后续如何变化，不会改变已经锁定的 wheel。
 
-1. 只使用 clean commit `a7e555...` 构建 wheel；
-2. 若确实需要当前未提交修复，先在 `analysis_v2` 形成明确提交，再固定到新 SHA。
+正式 Python API 不得通过修改 `PYTHONPATH` 或 editable install 依赖相邻源码；metrics bridge 已使用固定 wheel。当前 E5c 仍把相邻 `analysis_v2/data_cache/factors` 当作外部只读数据源，这是已知迁移缺口：下一步应改为 data catalog 配置并记录输入指纹，而不是假装因子数据已经包含在 wheel 中。
 
-本项目不得通过修改 `PYTHONPATH` 或硬编码 `/Users/yuping/Downloads/git/analysis_v2` 来完成正式运行。
+发布修复包括：
+
+- 修复没有本地 `data_cache` 时 import 直接失败；
+- 增加稳定短周期公共 API；
+- 将 backtesting/evaluation 公共入口改为 lazy export，避免拖入可选可视化和机器学习依赖；
+- 补回 OverfittingDetector mean-IC 兼容接口；
+- 移除缺少可选 AI 插件目录时的 import warning；
+- 增加短周期 API contract tests。
 
 原则：
 
@@ -73,7 +83,7 @@ analysis_v2 source at exact SHA
 | 日行情缓存 | `analysis_v2/data_cache/market_data/daily/stock_daily` | close/open 等执行标签 |
 | qsearch bridge | `analysis_v2/analysis_v2/run_qsearch_eval.py` | 参考 qsearch 与 analysis_v2 数据对接 |
 
-当前 `scripts/short_alpha_review.py` 已经读取：
+当前 `strategies/e5c.py` 仍读取：
 
 ```text
 analysis_v2/data_cache/factors
@@ -148,6 +158,8 @@ analysis_v2/analysis_v2/evaluation/
 | 容量表 | `capacity_analysis.py`, `market_impact.py` |
 | 上线衰减监控 | `monitoring.py` |
 | point-in-time | `pit.py` |
+
+DSR/PBO/FDR 的算法可以复用，但输入范围由本项目的 [schema/trial_census.schema.md](schema/trial_census.schema.md) 约束。trial census 或逐试验指标不完整时，bridge 必须降级证据状态，不能只把最终候选传给算法后输出精确校正值。
 
 ## 4. Timing Engine
 
@@ -251,46 +263,35 @@ analysis_v2/tests/test_signals_*.py
 
 ## 8. 接入方式建议
 
-不要在主 runner 里直接大面积 import analysis_v2。
+不要在主 runner 里直接 import analysis_v2 内部模块。
 
 建议做一层适配：
 
 ```python
-class AnalysisV2Bridge:
-    def load_factor_cache(...)
-    def run_sparse_backtest(...)
-    def run_market_impact(...)
-    def run_neutralization(...)
-    def run_overfitting_gate(...)
+from analysis_v2.integrations import short_alpha
 ```
 
-如果 import 失败，降级为本地 pandas 实现，并在 `manifest.json` 写：
-
-```json
-{
-  "analysis_v2_bridge": "unavailable",
-  "fallback": "local_pandas"
-}
-```
-
-这样本系统不会被外部包状态卡死。
+本地 bridge 只负责把稳定 API 返回对象转成本项目 dataclass。Admission/live 模式 import 或版本/hash 不一致时必须失败关闭，不允许静默降级到另一套 pandas 公式。
 
 ## 9. Bridge 稳定接口
 
-第一版 bridge 只开放五个窄接口：
+第一版稳定入口：
 
 ```python
-class AnalysisV2Bridge(Protocol):
-    def version_info(self) -> DependencyVersion: ...
-    def calculate_metrics(self, daily_returns: Series) -> MetricsResult: ...
-    def estimate_capacity(self, orders: DataFrame, market: DataFrame) -> CapacityResult: ...
-    def neutralize_exposure(self, panel: DataFrame, exposures: list[str]) -> NeutralizationResult: ...
-    def evaluate_overfitting(self, trials: DataFrame, config: OverfittingConfig) -> OverfittingResult: ...
+from analysis_v2.integrations.short_alpha import (
+    calculate_metrics,
+    estimate_market_impact,
+    estimate_trade_capacity_from_factor,
+    NeutralizationPipeline,
+    OverfittingDetector,
+    FDRController,
+    WalkForwardConfig,
+)
 ```
 
 第一版不要直接暴露 analysis_v2 类。bridge 必须把返回值转换为本地 dataclass，防止外部字段新增/改名扩散到整个项目。
 
-`run_sparse_backtest` 暂不进入稳定接口。短周期系统的真实 tranche 会计是自身核心，先在本项目实现；analysis_v2 的 sparse backtest 只用于结果对照。
+`run_sparse_backtest` 和 PIT builder 不进入 API 1.0。短周期系统的真实 tranche 会计和 PIT 是自身核心。
 
 ## 10. Contract tests
 
@@ -315,7 +316,7 @@ datasets:
   e5c_factor_cache:
     uri: /absolute/path/to/factors
     producer: analysis_v2
-    producer_commit: a7e555...
+    producer_commit: befafac075435132fee4ff38640d0c25f77e0cfb
     schema_version: factor_cache_v1
 ```
 

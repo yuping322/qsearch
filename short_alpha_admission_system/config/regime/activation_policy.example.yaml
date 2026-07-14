@@ -1,0 +1,98 @@
+schema_version: strategy_activation/1.0
+policy_version: design_v2_with_regime_gate
+minimum_admission_status: admission_validated
+default_action: disabled
+
+global_hard_blocks:
+  - market_data_incomplete
+  - regime_unknown_without_support
+  - execution_health_failed
+  - live_kill_switch
+
+strategies:
+  # ===================================================================
+  # E5c — Core 底座. 高换手扩散市占优，修复/压力市减仓
+  # 方向4: E5c 弱区补位组合 — 在REPAIR_WINDOW时降权让位于structure_repair
+  # ===================================================================
+  e5c:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: null, weight_multiplier: 1.2}
+      RISK_ON_CONCENTRATED: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      NEUTRAL_ROTATION: {enabled: false, profile_id: null, weight_multiplier: 0.8}
+      REPAIR_WINDOW: {enabled: false, profile_id: null, weight_multiplier: 0.5}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.3}
+
+  # ===================================================================
+  # Industry Heat — 热度扩散窗口. 只在集中行情有效
+  # ===================================================================
+  industry_heat:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: focused_d3_v1_pending, weight_multiplier: 0.0}
+      RISK_ON_CONCENTRATED: {enabled: false, profile_id: focused_d3_v1_pending, weight_multiplier: 0.0}
+      RECESSION: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+
+  # ===================================================================
+  # LHB Overlay — 事件驱动. 只在非压力市可用
+  # ===================================================================
+  lhb_overlay:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: vendor_event_v1_blocked, weight_multiplier: 0.0}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+
+  # ===================================================================
+  # Moneyflow family — 方向1: 结构层做主alpha + 资金流做Overlay
+  # ===================================================================
+
+  # moneyflow_repair — 保留原版做回测对比基线
+  moneyflow_repair:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      NEUTRAL_ROTATION: {enabled: false, profile_id: null, weight_multiplier: 0.5}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+
+  # 方向1: structure_repair — 去资金流结构版，Core候选，主alpha腿
+  # 方向2: regime gate — 修复/中性市开启，扩散/压力市关闭
+  # 方向4: E5c互补 — REPAIR_WINDOW超配，RISK_ON_DIFFUSION减配
+  structure_repair:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW: {enabled: false, profile_id: null, weight_multiplier: 1.2}
+      NEUTRAL_ROTATION: {enabled: false, profile_id: null, weight_multiplier: 1.1}
+      RISK_ON_CONCENTRATED: {enabled: false, profile_id: null, weight_multiplier: 0.8}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: null, weight_multiplier: 0.5}
+
+  # 方向1: moneyflow_confirm — 纯资金流确认覆层，不独立开仓
+  moneyflow_confirm:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      NEUTRAL_ROTATION: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: null, weight_multiplier: 0.5}
+
+  # 方向3: flow_netmf_tech — 进攻版，仅修复窗口刚启动时启用
+  flow_netmf_tech:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      RISK_ON_CONCENTRATED: {enabled: false, profile_id: null, weight_multiplier: 0.5}
+      NEUTRAL_ROTATION: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+
+  # 方向3: flow_calm_flow_turn — 防守版，常开覆层
+  flow_calm_flow_turn:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      NEUTRAL_ROTATION: {enabled: false, profile_id: null, weight_multiplier: 1.0}
+      RISK_ON_CONCENTRATED: {enabled: false, profile_id: null, weight_multiplier: 0.5}
+      STRESS: {enabled: false, profile_id: null, weight_multiplier: 0.0}
+      RISK_ON_DIFFUSION: {enabled: false, profile_id: null, weight_multiplier: 0.5}

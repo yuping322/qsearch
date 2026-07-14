@@ -74,6 +74,24 @@ def summarize_ths_theme() -> SourceSummary:
     )
 
 
+def summarize_ths_member() -> SourceSummary:
+    member_dir = ROOT / "data" / "tushare" / "ths_member"
+    files = sorted(member_dir.glob("*.parquet")) if member_dir.exists() else []
+    if not files:
+        return SourceSummary("THS theme members", "missing", 0, None, None, None, "No THS member files found")
+    sample = pd.read_parquet(files[0])
+    d0, d1 = _date_bounds(sample, "in_date")
+    return SourceSummary(
+        source="THS theme members",
+        status="good",
+        files=len(files),
+        rows=None,
+        min_date=d0,
+        max_date=d1,
+        notes="Use as tradable basket membership for theme diffusion.",
+    )
+
+
 def summarize_keyword_news() -> SourceSummary:
     kw_dir = ROOT / "data" / "tushare" / "keyword"
     files = sorted(kw_dir.glob("*.parquet")) if kw_dir.exists() else []
@@ -99,11 +117,11 @@ def summarize_keyword_news() -> SourceSummary:
     )
 
 
-def summarize_hsgt() -> SourceSummary:
-    hsgt_path = ROOT / "data" / "tushare" / "hsgt" / "all.parquet"
-    if not hsgt_path.exists():
+def summarize_hsgt_total() -> SourceSummary:
+    p = ROOT / "data" / "tushare" / "hsgt" / "all.parquet"
+    if not p.exists():
         return SourceSummary("HSGT north/south", "missing", 0, None, None, None, "No hsgt file found")
-    df = pd.read_parquet(hsgt_path)
+    df = pd.read_parquet(p)
     d0, d1 = _date_bounds(df, "trade_date")
     return SourceSummary(
         source="HSGT north/south",
@@ -114,6 +132,10 @@ def summarize_hsgt() -> SourceSummary:
         max_date=d1,
         notes="Good market-level regime gate; north_money can complement industry heat.",
     )
+
+
+def summarize_hsgt() -> SourceSummary:
+    return summarize_hsgt_total()
 
 
 def summarize_hsgt_top10() -> SourceSummary:
@@ -501,6 +523,7 @@ def main() -> None:
         summarize_express(),
         summarize_fina_indicator(),
         summarize_ths_theme(),
+        summarize_ths_member(),
         summarize_keyword_news(),
         summarize_hsgt(),
         summarize_hsgt_top10(),

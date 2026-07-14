@@ -125,6 +125,18 @@ def main() -> int:
     stk_limit_dir = DATA / "tushare" / "stk_limit"
     lhb_path = DATA / "tushare" / "lhb_detail" / "lhb_detail_full.parquet"
     hsgt_top10_dir = DATA / "tushare" / "hsgt_top10"
+    ths_index_dir = DATA / "tushare" / "ths_index"
+    ths_member_dir = DATA / "tushare" / "ths_member"
+    margin_detail_dir = DATA / "tushare" / "margin_detail"
+    forecast_dir = DATA / "tushare" / "forecast"
+    express_dir = DATA / "tushare" / "express"
+    fina_indicator_dir = DATA / "tushare" / "fina_indicator"
+    block_trade_dir = DATA / "tushare" / "block_trade"
+    keyword_dir = DATA / "tushare" / "keyword"
+    top10_holders_dir = DATA / "tushare" / "top10_holders"
+    top10_floatholders_dir = DATA / "tushare" / "top10_floatholders"
+    holdernumber_dir = DATA / "tushare" / "stk_holdernumber"
+    repurchase_dir = DATA / "tushare" / "repurchase"
 
     # Industry map
     industry = _read_parquet(industry_path)
@@ -212,6 +224,132 @@ def main() -> int:
         "Optional enhancement for northbound confirmation.",
     )
 
+    ths_index_files = sorted(ths_index_dir.glob("*.parquet"))
+    ths_index_sample = _read_parquet(ths_index_files[0]) if ths_index_files else pd.DataFrame()
+    ths_index_check = _summarize_df(
+        "ths_index_sample",
+        ths_index_files[0] if ths_index_files else ths_index_dir,
+        ths_index_sample,
+        ["index_code", "name", "count", "list_date"],
+        "Topic-level breadth and candidate-universe supplement.",
+    )
+
+    ths_member_files = sorted(ths_member_dir.glob("*.parquet"))
+    ths_member_sample = _read_parquet(ths_member_files[0]) if ths_member_files else pd.DataFrame()
+    ths_member_check = _summarize_df(
+        "ths_member_sample",
+        ths_member_files[0] if ths_member_files else ths_member_dir,
+        ths_member_sample,
+        ["index_code", "stock_code", "in_date", "out_date"],
+        "Theme membership / tradable basket layer.",
+    )
+
+    margin_files = sorted(margin_detail_dir.glob("*.parquet"))
+    margin_sample = _read_parquet(margin_files[0]) if margin_files else pd.DataFrame()
+    margin_check = _summarize_df(
+        "margin_detail_sample",
+        margin_files[0] if margin_files else margin_detail_dir,
+        margin_sample,
+        ["trade_date", "stock_code", "rzye", "rzmre"],
+        "Leverage participation / crowdedness confirmation.",
+    )
+
+    forecast_files = sorted(forecast_dir.glob("*.parquet"))
+    forecast_sample = _read_parquet(forecast_files[0]) if forecast_files else pd.DataFrame()
+    forecast_check = _summarize_df(
+        "forecast_sample",
+        forecast_files[0] if forecast_files else forecast_dir,
+        forecast_sample,
+        ["end_date", "ann_date", "net_profit_min", "net_profit_max"],
+        "Pre-announcement earnings confirmation.",
+    )
+
+    express_files = sorted(express_dir.glob("*.parquet"))
+    express_sample = _read_parquet(express_files[0]) if express_files else pd.DataFrame()
+    express_check = _summarize_df(
+        "express_sample",
+        express_files[0] if express_files else express_dir,
+        express_sample,
+        ["end_date", "ann_date", "revenue", "total_assets"],
+        "Fast earnings follow-through confirmation.",
+    )
+
+    fina_files = sorted(fina_indicator_dir.glob("*.parquet"))
+    fina_sample = _read_parquet(fina_files[0]) if fina_files else pd.DataFrame()
+    fina_check = _summarize_df(
+        "fina_indicator_sample",
+        fina_files[0] if fina_files else fina_indicator_dir,
+        fina_sample,
+        ["pub_date", "stat_date", "roe", "debt_to_assets"],
+        "Quality and leverage filter for hot sectors.",
+    )
+
+    block_files = sorted(block_trade_dir.glob("*.parquet"))
+    block_sample = _read_parquet(block_files[0]) if block_files else pd.DataFrame()
+    block_check = _summarize_df(
+        "block_trade_sample",
+        block_files[0] if block_files else block_trade_dir,
+        block_sample,
+        ["trade_date", "stock_code", "price", "amount"],
+        "Institutional exchange hint / low-frequency confirmation.",
+    )
+
+    keyword_files = sorted(keyword_dir.glob("*.parquet"))
+    keyword_sample = _read_parquet(keyword_files[0]) if keyword_files else pd.DataFrame()
+    keyword_check = _summarize_df(
+        "keyword_sample",
+        keyword_files[0] if keyword_files else keyword_dir,
+        keyword_sample,
+        ["发布时间", "stock_code", "新闻标题"],
+        "Sparse sentiment overlay.",
+    )
+
+    top10_files = sorted(top10_holders_dir.glob("*.parquet"))
+    top10_sample = _read_parquet(top10_files[0]) if top10_files else pd.DataFrame()
+    if not top10_sample.empty and "end_date" in top10_sample.columns:
+        top10_sample["end_date"] = pd.to_datetime(top10_sample["end_date"], errors="coerce")
+    top10_check = _summarize_df(
+        "top10_holders_sample",
+        top10_files[0] if top10_files else top10_holders_dir,
+        top10_sample,
+        ["stock_code", "end_date", "holder_name", "hold_ratio"],
+        "Quarterly ownership concentration / crowding confirmation.",
+    )
+
+    top10_float_files = sorted(top10_floatholders_dir.glob("*.parquet"))
+    top10_float_sample = _read_parquet(top10_float_files[0]) if top10_float_files else pd.DataFrame()
+    if not top10_float_sample.empty and "end_date" in top10_float_sample.columns:
+        top10_float_sample["end_date"] = pd.to_datetime(top10_float_sample["end_date"], errors="coerce")
+    top10_float_check = _summarize_df(
+        "top10_floatholders_sample",
+        top10_float_files[0] if top10_float_files else top10_floatholders_dir,
+        top10_float_sample,
+        ["stock_code", "end_date", "holder_name", "hold_ratio"],
+        "Float-holder concentration / tradable crowding confirmation.",
+    )
+
+    holdernumber_files = sorted(holdernumber_dir.glob("*.parquet"))
+    holdernumber_sample = _read_parquet(holdernumber_files[0]) if holdernumber_files else pd.DataFrame()
+    if not holdernumber_sample.empty and "trade_date" in holdernumber_sample.columns:
+        holdernumber_sample["trade_date"] = pd.to_datetime(holdernumber_sample["trade_date"], errors="coerce")
+    holdernumber_check = _summarize_df(
+        "stk_holdernumber_sample",
+        holdernumber_files[0] if holdernumber_files else holdernumber_dir,
+        holdernumber_sample,
+        ["stock_code", "trade_date"],
+        "Holder count trend can act as slow confirmation / warning signal.",
+    )
+
+    repurchase_files = sorted(repurchase_dir.glob("*.parquet"))
+    repurchase_sample = _read_parquet(repurchase_files[0]) if repurchase_files else pd.DataFrame()
+    repurchase_check = _summarize_df(
+        "repurchase_sample",
+        repurchase_files[0] if repurchase_files else repurchase_dir,
+        repurchase_sample,
+        ["stock_code"],
+        "Static buyback universe flag; better as a prior than a timing signal.",
+    )
+
     checks = [
         industry_check,
         stock_check,
@@ -220,6 +358,18 @@ def main() -> int:
         limit_check,
         lhb_check,
         hsgt_check,
+        ths_index_check,
+        ths_member_check,
+        margin_check,
+        forecast_check,
+        express_check,
+        fina_check,
+        block_check,
+        keyword_check,
+        top10_check,
+        top10_float_check,
+        holdernumber_check,
+        repurchase_check,
     ]
     report = pd.DataFrame(asdict(c) for c in checks)
     report.to_csv(OUT / "industry_heat_data_gap_report.csv", index=False)

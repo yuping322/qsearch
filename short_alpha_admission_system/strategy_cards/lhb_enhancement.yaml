@@ -1,0 +1,60 @@
+schema_version: strategy_card/1.1
+strategy_id: lhb_enhancement
+version: vendor_event_v1
+display_name: 龙虎榜高质量事件增强（multiplicative boost）
+status: import_validation
+hypothesis:
+  economic_logic: 龙虎榜高质量事件（S 级、机构买入等）能作为主策略信号的事件级置信度乘数，不应该独立承担仓位。
+  expected_edge: 对已有短周期主信号的命中股票施加 boost_factor 提权，改善 D3 边际收益。
+  falsification: boost_factor 与主策略交集样本不足，或提权后未改善收益。
+signal_definition:
+  beta: event
+  alpha: boost_s_grade
+  selection: S-grade LHB events (best reasons + net_buy_ratio > 10% + net_buy > 0)
+  side: long
+  hold_days: 3
+  rebalance: event_driven
+  overlay_semantics: multiplicative
+parameters:
+  variant: s_grade
+regime:
+  expected: [event_information_window]
+  forbidden: [publish_time_unknown, opening_unbuyable]
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.01
+  allow_renormalize_after_reject: false
+data:
+  sources:
+    - {logical_name: lhb_detail_summary, known_at: T_after_close_assumed}
+    - {logical_name: stock_daily, known_at: T_close}
+  point_in_time_risks: [publish_time_uncertain, summary_field_semantics, vendor_forward_return_columns_ignored]
+evidence:
+  external_project: qsearch_lhb_research
+  external_evidence_id: lhb_boost_001
+  external_code_revision: current_workspace
+  experiment_family: lhb_enhancement
+  final_experiment_id: lhb_boost_001
+  trial_census_status: missing
+  research_period: [2021-01-01, 2023-12-31]
+  validation_period: [2024-01-01, 2024-12-31]
+  lockbox_period: [2025-01-01, 2026-12-31]
+expected_defects: [sample_sparse, capacity_tiny, requires_core_signal, gap_sensitive, publish_time_uncertain, no_trial_census]
+risk_budget:
+  max_portfolio_weight: 0.0
+  max_single_name_weight: 0.0
+  max_industry_weight: 0.0
+admission:
+  minimum_decision: Watch
+  requested_role: Overlay
+  hard_blocks: [publish_time_uncertain, no_trial_census, requires_core_signal]
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-14T12:00:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/lhb.py::build_lhb_enhancement
+  notes: |
+    Multiplicative overlay — does NOT take independent portfolio weight.
+    boost_factor is applied to core strategy target_weight at the runner level.
+    Requires a core strategy with compatible hold_days and entry_model.

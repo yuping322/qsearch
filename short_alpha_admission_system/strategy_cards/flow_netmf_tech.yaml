@@ -1,0 +1,55 @@
+schema_version: strategy_card/1.1
+strategy_id: flow_netmf_tech
+version: v1
+display_name: 资金流进攻版（净流+反量价相关）
+status: import_validation
+hypothesis:
+  economic_logic: 资金净流入叠加短期价格与成交量的负相关（回调放量），识别修复窗口早期的进攻型机会。
+  expected_edge: Sharpe 2.26 但 Rank IC 仅 0.051，换手高（0.131），在修复窗口刚启动时捕捉急跌反弹中段。
+  falsification: 在统一 T+1 VWAP 执行和 15bp 成本后 Sharpe 降至 1.0 以下，或 lockbox 净收益为负。
+signal_definition:
+  beta: offensive_repair
+  alpha: net_mf_volume + negate(ts_corr(close, volume, 20))
+  selection: daily top 20 csi1000
+  side: long
+  hold_days: 5
+  rebalance: daily
+  overlay_semantics: none
+parameters:
+  pool: csi1000
+  top_n: 20
+regime:
+  expected: [repair_window_start, low_crowding_repair]
+  forbidden: [systematic_selloff, liquidity_stress, risk_on_diffusion, neutral_rotation]
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.01
+  allow_renormalize_after_reject: false
+data:
+  sources:
+    - {logical_name: stock_daily, known_at: T_close}
+    - {logical_name: moneyflow, known_at: T_after_close}
+  point_in_time_risks: [vendor_moneyflow_definition, local_cache_coverage]
+evidence:
+  external_project: qsearch_moneyflow_research
+  external_evidence_id: mf_offensive_001
+  external_code_revision: local_tushare_contract_v1
+  experiment_family: moneyflow_offensive
+  final_experiment_id: mf_offensive_001
+  trial_census_status: missing
+  research_period: [2021-01-01, 2023-12-31]
+  validation_period: [2024-01-01, 2024-12-31]
+  lockbox_period: [2025-01-01, 2026-12-31]
+expected_defects: [moneyflow_short_history, cost_sensitive, high_turnover, capacity_small, sharp_drawdown_risk, no_trial_census]
+risk_budget: {max_portfolio_weight: 0.05, max_single_name_weight: 0.03, max_industry_weight: 0.25}
+admission:
+  minimum_decision: Watch
+  requested_role: Window
+  hard_blocks: [moneyflow_coverage_gap, historical_st_pit_missing, no_trial_census]
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-14T12:00:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/moneyflow.py::build_flow_netmf_tech
+  notes: Offensive short-cycle repair variant. High Sharpe (2.26) but high turnover (0.131) and cost-sensitive. Only suitable for small Window carve-out during active repair windows. Max portfolio weight 5%.

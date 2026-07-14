@@ -28,7 +28,7 @@ logger = logging.getLogger("dl_lhb")
 
 # Date range: 2016-01 to 2026-06
 START_YEAR = 2016
-END_YM = "2026-06"
+END_YM = "2026-07"
 DELAY = 0.5  # seconds between requests (be respectful to free API)
 
 

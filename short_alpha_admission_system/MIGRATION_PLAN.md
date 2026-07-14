@@ -1,5 +1,7 @@
 # 现有工作迁移计划
 
+状态说明（`2026-07-13`）：Batch 0-3 已完成第一版；Batch 4 只完成 analysis_v2 metrics bridge 和部分 Industry Heat 专项终审，通用 lockbox/gate/style/overfitting 尚未完成；Batch 5 已有新通用入口，但旧入口仍保留为 reference。本文保留迁移历史，当前下一步以 `CURRENT_STATE.md` 和 `NEXT_STAGE_BLUEPRINT.md` 为准。
+
 ## 1. 迁移目标
 
 把 `scripts/short_alpha_review.py` 已完成的能力移入 `short_alpha_admission_system/src/short_alpha_admission/`，同时保留原始结果作为回归基线。迁移不是重写研究逻辑，也不在同一批提交里改变策略公式。
@@ -17,10 +19,10 @@
 | `calc_metrics/max_drawdown` | `review/metrics.py` | 迁移；可选调用 analysis_v2 bridge | 先保持旧结果 |
 | `standard_daily` | `domain/ledger.py` | 被强类型 builder 取代 | admission_v1 增加会计字段 |
 | `empty_signal/finalize_signal` | `domain/signal.py` | 迁移为 validator + normalizer | 严格校验，错误落表 |
-| `load_industry_heat` | `adapters/industry_heat.py` | 第一批迁移 | 先保持已有 D3 输入 |
-| `load_e5c` | `adapters/e5c.py` | 第二批迁移 | proxy 明确标记，后续另加真实执行版本 |
-| `load_structure_repair` | `adapters/moneyflow_repair.py` | 第三批迁移 | ID 统一为 `moneyflow_repair` |
-| `load_lhb_overlay` | `adapters/lhb_overlay.py` | 第四批迁移 | vendor return 只能 research mode |
+| `load_industry_heat` | `strategies/industry_heat.py` | 第一批迁移 | 先保持已有 D3 输入 |
+| `load_e5c` | `strategies/e5c.py` | 第二批迁移 | proxy 明确标记，后续另加真实执行版本 |
+| `load_structure_repair` | `strategies/moneyflow_repair.py` | 第三批迁移 | ID 统一为 `moneyflow_repair` |
+| `load_lhb_overlay` | `strategies/lhb_overlay.py` | 第四批迁移 | vendor return 只能作为迁入对照证据 |
 | `cost_sensitivity` | `review/metrics.py` | 兼容迁移；新成本走 execution | legacy 行为保持 |
 | `yearly_board` | `review/periods.py` | 迁移并增加固定阶段 | 增加 research/validation/lockbox |
 | `holding_overlap` | `review/overlap.py` | 迁移 | 后续改为真实 holdings 输入 |
@@ -34,12 +36,16 @@
 
 ### Batch 0：冻结基线
 
+状态：已完成，基线为 `legacy_baseline_20260712`。
+
 1. 运行旧脚本一次并保存为 `output/short_alpha_review/runs/legacy_baseline_20260712/`。
 2. 保存输入路径、文件大小、mtime、可计算时保存 sha256。
 3. 保存旧程序参数和 qsearch git 状态。
 4. 增加 golden comparison 工具，比较表结构、主键和数值容差。
 
 验收：旧脚本可重复得到相同主键集合；若外部数据变化，必须在 manifest 中识别出来。
+
+冻结 manifest SHA256：`58cc89022ada73ecdc3d00dd262927b64df24fc836eec961b7522a43e761d0e0`。后续比较禁止引用可变的 `latest/`。
 
 ### Batch 1：骨架和行业热度
 
@@ -59,7 +65,7 @@
 
 ### Batch 4：lockbox、gate、style、overfitting
 
-接入 admission 评审能力和 analysis_v2 bridge。此批才允许决策表从研究标签升级为正式准入标签。
+接入 admission 评审能力、trial census 校验和 analysis_v2 bridge。只有 trial census/metrics 的完整性等级已明确，且统一 lockbox 证据存在时，决策表才允许从研究标签升级为正式准入标签。
 
 ### Batch 5：旧入口退役
 
@@ -104,5 +110,6 @@
 - `admission_v1` 使用统一 daily PnL；
 - 不再从主业务模块直接读取相邻 `analysis_v2` 源码路径；
 - 主 runner 中不存在某个策略专属判断；
-- 子调研标准产物可由 `ExternalSignalAdapter` 接入；
+- 外部最终迁入包可由 `StrategyImportReader` 校验和读取；
+- trial census 缺失或不完整时能稳定降级过拟合证据，不能静默计算精确 DSR/PBO/FDR；
 - 旧脚本只作为兼容入口。
