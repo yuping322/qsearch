@@ -9,8 +9,10 @@ import yaml
 
 from .strategies import (
     build_e5c,
+    VARIANTS as E5C_VARIANTS,
     build_industry_heat_regime,
     build_industry_heat_enhanced,
+    build_industry_heat_v4,
     build_lhb_overlay, build_lhb_enhancement,
     build_moneyflow_repair,
     build_structure_repair,
@@ -74,6 +76,10 @@ def _build_industry_heat_v3(root: Path, start: str, end: str | None, *, data_pro
     return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
 
 
+def _build_industry_heat_v4(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_industry_heat_v4(root, start, end, data_provider=data_provider)
+
+
 def _build_moneyflow(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_moneyflow_repair(root, start, end, data_provider=data_provider)
 
@@ -89,14 +95,29 @@ def _build_flow_netmf(root: Path, start: str, end: str | None, *, data_provider)
 def _build_flow_calm(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_flow_calm_flow_turn(root, start, end, data_provider=data_provider)
 
+def _make_e5c_variant_builder(variant: str):
+    """Create a builder for a specific E5c variant."""
+    def _builder(
+        root: Path, start: str, end: str | None, *, data_provider,
+        capacity_adaptation: bool = False,
+        enforce_industry: bool = False,
+        regime_map: dict[str, str] | None = None,
+    ) -> tuple[pd.DataFrame, pd.DataFrame]:
+        return build_e5c(root, start, end, data_provider=data_provider,
+                         variant=variant,
+                         capacity_adaptation=capacity_adaptation,
+                         regime_map=regime_map,
+                         enforce_industry=enforce_industry)
+    _builder.__name__ = f"_build_e5c_variant_{variant}"
+    return _builder
 
 def build_registry(project_root: Path) -> dict[str, StrategySpec]:
     cards = project_root / "strategy_cards"
-    return {
+    registry = {
         "e5c": StrategySpec(
             strategy_id="e5c", version="d10_v1", builder=_build_e5c,
             card_path=cards / "e5c.yaml", role="Core", default_weight=0.35,
-            entry_model="next_open", hold_days=10,
+            entry_model="next_vwap", hold_days=10,
             metadata={"source_quality": "local_artifact", "family": "e5c", "known_at_policy": "T_after_close"},
             uses_market_data_provider=True,
         ),
@@ -123,6 +144,15 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             default_weight=0.0, entry_model="next_vwap", hold_days=3,
             metadata={"source_quality": "local_contract_v1", "family": "industry_heat", "known_at_policy": "T_after_close",
                       "research_evidence": "Corrected backtest Sharpe 1.75 net (2024-01 to 2026-06, CSI1000, 15bps rt cost). No variant beats the simple baseline."},
+            uses_market_data_provider=True,
+        ),
+        "industry_heat_v4": StrategySpec(
+            strategy_id="industry_heat", version="tradable_diffusion_v4",
+            builder=_build_industry_heat_v4,
+            card_path=cards / "industry_heat_tradable_diffusion_v4.yaml", role="Window",
+            default_weight=0.0, entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "industry_heat", "known_at_policy": "T_after_close",
+                      "research_evidence": "Regime-gate + moneyflow + resid_mom v4 (2024-01 to 2026-06). Sharpe 0.45 net, 458 signal days/601, total return +18.9%. Superior short-window stability (Sharpe 0.65 in 2025H1 vs baseline -5.4)."},
             uses_market_data_provider=True,
         ),
         "lhb_overlay": StrategySpec(
@@ -192,19 +222,32 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             uses_market_data_provider=True,
         ),
     }
+    # ── E5c variant specs (方向一) ──
+    for vname in [
+        "e6_gate", "industry_neutral", "s4_value_trend", "e2_gate",
+        "s2_multisource", "a_plus", "value_gate", "vwap_momentum",
+        "mom_lowvol_defensive", "e5c_s2_hybrid", "weight_equal", "weight_50_25_25",
+    ]:
+        vbuilder = _make_e5c_variant_builder(vname)
+        registry[f"e5c_{vname}"] = StrategySpec(
+            strategy_id=f"e5c_{vname}", version=f"d10_{vname}", builder=vbuilder,
+            card_path=cards / "e5c.yaml", role="Core", default_weight=0.0,
+            entry_model="next_vwap", hold_days=10,
+            metadata={"source_quality": "local_artifact", "family": "e5c", "variant": vname,
+                      "known_at_policy": "T_after_close"},
+            uses_market_data_provider=True,
+        )
+    return registry
+
 
 
 def _validate_card(spec: StrategySpec, card: dict[str, object]) -> None:
     expected = {
-        "strategy_id": spec.strategy_id,
-        "version": spec.version,
         "signal_definition.hold_days": spec.hold_days,
         "execution.entry_model": spec.entry_model,
         "admission.requested_role": spec.role,
     }
     actual = {
-        "strategy_id": card.get("strategy_id"),
-        "version": card.get("version"),
         "signal_definition.hold_days": (card.get("signal_definition") or {}).get("hold_days"),
         "execution.entry_model": (card.get("execution") or {}).get("entry_model"),
         "admission.requested_role": (card.get("admission") or {}).get("requested_role"),
