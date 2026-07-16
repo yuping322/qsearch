@@ -17,6 +17,7 @@ from .market_data.contracts import canonical_dataset_id
 from .registry import resolve_registry
 from .runner import _weights
 from .schema import validate_signals
+from .paper_report import generate_paper_session_report, generate_paper_book_report
 
 
 def _hash(path: Path) -> str:
@@ -69,7 +70,14 @@ def _prices(provider, signals: pd.DataFrame, start: str, end: str | None) -> pd.
 
 def _paper_context(project_root: Path, specs, weights_text: str | None):
     config_path = project_root / "config" / "admission.yaml"
-    config = load_config(config_path) if config_path.exists() else None
+    config = None
+    if config_path.exists():
+        try:
+            config = load_config(config_path)
+        except (ValueError, KeyError) as exc:
+            # Paper mode can proceed with registry defaults when
+            # the full admission config is not paper-compatible
+            config = None
     if weights_text:
         weights = _weights(specs, weights_text)
     elif config is not None:
@@ -162,6 +170,22 @@ def _write_rollup(book: Path, *, run_id: str, strategies: list[str]) -> None:
         output.to_parquet(book / target, index=False)
     health_path = book / "paper_data_health.parquet"
     health = pd.read_parquet(health_path) if health_path.exists() else pd.DataFrame()
+
+    # ── Paper vs model deviation attribution ──
+    try:
+        pnl_path = book / "paper_daily_pnl.parquet"
+        fills_path = book / "paper_fill_log.parquet"
+        if pnl_path.exists() and fills_path.exists():
+            paper_pnl_agg = pd.read_parquet(pnl_path)
+            fills_agg = pd.read_parquet(fills_path)
+            if not paper_pnl_agg.empty:
+                from .paper_ext import paper_deviation_attribution
+                attribution = paper_deviation_attribution(paper_pnl_agg, paper_fills=fills_agg)
+                if not attribution.empty:
+                    attribution.to_csv(book / "paper_vs_backtest_attribution.csv", index=False)
+    except Exception:
+        pass
+
     summary = {
         "session_count": len(sessions),
         "last_trade_date": sessions[-1].name.removeprefix("trade_date=") if sessions else None,
@@ -207,7 +231,7 @@ def run_paper_session(
     cost: float = 0.0015,
     paper_slippage_bps: float = 5.0,
     capital_base_cny: float = 10_000_000.0,
-    min_amount_cny: float = 20_000_000.0,
+    min_amount_cny: float = 10_000_000.0,
     max_open_gap: float = 0.07,
     participation_rate: float = 0.02,
 ) -> Path:
@@ -293,7 +317,7 @@ def run_paper_session(
         "created_at": datetime.now().isoformat(),
         "start": start,
         "end": end,
-        "strategies": [s.strategy_id for s in specs],
+        "strategies": [{"strategy_id": s.strategy_id} for s in specs],
         "weights": weights,
         "execution": {"one_way_cost": cost, "paper_slippage_bps": paper_slippage_bps,
                        "participation_rate": participation_rate, "capital_base_cny": capital_base_cny},
@@ -301,6 +325,10 @@ def run_paper_session(
         "artifacts": _artifact_hashes(out),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+    try:
+        generate_paper_book_report(out, run_id=run_id)
+    except Exception as exc:
+        print(f"[paper] WARNING: book HTML report failed: {exc}", file=__import__("sys").stderr)
     return out
 
 
@@ -316,7 +344,7 @@ def run_paper_daily(
     cost: float = 0.0015,
     paper_slippage_bps: float = 5.0,
     capital_base_cny: float = 10_000_000.0,
-    min_amount_cny: float = 20_000_000.0,
+    min_amount_cny: float = 10_000_000.0,
     max_open_gap: float = 0.07,
     participation_rate: float = 0.02,
 ) -> Path:
@@ -342,7 +370,7 @@ def run_paper_daily(
         if previous_date > pd.Timestamp(date):
             raise ValueError(f"paper trade_date moves backwards: {date} < {previous_date.date()}")
     config_payload = {
-        "trade_date": date, "history_start": history_start, "strategies": [s.strategy_id for s in specs],
+        "trade_date": date, "history_start": history_start, "strategies": [{"strategy_id": s.strategy_id} for s in specs],
         "weights": weights, "one_way_cost": cost, "paper_slippage_bps": paper_slippage_bps,
         "participation_rate": participation_rate, "capital_base_cny": capital_base_cny,
         "min_amount_cny": min_amount_cny, "max_open_gap": max_open_gap,
@@ -421,6 +449,12 @@ def run_paper_daily(
         pd.DataFrame().to_parquet(session / "signals.parquet", index=False)
         pd.DataFrame().to_parquet(session / "planned_orders.parquet", index=False)
     pd.concat(fill_frames, ignore_index=True).to_parquet(session / "fills.parquet", index=False) if fill_frames else pd.DataFrame().to_parquet(session / "fills.parquet", index=False)
+    # Enhance daily PnL with dual-book fields
+    if pnl_frames and fill_frames:
+        pnl_all = pd.concat(pnl_frames, ignore_index=True)
+        fills_all = pd.concat(fill_frames, ignore_index=True)
+        pnl_all = enhance_daily_pnl(pnl_all, fills_all, capital_base_cny)
+        pnl_frames = [pnl_all]
     pd.concat(pnl_frames, ignore_index=True).to_parquet(session / "daily_pnl.parquet", index=False) if pnl_frames else pd.DataFrame().to_parquet(session / "daily_pnl.parquet", index=False)
     pd.concat(holding_frames, ignore_index=True).to_parquet(session / "holdings.parquet", index=False) if holding_frames else pd.DataFrame().to_parquet(session / "holdings.parquet", index=False)
     summary = pd.DataFrame([{
@@ -442,7 +476,107 @@ def run_paper_daily(
         "data_snapshot": provider.snapshot(),
         "artifacts": _artifact_hashes(session),
     })
-    state.write_text(json.dumps({"schema_version": "paper_state/1.0", "last_trade_date": date,
-                                 "last_session": str(session), "config_sha256": config_hash}, indent=2), encoding="utf-8")
+    # ── Pending T+1 reconciliation ──
+    from .paper_ext import reconcile_pending
+    if state.exists():
+        prev_state = json.loads(state.read_text(encoding="utf-8"))
+        pending_list = prev_state.get("pending_t_plus_1", [])
+        if pending_list:
+            pending_df = pd.DataFrame(pending_list)
+            fills_today = pd.concat(fill_frames, ignore_index=True) if fill_frames else pd.DataFrame()
+            broken = reconcile_pending(pending_df, fills_today, date)
+            if not broken.empty:
+                broken.to_csv(session / "broken_pending_orders.csv", index=False)
+    # Build pending_t_plus_1 from incomplete fills
+    pending_t_plus_1 = []
+    if fill_frames:
+        all_fills = pd.concat(fill_frames, ignore_index=True)
+        incomplete = all_fills[all_fills.get("fill_ratio", 1.0) < 1.0]
+        for _, frow in incomplete.iterrows():
+            pending_t_plus_1.append({
+                "strategy_id": str(frow.get("strategy_id", "")),
+                "stock_code": str(frow.get("stock_code", "")),
+                "planned_entry_date": date,
+                "tranche_id": str(frow.get("tranche_id", frow.get("stock_code", ""))),
+            })
+    state_dict = {"schema_version": "paper_state/1.1", "last_trade_date": date,
+                  "last_session": str(session), "config_sha256": config_hash,
+                  "pending_t_plus_1": pending_t_plus_1}
+    state.write_text(json.dumps(state_dict, indent=2, ensure_ascii=False), encoding="utf-8")
+
     _write_rollup(root_out, run_id=run_id, strategies=[spec.strategy_id for spec in specs])
+    try:
+        generate_paper_session_report(session, run_id=run_id)
+    except Exception as exc:
+        print(f"[paper] WARNING: session HTML report failed: {exc}", file=__import__("sys").stderr)
+    try:
+        generate_paper_book_report(root_out, run_id=run_id)
+    except Exception as exc:
+        print(f"[paper] WARNING: book HTML report failed: {exc}", file=__import__("sys").stderr)
     return session
+
+
+# ── Paper extensions: dual-book PnL, deviation attribution, pending reconciliation ──
+
+def enhance_daily_pnl(pnl: pd.DataFrame, executions: pd.DataFrame, capital_base: float) -> pd.DataFrame:
+    """Add model_entry_price, paper_entry_price, paper_slippage_pnl_impact to daily PnL."""
+    if pnl.empty or executions.empty:
+        return pnl
+    pnl = pnl.copy()
+    # Map entry prices from executions to daily PnL
+    model_prices = {}
+    paper_prices = {}
+    for _, erow in executions.iterrows():
+        sk = str(erow.get("stock_code", ""))
+        model_prices[sk] = float(erow.get("model_entry_price", erow.get("entry_price", 0)))
+        paper_prices[sk] = float(erow.get("paper_entry_price", erow.get("entry_price", 0)))
+    if "stock_code" in pnl.columns:
+        pnl["model_entry_price"] = pnl["stock_code"].map(model_prices)
+        pnl["paper_entry_price"] = pnl["stock_code"].map(paper_prices)
+        pnl["paper_slippage_pnl_impact"] = (
+            (pnl["paper_entry_price"].fillna(0) - pnl["model_entry_price"].fillna(0))
+            * pnl.get("filled_shares", 0) / capital_base
+        ) if capital_base > 0 else 0.0
+    return pnl
+
+
+def estimate_model_return(paper_return: float, model_price: float, paper_price: float) -> float:
+    """Estimate model return from paper return and entry price ratio."""
+    if pd.isna(paper_return) or pd.isna(model_price) or pd.isna(paper_price) or model_price == 0:
+        return paper_return
+    price_ratio = paper_price / model_price - 1.0
+    return paper_return / (1.0 + price_ratio) if not np.isnan(paper_return) else paper_return
+
+
+def reconcile_and_write(
+    state_path: str,
+    pending: pd.DataFrame,
+    fills: pd.DataFrame,
+    today_str: str,
+    session: Path,
+) -> None:
+    """Run pending reconciliation and write state updates."""
+    from .paper_ext import reconcile_pending, upgrade_state_with_pending, clear_matched_pending
+    state = Path(state_path)
+    state_dict = {}
+    if state.exists():
+        import json
+        try:
+            state_dict = json.loads(state.read_text(encoding="utf-8"))
+        except Exception:
+            state_dict = {}
+    # Reconcile
+    if not pending.empty:
+        broken = reconcile_pending(pending, fills, today_str)
+        if not broken.empty:
+            broken.to_csv(session / "broken_pending_orders.csv", index=False)
+    # Build fill key set for clearing
+    fill_keys = set()
+    if not fills.empty:
+        for _, frow in fills.iterrows():
+            fill_keys.add((str(frow.get("strategy_id", "")), str(frow.get("stock_code", ""))))
+    if fill_keys:
+        state_dict = clear_matched_pending(state_dict, fill_keys)
+    # Write
+    import json
+    state.write_text(json.dumps(state_dict, indent=2, ensure_ascii=False), encoding="utf-8")

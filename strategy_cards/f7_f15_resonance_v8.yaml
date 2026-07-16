@@ -1,0 +1,88 @@
+schema_version: strategy_card/1.1
+strategy_id: f7_f15_resonance_v8
+version: v8_improved
+display_name: F7+F15 共振策略 v8（52周新高+资金流强度+MA200趋势过滤+低Beta过滤）
+status: import_validation
+hypothesis:
+  economic_logic: F7(52周新高)动量信号与F15(大单资金流强度)共振时选股。F7>0表示价格向52周高点回归，F15>0表示主力大单持续买入。两者同时为正的"量价共振"条件降低假信号率。v8增加两层安全过滤：CSI1000 MA200趋势判断（熊市不开仓）+逐股60d滚动低Beta过滤（牛市beta≤1.5，熊市beta≤0.9），在保持牛市收益的同时限制熊市亏损。
+  expected_edge: v8特有：MA200趋势过滤防止熊市大亏（2026 H1基准-4.5%时段策略NAV仅-0.06%），低Beta过滤降低尾部风险。OOS 2026 H1实算Sharpe 0.057（17/22期活跃），T+1修正估计S=0.1-0.3。与v1基线PnL相关性0.97（同family不同安全层级）。
+  falsification: lockbox净收益为负，或与e5c相关性>0.60（重叠动量暴露），或T+1修正后Sharpe<0.1。
+signal_definition:
+  beta: momentum_flow_resonance
+  alpha: f7_high_proximity + f15_large_buy_ratio
+  selection: daily top 10 csi1000
+  side: long
+  hold_days: 5
+  rebalance: daily
+  overlay_semantics: none
+parameters:
+  pool: csi1000
+  top_n: 10
+regime:
+  expected:
+  - risk_on_diffusion
+  - risk_on_concentrated
+  - neutral_rotation
+  forbidden:
+  - stress
+  - systematic_selloff
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives:
+  - next_open
+  - next_close
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+  - logical_name: stock_daily
+    known_at: T_close
+  - logical_name: moneyflow
+    known_at: T_after_close
+  - logical_name: benchmark_csi1000
+    known_at: T_close
+  point_in_time_risks:
+  - moneyflow_short_history
+  - f7_stale_in_trendless_market
+  - low_beta_filter_reduces_signal_density
+evidence:
+  external_project: qsearch_f7_f15_resonance
+  external_evidence_id: f7_f15_001
+  external_code_revision: local_tushare_contract_v1
+  experiment_family: f7_f15_resonance
+  final_experiment_id: f7_f15_v1_pure_baseline
+  trial_census_status: populated
+  import_package: strategy_cards/f7_f15_resonance_import_package/
+  research_period:
+  - 2021-01-01
+  - 2022-12-31
+  validation_period:
+  - 2024-01-01
+  - 2024-06-30
+  lockbox_period:
+  - 2024-07-01
+  - 2026-12-31
+expected_defects:
+- capacity_small
+- cost_sensitive
+- moneyflow_short_history
+- high_beta_bear_market_loss
+- ma200_dates_skipped
+- low_beta_filter_skips_high_beta
+- benchmark_dependency
+- f7_stale_in_trendless_market
+risk_budget:
+  max_portfolio_weight: 0.05
+  max_single_name_weight: 0.03
+  max_industry_weight: 0.2
+admission:
+  minimum_decision: Watch
+  requested_role: Window
+  hard_blocks:
+  - historical_st_pit_missing
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-15 14:00:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/f7_f15_resonance.py::build_f7_f15_resonance_v8
+  notes: "F7+F15 resonance strategy v8 — improved with MA200 timing + low-beta filter.\n\nImplemented in builder (build_f7_f15_resonance_v8):\n  1. MA200 timing filter:\n     - Loads CSI1000 benchmark, computes 200-day SMA (min_periods=60)\n     - Skips ALL signal dates where CSI1000 close <= MA200\n     - Effect: 5/22 periods skipped in 2026 H1 (23%)\n       Estimated ~70% skip rate in full 2026 bear (research v8: 169/242 skipped)\n     - Weights renormalized per remaining date\n  2. Low-beta filter per stock:\n     - 60d rolling OLS beta of stock vs CSI1000 (min_periods=30)\n     - Regime-dependent thresholds:\n       * CSI1000 > MA200 (bull): beta_max = 1.5\n       * CSI1000 <= MA200 (bear): beta_max = 0.9\n       * beta >= 0.0 required (negative beta filtered out)\n     - Stock-level filtering, weights renormalized after\n\nOOS 2026 H1 result:\n  - Research backtest: 17/22 periods active, S=0.057, NAV=0.9994, MDD=-7.84%\n  - Pipeline (f7_f15_onboarding_v1, looks-ahead): S=2.76, ann=36.6%, MDD=-10.9%, signals=3,202\n  - PnL correlation with v1 baseline: 0.97\n\nNot implemented (research v8 had these):\n  - IM futures hedge for Beta neutralization\n  - Volatility-weighted position sizing (5-dim timing engine)\n  - Concentration risk management (single industry <= 25%)\n\nDefect_tags in builder: moneyflow_short_history;f7_stale_in_trendless_market\nCompared to v1: ma200_timing_not_applied REMOVED (resolved by MA200 filter),\nlow_beta_filter_skips_high_beta ADDED (new filter).\n\nResearch source: F7_F15_共振策略_实盘验证包/strategies/f7_f15_v8_improved.py"

@@ -19,6 +19,16 @@ from .strategies import (
     build_moneyflow_confirm,
     build_flow_netmf_tech,
     build_flow_calm_flow_turn,
+    build_f7_f15_resonance,
+    build_f7_f15_resonance_v8,
+   build_zhihu_gdhs_small_cap,
+   build_pure_small_mv,
+   build_small_cap_enhanced,
+    build_small_cap_momentum,
+   build_gdhs_quality_fusion,
+   build_rolling_ic_fusion,
+   build_small_cap_fusion,
+
 )
 from .strategies.moneyflow import (
     STRATEGY_VERSION as MONEYFLOW_VERSION,
@@ -27,6 +37,35 @@ from .strategies.moneyflow import (
     FLOW_NETMF_TECH_VERSION,
     FLOW_CALM_FLOW_TURN_VERSION,
 )
+
+from .strategies.f7_f15_resonance import (
+    STRATEGY_VERSION as F7F15_VERSION,
+    V8_VERSION as F7F15_V8_VERSION,
+)
+
+
+
+
+
+def _build_pure_small_mv(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_pure_small_mv(root, start, end, data_provider=data_provider)
+
+
+def _build_small_cap_enhanced(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_small_cap_enhanced(root, start, end, data_provider=data_provider)
+
+def _build_small_cap_momentum(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_small_cap_momentum(root, start, end, data_provider=data_provider)
+
+
+def _build_gdhs_quality_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_gdhs_quality_fusion(root, start, end, data_provider=data_provider)
+
+def _build_rolling_ic_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_rolling_ic_fusion(root, start, end, data_provider=data_provider)
+
+
+
 
 
 Builder = Callable[[Path, str, Optional[str]], tuple[pd.DataFrame, pd.DataFrame]]
@@ -49,65 +88,89 @@ class StrategySpec:
 
 
 def _build_lhb(root: Path, start: str, end: str | None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, variant="net_buy_pos")
+    return build_lhb_overlay(root, start, end, variant="multi_vote_any_two")
 
 
-def _build_lhb_provider(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, variant="net_buy_pos", data_provider=data_provider)
+def _build_lhb_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_overlay(root, start, end, variant="multi_vote_any_two", data_provider=data_provider)
 
-def _build_lhb_enhancement_provider(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_lhb_enhancement_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_lhb_enhancement(root, start, end, variant="s_grade", data_provider=data_provider)
 
 
 
-def _build_e5c(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_e5c(root, start, end, data_provider=data_provider)
+def _build_e5c(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Build E5c with regime-aware variant routing + execution safeguards.
+
+    Uses ``variant="e5c"`` so that ``_resolve_regime_variant`` selects the
+    per-regime optimal variant dynamically.  Industry neutralisation is active
+    (both factor-level and portfolio-level) via ``enforce_industry=True``.
+    """
+    signals, obs = build_e5c(root, start, end, data_provider=data_provider,
+                              variant="e5c",
+                              capacity_adaptation=True,
+                              enforce_industry=True)
+    if not signals.empty:
+        signals = signals.copy()
+        signals["strategy_id"] = "e5c"
+    return signals, obs
 
 
-def _build_industry_heat(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_industry_heat(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_industry_heat_regime(root, start, end, data_provider=data_provider)
 
 
-def _build_industry_heat_v2(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_industry_heat_v2(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
 
 
-def _build_industry_heat_v3(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_industry_heat_v3(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
 
 
-def _build_industry_heat_v4(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_industry_heat_v4(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_industry_heat_v4(root, start, end, data_provider=data_provider)
 
 
-def _build_moneyflow(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_moneyflow(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_moneyflow_repair(root, start, end, data_provider=data_provider)
 
-def _build_structure(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_structure(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_structure_repair(root, start, end, data_provider=data_provider)
 
-def _build_mf_confirm(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_mf_confirm(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_moneyflow_confirm(root, start, end, data_provider=data_provider)
 
-def _build_flow_netmf(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_flow_netmf(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_flow_netmf_tech(root, start, end, data_provider=data_provider)
 
-def _build_flow_calm(root: Path, start: str, end: str | None, *, data_provider) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _build_flow_calm(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_flow_calm_flow_turn(root, start, end, data_provider=data_provider)
+
+def _build_zhihu_gdhs_small_cap(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_zhihu_gdhs_small_cap(root, start, end, data_provider=data_provider)
+
+def _build_small_cap_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_small_cap_fusion(root, start, end, data_provider=data_provider)
 
 def _make_e5c_variant_builder(variant: str):
     """Create a builder for a specific E5c variant."""
     def _builder(
         root: Path, start: str, end: str | None, *, data_provider,
-        capacity_adaptation: bool = False,
-        enforce_industry: bool = False,
+        capacity_adaptation: bool = True,
+        enforce_industry: bool = True,
         regime_map: dict[str, str] | None = None,
     ) -> tuple[pd.DataFrame, pd.DataFrame]:
-        return build_e5c(root, start, end, data_provider=data_provider,
-                         variant=variant,
-                         capacity_adaptation=capacity_adaptation,
-                         regime_map=regime_map,
-                         enforce_industry=enforce_industry)
+        signals, obs = build_e5c(root, start, end, data_provider=data_provider,
+                                  variant=variant,
+                                  capacity_adaptation=capacity_adaptation,
+                                  regime_map=regime_map,
+                                  enforce_industry=enforce_industry)
+        if not signals.empty:
+            signals = signals.copy()
+            signals["strategy_id"] = f"e5c_{variant}"
+            signals["strategy_version"] = f"d10_{variant}"
+        return signals, obs
     _builder.__name__ = f"_build_e5c_variant_{variant}"
     return _builder
 
@@ -210,23 +273,143 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             },
             uses_market_data_provider=True,
         ),
-        "flow_calm_flow_turn": StrategySpec(
-            strategy_id="flow_calm_flow_turn", version=FLOW_CALM_FLOW_TURN_VERSION, builder=_build_flow_calm,
-            card_path=cards / "flow_calm_flow_turn.yaml", role="Overlay", default_weight=0.05,
-            entry_model="next_vwap", hold_days=5,
-            metadata={
-                "source_quality": "local_contract_v1", "family": "moneyflow_family",
-                "known_at_policy": "T_after_close",
+       "flow_calm_flow_turn": StrategySpec(
+           strategy_id="flow_calm_flow_turn", version=FLOW_CALM_FLOW_TURN_VERSION, builder=_build_flow_calm,
+            card_path=cards / "flow_calm_flow_turn.yaml", role="Window", default_weight=0.05,
+           entry_model="next_vwap", hold_days=5,
+           metadata={
+               "source_quality": "local_contract_v1", "family": "moneyflow_family",
+               "known_at_policy": "T_after_close",
                 "research_evidence": "flow_calm_flow_turn Rank IC 0.085, Sharpe 1.87, Turnover 0.141 — defensive",
             },
             uses_market_data_provider=True,
         ),
+
+        "f7_f15_resonance": StrategySpec(
+            strategy_id="f7_f15_resonance", version=F7F15_VERSION, builder=build_f7_f15_resonance,
+            card_path=cards / "f7_f15_resonance.yaml", role="Window", default_weight=0.0,
+            entry_model="next_vwap", hold_days=5,
+            metadata={
+                "source_quality": "local_contract_v1", "family": "f7_f15_resonance",
+                "known_at_policy": "T_after_close",
+                "research_evidence": "F7+F15 resonance IS Sharpe ~1.01, T+1 adj est 0.2-0.4 — pure baseline, no MA200 timing",
+            },
+            uses_market_data_provider=True,
+        ),
+        "f7_f15_resonance_v8": StrategySpec(
+            strategy_id="f7_f15_resonance_v8", version=F7F15_V8_VERSION, builder=build_f7_f15_resonance_v8,
+            card_path=cards / "f7_f15_resonance_v8.yaml", role="Window", default_weight=0.0,
+            entry_model="next_vwap", hold_days=5,
+            metadata={
+                "source_quality": "local_contract_v1", "family": "f7_f15_resonance",
+                "known_at_policy": "T_after_close",
+                "research_evidence": "F7+F15 v8 improved with MA200 timing + low-beta filter (implemented: 60d rolling OLS beta, bull beta_max=1.5, bear beta_max=0.9, MA200 skip in bear)",
+            },
+            uses_market_data_provider=True,
+        ),
+
+    "zhihu_gdhs_small_cap": StrategySpec(
+        strategy_id="zhihu_gdhs_small_cap", version="v1", builder=_build_zhihu_gdhs_small_cap,
+        card_path=cards / "zhihu_gdhs_small_cap.yaml", role="Window", default_weight=0.03,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "gdhs_zhihu_small",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "GDHS+Zhihu+Small Cap 4-factor equal-weight fusion. Expected Rank IC 0.10-0.14. LowTO Narrow factors unique to this strategy.",
+        },
+        uses_market_data_provider=True,
+        ),
+    "pure_small_mv": StrategySpec(
+        strategy_id="pure_small_mv", version="v1", builder=_build_pure_small_mv,
+        card_path=cards / "pure_small_mv.yaml", role="Window", default_weight=0.03,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "pure_small_cap",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "Pure small-cap baseline. Single factor -circ_mv_cny z-score. Expected Rank IC ~0.03-0.06.",
+        },
+        uses_market_data_provider=True,
+    ),
+    "small_cap_enhanced": StrategySpec(
+        strategy_id="small_cap_enhanced", version="v1", builder=_build_small_cap_enhanced,
+        card_path=cards / "small_cap_enhanced.yaml", role="Window", default_weight=0.03,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "gdhs_zhihu_small",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "GDHS+lowTO+narrow+small+moneyflow 5-factor fusion. Expected Rank IC 0.10-0.15. Top 20 CSI1000.",
+        },
+        uses_market_data_provider=True,
+    ),
+    "small_cap_momentum": StrategySpec(
+        strategy_id="small_cap_momentum", version="v1", builder=_build_small_cap_momentum,
+        card_path=cards / "small_cap_momentum.yaml", role="Window", default_weight=0.02,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "gdhs_zhihu_small",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "Small-cap 6-factor fusion: GDHS+lowTO+narrow+small+moneyflow+momentum. Expected Rank IC 0.12-0.17.",
+        },
+        uses_market_data_provider=True,
+    ),
+    "gdhs_quality_fusion": StrategySpec(
+        strategy_id="gdhs_quality_fusion", version="v1", builder=_build_gdhs_quality_fusion,
+        card_path=cards / "gdhs_quality_fusion.yaml", role="Window", default_weight=0.02,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "gdhs_quality",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "GDHS(3) + Quality(3) 6-factor fusion. No moneyflow dependency. Expected Rank IC 0.10-0.15.",
+        },
+        uses_market_data_provider=True,
+    ),
+    "rolling_ic_fusion_v5_clean": StrategySpec(
+        strategy_id="rolling_ic_fusion_v5_clean", version="v5_clean_v1", builder=_build_rolling_ic_fusion,
+        card_path=cards / "rolling_ic_fusion_v5_clean.yaml", role="Window", default_weight=0.02,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "rolling_ic_fusion",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "Rolling IC Fusion v5-clean: 3 factors (F1_amount IC=-0.0455, F2_mom20_rev IC=-0.0184, F3_lowvol20 IC=+0.0402) + industry neutralization + 4-tier vol risk control.",
+        },
+        uses_market_data_provider=True,
+    ),
+    "small_cap_fusion": StrategySpec(
+        strategy_id="small_cap_fusion", version="v1", builder=_build_small_cap_fusion,
+        card_path=cards / "small_cap_fusion.yaml", role="Window", default_weight=0.02,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "gdhs_zhihu_small",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "Small-cap 7-factor fusion: GDHS-Zhihu (4 factors) + Rolling IC (3 factors). No moneyflow dependency. Industry neutralized. Expected Sharpe 1.2-1.8 (h=5, CSI1000).",
+        },
+        uses_market_data_provider=True,
+    ),
     }
     # ── E5c variant specs (方向一) ──
     for vname in [
+        # Original variants
         "e6_gate", "industry_neutral", "s4_value_trend", "e2_gate",
+        "e2_clean",
         "s2_multisource", "a_plus", "value_gate", "vwap_momentum",
         "mom_lowvol_defensive", "e5c_s2_hybrid", "weight_equal", "weight_50_25_25",
+        # Newer variants (方向一)
+        "a_plus_ps", "value_plus", "value_plus_pure", "value_momentum_gate",
+        "value_gate_40_60", "value_gate_80_20",
+        "e6_gate_60_40", "e6_gate_40_60", "e6_plus_extra", "e6_s4_hybrid",
+        "industry_gate_only",
+        "value_trend_hybrid", "alpha_blend", "s4_boosted", "value_heavy", "alpha_concentrated",
+        # 方向一 new (2026-07-15): pe_inv + value combos
+        # 方向一 new e6 hybrids (2026-07-15)
+        "e6_gate_70_30",
+        "e6_alpha_boost",
+        "e6_momentum_blend",
+        "value_gate_pe_inv", "value_triple_gate", "value_defensive", "value_vwap_gate", "s2_value_gate",
+        # 方向一 2026-07-16: 4 previously unregistered VARIANTS
+        "e5c_all_season",
+        "e5c_lowvol_pure",
+        "e5c_turnover_contraction",
+        "e5c_value_momentum",
     ]:
         vbuilder = _make_e5c_variant_builder(vname)
         registry[f"e5c_{vname}"] = StrategySpec(
@@ -263,15 +446,16 @@ def _validate_card(spec: StrategySpec, card: dict[str, object]) -> None:
 
 def resolve_registry(project_root: Path, strategy_ids: list[str] | None = None) -> list[StrategySpec]:
     registry = build_registry(project_root)
-    for spec in registry.values():
-        if not spec.card_path.exists():
-            raise FileNotFoundError(f"strategy card missing: {spec.card_path}")
-        card = yaml.safe_load(spec.card_path.read_text(encoding="utf-8")) or {}
-        _validate_card(spec, card)
     selected = list(registry) if strategy_ids is None else strategy_ids
     unknown = sorted(set(selected) - set(registry))
     if unknown:
         raise KeyError(f"unregistered strategies: {', '.join(unknown)}")
     if len(selected) != len(set(selected)):
         raise ValueError("duplicate strategy ids are not allowed")
+    for sid in selected:
+        spec = registry[sid]
+        if not spec.card_path.exists():
+            raise FileNotFoundError(f"strategy card missing: {spec.card_path}")
+        card = yaml.safe_load(spec.card_path.read_text(encoding="utf-8")) or {}
+        _validate_card(spec, card)
     return [registry[sid] for sid in selected]

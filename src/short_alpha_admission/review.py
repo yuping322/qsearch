@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -24,7 +25,86 @@ def metrics(values: pd.Series) -> dict[str, float]:
             "total_return": float((1 + values).prod() - 1)}
 
 
+def _best_year_contribution(returns: pd.Series) -> dict:
+    """Return best_year, best_year_contribution, ex_best_year_return, ex_best_year_sharpe."""
+    if returns.empty:
+        return {"best_year": None, "best_year_contribution": np.nan,
+                "ex_best_year_return": np.nan, "ex_best_year_sharpe": np.nan}
+    yearly = returns.groupby(returns.index.year).apply(lambda x: float(x.mean() * 252))
+    if yearly.empty:
+        return {"best_year": None, "best_year_contribution": np.nan,
+                "ex_best_year_return": np.nan, "ex_best_year_sharpe": np.nan}
+    best_year = int(yearly.idxmax())
+    best_year_ret = float(yearly.max())
+    ex_best = returns[returns.index.year != best_year]
+    ex_best_ret = float(ex_best.mean() * 252) if not ex_best.empty else np.nan
+    ex_best_sharpe = (
+        float(ex_best.mean() / ex_best.std() * math.sqrt(252))
+        if not ex_best.empty and ex_best.std() > 0
+        else np.nan
+    )
+    return {
+        "best_year": best_year,
+        "best_year_contribution": best_year_ret,
+        "ex_best_year_return": ex_best_ret,
+        "ex_best_year_sharpe": ex_best_sharpe,
+    }
+
+
+def _top_n_day_contribution(returns: pd.Series, n: int = 5) -> float:
+    """Return fraction of total return contributed by top n days."""
+    if returns.empty or len(returns) == 0:
+        return np.nan
+    total = float((1 + returns).prod() - 1)
+    if total == 0 or not np.isfinite(total):
+        return np.nan
+    top_n = returns.nlargest(n)
+    top_contrib = float((1 + top_n).prod() - 1)
+    return top_contrib / abs(total) if total != 0 else np.nan
+
+
+def _top_n_name_contribution(holdings: pd.DataFrame, returns: pd.Series, n: int = 10) -> float:
+    """Return concentration of net return in top n names."""
+    if holdings.empty or returns.empty:
+        return np.nan
+    h = holdings.copy()
+    h["trade_date"] = pd.to_datetime(h["trade_date"])
+    date_weighted = h.merge(
+        returns.reset_index(name="daily_return"),
+        left_on="trade_date", right_on="trade_date", how="inner",
+    )
+    if date_weighted.empty:
+        return np.nan
+    date_weighted["contrib"] = date_weighted["weight"] * date_weighted["daily_return"]
+    total_contrib = date_weighted["contrib"].sum()
+    if total_contrib == 0:
+        return np.nan
+    top_n = date_weighted.groupby("stock_code")["contrib"].sum().nlargest(n).sum()
+    return float(top_n / total_contrib)
+
+
+def _weak_period_regime_tags(
+    returns: pd.Series,
+    regime_snapshot: pd.DataFrame | None = None,
+) -> str:
+    """Identify regime tags for worst 20% PnL days."""
+    if returns.empty or regime_snapshot is None or regime_snapshot.empty:
+        return ""
+    regime_snapshot = regime_snapshot.copy()
+    regime_snapshot["trade_date"] = pd.to_datetime(regime_snapshot["trade_date"])
+    threshold = returns.quantile(0.2)
+    worst = returns[returns <= threshold]
+    merged = worst.reset_index(name="ret").merge(
+        regime_snapshot, left_on="trade_date", right_on="trade_date", how="inner"
+    )
+    if merged.empty:
+        return ""
+    tags = merged["status"].value_counts().head(3).index.tolist()
+    return ";".join(str(t) for t in tags)
+
+
 def strategy_board(daily: pd.DataFrame) -> pd.DataFrame:
+    """Basic strategy board with core metrics."""
     rows = []
     for (sid, ver), group in daily.groupby(["strategy_id", "strategy_version"]):
         row = {"strategy_id": sid, "strategy_version": ver, **metrics(group.set_index("trade_date")["net_return"])}
@@ -32,6 +112,68 @@ def strategy_board(daily: pd.DataFrame) -> pd.DataFrame:
         row["avg_capital_usage"] = float(group.capital_usage.mean())
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def strategy_board_extended(
+    daily: pd.DataFrame,
+    holdings: pd.DataFrame | None = None,
+    regime_history: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Extended strategy board with best-year, top-day, top-name contributions."""
+    rows = []
+    for (sid, ver), group in daily.groupby(["strategy_id", "strategy_version"]):
+        returns = group.set_index("trade_date")["net_return"]
+        row = {"strategy_id": sid, "strategy_version": ver, **metrics(returns)}
+        row["avg_active_positions"] = float(group["active_positions"].mean())
+        row["avg_capital_usage"] = float(group["capital_usage"].mean())
+        row.update(_best_year_contribution(returns))
+        row["top_5_day_contribution"] = _top_n_day_contribution(returns, n=5)
+        row["weak_period_regime_tags"] = _weak_period_regime_tags(returns, regime_history)
+        if holdings is not None:
+            strat_holdings = holdings[holdings.strategy_id.eq(sid)]
+            row["top_10_name_contribution"] = _top_n_name_contribution(strat_holdings, returns, n=10)
+        else:
+            row["top_10_name_contribution"] = np.nan
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    if not out.empty and "evidence_status" not in out.columns:
+        out["evidence_status"] = _default_evidence_status(out)
+    return out
+
+
+def _default_evidence_status(board: pd.DataFrame) -> list[str]:
+    """Assign default evidence_status based on available data."""
+    statuses = []
+    for _, row in board.iterrows():
+        n_obs = row.get("n_days", 0) or row.get("n_observations", 0)
+        if n_obs == 0:
+            statuses.append("insufficient_sample")
+        elif pd.isna(row.get("sharpe", np.nan)) and pd.isna(row.get("ann_return", np.nan)):
+            statuses.append("insufficient_sample")
+        else:
+            statuses.append("ok")
+    return statuses
+
+
+def add_evidence_status(board: pd.DataFrame, data_status_col: str | None = None) -> pd.DataFrame:
+    """Add evidence_status column to any review board."""
+    if board.empty:
+        return board
+    if "evidence_status" in board.columns:
+        return board
+    statuses = []
+    for _, row in board.iterrows():
+        if data_status_col and row.get(data_status_col) == "BLOCK":
+            statuses.append("blocked")
+        elif row.get("admission_decision") == "DataBlocked":
+            statuses.append("blocked")
+        elif row.get("n_days", 0) == 0 or pd.isna(row.get("sharpe", np.nan)):
+            statuses.append("insufficient_sample")
+        else:
+            statuses.append("ok")
+    board = board.copy()
+    board["evidence_status"] = statuses
+    return board
 
 
 def pnl_correlation(daily: pd.DataFrame) -> pd.DataFrame:

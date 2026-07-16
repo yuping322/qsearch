@@ -1,0 +1,88 @@
+schema_version: strategy_card/1.1
+strategy_id: lhb_enhancement_variants
+version: vendor_event_v2
+display_name: 龙虎榜S级提权增强（s_grade multiplicative boost）
+status: import_validation
+hypothesis:
+  economic_logic: S级（s_grade）龙虎榜事件的 boost_factor 信号质量最高，用于主策略的事件级提权。
+  expected_edge: S级事件的高信噪比特性，能在与核心策略交集时提供可靠的置信度乘数。
+  falsification: s_grade 事件与核心策略交集仍不足，或提权后边际贡献为负。
+signal_definition:
+  alpha: boost_multi_preset
+  beta: event
+  hold_days: 3
+  overlay_semantics: multiplicative
+  rebalance: event_driven
+  selection: S-grade events with multiplicative boost factor
+  side: long
+parameters:
+  variant: s_grade
+regime:
+  expected:
+  - event_information_window
+  forbidden:
+  - publish_time_unknown
+  - opening_unbuyable
+execution:
+  allow_renormalize_after_reject: false
+  alternatives:
+  - next_open
+  - next_close
+  decision_time: T_after_close
+  entry_model: next_vwap
+  max_participation: 0.01
+  stop_loss_pct: 0.05
+  trailing_stop_pct: 0.0
+data:
+  point_in_time_risks:
+  - publish_time_uncertain
+  - summary_field_semantics
+  - vendor_forward_return_columns_ignored
+  sources:
+  - known_at: T_after_close_assumed
+    logical_name: lhb_detail_summary
+  - known_at: T_close
+    logical_name: stock_daily
+evidence:
+  experiment_family: lhb_enhancement_variants
+  external_code_revision: current_workspace
+  external_evidence_id: lhb_boost_multi_001
+  external_project: qsearch_lhb_research
+  final_experiment_id: lhb_boost_multi_001
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  trial_census_status: populated
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+expected_defects:
+- sample_sparse
+- capacity_tiny
+- requires_core_signal
+- gap_sensitive
+- publish_time_uncertain
+risk_budget:
+  max_industry_weight: 0.0
+  max_portfolio_weight: 0.0
+  max_single_name_weight: 0.0
+admission:
+  hard_blocks:
+  - publish_time_uncertain
+  - requires_core_signal
+  minimum_decision: Watch
+  requested_role: Overlay
+ownership:
+  code_entrypoint: src/short_alpha_admission/strategies/lhb.py::build_lhb_enhancement_variants
+  created_at: 2026-07-14 12:00:00+08:00
+  notes: 'Multiplicative overlay union — does NOT take independent portfolio weight.
+
+    boost_factor is the max grade-multiplier among matching presets for each stock-date.
+
+    Defaults to [s_grade, inst_buy_enhanced, best_reasons_inst_hint].
+
+    '
+  owner: short_alpha_research

@@ -24,14 +24,17 @@ def _market_gate(data_provider: MarketDataProvider, start: str, end: str | None)
     request = DataRequest.build(start=start, end=end)
     benchmark = data_provider.read("benchmark_csi1000", request)
     pcr = data_provider.read("option_pcr", request)
-    if benchmark.empty or pcr.empty:
-        raise RuntimeError("tradable_diffusion requires CSI1000 benchmark and option PCR")
+    if benchmark.empty:
+        raise RuntimeError("tradable_diffusion requires CSI1000 benchmark")
     benchmark = benchmark.sort_values("trade_date").copy()
     benchmark["market_ret_20"] = benchmark["close"].pct_change(20)
-    pcr = pcr.sort_values("trade_date").copy()
-    rolling_mean = pcr["pcr_volume"].rolling(20, min_periods=10).mean()
-    rolling_std = pcr["pcr_volume"].rolling(20, min_periods=10).std(ddof=0)
-    pcr["pcr_z20"] = (pcr["pcr_volume"] - rolling_mean) / rolling_std.replace(0, np.nan)
+    if not pcr.empty:
+        pcr = pcr.sort_values("trade_date").copy()
+        rolling_mean = pcr["pcr_volume"].rolling(20, min_periods=10).mean()
+        rolling_std = pcr["pcr_volume"].rolling(20, min_periods=10).std(ddof=0)
+        pcr["pcr_z20"] = (pcr["pcr_volume"] - rolling_mean) / rolling_std.replace(0, np.nan)
+    else:
+        pcr = pd.DataFrame({"trade_date": pd.array([], dtype="datetime64[ns]"), "pcr_z20": pd.array([], dtype="float64")})
     market = benchmark[["trade_date", "market_ret_20"]].merge(
         pcr[["trade_date", "pcr_z20"]], on="trade_date", how="left", validate="one_to_one"
     )
@@ -98,7 +101,7 @@ def build_industry_heat_regime(
     panel["close_to_high"] = panel["close"] / panel["high"].replace(0, np.nan)
     # Use PIT ST flags when available; fall back to static ST snapshot
     try:
-        st_pit = data_provider.read("st_flags_pit", DataRequest.build(stock_codes=codes))
+        st_pit = data_provider.read("st_flags_pit", DataRequest.build(start=start, end=end, stock_codes=codes))
         if not st_pit.empty and "is_st_pit" in st_pit.columns:
             panel = panel.merge(st_pit[["stock_code", "trade_date", "is_st_pit"]], on=["stock_code", "trade_date"], how="left", validate="one_to_one")
             panel["is_st_static"] = panel["is_st_pit"].fillna(False)

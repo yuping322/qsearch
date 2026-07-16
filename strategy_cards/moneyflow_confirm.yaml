@@ -10,28 +10,39 @@ hypothesis:
 signal_definition:
   beta: flow_confirm
   alpha: net_mf_amount_intensity
-  selection: daily top 10 csi1000 by flow ratio
+  selection: daily top 20 csi1000 by flow ratio (multiplicative overlay boost)
   side: long
   hold_days: 5
   rebalance: daily
-  overlay_semantics: weight_adjustment
+  overlay_semantics: multiplicative
 parameters:
   pool: csi1000
-  top_n: 10
+  top_n: 20
 regime:
-  expected: [low_crowding_repair, neutral_rotation]
-  forbidden: [systematic_selloff, liquidity_stress]
+  expected:
+  - low_crowding_repair
+  - neutral_rotation
+  forbidden:
+  - systematic_selloff
+  - liquidity_stress
 execution:
   decision_time: T_after_close
   entry_model: next_vwap
-  alternatives: [next_open, next_close]
+  alternatives:
+  - next_open
+  - next_close
   max_participation: 0.02
   allow_renormalize_after_reject: false
 data:
   sources:
-    - {logical_name: stock_daily, known_at: T_close}
-    - {logical_name: moneyflow, known_at: T_after_close}
-  point_in_time_risks: [vendor_moneyflow_definition, policy_publish_time, local_cache_coverage]
+  - logical_name: stock_daily
+    known_at: T_close
+  - logical_name: moneyflow
+    known_at: T_after_close
+  point_in_time_risks:
+  - vendor_moneyflow_definition
+  - policy_publish_time
+  - local_cache_coverage
 evidence:
   external_project: qsearch_moneyflow_research
   external_evidence_id: mf_confirm_001
@@ -39,17 +50,44 @@ evidence:
   experiment_family: moneyflow_confirm
   final_experiment_id: mf_confirm_001
   trial_census_status: missing
-  research_period: [2021-01-01, 2023-12-31]
-  validation_period: [2024-01-01, 2024-12-31]
-  lockbox_period: [2025-01-01, 2026-12-31]
-expected_defects: [moneyflow_short_history, weak_standalone_alpha, high_turnover_candidate, capacity_tiny, no_trial_census]
-risk_budget: {max_portfolio_weight: 0.05, max_single_name_weight: 0.02, max_industry_weight: 0.20}
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+expected_defects:
+- moneyflow_short_history
+- weak_standalone_alpha
+- high_turnover_candidate
+- capacity_tiny
+- no_trial_census
+risk_budget:
+  max_portfolio_weight: 0.05
+  max_single_name_weight: 0.02
+  max_industry_weight: 0.2
 admission:
   minimum_decision: Watch
   requested_role: Overlay
-  hard_blocks: [moneyflow_coverage_gap, historical_st_pit_missing, no_trial_census]
+  hard_blocks:
+  - moneyflow_coverage_gap
+  - historical_st_pit_missing
+  - no_trial_census
 ownership:
   owner: short_alpha_research
-  created_at: 2026-07-14T12:00:00+08:00
+  created_at: 2026-07-14 12:00:00+08:00
   code_entrypoint: src/short_alpha_admission/strategies/moneyflow.py::build_moneyflow_confirm
-  notes: Pure moneyflow overlay with near-zero standalone IC. Not intended as independent alpha; only used as thin weight adjustment on structure_repair selections. Max portfolio weight 5%.
+  notes: 'Multiplicative overlay for structure_repair. Near-zero standalone IC (0.005);
+    not an independent alpha source.
+
+    Direction 1 (版本修正): Moneyflow layer is thin confirmation on structure_repair selections,
+    NOT a standalone strategy.
+
+    Direction 2 (Regime gate): Only enabled during REPAIR_WINDOW and NEUTRAL_ROTATION;
+    disabled during STRESS and RISK_ON_DIFFUSION.
+
+    Max portfolio weight 5%. boost_factor = 1.0 + score.clip(0,3)/5 applied to structure_repair
+    target_weight in Phase 2.'

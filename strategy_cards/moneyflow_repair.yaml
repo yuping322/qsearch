@@ -2,7 +2,7 @@ schema_version: strategy_card/1.1
 strategy_id: moneyflow_repair
 version: v2_local_tushare
 display_name: 资金流结构修复
-status: import_validation
+status: legacy_baseline
 hypothesis:
   economic_logic: 资金承接、低估值、稳定量价、低波低换手共同识别短期错杀修复。
   expected_edge: 低拥挤修复窗口内获得 D3/D5 正超额，并与 E5c 低相关。
@@ -19,20 +19,31 @@ parameters:
   pool: csi1000
   top_n: 30
 regime:
-  expected: [low_crowding_repair]
-  forbidden: [systematic_selloff, liquidity_stress]
+  expected:
+  - low_crowding_repair
+  forbidden:
+  - systematic_selloff
+  - liquidity_stress
 execution:
   decision_time: T_after_close
   entry_model: next_vwap
-  alternatives: [next_open, next_close]
+  alternatives:
+  - next_open
+  - next_close
   max_participation: 0.02
   allow_renormalize_after_reject: false
 data:
   sources:
-    - {logical_name: moneyflow, known_at: T_after_close}
-    - {logical_name: daily_basic, known_at: T_after_close}
-    - {logical_name: stock_daily, known_at: T_close}
-  point_in_time_risks: [vendor_moneyflow_definition, policy_publish_time, local_cache_coverage]
+  - logical_name: moneyflow
+    known_at: T_after_close
+  - logical_name: daily_basic
+    known_at: T_after_close
+  - logical_name: stock_daily
+    known_at: T_close
+  point_in_time_risks:
+  - vendor_moneyflow_definition
+  - policy_publish_time
+  - local_cache_coverage
 evidence:
   external_project: qsearch_moneyflow_research
   external_evidence_id: mf_structure_001
@@ -40,17 +51,55 @@ evidence:
   experiment_family: moneyflow_repair
   final_experiment_id: mf_structure_001
   trial_census_status: missing
-  research_period: [2021-01-01, 2023-12-31]
-  validation_period: [2024-01-01, 2024-12-31]
-  lockbox_period: [2025-01-01, 2026-12-31]
-expected_defects: [reversal_catch_falling, capacity_small, cost_sensitive, data_vendor_risk, weak_year_reverse, no_trial_census]
-risk_budget: {max_portfolio_weight: 0.20, max_single_name_weight: 0.05, max_industry_weight: 0.30}
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+expected_defects:
+- reversal_catch_falling
+- capacity_small
+- cost_sensitive
+- data_vendor_risk
+- weak_year_reverse
+- no_trial_census
+risk_budget:
+  max_portfolio_weight: 0.2
+  max_single_name_weight: 0.05
+  max_industry_weight: 0.3
 admission:
-  minimum_decision: Watch
+  minimum_decision: Reject
   requested_role: Window
-  hard_blocks: [historical_st_pit_missing, universe_snapshot_approximate, no_trial_census]
+  hard_blocks:
+  - historical_st_pit_missing
+  - universe_snapshot_approximate
+  - no_trial_census
 ownership:
   owner: short_alpha_research
-  created_at: 2026-07-12T12:00:00+08:00
+  created_at: 2026-07-12 12:00:00+08:00
   code_entrypoint: src/short_alpha_admission/strategies/moneyflow.py::build_moneyflow_repair
-  notes: v2 migrates the formula to the Local Tushare contract, fixes rolling price-volume correlation alignment, and is not signal-parity equivalent to legacy v1. Engineering migration is complete; historical performance labels remain research evidence and are not migration gates.
+  notes: 'Legacy baseline for A/B comparison against structure_repair (which drops
+    the moneyflow component).
+
+    Research shows the structure-only version outperforms (Rank IC 0.093 vs 0.087).
+
+    This version is kept for reproducibility and lockbox comparison only.
+
+    Direction 1 (版本修正): structure_repair is the Core alpha leg; moneyflow_repair is
+    kept as legacy baseline.
+
+    Direction 5 (数据补齐): Depends on moneyflow data which has only 669 days of coverage
+    vs 1311 for structure data.
+
+    v2 migrates the formula to the Local Tushare contract, fixes rolling price-volume
+    correlation alignment.
+
+
+    方向1(版本修正): This version is DEPRECATED. Use structure_repair (structure-only, Core)
+    + moneyflow_confirm (overlay) instead.
+
+    Set allocation to 0% in admission.yaml — retained only for A/B reference.'

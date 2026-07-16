@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import time as _time_module
 import re
 from dataclasses import asdict
 from pathlib import Path
@@ -65,10 +66,21 @@ class LocalTushareProvider:
         self._paths: set[Path] = set()
         self._missing_by_source: dict[str, tuple[int, int]] = {}
         self._fetched_at: dict[str, float] = {}
+        self._source_file_mtimes: dict[str, list[dict[str, object]]] = {}
 
     def fetched_at(self, dataset_id: str) -> float | None:
         canonical = canonical_dataset_id(dataset_id)
         return self._fetched_at.get(canonical)
+
+
+    def source_file_mtimes(self, dataset_id: str) -> list[dict[str, object]]:
+        """Return list of {path, mtime_utc_iso} dicts for the dataset source files.
+
+        This establishes the earliest possible bound on data availability:
+        the file modification time on disk means the data existed no later than that.
+        """
+        canonical = canonical_dataset_id(dataset_id)
+        return list(self._source_file_mtimes.get(canonical, []))
 
     def read(self, dataset_id: str, request: DataRequest) -> pd.DataFrame:
         canonical = canonical_dataset_id(dataset_id)
@@ -88,10 +100,13 @@ class LocalTushareProvider:
             "option_pcr": self._option_pcr,
             "lhb_detail_summary": self._lhb_detail_summary,
             "e5c_factor_cache": self._e5c_factor_cache,
-        }
+           "gdhs_daily": self._gdhs_daily,
+            "fina_indicator": self._fina_indicator,
+       }
         if canonical not in dispatch:
             raise DataContractError(f"{self.provider_id} cannot read dataset {dataset_id}")
         frame, paths, issues = dispatch[canonical](request)
+        self._fetched_at[canonical] = _time_module.time()
         contract = contract_for(canonical)
         validate_contract(frame, contract, canonical)
         self._record(canonical, request, frame, paths, issues)
@@ -134,6 +149,7 @@ class LocalTushareProvider:
 
     def snapshot(self) -> dict[str, object]:
         source_files = []
+        source_file_mtimes = {}
         for path in sorted(self._paths):
             stat = path.stat()
             source_files.append({
@@ -141,9 +157,13 @@ class LocalTushareProvider:
                 "byte_count": stat.st_size,
                 "sha256": self._sha256(path),
             })
+        for ds_id, mt_list in self._source_file_mtimes.items():
+            source_file_mtimes[ds_id] = mt_list
         payload = {"provider_id": self.provider_id, "api_version": self.api_version, "strict": self.strict,
                    "reads": [record.as_dict() for record in self._records], "source_files": source_files,
-                   "coverage": self._coverage_rows()}
+                   "coverage": self._coverage_rows(),
+                   "source_file_mtimes": source_file_mtimes}
+
         encoded = repr(payload).encode("utf-8")
         return {"schema_version": "market_data_snapshot/1.0", "snapshot_sha256": hashlib.sha256(encoded).hexdigest(), **payload}
 
@@ -178,9 +198,15 @@ class LocalTushareProvider:
         frame["volume_shares"] = raw_volume * 100.0
         frame["amount_cny"] = raw_amount * 1_000.0
         derived_vwap = frame["amount_cny"] / frame["volume_shares"].replace(0, np.nan)
-        vwap_cny = raw_vwap * 10.0
-        mismatch = (vwap_cny / derived_vwap.replace(0, np.nan) - 1.0).abs()
-        frame["vwap"] = vwap_cny.where(mismatch.le(0.05) | derived_vwap.isna(), derived_vwap)
+        if isinstance(raw_vwap, np.ndarray) or hasattr(raw_vwap, "where"):
+            # VWAP column exists in source data — use it with sanity check
+            vwap_cny = raw_vwap * 10.0
+            mismatch = (vwap_cny / derived_vwap.replace(0, np.nan) - 1.0).abs()
+            frame["vwap"] = vwap_cny.where(mismatch.le(0.05) | derived_vwap.isna(), derived_vwap)
+        else:
+            # No vwap column in source — derive from amount / volume
+            frame["vwap"] = derived_vwap
+            mismatch = pd.Series(dtype=float)
         frame = frame.dropna(subset=["trade_date", "stock_code"])
         keep = ["stock_code", "trade_date", "open", "high", "low", "close", "volume_shares", "amount_cny", "vwap", "pct_change"]
         return frame[[column for column in keep if column in frame.columns]], paths, self._price_issues(frame, mismatch) + self._missing_issue("stock_daily")
@@ -192,17 +218,17 @@ class LocalTushareProvider:
         frame = self._date_filter(frame, request)
         frame["circ_mv_cny"] = pd.to_numeric(frame.get("circ_mv"), errors="coerce") * 10_000.0
         frame["turnover_rate_f_pct"] = pd.to_numeric(frame.get("turnover_rate_f", frame.get("turnover_rate")), errors="coerce")
-        keep = ["stock_code", "trade_date", "pb", "circ_mv_cny", "turnover_rate_f_pct", "pe", "pe_ttm"]
+        keep = ["stock_code", "trade_date", "pb", "ps", "ps_ttm", "circ_mv_cny", "turnover_rate_f_pct", "pe", "pe_ttm"]
         return frame[[column for column in keep if column in frame.columns]].dropna(subset=["trade_date", "stock_code"]), paths, self._missing_issue("daily_basic")
 
     def _moneyflow(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
-        frame, paths = self._per_stock("tushare/moneyflow", request, source="moneyflow")
+        frame, paths = self._per_stock("tushare/moneyflow", request, source="moneyflow", aggregate_name="moneyflow_full.parquet")
         if frame.empty:
             return self._empty("moneyflow"), paths, ["no_rows"]
         frame = self._date_filter(frame, request)
         frame["net_mf_amount_cny"] = pd.to_numeric(frame.get("net_mf_amount"), errors="coerce") * 10_000.0
         frame["net_mf_volume_shares"] = pd.to_numeric(frame.get("net_mf_vol"), errors="coerce") * 100.0
-        keep = ["stock_code", "trade_date", "net_mf_amount_cny", "net_mf_volume_shares", "trade_count"]
+        keep = ["stock_code", "trade_date", "net_mf_amount_cny", "net_mf_volume_shares", "buy_lg_vol", "sell_lg_vol", "trade_count"]
         return frame[[column for column in keep if column in frame.columns]].dropna(subset=["trade_date", "stock_code"]), paths, self._missing_issue("moneyflow")
 
     def _stk_limit(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
@@ -242,7 +268,7 @@ class LocalTushareProvider:
         issues = []
         if not namechange_files:
             issues.append("namechange_data_missing_falling_back_to_static")
-        frame = build_pit_st_flags(self.root, codes, start=request.start, end=request.end)
+        frame = build_pit_st_flags(self.root.parent, codes, start=request.start, end=request.end)
         if frame.empty:
             return self._empty("st_flags_pit"), [], issues or ["no_rows"]
         frame = self._date_filter(frame, request)
@@ -293,6 +319,7 @@ class LocalTushareProvider:
         return result, [path], ["source_publish_time_assumed"]
 
     def _lhb_detail_summary(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
+        _mtimes = []
         directory = self.data_root / "tushare" / "lhb_detail"
         start_year = pd.Timestamp(request.start).year if request.start else None
         end_year = pd.Timestamp(request.end).year if request.end else None
@@ -313,17 +340,28 @@ class LocalTushareProvider:
         if not paths:
             return self._empty("lhb_detail_summary"), [], ["source_missing"]
         frames = [pd.read_parquet(path) for path in paths]
+        from datetime import timezone
+        for _mtime_path in paths:
+            _mtime_stat = _mtime_path.stat()
+            _mtimes.append({
+                "path": str(_mtime_path.relative_to(self.root)) if _mtime_path.is_relative_to(self.root) else str(_mtime_path),
+                "mtime_utc_iso": pd.Timestamp(_mtime_stat.st_mtime, unit="s", tz=timezone.utc).isoformat(timespec="seconds"),
+                "mtime_local_asia_shanghai": pd.Timestamp(_mtime_stat.st_mtime, unit="s", tz="Asia/Shanghai").isoformat(timespec="seconds"),
+            })
+        self._source_file_mtimes["lhb_detail_summary"] = _mtimes
+
         frame = pd.concat(frames, ignore_index=True)
         frame["trade_date"] = pd.to_datetime(frame.get("上榜日"), errors="coerce")
         frame["stock_code"] = frame.get("代码", pd.Series("", index=frame.index)).map(normalize_stock_code)
         net_buy_raw = pd.to_numeric(frame.get("龙虎榜净买额"), errors="coerce")
-        total_turnover_raw = pd.to_numeric(frame.get("总成交额", frame.get("成交额")), errors="coerce")
-        frame["net_buy_ratio"] = (net_buy_raw / total_turnover_raw.replace(0, pd.NA)).fillna(pd.NA) * 100.0
+        frame["net_buy_ratio"] = pd.to_numeric(frame.get("净买额占总成交比"), errors="coerce")
         frame["reason_text"] = frame.get("上榜原因", pd.Series(pd.NA, index=frame.index))
         frame["pct_change"] = pd.to_numeric(frame.get("涨跌幅"), errors="coerce")
         frame["net_amount_ratio"] = pd.to_numeric(frame.get("净买额占总成交比"), errors="coerce")
         frame["net_buy_cny"] = pd.to_numeric(frame.get("龙虎榜净买额"), errors="coerce")
         frame["float_mv_cny"] = pd.to_numeric(frame.get("流通市值"), errors="coerce")
+        frame["turnover_rate"] = pd.to_numeric(frame.get("换手率"), errors="coerce")
+        frame["source_download_batch"] = frame.get("下载批次月", pd.Series(pd.NA, index=frame.index))
         text = frame.get("解读", pd.Series("", index=frame.index)).astype(str)
         frame["inst_hint"] = text.str.contains("机构买入", na=False)
         frame["event_id"] = frame.index.astype(str)
@@ -332,12 +370,14 @@ class LocalTushareProvider:
             frame = frame[frame["stock_code"].isin(set(request.stock_codes))]
         self._fetched_at["lhb_detail_summary"] = _time_module.time()
         keep = ["stock_code", "trade_date", "event_id", "net_buy_cny", "float_mv_cny", "inst_hint",
-                "net_buy_ratio", "reason_text", "pct_change", "net_amount_ratio"]
+                "net_buy_ratio", "reason_text", "pct_change", "net_amount_ratio", "turnover_rate",
+                "source_download_batch"]
         result = frame[keep].dropna(subset=["trade_date", "stock_code"]).copy()
         if "net_buy_ratio" in result.columns and result["net_buy_ratio"].isna().all():
-            net_buy = pd.to_numeric(result.get("net_buy_cny"), errors="coerce")
-            ratio = pd.to_numeric(frame.get("净买额占总成交比"), errors="coerce")
-            result["net_buy_ratio"] = net_amount_ratio if "net_amount_ratio" in result.columns else net_buy / result["float_mv_cny"].replace(0, pd.NA) * 100.0
+            fallback = pd.to_numeric(frame.get("净买额占总成交比"), errors="coerce")
+            result["net_buy_ratio"] = fallback if not fallback.isna().all() else (
+                pd.to_numeric(result.get("net_buy_cny"), errors="coerce") / result["float_mv_cny"].replace(0, pd.NA) * 100.0
+            )
         return result, paths, ["source_publish_time_assumed"]
 
     def _e5c_factor_cache(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
@@ -364,15 +404,71 @@ class LocalTushareProvider:
             return self._empty("e5c_factor_cache"), used, ["no_rows"]
         return pd.concat(frames, ignore_index=True), used, ["external_factor_cache"]
 
+    def _gdhs_daily(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
+        """Read GDHS (shareholder count) data from the daily-rebuilt parquet.
+
+        The data source is a single pre-built parquet file (gdhs_daily_rebuilt.parquet)
+        with forward-filled quarterly shareholder count data.
+        """
+        path = self.data_root / "tushare" / "gdhs_daily_rebuilt.parquet"
+        if not path.exists():
+            return self._empty("gdhs_daily"), [], ["source_missing"]
+        frame = pd.read_parquet(path)
+        frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
+        frame = self._date_filter(frame, request)
+        if request.stock_codes:
+            frame = frame[frame["stock_code"].isin(set(request.stock_codes))]
+        if frame.empty:
+            return self._empty("gdhs_daily"), [path], ["no_rows"]
+        keep = ["stock_code", "trade_date", "gdhs_count_current", "gdhs_change_pct",
+                "holder_number_1q", "top10_total_ratio", "top10_herfindahl", "top10_top1_ratio"]
+        return frame[[c for c in keep if c in frame.columns]], [path], ["forward_filled_quarterly"]
+
+    def _fina_indicator(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
+        """Read financial indicator data from per-stock quarterly parquet files.
+
+        Each parquet contains quarterly data with pub_date (report availability date)
+        and stat_date (fiscal period end date).  The method filters on pub_date since
+        that represents PIT availability.
+        """
+        frame, paths = self._per_stock("tushare/fina_indicator", request, source="fina_indicator")
+        if frame.empty:
+            return self._empty("fina_indicator"), paths, ["no_rows"]
+        # Ensure pub_date is parsed and drop rows without one
+        frame["pub_date"] = pd.to_datetime(frame["pub_date"], errors="coerce")
+        issues = []
+        missing_pub = frame["pub_date"].isna().sum()
+        if missing_pub:
+            issues.append(f"missing_pub_date:{missing_pub}")
+        frame = frame.dropna(subset=["pub_date"])
+        if frame.empty:
+            return self._empty("fina_indicator"), paths, issues or ["no_valid_pub_dates"]
+        if request.start:
+            frame = frame[frame["pub_date"].ge(pd.Timestamp(request.start))]
+        if request.end:
+            frame = frame[frame["pub_date"].le(pd.Timestamp(request.end))]
+        frame = frame.sort_values(["stock_code", "pub_date"])
+        keep = ["stock_code", "pub_date", "stat_date", "roe_waa",
+                "netprofit_yoy", "ocf_to_profit", "grossprofit_margin"]
+        return frame[[c for c in keep if c in frame.columns]], paths, issues
+
     def _per_stock(self, relative_dir: str, request: DataRequest, *, source: str, aggregate_name: str | None = None) -> tuple[pd.DataFrame, list[Path]]:
         directory = self.data_root / relative_dir
         codes = sorted({normalize_stock_code(code) for code in request.stock_codes if normalize_stock_code(code)})
-        paths = [directory / f"{code.replace('.', '_')}.parquet" for code in codes]
-        existing = [path for path in paths if path.exists()]
-        missing = [path for path in paths if not path.exists()]
-        self._missing_by_source[source] = (len(missing), len(paths))
-        if not codes and aggregate_name and (directory / aggregate_name).exists():
+        existing: list[Path] = []
+        # Priority fast path: aggregated file exists → load once instead of N files
+        if aggregate_name and (directory / aggregate_name).exists():
             existing = [directory / aggregate_name]
+            if codes:
+                self._missing_by_source[source] = (0, len(codes))
+        elif not codes:
+            existing = sorted(directory.glob("*.parquet"))
+        else:
+            paths = [directory / f"{code.replace(., _)}.parquet" for code in codes]
+            existing = [path for path in paths if path.exists()]
+            missing = [path for path in paths if not path.exists()]
+            self._missing_by_source[source] = (len(missing), len(paths))
+        self._missing_by_source.setdefault(source, (0, 0))
         if not existing:
             return pd.DataFrame(), []
         frames: list[pd.DataFrame] = []
@@ -387,7 +483,7 @@ class LocalTushareProvider:
         if not frames:
             return pd.DataFrame(), existing
         result = pd.concat(frames, ignore_index=True)
-        if request.stock_codes:
+        if request.stock_codes and codes:
             result = result[result["stock_code"].isin(set(codes))]
         return result, existing
 
@@ -427,7 +523,8 @@ class LocalTushareProvider:
         status = "BLOCK" if any(issue in {"source_missing", "no_rows"} for issue in issues) else (
             "WARN" if issues or contract_for(dataset_id).pit_quality == "WARN" else "PASS"
         )
-        self._records.append(ReadRecord(dataset_id, asdict(request), tuple(str(path) for path in paths), len(frame), date_min, date_max, status, tuple(issues)))
+        uct = contract_for(dataset_id).unit_contract if dataset_id else ''
+        self._records.append(ReadRecord(dataset_id, asdict(request), tuple(str(path) for path in paths), len(frame), date_min, date_max, status, tuple(issues), unit_contract=uct))
 
     @staticmethod
     def _sha256(path: Path) -> str:

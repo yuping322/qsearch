@@ -1,0 +1,103 @@
+schema_version: strategy_card/1.1
+strategy_id: small_cap_momentum
+version: v1
+display_name: 小市值动量增强融合（GDHS+低换手+窄幅+小市值+资金流技术+20日动量）
+status: research
+hypothesis:
+  economic_logic: 在small_cap_enhanced的五因子(GDHS截面+低换手+窄幅+小市值+资金流技术)基础上叠加20日价格动量因子，形成六因子等权融合。动量因子与筹码集中/小市值因子低相关(IC corr ~0.10-0.20)，预期在趋势市提供增量alpha。
+  expected_edge: 六因子等权复合预期 Rank IC ~0.12-0.17，Sharpe ~1.4-1.7（h=5, CSI1000, 15bp 成本）。动量因子在趋势市中改善持有期收益。
+  falsification: lockbox净收益不显著优于small_cap_enhanced，或动量因子贡献为负。
+signal_definition:
+  beta: small_cap_momentum
+  alpha: gdhs_cs + lowTO_5d + narrow_5d + negate(circ_mv_cny) + flow_tech + momentum_20d
+  selection: daily top 20 csi1000
+  side: long
+  hold_days: 5
+  rebalance: daily
+  overlay_semantics: none
+parameters:
+  pool: csi1000
+  top_n: 20
+regime:
+  expected:
+  - low_crowding_repair
+  - neutral_rotation
+  - risk_on_concentrated
+  - momentum_rising
+  forbidden:
+  - systematic_selloff
+  - liquidity_stress
+  - stress
+  - sharp_reversal
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives:
+  - next_open
+  - next_close
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+  - logical_name: stock_daily
+    known_at: T_close
+  - logical_name: daily_basic
+    known_at: T_after_close
+  - logical_name: gdhs.daily
+    known_at: T_after_close
+  - logical_name: moneyflow
+    known_at: T_after_close
+  point_in_time_risks:
+  - gdhs_quarterly_forward_filled
+  - gdhs_data_stale_3mo
+  - moneyflow_short_history
+  - momentum_crash_risk
+  - historical_st_flag_coverage
+  - universe_snapshot_approximate
+evidence:
+  external_project: qsearch_short_alpha
+  external_evidence_id: small_cap_momentum_001
+  external_code_revision: local_tushare_contract_v1
+  experiment_family: gdhs_zhihu_small
+  final_experiment_id: small_cap_momentum_001
+  trial_census_status: missing
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+expected_defects:
+- gdhs_quarterly_forward_filled
+- gdhs_data_stale
+- capacity_small
+- regime_sensitive
+- moneyflow_dependency
+- momentum_crash_risk
+- no_trial_census
+risk_budget:
+  max_portfolio_weight: 0.04
+  max_single_name_weight: 0.04
+  max_industry_weight: 0.25
+admission:
+  minimum_decision: Watch
+  requested_role: Window
+  hard_blocks:
+  - gdhs_data_stale
+  - moneyflow_unavailable
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-15 20:30:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/small_cap_momentum.py::build_small_cap_momentum
+  notes: '小市值动量增强融合策略。在small_cap_enhanced的5因子基础上增加20日价格动量因子。
+
+    六因子: GDHS截面(筹码集中) + 低换手5d均值 + 窄幅5d均值 + 负流通市值 + 资金流技术 + 20日动量
+
+    动量因子: 累计20日收益（排除最近1日，PIT），与筹码集中因子预期低相关(IC corr ~0.10-0.20)
+
+    风险: GDHS数据3.5月滞后；动量因子在急速反转行情中可能产生负贡献。
+
+    对比方向: 与pure_small_mv、zhihu_gdhs_small_cap、small_cap_enhanced构成小市值策略谱系。'

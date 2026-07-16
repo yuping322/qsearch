@@ -1,0 +1,85 @@
+schema_version: strategy_card/1.1
+strategy_id: lhb_gap_controlled_5pct
+version: vendor_event_v1
+display_name: 龙虎榜严格跳空控制（涨幅<5%）
+status: import_validation
+hypothesis:
+  economic_logic: 龙虎榜经过精选过滤的事件信号，改善独立收益或叠加主信号后的边际收益。
+  expected_edge: 相比 net_buy_pos 基线，精选过滤器提升单笔信噪比，减少跟风上榜的虚假信号。
+  falsification: 精选过滤后样本量过少（日均可交易事件 < 3 只），或收益不足以覆盖滑点 + 冲击成本。
+signal_definition:
+  alpha: gap_controlled_5pct
+  beta: event
+  hold_days: 3
+  overlay_semantics: additive
+  rebalance: event_driven
+  selection: net-buy positive events with pct_change < 5%
+  side: long
+parameters:
+  max_open_gap_up: 0.05
+  variant: gap_controlled_5pct
+regime:
+  expected:
+  - event_information_window
+  forbidden:
+  - publish_time_unknown
+  - opening_unbuyable
+execution:
+  allow_renormalize_after_reject: false
+  alternatives:
+  - next_open
+  - next_close
+  decision_time: T_after_close
+  entry_model: next_vwap
+  max_participation: 0.01
+  stop_loss_pct: 0.05
+  trailing_stop_pct: 0.0
+data:
+  point_in_time_risks:
+  - publish_time_uncertain
+  - summary_field_semantics
+  - vendor_forward_return_columns_ignored
+  sources:
+  - known_at: T_after_close_assumed
+    logical_name: lhb_detail_summary
+  - known_at: T_close
+    logical_name: stock_daily
+evidence:
+  experiment_family: lhb_gap_control
+  external_code_revision: current_workspace
+  external_evidence_id: lhb_gap_001
+  external_project: qsearch_lhb_research
+  final_experiment_id: lhb_gap_001
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  trial_census_status: populated
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+expected_defects:
+- sample_sparse
+- capacity_tiny
+- no_signal_periods
+- gap_sensitive
+- publish_time_uncertain
+risk_budget:
+  max_industry_weight: 0.2
+  max_portfolio_weight: 0.05
+  max_single_name_weight: 0.02
+admission:
+  hard_blocks:
+  - publish_time_uncertain
+  minimum_decision: Watch
+  requested_role: Overlay
+ownership:
+  code_entrypoint: src/short_alpha_admission/strategies/lhb.py::build_lhb_gap_controlled_5pct
+  created_at: 2026-07-15 10:00:00+08:00
+  notes: 'Filters to events with pct_change < 5% to reduce T+1 gap-up risk. Denser
+    than neglect_hi variants.
+
+    '
+  owner: short_alpha_research

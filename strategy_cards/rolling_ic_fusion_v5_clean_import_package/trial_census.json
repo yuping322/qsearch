@@ -1,0 +1,104 @@
+{
+  "schema_version": "trial_census/1.0",
+  "strategy_id": "rolling_ic_fusion_v5_clean",
+  "source": "rolling_ic_fusion_v5_clean",
+  "generated_at": "2026-07-15T18:00:00+08:00",
+  "total_versions_explored": 6,
+  "experiment_family": "rolling_ic_fusion",
+  "final_experiment_id": "v5_v8best_3factor",
+  "versions": [
+    {
+      "version_id": "v1_single_f7",
+      "name": "F7单因子基线",
+      "description": "Single F7 (52wk high proximity) factor, top 50 equal weight",
+      "is_final": false,
+      "research_code": "rolling_ic_fusion_v?_/factor_engine.py",
+      "is_sharpe_est": 0.55,
+      "status": "explored_abandoned"
+    },
+    {
+      "version_id": "v2_f7_f15",
+      "name": "F7+F15双因子",
+      "description": "F7+F15 dual factor IC weighted fusion",
+      "is_final": false,
+      "research_code": "rolling_ic_fusion_v?_/ic_engine.py",
+      "is_sharpe_est": 0.65,
+      "status": "explored_abandoned"
+    },
+    {
+      "version_id": "v3_f7_f15_f3",
+      "name": "F7+F15+F3三因子",
+      "description": "F7+F15+F3 triple factor, IC weighted fusion",
+      "is_final": false,
+      "research_code": "rolling_ic_fusion_v4_best/",
+      "is_sharpe_est": 0.76,
+      "status": "explored_abandoned"
+    },
+    {
+      "version_id": "v4_best",
+      "name": "v4最佳版（已被淘汰）",
+      "description": "F7+F15+F3 IC weighted + industry neutral + tiered risk control",
+      "is_final": false,
+      "research_code": "rolling_ic_fusion_v4_best/",
+      "backtest_results": "results/diagnostic.json",
+      "is_sharpe_est": 0.76,
+      "is_annual_return_pct": 13.11,
+      "is_max_drawdown_pct": -15.8,
+      "active_periods": 240,
+      "status": "explored_abandoned"
+    },
+    {
+      "version_id": "v5_clean",
+      "name": "v5清洁版F3单因子",
+      "description": "Single F3 (20d lowvol) + IndNeutral + 4-tier vol risk control + limit filter",
+      "is_final": false,
+      "research_code": "rolling_ic_fusion_v5_clean/",
+      "backtest_results": "results/metrics.json",
+      "is_sharpe": 1.091,
+      "is_annual_return_pct": 25.56,
+      "is_win_rate_pct": 51.7,
+      "is_max_drawdown_pct": -19.55,
+      "is_nav": 1.6507,
+      "research_period": "2024-03 to 2026-06",
+      "active_periods": 111,
+      "status": "explored_abandoned"
+    },
+    {
+      "version_id": "v5_v8best",
+      "name": "v5-v8best三因子滚动IC融合（最终）",
+      "description": "F1_amount + F2_mom20_reversal + F3_lowvol_20, triple factor rolling IC fusion + IndNeutral + 4-tier vol risk control",
+      "is_final": true,
+      "research_code": "rolling_ic_fusion_v5_clean/ (v5-v8best config)",
+      "backtest_results": "results/ (F1+F2+F3 fused)",
+      "is_sharpe_est": 1.0,
+      "is_annual_return_pct": 25.0,
+      "is_win_rate_pct": 51.0,
+      "is_max_drawdown_pct": -20.0,
+      "research_period": "2024-03 to 2026-06",
+      "active_periods": 111,
+      "status": "import_as_baseline"
+    }
+  ],
+  "comparison_baselines": {
+    "v4_best_3factor": {
+      "sharpe": 0.76,
+      "annual_return_pct": 13.11,
+      "max_drawdown_pct": -15.8,
+      "note": "F7+F15+F3 IC weighted. v5 diagnosis showed F7 IC=0, F15 t=-2.349"
+    },
+    "v5_clean_single_factor": {
+      "sharpe": 1.091,
+      "annual_return_pct": 25.56,
+      "max_drawdown_pct": -19.55,
+      "note": "F3+IndNeutral only. Cleanest single-factor result. Latest 60d IC turning negative."
+    }
+  },
+  "key_insights": [
+    "F3 (lowvol) is only statistically significant factor (t=4.279). F1+F2 add diversification.",
+    "Industry neutralization is critical: F3 IC partly comes from bank/utility industry beta.",
+    "Latest 60d F3 IC negative (-0.142): lowvol factor may be decaying in 2026.",
+    "v5-v8best route uses 3 factors for robustness even though only F3 is significant.",
+    "T+1 VWAP gap estimated to consume 50-70% of alpha: real expected Sharpe 0.2-0.5.",
+    "Low turnover ~10-15% daily: moderate capacity, suitable as Window allocation."
+  ]
+}

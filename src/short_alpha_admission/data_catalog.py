@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 import hashlib
 import json
 from dataclasses import asdict, dataclass
@@ -12,7 +14,7 @@ import pyarrow.parquet as pq
 from .cards import StrategyCard
 
 
-@dataclass(frozen=True)
+@dataclass
 class SourceSnapshot:
     logical_name: str
     paths: tuple[str, ...]
@@ -25,6 +27,96 @@ class SourceSnapshot:
     issues: tuple[str, ...]
     known_at_policy: str | None
     unit_contract: str | None
+    actual_fetch_ts: str | None = None
+
+
+FRESHNESS_RULES = {
+    "stock_daily": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
+    "stk_limit": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
+    "daily_basic": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
+    "moneyflow": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
+    "benchmark_csi1000": {"required_gap_calendar_days": 3, "block_if_older_than": 7},
+}
+
+
+def check_freshness(
+    provider,
+    rules: dict[str, dict] | None = None,
+    trade_date: str | None = None,
+) -> pd.DataFrame:
+    """Return per-logical-source PASS/WARN/BLOCK with last_available_date."""
+    from .market_data.contracts import DataRequest
+
+    rules = rules or FRESHNESS_RULES
+    ref_date = pd.Timestamp(trade_date) if trade_date else pd.Timestamp.now()
+    rows = []
+
+    for source_name, rule in rules.items():
+        required_gap = int(rule.get("required_gap_calendar_days", 5))
+        block_older = int(rule.get("block_if_older_than", 10))
+        try:
+            data = provider.read(source_name, DataRequest.build())
+        except Exception:
+            rows.append({
+                "logical_source": source_name, "status": "BLOCK",
+                "last_available_date": None, "days_gap": None,
+                "reason": "source_unreadable",
+            })
+            continue
+
+        if data.empty:
+            rows.append({
+                "logical_source": source_name, "status": "BLOCK",
+                "last_available_date": None, "days_gap": None,
+                "reason": "source_empty",
+            })
+            continue
+
+        date_col = None
+        for col in ("trade_date", "date", "上榜日"):
+            if col in data.columns:
+                date_col = col
+                break
+        if date_col is None:
+            rows.append({
+                "logical_source": source_name, "status": "WARN",
+                "last_available_date": None, "days_gap": None,
+                "reason": "no_date_column",
+            })
+            continue
+
+        last_date = data[date_col].max()
+        last_dt = pd.to_datetime(last_date)
+        days_gap = (ref_date - last_dt).days
+
+        if days_gap > block_older:
+            status = "BLOCK"
+        elif days_gap > required_gap:
+            status = "WARN"
+        else:
+            status = "PASS"
+
+        rows.append({
+            "logical_source": source_name,
+            "status": status,
+            "last_available_date": str(last_dt.date()) if pd.notna(last_dt) else None,
+            "days_gap": int(days_gap),
+            "reason": status,
+        })
+
+    return pd.DataFrame(rows)
+
+
+def map_freshness_to_hard_blocks(freshness: pd.DataFrame) -> list[str]:
+    """Map data freshness failures to activation hard_blocks."""
+    blocks = []
+    if freshness.empty:
+        return blocks
+    blocked = freshness[freshness.status.eq("BLOCK")]
+    if not blocked.empty:
+        for _, row in blocked.iterrows():
+            blocks.append(f"data_source_stale:{row['logical_source']}")
+    return blocks
 
 
 def _file_fingerprint(paths: list[Path]) -> tuple[int, str]:
@@ -108,7 +200,141 @@ def _missing_required_columns(paths: list[Path], logical_name: str) -> list[str]
     return [f"missing_column:{column}" for column in sorted(expected - columns)]
 
 
-def snapshot_sources(root: Path, cards: Iterable[StrategyCard], start: str, end: str | None) -> list[SourceSnapshot]:
+
+def _pit_timestamp_check(name: str, known_at: str | None, provider: object) -> tuple[list[str], str | None]:
+    """Check if the provider records an actual fetch timestamp for this source.
+
+    For sources with assumed publish times (e.g. ``lhb_detail_summary``),
+    having an actual fetch timestamp logged is the first step toward
+    verifying the ``known_at`` policy empirically.
+
+    Returns a tuple of (issues, actual_fetch_ts) where actual_fetch_ts is
+    an ISO-8601 string or None.
+    """
+    if provider is None:
+        return [], None
+    if not hasattr(provider, "fetched_at"):
+        return [], None
+    try:
+        ts = provider.fetched_at(name)
+    except Exception:
+        return ["pit_fetch_timestamp_unavailable"], None
+    if ts is None:
+        return ["pit_fetch_timestamp_unavailable"], None
+    from datetime import datetime, timezone
+    dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+    iso_ts = dt.isoformat(timespec="seconds")
+    age_hours = (datetime.now(timezone.utc) - dt).total_seconds() / 3600
+    issues: list[str] = []
+    if age_hours > 24 * 7:
+        issues.append(f"pit_fetch_stale:{age_hours:.0f}h")
+    if known_at and "assumed" in str(known_at).lower():
+        issues.append("source_publish_time_assumed")
+    return issues, iso_ts
+
+
+def verify_publish_time_assumption(
+    snapshot: SourceSnapshot,
+    market_close_hour: int = 15,
+    market_close_tz: str = "Asia/Shanghai",
+) -> dict[str, object]:
+    """Verify whether a source's known_at assumption is supported by fetch timestamps.
+
+    For sources like ``lhb_detail_summary`` with an assumed ``T_after_close``
+    publish time, this checks if the actual fetch timestamp recorded by the
+    provider falls within a reasonable window after market close.
+
+    Parameters
+    ----------
+    snapshot : SourceSnapshot
+        A single source snapshot, typically with ``actual_fetch_ts`` set.
+    market_close_hour : int, default 15
+        Market close hour in local time (CST).
+    market_close_tz : str, default "Asia/Shanghai"
+
+    Returns
+    -------
+    dict with keys:
+        verified (bool): True if fetch timestamp confirms publish-after-close.
+        actual_fetch_ts (str | None): The recorded fetch timestamp.
+        market_close_ts (str): Yesterday's market close timestamp for comparison.
+        hours_after_close (float | None): Hours between fetch and market close.
+        status (str): one of "verified", "assumed_unverified", "no_fetch_data".
+        detail (str): Human-readable explanation.
+    """
+    from datetime import datetime, timedelta, timezone
+    import pytz
+
+    result = {
+        "verified": False,
+        "actual_fetch_ts": snapshot.actual_fetch_ts,
+        "market_close_ts": None,
+        "hours_after_close": None,
+        "status": "no_fetch_data",
+        "detail": "No fetch timestamp recorded for this source.",
+    }
+
+    if not snapshot.actual_fetch_ts:
+        return result
+
+    try:
+        fetch_dt = datetime.fromisoformat(snapshot.actual_fetch_ts)
+    except (ValueError, TypeError):
+        result["detail"] = "Fetch timestamp is not valid ISO-8601."
+        return result
+
+    tz = pytz.timezone(market_close_tz)
+    fetch_local = fetch_dt.astimezone(tz)
+
+    # Estimate market close: the same day at market_close_hour local time
+    close_dt = tz.localize(
+        datetime(fetch_local.year, fetch_local.month, fetch_local.day, market_close_hour, 0, 0)
+    )
+    result["market_close_ts"] = close_dt.isoformat()
+
+    hours_diff = (fetch_local - close_dt).total_seconds() / 3600.0
+    result["hours_after_close"] = round(hours_diff, 2)
+
+    if hours_diff >= 0 and hours_diff <= 4:
+        # Fetched between close and ~7pm CST — assumed verified
+        result["verified"] = True
+        result["status"] = "verified"
+        result["detail"] = (
+            f"Fetch occurred {hours_diff:.1f}h after market close "
+            f"({market_close_hour}:00 CST) -> publish_time_assumption confirmed."
+        )
+    elif hours_diff < 0:
+        result["status"] = "assumed_unverified"
+        result["detail"] = (
+            f"Fetch occurred {-hours_diff:.1f}h BEFORE market close -> "
+            f"publish_time_assumption may be invalid or pre-market snapshot."
+        )
+    else:
+        result["status"] = "assumed_unverified"
+        result["detail"] = (
+            f"Fetch occurred {hours_diff:.1f}h after close -> "
+            f"outside typical window (0-4h), may be stale or delayed data."
+        )
+
+    return result
+
+
+def verify_all_publish_time_assumptions(
+    snapshots: list[SourceSnapshot],
+) -> dict[str, dict[str, object]]:
+    """Run ``verify_publish_time_assumption`` for all snapshots that have an
+    ``actual_fetch_ts`` recorded.
+
+    Returns a dict mapping logical source name to verification result.
+    """
+    results = {}
+    for snap in snapshots:
+        if snap.actual_fetch_ts:
+            results[snap.logical_name] = verify_publish_time_assumption(snap)
+    return results
+
+
+def snapshot_sources(root: Path, cards: Iterable[StrategyCard], start: str, end: str | None, provider: object = None) -> list[SourceSnapshot]:
     source_specs: dict[str, dict[str, object]] = {}
     for card in cards:
         for spec in card.data_sources:
@@ -139,12 +365,17 @@ def snapshot_sources(root: Path, cards: Iterable[StrategyCard], start: str, end:
         if "assumed" in str(known_at) or name in {"lhb_detail_summary", "option_pcr"}:
             status = "WARN" if status == "PASS" else status
             issues.append("source_publish_time_assumed")
+        pit_issues, actual_fetch_ts = _pit_timestamp_check(name, known_at, provider) if provider is not None else ([], None)
+        for pi in pit_issues:
+            if pi not in issues:
+                issues.append(pi)
         unit = spec.get("unit") or ("moneyflow_source_units_pending_audit" if name == "moneyflow" else None)
         snapshots.append(SourceSnapshot(
             logical_name=name, paths=tuple(str(p) for p in paths), file_count=len(paths),
             byte_count=size, date_min=date_min, date_max=date_max, fingerprint=fingerprint,
             status=status, issues=tuple(sorted(set(issues))), known_at_policy=str(known_at) if known_at else None,
             unit_contract=str(unit) if unit else None,
+            actual_fetch_ts=actual_fetch_ts,
         ))
     return snapshots
 

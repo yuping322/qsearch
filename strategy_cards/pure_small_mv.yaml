@@ -1,0 +1,86 @@
+schema_version: strategy_card/1.1
+strategy_id: pure_small_mv
+version: v1
+display_name: 纯小市值基线（流通市值截面排序）
+status: research
+hypothesis:
+  economic_logic: 在CSI1000内部选取流通市值最小的30支股票，利用A股小市值效应的传统截面溢价。纯单因子基线，作为所有增强融合策略的比较基准。
+  expected_edge: CSI1000内小市值因子IS Rank IC ~0.03-0.06，D5 15bp成本下预期Sharpe ~0.3-0.6
+  falsification: lockbox 净收益不为正，或与 zhihu_gdhs_small_cap 相关性高（表明 GDHS/低换手/窄幅无增量）
+signal_definition:
+  beta: small_cap_pure
+  alpha: negate(circ_mv_cny)
+  selection: daily top 30 csi1000
+  side: long
+  hold_days: 5
+  rebalance: daily
+  overlay_semantics: none
+parameters:
+  pool: csi1000
+  top_n: 30
+regime:
+  expected:
+  - risk_on_diffusion
+  - neutral_rotation
+  - risk_on_concentrated
+  forbidden:
+  - systematic_selloff
+  - liquidity_stress
+  - stress
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives:
+  - next_open
+  - next_close
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+  - logical_name: stock_daily
+    known_at: T_close
+  - logical_name: daily_basic
+    known_at: T_after_close
+  point_in_time_risks:
+  - universe_snapshot_approximate
+  - historical_st_flag_coverage
+evidence:
+  external_project: qsearch_short_alpha
+  external_evidence_id: small_mv_baseline_001
+  external_code_revision: local_tushare_contract_v1
+  experiment_family: pure_small_cap
+  final_experiment_id: small_mv_baseline_001
+  trial_census_status: missing
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+expected_defects:
+- single_factor
+- size_drawdown
+- regime_sensitive
+- no_trial_census
+risk_budget:
+  max_portfolio_weight: 0.06
+  max_single_name_weight: 0.04
+  max_industry_weight: 0.30
+admission:
+  minimum_decision: Watch
+  requested_role: Window
+  hard_blocks: []
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-15 20:30:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/pure_small_mv.py::build_pure_small_mv
+  notes: 'Pure small-cap baseline. Single factor: -circ_mv_cny cross-sectional z-score. Top 30 CSI1000, hold 5 days.
+
+    Purpose: performance baseline for zhihu_gdhs_small_cap and small_cap_enhanced.
+
+    No GDHS dependency — data requirements minimal (stock_daily + daily_basic).
+
+    Expected to have lower Sharpe but higher capacity than enhanced variants.'

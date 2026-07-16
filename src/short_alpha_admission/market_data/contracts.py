@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Iterable
 
 import pandas as pd
@@ -8,6 +8,28 @@ import pandas as pd
 
 class DataContractError(RuntimeError):
     """Raised when a required local dataset cannot satisfy its runtime contract."""
+
+
+# ---------------------------------------------------------------------------
+# Local moneyflow unit contract — documents the post-conversion output units
+# of the read_moneyflow() method.
+#
+# The local cache stores raw amounts in 万元 (10,000 CNY).  The provider
+# converts amount → CNY (multiply by 10_000) and volume → shares (multiply
+# by 100) before exposing them through the API.  This contract documents
+# the expected post-conversion units so the data-health pipeline can detect
+# accidental scaling regressions (e.g. a source-parquet change that skips
+# the conversion factor).
+# ---------------------------------------------------------------------------
+MONEYFLOW_UNIT_CONTRACT: dict[str, dict[str, object]] = {
+    "net_mf_amount_cny": {"unit": "yuan", "scale_factor": 1.0, "source_field": "net_mf_amount", "required": True},
+    "net_mf_volume_shares": {"unit": "shares", "scale_factor": 1.0, "source_field": "net_mf_vol", "required": True},
+    "buy_lg_vol": {"unit": "shares", "scale_factor": 1.0, "source_field": "buy_lg_vol", "required": False},
+    "sell_lg_vol": {"unit": "shares", "scale_factor": 1.0, "source_field": "sell_lg_vol", "required": False},
+    "trade_count": {"unit": "count", "scale_factor": 1.0, "source_field": "trade_count", "required": False},
+}
+
+
 
 
 @dataclass(frozen=True)
@@ -49,6 +71,7 @@ class ReadRecord:
     date_max: str | None
     status: str
     issues: tuple[str, ...]
+    unit_contract: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -113,7 +136,23 @@ CONTRACTS: dict[str, DatasetContract] = {
         ("stock_code",),
         "SNAPSHOT_ASOF_APPROXIMATE", "constituent snapshot", "WARN",
     ),
-    "st_flags_pit": DatasetContract(
+   "gdhs_daily": DatasetContract(
+       "gdhs_daily", "local_tushare/1.0", ("stock_code", "trade_date"),
+       ("stock_code", "trade_date", "gdhs_count_current", "gdhs_change_pct", "holder_number_1q",
+        "top10_total_ratio", "top10_herfindahl", "top10_top1_ratio"),
+       "T_AFTER_CLOSE_POLICY",
+       "gdhs_count_current=normalized_index_0to100; gdhs_change_pct=percentage_points; "
+       "holder_number_1q=normalized_index_0to100; top10_*_ratio=percentage_points",
+       "WARN",
+   ),
+    "fina_indicator": DatasetContract(
+        "fina_indicator", "local_tushare/1.0", ("stock_code", "stat_date"),
+        ("stock_code", "pub_date", "stat_date", "roe_waa", "netprofit_yoy", "ocf_to_profit"),
+        "T_AFTER_CLOSE_POLICY",
+        "financial indicator ratios as decimal; pub_date=datetime when report became available; stat_date=quarterly-end date",
+        "WARN",
+    ),
+   "st_flags_pit": DatasetContract(
         "st_flags_pit", "local_tushare/1.0", ("stock_code", "trade_date"),
         ("stock_code", "trade_date", "is_st_pit"),
         "T_AFTER_CLOSE_POLICY",
@@ -132,8 +171,10 @@ ALIASES = {
     "market.trade_calendar": "trade_calendar",
     "index.csi1000_daily": "benchmark_csi1000",
     "universe.csi1000": "universe_csi1000",
-    "equity.st_flags_pit": "st_flags_pit",
-    "daily_basic.turnover_rate_f": "daily_basic",
+   "equity.st_flags_pit": "st_flags_pit",
+   "gdhs.daily": "gdhs_daily",
+    "fina.indicator": "fina_indicator",
+   "daily_basic.turnover_rate_f": "daily_basic",
     "industry_pit.sw2021_membership_daily": "industry_pit",
     "event.lhb": "lhb_detail_summary",
     "factor.e5c": "e5c_factor_cache",
