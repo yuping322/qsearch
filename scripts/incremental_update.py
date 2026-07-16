@@ -38,7 +38,7 @@ except ImportError:
 logger = logging.getLogger("dl_inc")
 
 # ── Config ────────────────────────────────────────────────────────
-END_DATE = "2026-07-14"   # YYYY-MM-DD
+END_DATE = "2026-07-15"   # YYYY-MM-DD
 END_DATE_TS = END_DATE.replace("-", "")  # YYYYMMDD for tushare API
 TODAY_TS = datetime.now().strftime("%Y%m%d")
 
@@ -50,7 +50,9 @@ def bs_to_ts(bs_code: str) -> str:
     if len(parts) != 2:
         return bs_code
     exch_map = {"SZ": "SZ", "SH": "SH", "BJ": "BJ"}
-    return f"{parts[0]}.{exch_map.get(parts[1], parts[1])}"
+    stock_code = parts[1]
+    exchange = parts[0].upper()
+    return f"{stock_code}.{exch_map.get(exchange, exchange)}"
 
 def ts_to_bs(ts_code: str) -> str:
     parts = ts_code.split(".")

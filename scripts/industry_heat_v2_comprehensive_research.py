@@ -538,77 +538,97 @@ def strategy_combined(panel: pd.DataFrame) -> pd.DataFrame:
 
 def backtest(signals: pd.DataFrame, panel: pd.DataFrame, cost_bps: float = 15.0,
              smart_exit: bool = False) -> pd.DataFrame:
-    """Simulate equal-weight D3 basket. Returns daily PnL DataFrame."""
+    """Simulate equal-weight D3 basket. Returns daily PnL DataFrame.
+    Signal on date T -> entry at VWAP on T+1 -> exit at close on T+HOLD_DAYS = T+3.
+    Uses per-stock numpy arrays indexed by integer position (no pandas index ambiguity).
+    """
     if signals.empty or panel.empty:
         return pd.DataFrame()
 
-    ret_col = "next_vwap_ret"
-    # Build return lookup by stock_code + trade_date
-    ret_lookup = panel[["stock_code", "trade_date", ret_col]].copy()
-    ret_lookup = ret_lookup.rename(columns={"trade_date": "entry_date"})
+    # Build numpy price arrays per stock - no pandas index dependency
+    _stock = {}
+    for code, grp in panel.sort_values(["stock_code", "trade_date"]).groupby("stock_code", sort=False):
+        grp = grp.sort_values("trade_date")
+        _stock[code] = {
+            "trade_date": grp["trade_date"].values,
+            "close": grp["close"].values,
+            "vwap": grp["vwap"].values,
+        }
 
-    sig = signals[["stock_code", "trade_date"]].drop_duplicates().copy()
-    sig = sig.rename(columns={"trade_date": "signal_date"})
-    sig["entry_date"] = sig["signal_date"]
-    sig = sig.merge(ret_lookup, on=["stock_code", "entry_date"], how="left", validate="many_to_one")
-    sig = sig.dropna(subset=[ret_col])
-
-    def _hold_returns(row: pd.Series) -> list[float]:
-        """Get daily returns for hold_days starting from entry_date."""
-        stock_data = panel[panel["stock_code"] == row["stock_code"]].sort_values("trade_date")
-        idx = stock_data.index[stock_data["trade_date"] >= row["entry_date"]]
-        if len(idx) == 0:
-            return []
-        pos = stock_data.index.get_loc(idx[0])
-        rets = []
-        for d in range(HOLD_DAYS):
-            if pos + d >= len(stock_data):
-                break
-            r = stock_data.iloc[pos + d].get("next_vwap_ret", np.nan)
-            if pd.isna(r):
-                break
-            rets.append(r)
-        return rets
-
+    sig = signals[["stock_code", "trade_date"]].drop_duplicates()
     rows = []
     for _, row in sig.iterrows():
-        rets = _hold_returns(row)
-        if not rets:
+        code = row["stock_code"]
+        sig_date = row["trade_date"]
+        if code not in _stock:
             continue
+        sd = _stock[code]
+        pos = np.where(sd["trade_date"] == sig_date)[0]
+        if len(pos) == 0:
+            continue
+        pos = pos[0]
+
+        # Entry at VWAP on T+1
+        entry_pos = pos + 1
+        if entry_pos >= len(sd["vwap"]):
+            continue
+        entry_vwap = sd["vwap"][entry_pos]
+        if np.isnan(entry_vwap) or entry_vwap <= 0:
+            continue
+
+        # Exit at close on T+HOLD_DAYS (= T+3 for D3)
+        exit_pos = pos + HOLD_DAYS
+        if exit_pos >= len(sd["close"]):
+            continue
+        exit_close = sd["close"][exit_pos]
+        if np.isnan(exit_close):
+            continue
+
         if smart_exit:
-            rets = _apply_smart_exit(rets)
-        total_ret = float(pd.Series(rets).add(1).prod() - 1)
-        rows.append({"signal_date": row["signal_date"], "stock_code": row["stock_code"],
-                     "total_ret": total_ret, "n_days": len(rets)})
+            total_ret = _exit_with_stops(sd, pos, entry_vwap)
+        else:
+            total_ret = exit_close / entry_vwap - 1
+
+        rows.append({"signal_date": sig_date, "stock_code": code, "total_ret": total_ret})
 
     if not rows:
         return pd.DataFrame()
     daily = pd.DataFrame(rows).groupby("signal_date").agg(
-        gross_ret=("total_ret", "mean"), n_names=("stock_code", "nunique"),
+        gross_ret=("total_ret", "mean"),
+        n_names=("stock_code", "nunique"),
     ).reset_index().sort_values("signal_date")
     daily["net_ret"] = daily["gross_ret"] - cost_bps / 10000.0
     return daily
 
 
 def _apply_smart_exit(rets: list[float]) -> list[float]:
-    """Smart exit rules: -5% hard stop, +3% trailing 50%, D2 breakeven."""
-    cum = 1.0
+    """Smart exit rules applied to a list of daily returns.
+    Rules: -5% hard stop, +3% trailing 50%, D2 breakeven.
+    Returns the (possibly truncated) list of returns after early exit.
+    """
+    cumulative = 1.0
     peak = 1.0
     adjusted = []
     for i, r in enumerate(rets):
-        cum *= (1 + r)
-        peak = max(peak, cum)
         adjusted.append(r)
-        # D2 breakeven
-        if i == 1 and cum <= 1.0:
-            break
-        # -5% hard stop
-        if cum <= 0.95:
-            break
-        # +3% trail 50%
-        if peak >= 1.03 and (peak - cum) / peak >= 0.50:
-            break
+        cumulative *= (1.0 + r)
+        peak = max(peak, cumulative)
+        if i >= 1:
+            if i == 1 and cumulative <= 1.0:      # D2 breakeven
+                break
+            if cumulative <= 0.95:                 # -5% hard stop
+                break
+            if peak >= 1.03 and (peak - cumulative) / peak >= 0.50:  # trail 50%
+                break
     return adjusted
+
+
+def _exit_with_stops(sd: dict, pos: int, entry_vwap: float) -> float:
+    """Compute D3 return with smart exit for one signal."""
+    daily = [sd["close"][pos + 1] / entry_vwap - 1]
+    for d in range(1, HOLD_DAYS):
+        daily.append(sd["close"][pos + 1 + d] / sd["close"][pos + d] - 1)
+    return float(np.prod([1.0 + r for r in _apply_smart_exit(daily)]) - 1)
 
 
 # ═══════════════════════════════════════════════════════════════════════════

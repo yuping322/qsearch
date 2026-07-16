@@ -1,0 +1,65 @@
+{
+  "schema_version": "reference_metrics/1.0",
+  "strategy_id": "f7_f15_resonance",
+  "version": "v1_pure_resonance",
+  "source": "F7_F15_共振策略_实盘验证包/comprehensive",
+  "generated_at": "2026-07-15T00:00:00+08:00",
+  "metrics": {
+    "in_sample": {
+      "period": "2021-01-01 to 2025-12-31",
+      "pool": "csi1000",
+      "selection": "top_10",
+      "hold_days": 5,
+      "cost": "0.15% single side",
+      "sharpe": 1.01,
+      "annual_return_pct": 28.0,
+      "win_rate_pct": 52.9,
+      "max_drawdown_pct": -31.0,
+      "is_win_rate_pct": 59.1,
+      "is_annual_return_pct": 45.0,
+      "note": "IS includes look-ahead bias: uses T close for selection and entry. T+1 real estimate: Sharpe 0.2-0.4."
+    },
+    "out_of_sample": {
+      "period": "2026-01-01 to 2026-06-24",
+      "annual_return_pct": -24.0,
+      "note": "2026 bear market: high-Beta strategy amplifies losses. Full-cycle estimate: annual 8-15%, MDD -25-30%."
+    },
+    "single_factor_is": {
+      "F7_high_pct_52w": {
+        "sharpe": 0.501,
+        "annual_return_pct": 11.25,
+        "max_drawdown_pct": -50.9,
+        "calmar": 0.22,
+        "win_rate_pct": 51.4
+      },
+      "F15_mf_vol_ratio": {
+        "sharpe": 0.645,
+        "annual_return_pct": 11.75,
+        "max_drawdown_pct": -36.34,
+        "calmar": 0.32,
+        "win_rate_pct": 52.0
+      }
+    }
+  },
+  "comparison_benchmarks": {
+    "S5_low_vol_momentum": {
+      "sharpe": 0.787,
+      "annual_return_pct": 14.4,
+      "max_drawdown_pct": -28.1,
+      "note": "Cross-branch optimal composite, F15+F7+F3+F1+F2 equal weight"
+    },
+    "v4_best_3factor": {
+      "sharpe": 0.76,
+      "annual_return_pct": 13.11,
+      "max_drawdown_pct": -15.8,
+      "note": "F7+F15+F3 IC weighted, best from fusion research"
+    }
+  },
+  "limitations": [
+    "IS data includes T close entry look-ahead: actual T+1 VWAP will reduce returns by 50-70%",
+    "Strategy is high-Beta: amplifies bull gains and bear losses equally",
+    "F15 depends on MoneyFlow data which has limited history (669 days coverage vs 1311 for structure data)",
+    "No MA200 timing or hedge applied in baseline version",
+    "2026 bear market -24% confirms tail risk: should not run when CSI1000 < MA200"
+  ]
+}

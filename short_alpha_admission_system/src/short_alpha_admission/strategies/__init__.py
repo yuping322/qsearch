@@ -9,9 +9,23 @@ from .lhb import (
     build_lhb_overlay_variants,
     build_lhb_enhancement_variants,
     build_lhb_inst_buy_top30,
-   build_lhb_inst_buy_neglect_hi,
-   build_lhb_inst_buy_neglect_hi_variants,
+    build_lhb_inst_buy_neglect_hi,
+    build_lhb_inst_buy_neglect_hi_variants,
+    build_lhb_best_reasons_neglect_hi,
+    build_lhb_s_grade_neglect_hi,
+    build_lhb_s_grade,
     build_lhb_union,
+    build_lhb_net_buy_pos_neglect_hi,
+    build_lhb_gap_controlled_5pct,
+    build_lhb_inst_buy_pos,
+    build_lhb_net_buy_ratio_10,
+    build_lhb_research,
+    build_lhb_overlay_with_presets,
+    list_research_presets,
+    _parse_inst_buy_text,
+    _apply_inst_buy_text_filter,
+    _apply_research_grade_filter,
+    _composite_gap_gate,
 )
 from .moneyflow import (
     build_moneyflow_repair,
@@ -20,6 +34,17 @@ from .moneyflow import (
     build_flow_netmf_tech,
     build_flow_calm_flow_turn,
 )
+from .pure_small_mv import build_pure_small_mv
+from .small_cap_enhanced import build_small_cap_enhanced
+from .f7_f15_resonance import (
+    build_f7_f15_resonance,
+    build_f7_f15_resonance_v8,
+)
+from .zhihu_gdhs_small_cap import build_zhihu_gdhs_small_cap
+from .small_cap_momentum import build_small_cap_momentum
+from .gdhs_quality_fusion import build_gdhs_quality_fusion
+from .rolling_ic_fusion import build_rolling_ic_fusion
+from .small_cap_fusion import build_small_cap_fusion
 
 __all__ = [
     "build_e5c", "build_industry_heat", "build_industry_heat_regime",
@@ -28,10 +53,26 @@ __all__ = [
     "build_lhb_overlay", "build_lhb_enhancement",
     "build_lhb_overlay_variants", "build_lhb_enhancement_variants",
     "build_lhb_inst_buy_top30",
-   "build_lhb_inst_buy_neglect_hi", "build_lhb_inst_buy_neglect_hi_variants",
+    "build_lhb_inst_buy_neglect_hi", "build_lhb_inst_buy_neglect_hi_variants",
+    "build_lhb_best_reasons_neglect_hi", "build_lhb_s_grade_neglect_hi",
+    "build_lhb_s_grade",
     "build_lhb_union",
+    "build_lhb_net_buy_pos_neglect_hi",
+    "build_lhb_gap_controlled_5pct",
+    "build_lhb_inst_buy_pos",
+    "build_lhb_net_buy_ratio_10",
+    "build_lhb_research",
+    "build_lhb_overlay_with_presets",
+    "list_research_presets",
     "build_moneyflow_repair", "build_structure_repair",
     "build_moneyflow_confirm", "build_flow_netmf_tech",
     "build_flow_calm_flow_turn",
+    "build_zhihu_gdhs_small_cap",
+    "build_small_cap_momentum",
+    "build_gdhs_quality_fusion",
+    "build_pure_small_mv", "build_small_cap_enhanced",
+    "build_f7_f15_resonance", "build_f7_f15_resonance_v8",
+    "build_rolling_ic_fusion",
+    "build_small_cap_fusion",
     "VARIANTS",
 ]

@@ -1,7 +1,7 @@
 schema_version: strategy_card/1.1
 strategy_id: industry_heat
 version: tradable_diffusion_v3
-display_name: 行业热度扩散窗口 v3 — 已验证的基准线（修正回测）
+display_name: 行业热度扩散窗口 v3 — 已验证的基准线（完整 variant 对比确认）
 status: research_validated
 
 hypothesis:
@@ -46,7 +46,7 @@ evidence:
   final_experiment_id: ih_v3_baseline
   trial_census_status: complete
   research_period: [2024-01-01, 2026-06-30]
-  key_finding: "Corrected backtest (2x cost, date-based D3, no look-ahead) confirms baseline Sharpe 1.97. All 7 variants fail to beat baseline. Regime variant (v4) expands signal days from 73 to 454 but Sharpe goes to -0.65. Combined variant -2.09 (overfit). The edge is real but strictly confined to the sparse triple-gate regime."
+  key_finding: "Verified backtest (15bps rt cost, date-based D3, no look-ahead, 586,804 rows, 596 trading days, 1000 CSI1000 stocks). Simple baseline confirmed as best: Net Sharpe 1.748, total return +27.7%, max drawdown -11.4%, 73 signal days. No variant beats it — v1_moneyflow (1.733), v2_resid_mom (1.733), v6_dynamic_w (1.701) are ≈ baseline; v4_regime expands signal days to 454 but Sharpe collapses to 0.197; combined -1.469 (overfit). The edge is real but strictly confined to the sparse triple-gate regime. Complete data: output/industry_heat_v3_comprehensive/variant_comparison_v3.csv"
 
 expected_defects: [capacity_small, sparse_selection, cost_sensitive, industry_concentrated, weak_year_reverse, pcr_dependency, static_st_fallback]
 risk_budget: {max_portfolio_weight: 0.30, max_single_name_weight: 0.10, max_industry_weight: 1.00}

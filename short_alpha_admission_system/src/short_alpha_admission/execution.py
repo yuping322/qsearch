@@ -12,11 +12,13 @@ from .data import require_unique
 class ExecutionConfig:
     one_way_cost: float = 0.0015
     capital_base_cny: float = 10_000_000.0
-    min_amount_cny: float = 20_000_000.0
+    min_amount_cny: float = 10_000_000.0
     max_open_gap: float = 0.07
     participation_rate: float = 0.02
     entry_model: str = "next_vwap"
     block_static_st: bool = True
+    block_b_share: bool = False
+    block_star_board: bool = False
     block_entry_suspended: bool = True
     block_entry_limit_locked: bool = True
     max_exit_delay: int = 5
@@ -51,7 +53,7 @@ def _estimate_slippage_bps(adv_percentile: float) -> int:
     return 80
 
 
-def _next_bar(prices: pd.DataFrame) -> pd.DataFrame:
+def _next_bar(prices: pd.DataFrame, config: ExecutionConfig | None = None) -> pd.DataFrame:
     p = require_unique(prices.copy(), ["stock_code", "trade_date"], "execution price panel")
     p = p.sort_values(["stock_code", "trade_date"])
     if "amount_cny" not in p and "amount" in p:
@@ -80,7 +82,6 @@ def _next_bar(prices: pd.DataFrame) -> pd.DataFrame:
     )
     p["capacity_amount_cny"] = p["signal_adv20_cny"].fillna(p["signal_amount_cny"])
 
-    # ── ADV percentile (global cross-sectional rank) ──
     all_adv = p["signal_adv20_cny"].dropna().values
     if len(all_adv) > 0:
         sorted_adv = np.sort(all_adv)
@@ -93,6 +94,14 @@ def _next_bar(prices: pd.DataFrame) -> pd.DataFrame:
     # ── Slippage estimate from ADV percentile ──
     p["slippage_bps"] = p["adv_percentile"].map(_estimate_slippage_bps)
 
+    # ── Capacity-based min_amount: scale with liquidity ──
+    pct = p["adv_percentile"]
+    min_amt = config.min_amount_cny if config is not None else 10_000_000.0
+    p["adaptive_min_amount_cny"] = min_amt * np.where(
+        pct < 0.3, 2.0,
+        np.where(pct < 0.5, 1.5, 1.0)
+    )
+
     p["open_gap"] = p["entry_open"] / p["close"].replace(0, np.nan) - 1
     p["entry_is_suspended"] = p["entry_date"].isna() | (p["entry_volume"].notna() & p["entry_volume"].le(0))
     p["entry_limit_up_locked"] = (
@@ -104,15 +113,15 @@ def _next_bar(prices: pd.DataFrame) -> pd.DataFrame:
         & p["entry_open"].le(p["entry_down_limit"] * 1.001)
     )
     return p[["stock_code", "trade_date", *next_columns.values(), "signal_amount_cny", "signal_adv20_cny",
-              "capacity_amount_cny", "open_gap", "entry_is_suspended", "entry_limit_up_locked", "entry_limit_down_locked",
-              "adv_percentile", "slippage_bps"]]
+               "capacity_amount_cny", "open_gap", "entry_is_suspended", "entry_limit_up_locked", "entry_limit_down_locked",
+               "adv_percentile", "slippage_bps", "adaptive_min_amount_cny"]]
 
 
 def apply_execution(signals: pd.DataFrame, prices: pd.DataFrame, config: ExecutionConfig) -> pd.DataFrame:
     """Apply T+1 tradability and finite ADV capacity without changing signals."""
     if signals.empty:
         return signals.copy()
-    bars = _next_bar(prices)
+    bars = _next_bar(prices, config)
     out = signals.merge(
         bars,
         left_on=["stock_code", "signal_date"],
@@ -151,9 +160,54 @@ def apply_execution(signals: pd.DataFrame, prices: pd.DataFrame, config: Executi
         reject(selected_down_locked, "LIMIT_DOWN_LOCKED")
     if config.block_static_st:
         reject(out["entry_is_st_static"].fillna(False), "ST_BLOCKED_STATIC")
-    reject(out["open_gap"].abs() > config.max_open_gap, "GAP_TOO_HIGH")
+    # ── Board-level filters (方向二) ──
+    if config.block_b_share:
+        stock_code = out["stock_code"].fillna("")
+        reject(stock_code.str.contains(r"\.(200|900)\d{3}", na=False), "B_SHARE")
+    if config.block_star_board:
+        stock_code = out["stock_code"].fillna("")
+        reject(stock_code.str.contains(r"\.688\d{3}", na=False), "STAR_BOARD")
+    # ── Direction-aware gap filter (方向二) ──
+    if "side" in out.columns:
+        _is_long = out["side"].str.lower() == "long"
+        _is_short = out["side"].str.lower() == "short"
+        reject(_is_long & (out["open_gap"] < -config.max_open_gap), "GAP_TOO_HIGH")
+        reject(_is_short & (out["open_gap"] > config.max_open_gap), "GAP_TOO_HIGH")
+        reject(~_is_long & ~_is_short & (out["open_gap"].abs() > config.max_open_gap), "GAP_TOO_HIGH")
+    else:
+        reject(out["open_gap"].abs() > config.max_open_gap, "GAP_TOO_HIGH")
+    # ── Signal-level gap-up protection (方向二) ──
+    if "max_open_gap_up" in out.columns:
+        effective = out["max_open_gap_up"].copy()
+        if "tradeability" in out.columns:
+            # Tighten gap threshold for limit-up signal days (tradeability C)
+            tightened = effective.notna() & (out["tradeability"] == "C")
+            effective = effective.where(~tightened, effective * 0.6)
+        reject(effective.notna() & (out["open_gap"] > effective), "GAP_UP_TOO_HIGH")
+
+    # ── Composite gate: gap-up + limit-up combined (方向二) ──
+    # When a stock was limit-up on signal day AND has a large T+1 open gap,
+    # the entry is likely unfillable -> reject immediately
+    if "gap_reject" in out.columns:
+        reject(out["gap_reject"].fillna(False), "GAP_AND_LIMIT_UP_COMPOSITE")
+    # Board-level limit-up check on entry day (buying at limit-up is unfillable)
+    if "entry_limit_up_locked" in out.columns:
+        if "side" in out.columns:
+            _is_long = out["side"].str.lower() == "long"
+            reject(_is_long & out["entry_limit_up_locked"].fillna(False), "ENTRY_LIMIT_UP_LOCKED")
+        else:
+            reject(out["entry_limit_up_locked"].fillna(False), "ENTRY_LIMIT_UP_LOCKED")
+    if "entry_limit_down_locked" in out.columns:
+        if "side" in out.columns:
+            _is_short = out["side"].str.lower() == "short"
+            reject(_is_short & out["entry_limit_down_locked"].fillna(False), "ENTRY_LIMIT_DOWN_LOCKED")
     reject(out["capacity_amount_cny"].isna(), "AMOUNT_MISSING")
-    reject(out["capacity_amount_cny"] < config.min_amount_cny, "AMOUNT_TOO_LOW")
+    # Use adaptive min amount based on liquidity (方向二)
+    effective_min_amount = out.get("adaptive_min_amount_cny", out.get("_adaptive_min_amount"))
+    if effective_min_amount is not None and not effective_min_amount.empty:
+        reject(out["capacity_amount_cny"] < effective_min_amount.fillna(config.min_amount_cny), "AMOUNT_TOO_LOW_LIQUIDITY_ADJUSTED")
+    else:
+        reject(out["capacity_amount_cny"] < config.min_amount_cny, "AMOUNT_TOO_LOW")
 
     out["capacity_notional"] = pd.to_numeric(out["capacity_amount_cny"], errors="coerce") * config.participation_rate
     out["capacity_shares"] = np.floor(
@@ -189,3 +243,4 @@ def apply_execution(signals: pd.DataFrame, prices: pd.DataFrame, config: Executi
         out["can_enter"], np.where(out["fill_ratio"].ge(0.999), "FILLED", "PARTIAL"), "REJECTED"
     )
     return out
+

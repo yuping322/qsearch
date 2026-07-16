@@ -31,6 +31,7 @@ def artifact_hashes(root: Path) -> dict[str, str]:
         str(path.relative_to(root)): sha256_file(path)
         for path in sorted(root.rglob("*"))
         if path.is_file() and path.name != "manifest.json"
+        and "__pycache__" not in path.parts
     }
 
 

@@ -1,0 +1,116 @@
+schema_version: strategy_card/1.1
+strategy_id: s5_f8_lhb_fusion
+version: v7_6factor
+display_name: S5+F8 LHB 三层融合（已关闭）
+status: rejected
+closure_date: 2026-07-15
+hypothesis:
+  economic_logic: S5低波动动量（F7新高+F15资金流+F3低波）为基底，叠加v8增强（F1成交额+F2反转）和LHB事件驱动，通过滚动IC加权融合为6因子组合
+  expected_edge: 多层因子融合理论上分散风险且捕获多维度alpha
+  falsification: 融合后边际收益低于最优3因子组合，或基底alpha归零
+evaluation_results:
+  final_decision: 不接入admission系统
+  decision_rationale:
+  - "基底S5低波动动量T+1修正后Sharpe=0.044，alpha已归零"
+  - "6因子融合（F7+F15+F3+F1+F2+LHB）Sharpe=0.49，低于3因子v4_best（F7+F15+F3 IC加权）Sharpe=0.76"
+  - "F7（52周新高）和F15（资金流强度）在6因子框架中贡献为负或零，稀释F3（低波）权重从53%降至21%"
+  - "LHB事件驱动层已在admission系统lhb_overlay策略中独立运行，无需通过S5+F8包装间接接入"
+  - "6因子融合2025年Sharpe=0.16，2026年Sharpe=0.30，逐年衰减"
+  key_metrics:
+    s5_base_t1_adjusted_sharpe: 0.044
+    six_factor_fusion_sharpe: 0.49
+    v4_best_three_factor_sharpe: 0.76
+    six_factor_2024_sharpe: 0.90
+    six_factor_2025_sharpe: 0.16
+    six_factor_2026_sharpe: 0.30
+    v4_best_annual_return_pct: 13.11
+    six_factor_annual_return_pct: 7.73
+    v4_best_max_drawdown_pct: -15.8
+    six_factor_max_drawdown_pct: -17.2
+    six_factor_calmar: 0.45
+  factor_ic_summary:
+  - factor: F3低波动
+    full_period_ic: 0.041
+    latest_60d_ic: -0.045
+    trend: 已反转
+  - factor: F7 52周新高
+    full_period_ic: 0.0
+    latest_60d_ic: 0.030
+    trend: 弱正
+  - factor: F15资金流强度
+    full_period_ic: -0.006
+    latest_60d_ic: -0.011
+    trend: 弱负
+  - factor: LHB龙虎榜
+    full_period_ic: 0.010
+    latest_60d_ic: 0.014
+    trend: 稳定但稀疏
+external_research:
+  project: qsearch
+  primary_branch: fusion_S5_v8_lhb
+  ic_filter_branch: fusion_S5_v8_lhb_v3_ICfilter
+  total_iterations: 6+ (v1_v2_v3_v4_v5_v6)
+  full_project_scope: 11分支, 1095因子, 30+回测版本
+alternatives_in_admission:
+- strategy_id: lhb_overlay
+  role: LHB事件驱动（已独立运行，Sharpe=0.49的0.013来自LHB层）
+- strategy_id: e5c
+  role: Core因子选股（已注册20变体，IC加权框架）
+- rolling_ic_fusion_v5_clean:
+  role: 独立IC引擎（待迁入，可作为信号融合基础设施）
+- f7_f15_resonance:
+  role: F7+F15共振策略（待迁入，优先级最高）
+evidence:
+  experiment_family: qsearch_portfolio_fusion
+  final_experiment_id: fusion_v7_6factor
+  trial_census_status: evaluated
+  tested_variants: 6 (v1_Capped/v2_Capped/v3_prod/v4_best/v5_fixed/v6_prod)
+  selection_count: 6_factor
+  research_period:
+  - 2024-03
+  - 2026-06
+expected_defects:
+- alpha_decayed_2026
+- base_s5_zero_t1
+- lhb_layer_redundant
+- factor_dilution_6_over_3
+- weaker_than_v4_best
+risk_budget:
+  max_portfolio_weight: 0.00
+  max_single_name_weight: 0.00
+  hard_blocks_override: strategy_closed
+admission:
+  minimum_decision: Reject
+  requested_role: None
+  hard_blocks:
+  - base_alpha_zero
+  - fusion_marginal_negative
+  - lhb_independently_covered
+  - ic_framework_better_alternative_available
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-15 10:00:00+08:00
+  code_entrypoint: N/A — no code migration performed
+  external_code_path: fusion_S5_v8_lhb/ and fusion_S5_v8_lhb_v3_ICfilter/
+  notes: |
+    S5+F8 LHB Fusion closed after full evaluation. Key findings:
+
+    1. Base S5 (low volatility momentum) alpha zeroes out after T+1 correction
+       (Sharpe 0.044). The v8_best enhancement and LHB overlay cannot salvage this.
+
+    2. 6-factor fusion (Sharpe 0.49) is strictly worse than the 3-factor v4_best
+       (F7+F15+F3 IC weighted, Sharpe 0.76) from the same research project. Adding
+       more weak factors dilutes the weight on the one meaningful factor (F3).
+
+    3. LHB event layer is already independently represented in admission as
+       the lhb_overlay strategy. No need for a second path into the same data.
+
+    4. Rolling IC Fusion v5_clean (Priority 2) has a superior independent IC
+       engine implementation that would serve as better infrastructure for any
+       factor fusion needs.
+
+    5. The F7+F15 core factors are better deployed via Priority 1 (F7+F15 共振策略),
+       which uses the same factors with MA200 trend filtering instead of IC weighting.
+
+    Recommendation: Redirect research effort to Priority 1 (F7+F15 共振策略) and
+    Priority 2 (Rolling IC Fusion v5_clean) migration.

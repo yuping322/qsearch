@@ -48,7 +48,7 @@ _ST_PATTERN = r"ST|\*ST"
 def _is_st_name(name: str) -> bool:
     """Check if a security name contains an ST flag."""
     import re
-    return bool(re.search(_ST_PATTERN, str(name)))
+    return bool(re.search(_ST_PATTERN, str(name), re.IGNORECASE))
 
 
 def _load_namechange_stock(path: Path) -> pd.DataFrame | None:
@@ -122,8 +122,14 @@ def build_pit_st_flags(
 
     # For each stock, create daily ST flag by expanding (start_date, end_date) ranges
     rows = []
-    for (code,), group in chg.groupby("stock_code", sort=False):
-        group = group.sort_values("start_date")
+    for code, group in chg.groupby("stock_code", sort=False):
+        group = group.sort_values("start_date").reset_index(drop=True)
+        # Close previous periods when consecutive records overlap.
+        # Proper PIT: when a new namechange record starts, the previous
+        # record's end_date is implicitly set to (new_start - 1 day).
+        for i in range(len(group) - 1):
+            if pd.isna(group.loc[i, "end_date"]):
+                group.loc[i, "end_date"] = group.loc[i + 1, "start_date"] - pd.Timedelta(days=1)
         for _, row in group.iterrows():
             s = row["start_date"]
             e = row["end_date"]
@@ -144,33 +150,56 @@ def build_pit_st_flags(
     st_periods = pd.DataFrame(rows)
 
     # Generate daily calendar
+    # Guard: cap the fallback date range to prevent massive cross-join
+    # when start/end are omitted (avoiding, e.g., 1998→2100 for 1000 stocks).
+    if start is None and end is None and not st_periods.empty:
+        max_future = pd.Timestamp.now() + pd.DateOffset(years=2)
+        safe_end = st_periods.loc[st_periods["end"].notna() & (st_periods["end"].dt.year < 2100), "end"].max()
+        suggested_start = st_periods["start"].min()
+        suggested_end = min(safe_end, max_future) if pd.notna(safe_end) else max_future
+        import warnings
+        warnings.warn(
+            f"pit_st_flags: no start/end, using fallback {suggested_start.date()} to {suggested_end.date()}. "
+            f"Pass start/end explicitly for efficiency."
+        )
+    elif start is None and not st_periods.empty:
+        suggested_start = st_periods["start"].min()
+    elif end is None and not st_periods.empty:
+        max_future = pd.Timestamp.now() + pd.DateOffset(years=2)
+        safe_end = st_periods.loc[st_periods["end"].notna() & (st_periods["end"].dt.year < 2100), "end"].max()
+        suggested_end = min(safe_end, max_future) if pd.notna(safe_end) else max_future
     all_dates = pd.date_range(
-        start or st_periods["start"].min(),
-        end or st_periods["end"].max(),
+        start if start is not None else suggested_start,
+        end if end is not None else suggested_end,
         freq="B",
     )
 
-    # Cross join: for each stock, for each date, check if in an ST period
-    result_rows = []
+    # ── Vectorised ST check via numpy broadcasting ──
+    # For each stock, all_dates are checked against all ST intervals at once.
+    # This avoids O(N*D) pure-Python iteration and pd.Timestamp creation.
+    import numpy as np
+    dates_arr = np.array(all_dates, dtype="datetime64[D]")
+    n_dates = len(dates_arr)
+    st_active = st_periods[st_periods["is_st_pit"]].copy()
+    result_chunks: list[pd.DataFrame] = []
     for code in codes_set:
-        stock_periods = st_periods[st_periods["stock_code"] == code]
-        if stock_periods.empty:
-            # No namechange data for this stock; use static fallback
-            continue
-        for d in all_dates:
-            dts = pd.Timestamp(d)
-            in_st = ((stock_periods["start"] <= dts) & (stock_periods["end"] >= dts))
-            result_rows.append({
-                "stock_code": code,
-                "trade_date": dts,
-                "is_st_pit": bool(in_st.any()),
-            })
+        periods = st_active[st_active["stock_code"] == code]
+        if periods.empty:
+            is_st = np.zeros(n_dates, dtype=bool)
+        else:
+            starts = periods["start"].values.astype("datetime64[D]").reshape(1, -1)
+            ends = periods["end"].values.astype("datetime64[D]").reshape(1, -1)
+            in_st = (dates_arr[:, None] >= starts) & (dates_arr[:, None] <= ends)
+            is_st = in_st.any(axis=1)
+        df = pd.DataFrame({"trade_date": all_dates, "is_st_pit": is_st})
+        df["stock_code"] = code
+        result_chunks.append(df)
 
-    if result_rows:
-        result = pd.DataFrame(result_rows)
+    if result_chunks:
+        result = pd.concat(result_chunks, ignore_index=True)
     else:
         result = _fallback_static_st(root, codes_set, start, end)
-        result["trade_date"] = result.get("trade_date") or pd.NaT
+        result["trade_date"] = pd.NaT
         return result
 
     # Merge in missing codes from static fallback
@@ -189,13 +218,14 @@ def build_pit_st_flags(
                             "stock_code": code,
                             "trade_date": d,
                             "is_st_pit": bool(static_part.loc[
-                                static_part["stock_code"] == code, "is_st_static"
+                                static_part["stock_code"] == code, "is_st_pit"
                             ].iloc[0]) if code in static_part["stock_code"].values else False,
                         })
                 static_with_dates = pd.DataFrame(expanded)
                 result = pd.concat([result, static_with_dates], ignore_index=True)
             else:
-                static_part = static_part.rename(columns={"is_st_static": "is_st_pit"})
+                if "is_st_static" in static_part.columns:
+                    static_part = static_part.rename(columns={"is_st_static": "is_st_pit"})
                 result = pd.concat([result, static_part], ignore_index=True)
 
     result = result.drop_duplicates(["stock_code", "trade_date"]).sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
@@ -209,5 +239,8 @@ def _fallback_static_st(
     end: str | None = None,
 ) -> pd.DataFrame:
     """Fallback to static ST snapshot when PIT data is unavailable."""
-    from .data import static_st_flags
-    return static_st_flags(root, codes)
+    from .data import static_st_flags as _static_st_flags_fn
+    fallback_df = _static_st_flags_fn(root, codes)
+    if "is_st_static" in fallback_df.columns and "is_st_pit" not in fallback_df.columns:
+        fallback_df = fallback_df.rename(columns={"is_st_static": "is_st_pit"})
+    return fallback_df

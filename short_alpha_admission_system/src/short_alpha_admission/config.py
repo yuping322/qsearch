@@ -30,6 +30,8 @@ class ExecutionScenario:
     participation_rate: float
     min_amount_cny: float
     max_open_gap: float
+    stop_loss_pct: float = 0.0
+    trailing_stop_pct: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -65,9 +67,11 @@ class RunConfig:
     block_st: bool
     block_suspended: bool
     block_limit_locked: bool
-    max_exit_delay: int
-    renormalize_after_reject: bool
-    output_root: Path
+    block_b_share: bool = True
+    block_star_board: bool = True
+    max_exit_delay: int = 5
+    renormalize_after_reject: bool = False
+    output_root: Path = Path("output/short_alpha_review/runs")
     data: DataConfig = field(default_factory=DataConfig)
     fingerprint_inputs: bool = True
     extra: dict[str, Any] = field(default_factory=dict)
@@ -112,6 +116,8 @@ def _scenarios(raw: dict[str, Any]) -> tuple[ExecutionScenario, ...]:
     participation = float(raw.get("participation_rate", 0.02))
     min_amount = float(raw.get("min_amount_cny", 20_000_000.0))
     max_gap = float(raw.get("max_open_gap", 0.07))
+    stop_loss_pct = float(raw.get("stop_loss_pct", 0.0))
+    trailing_stop_pct = float(raw.get("trailing_stop_pct", 0.0))
     scenarios = []
     for entry in entries:
         for cost in costs:
@@ -120,6 +126,8 @@ def _scenarios(raw: dict[str, Any]) -> tuple[ExecutionScenario, ...]:
                 entry_model=str(entry), one_way_cost=float(cost),
                 participation_rate=participation, min_amount_cny=min_amount,
                 max_open_gap=max_gap,
+                stop_loss_pct=stop_loss_pct,
+                trailing_stop_pct=trailing_stop_pct,
             ))
     return tuple(scenarios)
 
@@ -191,9 +199,11 @@ def load_config(path: Path, *, run_id: str | None = None, start: str | None = No
         block_st=bool(execution.get("block_st", True)),
         block_suspended=bool(execution.get("block_suspended", True)),
         block_limit_locked=bool(execution.get("block_limit_locked", True)),
+        block_b_share=bool(execution.get("block_b_share", True)),
+        block_star_board=bool(execution.get("block_star_board", True)),
         max_exit_delay=int(execution.get("max_exit_delay", 5)),
         renormalize_after_reject=bool(execution.get("renormalize_after_reject", False)),
-        output_root=Path(output_root or raw.get("outputs", {}).get("root", "output/short_alpha_review/runs")),
+        output_root=output_root or Path(raw.get("outputs", {}).get("root", "output/short_alpha_review/runs")),
         data=DataConfig(
             provider=str(data_raw.get("provider", "local_tushare")),
             root=str(data_raw["root"]) if data_raw.get("root") is not None else None,
@@ -222,8 +232,10 @@ def validate_config(config: RunConfig) -> None:
         raise ValueError("duplicate strategy allocations are not allowed")
     if any(item.allocation < 0 for item in config.allocations):
         raise ValueError("strategy allocations must be non-negative")
-    if config.sleeve_mode == "portfolio" and sum(item.allocation for item in config.allocations) > 1.000001:
-        raise ValueError("portfolio allocations must sum to at most one")
+    if config.sleeve_mode == "portfolio":
+        active_sum = sum(item.allocation for item in config.allocations if getattr(item, 'enabled', True) and item.allocation > 0)
+        if active_sum > 1.000001:
+            raise ValueError(f"portfolio allocations must sum to at most one (got {active_sum:.6f})")
     if any(s.participation_rate <= 0 or s.participation_rate > 1 for s in config.scenarios):
         raise ValueError("participation rate must be in (0, 1]")
     if config.max_exit_delay < 0:

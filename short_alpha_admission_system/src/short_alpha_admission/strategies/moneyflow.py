@@ -7,7 +7,7 @@ This module provides five strategy builders based on the moneyflow research:
 
 2. structure_repair (v1) — Drops the moneyflow component entirely.  Research
    shows the structure layer (value + stable + lowvol + lowturn + small) is
-   stronger (Rank IC 0.093) than the flow-enhanced version (0.087).  This is
+   stronger (research Rank IC 0.093 vs 0.087; lockbox flow_stable_value_turn 0.087/1.96/0.072).  This is
    the recommended main leg.
 
 3. moneyflow_confirm (v1) — Pure moneyflow overlay.  Top-10 stocks by
@@ -15,7 +15,7 @@ This module provides five strategy builders based on the moneyflow research:
    on top of structure_repair selections.
 
 4. flow_netmf_tech (v1) — Offensive short-cycle repair.  Net moneyflow +
-   negative price-volume short-term correlation.  Higher Sharpe but higher
+   negative price-volume short-term correlation.  Aggressive short-cycle; cost sensitive.
    turnover; cost sensitive.  Window role, small allocation.
 
 5. flow_calm_flow_turn (v1) — Defensive repair.  Long-period low volatility,
@@ -80,6 +80,7 @@ def build_moneyflow_repair(
     top_n: int = 30,
     *,
     data_provider: MarketDataProvider,
+        **kwargs,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build the frozen v1 formula from the canonical Local Tushare contract.
 
@@ -150,6 +151,7 @@ def build_structure_repair(
     top_n: int = 30,
     *,
     data_provider: MarketDataProvider,
+        **kwargs,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Structure-only repair: value + stable pv + low vol + low turnover + small cap.
 
@@ -207,21 +209,23 @@ def build_moneyflow_confirm(
     start: str,
     end: str | None,
     pool: str = "csi1000",
-    top_n: int = 10,
+    top_n: int = 20,
     *,
     data_provider: MarketDataProvider,
+        **kwargs,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Pure moneyflow confirmation overlay.
+    """Multiplicative moneyflow confirmation overlay for structure_repair.
 
     Selects the top N stocks by normalised net-flow intensity
-    (net_mf_amount_cny / amount_cny).  Research shows raw moneyflow alone has
-    near-zero standalone IC (0.005), so this acts as a thin weight adjustment
-    layer on top of structure_repair selections.
+    (net_mf_amount_cny / amount_cny) and outputs a boost_factor that
+    the runner's Phase 2 multiplies onto core strategy target_weight.
+    Research shows raw moneyflow alone has near-zero standalone IC (0.005),
+    so this is NOT an independent alpha source — it is a thin weight
+    adjustment layer on top of structure_repair selections.
 
-    Known limitation: moneyflow_only has Rank IC 0.005 and Sharpe -0.024 on its
-    own (ablation result).  The overlay value comes from concentrating a small
-    carve-out on stocks with strongest flow confirmation, not from independent
-    alpha generation.
+    Known limitation: moneyflow_only has Rank IC 0.005 and Sharpe -0.024
+    standalone (ablation result).  The overlay value comes from boosting
+    structure_repair weights on stocks with strongest flow confirmation.
     """
     codes = data_provider.universe(pool, as_of=end or start)
     request = DataRequest.build(start=start, end=end, stock_codes=codes)
@@ -252,6 +256,11 @@ def build_moneyflow_confirm(
     signals["alpha_tag"] = "moneyflow_only"
     signals["capacity_tag"] = "small"
     signals["defect_tags"] = "moneyflow_short_history;weak_standalone_alpha;high_turnover_candidate"
+
+    # Multiplicative overlay: map flow z-score to boost_factor.
+    # On non-matching core rows the runner defaults boost_factor to 1.0 (no change).
+    signals["boost_factor"] = (1.0 + signals["score"].clip(lower=0, upper=3) / 5.0).fillna(1.0)
+
     daily = selected.groupby("trade_date").agg(n_names=("stock_code", "nunique")).reset_index()
     daily["strategy_id"] = "moneyflow_confirm"
     daily["strategy_version"] = MONEYFLOW_CONFIRM_VERSION
@@ -267,11 +276,12 @@ def build_flow_netmf_tech(
     top_n: int = 20,
     *,
     data_provider: MarketDataProvider,
+        **kwargs,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Offensive short-cycle repair: net moneyflow + negative price-volume correlation.
 
     Research formula: rank(zscore(net_mf_vol) + zscore(-ts_corr(close, volume, 20))).
-    Rank IC 0.051, Sharpe 2.26, Turnover 0.131.
+    Rank IC 0.043, Sharpe 1.95, Turnover 0.126.
     Higher turnover and cost sensitive — suitable as a small Window carve-out
     during active repair windows.
     """
@@ -320,6 +330,7 @@ def build_flow_calm_flow_turn(
     top_n: int = 20,
     *,
     data_provider: MarketDataProvider,
+        **kwargs,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Defensive repair: long-period low volatility + VWAP proximity + low crowding.
 
@@ -328,8 +339,9 @@ def build_flow_calm_flow_turn(
     + zscore(negate(circ_mv))).
 
     Rank IC 0.085, Sharpe 1.87, Turnover 0.141.
+    Steadier and more consistent than the offensive variant.
     Emphasises calm, low-crowding stocks with steady price structure.
-    Slower than flow_netmf_tech but steadier across regimes.
+    Suitable as a low-weight always-on overlay (3-5% allocation).
     """
     codes = data_provider.universe(pool, as_of=end or start)
     request = DataRequest.build(start=start, end=end, stock_codes=codes)

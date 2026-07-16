@@ -1,0 +1,80 @@
+schema_version: strategy_card/1.1
+strategy_id: industry_heat
+version: tradable_diffusion_v4
+display_name: 行业热度多档位Regime + 资金流 + 残差动量 (V4+V1+V2)
+status: research_validated
+
+hypothesis:
+  economic_logic: 将二元 on/off gate 替换为多档位 regime（Hot/Warm/Tepid），在低确信度 regime 自动降仓位。
+    同时加入资金流 alpha (V1) 和行业内残差动量 (V2) 来提升低确信度信号的选股质量。
+  expected_edge: 相比 v3 baseline（~75 信号天/601 交易日），trade frequency 提升至 ~460 天，
+    同时短窗口（2025H1）稳定性显著优于 baseline（Sharpe 0.65 vs -5.42）。
+  falsification: 实盘 paper 成本后日均收益不足以覆盖更高频率的成本，或 DD 在组合层面不可接受。
+
+signal_definition:
+  beta: industry beta_mom5 Top5 + limit_hot + CSI1000 20d return > 0 + option PCR z20 < 0
+  alpha: non-limit low daily turnover_rate_f + close_to_high + limit proximity + flow_ratio + resid_mom5
+  selection: |
+    3-tier regime:
+      Hot (3/3 gates): 1.0x weight, top 10 names, turnover quantile 0.70
+      Warm (2/3): 0.5x weight, top 7 names, turnover quantile 0.65
+      Tepid (1/3): 0.25x weight, top 5 names, turnover quantile 0.60
+  side: long
+  hold_days: 3
+  rebalance: daily when gate_count >= 1
+  overlay_semantics: none
+
+regime:
+  expected: [limit_hot, industry_momentum, market_trend_positive, pcr_below_recent_mean]
+  forbidden: [retreat, opening_unbuyable, market_trend_negative, pcr_extreme_high]
+
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives: [next_open, next_close]
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+
+data:
+  sources:
+    - {logical_name: stock_daily, known_at: T_close}
+    - {logical_name: stk_limit, known_at: T_after_close}
+    - {logical_name: daily_basic.turnover_rate_f, known_at: T_close}
+    - {logical_name: industry_pit.sw2021_membership_daily, known_at: T_close}
+    - {logical_name: benchmark_csi1000, known_at: T_close}
+    - {logical_name: option_pcr, known_at: T_after_close}
+    - {logical_name: moneyflow, known_at: T_after_close}
+  point_in_time_risks: [option_pcr_publish_time, historical_st_flag_coverage, moneyflow_publish_time]
+
+evidence:
+  external_project: qsearch_industry_heat_research
+  external_evidence_id: ih_tradable_diffusion_v4
+  experiment_family: industry_heat_v3_comprehensive
+  final_experiment_id: ih_v4_regime_moneyflow_resid
+  trial_census_status: complete
+  research_period: [2024-01-01, 2026-06-30]
+  key_finding: |
+    Variant v8_v4_v1_v2 (regime + flow_ratio + resid_mom):
+      Full window (601 days): 458 signal days, Sharpe 0.45 net, total return +18.9%, max DD -41.9%
+      Short window (117 days): 87 signal days, Sharpe 0.65 net, total return +7.0%
+      vs baseline (75 signal days, full Sharpe 3.27): ~6x trade frequency, more stable short-window
+    The regime gate expansion and alpha enhancements partially compensate the quality gap.
+
+expected_defects: [capacity_small, frequent_trading, cost_sensitive, industry_concentrated, weak_year_reverse, pcr_dependency, static_st_fallback, moneyflow_dependency]
+risk_budget: {max_portfolio_weight: 0.30, max_single_name_weight: 0.10, max_industry_weight: 1.00}
+
+admission:
+  minimum_decision: Watch
+  requested_role: Window
+  hard_blocks: [pit_failed, no_true_daily_pnl, no_tradability, option_pcr_missing, moneyflow_missing]
+
+ownership:
+  owner: short_alpha_research
+  created_at: 2026-07-14T23:00:00+08:00
+  code_entrypoint: src/short_alpha_admission/strategies/industry_heat_enhanced.py::build_industry_heat_v4
+  notes: |
+    This is the V4+V1+V2 combined variant from v3 research. It replaces the
+    binary on/off gate with a 3-tier regime and adds flow_ratio + resid_mom5
+    to the alpha score. Registered as paper weight=0.0 for cross-comparison
+    with tradable_diffusion_v1. The primary admission version (v1) remains
+    tradable_diffusion_v1 for now.

@@ -1,7 +1,24 @@
 from __future__ import annotations
 
+from collections import defaultdict
+
 import numpy as np
 import pandas as pd
+
+
+def _experiment_family(cards: list) -> dict[str, str]:
+    """Extract experiment family from card evidence blocks."""
+    result: dict[str, str] = {}
+    for card in cards:
+        raw = getattr(card, "raw", card) if not isinstance(card, dict) else card
+        if isinstance(raw, dict):
+            family = raw.get("evidence", {}).get("experiment_family", "")
+        else:
+            family = ""
+        sid = (getattr(card, "strategy_id", card.get("strategy_id", ""))
+               if isinstance(card, dict) else getattr(card, "strategy_id", ""))
+        result[str(sid)] = str(family) if family else ""
+    return result
 
 
 def _wide(daily: pd.DataFrame, value: str = "net_return") -> pd.DataFrame:
@@ -13,10 +30,14 @@ def _drawdown(values: pd.Series) -> pd.Series:
     return nav / nav.cummax() - 1
 
 
-def pnl_overlap(daily: pd.DataFrame, crash_quantile: float = 0.05, market_quantile: float = 0.10) -> pd.DataFrame:
+def pnl_overlap(daily: pd.DataFrame, crash_quantile: float = 0.05, market_quantile: float = 0.10,
+                cards: list | None = None) -> pd.DataFrame:
     wide = _wide(daily)
     if wide.empty:
         return pd.DataFrame()
+    family_map: dict[str, str] = {}
+    if cards:
+        family_map = _experiment_family(cards)
     threshold = {}
     for column in wide:
         active = wide[column].ne(0)
@@ -24,18 +45,34 @@ def pnl_overlap(daily: pd.DataFrame, crash_quantile: float = 0.05, market_quanti
     rows = []
     for left in wide.columns:
         for right in wide.columns:
+            left_family = family_map.get(str(left), "")
+            right_family = family_map.get(str(right), "")
+            same_family = left_family == right_family and bool(left_family)
             left_bad = wide[left].ne(0) & wide[left].le(threshold[left])
             right_bad = wide[right].ne(0) & wide[right].le(threshold[right])
             market_bad = wide.mean(axis=1).le(wide.mean(axis=1).quantile(market_quantile))
-            rows.append({
+            row = {
                 "left_strategy_id": left, "right_strategy_id": right,
                 "pnl_corr": float(wide[left].corr(wide[right])),
-                "both_active_corr": float(wide.loc[(wide[left] != 0) & (wide[right] != 0), left].corr(wide.loc[(wide[left] != 0) & (wide[right] != 0), right])) if ((wide[left] != 0) & (wide[right] != 0)).sum() > 2 else np.nan,
-                "worst_market_10pct_corr": float(wide.loc[market_bad, left].corr(wide.loc[market_bad, right])) if market_bad.sum() > 2 else np.nan,
-                "same_crash_jaccard": float((left_bad & right_bad).sum() / (left_bad | right_bad).sum()) if (left_bad | right_bad).any() else 0.0,
+                "both_active_corr": float(
+                    wide.loc[(wide[left] != 0) & (wide[right] != 0), left].corr(
+                        wide.loc[(wide[left] != 0) & (wide[right] != 0), right]
+                    )
+                ) if ((wide[left] != 0) & (wide[right] != 0)).sum() > 2 else np.nan,
+                "worst_market_10pct_corr": float(
+                    wide.loc[market_bad, left].corr(wide.loc[market_bad, right])
+                ) if market_bad.sum() > 2 else np.nan,
+                "same_crash_jaccard": float(
+                    (left_bad & right_bad).sum() / (left_bad | right_bad).sum()
+                ) if (left_bad | right_bad).any() else 0.0,
                 "left_crash_days": int(left_bad.sum()), "right_crash_days": int(right_bad.sum()),
                 "same_crash_days": int((left_bad & right_bad).sum()),
-            })
+                "same_experiment_family": same_family,
+                "family_variant_corr": (
+                    float(wide[left].corr(wide[right])) if same_family and len(wide) > 2 else None
+                ),
+            }
+            rows.append(row)
     return pd.DataFrame(rows)
 
 
@@ -71,3 +108,21 @@ def holding_overlap(holdings: pd.DataFrame) -> pd.DataFrame:
                          "mean_weight_overlap": float(np.mean(weights)) if weights else 0.0,
                          "overlap_days": len(values)})
     return pd.DataFrame(rows)
+
+
+def overlap_risk_board(daily: pd.DataFrame, holdings: pd.DataFrame | None = None,
+                       cards: list | None = None) -> pd.DataFrame:
+    """Build combined overlap risk board with PnL, drawdown, holding overlap, and experiment family."""
+    pnl = pnl_overlap(daily, cards=cards)
+    dd = drawdown_overlap(daily)
+    if not pnl.empty and not dd.empty:
+        pnl = pnl.merge(dd, on=["left_strategy_id", "right_strategy_id"], how="left", suffixes=("", "_dd"))
+    if holdings is not None and not holdings.empty:
+        hold = holding_overlap(holdings)
+        if not hold.empty:
+            pnl = pnl.merge(hold, on=["left_strategy_id", "right_strategy_id"], how="left", suffixes=("", "_hold"))
+    if "drawdown_corr" not in pnl.columns:
+        pnl["drawdown_corr"] = None
+    if "mean_position_jaccard" not in pnl.columns:
+        pnl["mean_position_jaccard"] = None
+    return pnl

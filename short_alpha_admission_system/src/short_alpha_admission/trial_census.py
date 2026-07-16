@@ -41,21 +41,150 @@ def trial_census(cards, signal_frames: dict[str, pd.DataFrame] | None = None) ->
         })
         if signal_frames is not None and card.strategy_id in signal_frames:
             sig = signal_frames[card.strategy_id]
+            # Compute census status from actual signal data
+            if not sig.empty:
+                n_signals = len(sig)
+                n_dates = sig["signal_date"].nunique() if "signal_date" in sig.columns else 0
+                n_stocks = sig["stock_code"].nunique() if "stock_code" in sig.columns else 0
+                rows[-1]["trial_census_status"] = "populated"
+                rows[-1]["selection_count"] = int(n_stocks)
+                rows[-1]["tested_variants"] = 1
+                rows[-1]["reason"] = f"trial census captured {n_signals} signals across {n_dates} dates, {n_stocks} unique stocks"
             for _, row in sig.iterrows():
-                signal_rows.append({
+                signal_row = {
                     "strategy_id": card.strategy_id,
                     "strategy_version": card.version,
-                    "signal_date": row.get("signal_date", pd.NA),
-                    "stock_code": row.get("stock_code", pd.NA),
-                    "target_weight": row.get("target_weight", 0.0),
-                    "alpha_tag": row.get("alpha_tag", ""),
-                    "beta_tag": row.get("beta_tag", ""),
-                    "defect_tags": row.get("defect_tags", ""),
-                    "boost_factor": row.get("boost_factor", 1.0),
-                })
+                }
+                # Dynamically capture all signal columns for max enrichment
+                for col, default_val in [
+                    ("signal_date", pd.NA), ("stock_code", pd.NA),
+                    ("target_weight", 0.0), ("score", 0.0), ("rank_pct", 0.0),
+                    ("alpha_tag", ""), ("beta_tag", ""), ("capacity_tag", ""),
+                    ("defect_tags", ""), ("boost_factor", 1.0),
+                    ("grade", ""), ("gap_risk", False), ("signal_limit_up", False),
+                    ("tradeability", "A"), ("net_buy_cny", 0.0), ("float_mv_cny", 0.0),
+                    ("inst_hint", False), ("reason_text", ""),
+                ]:
+                    signal_row[col] = row.get(col, default_val)
+                signal_rows.append(signal_row)
 
     census = pd.DataFrame(rows)
     if signal_rows:
         detail = pd.DataFrame(signal_rows)
         return census, detail
     return census
+
+def census_signal_outcomes(
+    holdings: pd.DataFrame | None = None,
+    signal_detail: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Compute per-signal PnL outcomes from the accounting-layer holdings ledger.
+
+    Aggregates the per-day ``net_contribution`` for each
+    ``(strategy_id, signal_date, stock_code)`` and enriches with exit status
+    and date range.
+
+    Parameters
+    ----------
+    holdings : pd.DataFrame, optional
+        Holdings ledger from ``daily_pnl()``.  Must contain columns:
+        ``strategy_id``, ``signal_date``, ``stock_code``, ``trade_date``,
+        ``net_contribution``, ``exit_status``, ``entry_date``, ``exit_date``.
+    signal_detail : pd.DataFrame, optional
+        Signal detail from ``trial_census()`` ``signal_rows`` output.  Used to
+        enrich outcomes with ``alpha_tag``, ``beta_tag``, ``defect_tags``.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per (strategy_id, signal_date, stock_code) with columns:
+        ``strategy_id``, ``signal_date``, ``stock_code``, ``net_pnl``,
+        ``gross_pnl``, ``entry_date``, ``exit_date``, ``exit_status``,
+        ``hold_days``, ``alpha_tag``, ``beta_tag``, ``defect_tags``.
+    """
+    if holdings is None or holdings.empty:
+        return pd.DataFrame()
+
+    required = ["strategy_id", "signal_date", "stock_code", "net_contribution", "exit_status"]
+    missing = [c for c in required if c not in holdings.columns]
+    if missing:
+        raise ValueError(f"holdings missing required columns: {missing}")
+
+    outcomes = (
+        holdings.groupby(["strategy_id", "signal_date", "stock_code"], as_index=False)
+        .agg(
+            net_pnl=("net_contribution", "sum"),
+            gross_pnl=("gross_contribution", "sum"),
+            entry_date=("entry_date", "first"),
+            exit_date=("exit_date", "last"),
+            exit_status=("exit_status", "last"),
+            hold_days=("day_index", "count"),
+        )
+    )
+    outcomes["hold_days"] = outcomes["hold_days"].astype(int)
+
+    if signal_detail is not None and not signal_detail.empty:
+        merge_keys = {"strategy_id", "signal_date", "stock_code"}
+        enrich_cols = [
+            "alpha_tag", "beta_tag", "defect_tags",
+            "target_weight", "boost_factor",
+            "grade", "gap_risk", "signal_limit_up", "tradeability",
+            "net_buy_cny", "float_mv_cny", "inst_hint", "reason_text",
+            "score", "rank_pct",
+        ]
+        available_enrich = [c for c in enrich_cols if c in signal_detail.columns]
+        if available_enrich:
+            outcomes = outcomes.merge(
+                signal_detail[["strategy_id", "signal_date", "stock_code"] + available_enrich]
+                    .drop_duplicates(subset=["strategy_id", "signal_date", "stock_code"]),
+                on=["strategy_id", "signal_date", "stock_code"],
+                how="left",
+            )
+
+    return outcomes.sort_values(["strategy_id", "signal_date", "stock_code"]).reset_index(drop=True)
+
+
+def produce_trial_census_report(
+    cards,
+    signal_frames: dict[str, pd.DataFrame] | None = None,
+    holdings_frames: dict[str, pd.DataFrame] | None = None,
+) -> dict[str, pd.DataFrame]:
+    """Produce a complete trial census report with optional PnL tracking.
+
+    Parameters
+    ----------
+    cards : list[StrategyCard]
+        Strategy cards.
+    signal_frames : dict[str, pd.DataFrame], optional
+        Mapping of strategy_id to signal DataFrame.
+    holdings_frames : dict[str, pd.DataFrame], optional
+        Mapping of strategy_id to holdings DataFrame from ``daily_pnl()``.
+
+    Returns
+    -------
+    dict[str, pd.DataFrame]
+        Keys: ``census`` (card-level census), ``signal_detail`` (per-signal detail),
+        ``outcomes`` (per-signal PnL outcomes, if holdings_frames provided).
+    """
+    result = {"census": pd.DataFrame(), "signal_detail": pd.DataFrame(), "outcomes": pd.DataFrame()}
+    if not cards:
+        return result
+
+    census_out = trial_census(cards, signal_frames=signal_frames)
+    if isinstance(census_out, tuple):
+        result["census"], result["signal_detail"] = census_out
+    else:
+        result["census"] = census_out
+
+    if holdings_frames:
+        all_outcomes = []
+        for sid, holdings_df in holdings_frames.items():
+            detail_df = result["signal_detail"]
+            sig_detail = detail_df[detail_df["strategy_id"] == sid] if not detail_df.empty else None
+            outcomes = census_signal_outcomes(holdings_df, signal_detail=sig_detail)
+            if not outcomes.empty:
+                all_outcomes.append(outcomes)
+        if all_outcomes:
+            result["outcomes"] = pd.concat(all_outcomes, ignore_index=True)
+
+    return result

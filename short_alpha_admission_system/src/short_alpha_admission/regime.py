@@ -30,8 +30,20 @@ def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict
     limit_up_rate = float(latest.get("is_limit_up", pd.Series(False, index=latest.index)).mean())
     limit_down_rate = float(latest.get("is_limit_down", pd.Series(False, index=latest.index)).mean())
     amount = float(pd.to_numeric(latest.get("amount_cny", pd.Series(dtype=float)), errors="coerce").sum()) if "amount_cny" in latest else np.nan
-    if pd.isna(ret5) or not limit_data_available:
+    if pd.isna(ret5):
         status = "UNKNOWN"
+    elif not limit_data_available:
+        # Fallback: classify from median return alone when limit data is unavailable.
+        if ret5 <= -0.03:
+            status = "STRESS"
+        elif ret5 >= 0.03:
+            status = "RISK_ON_DIFFUSION"
+        elif ret5 >= 0.01:
+            status = "RISK_ON_CONCENTRATED"
+        elif ret5 <= -0.01:
+            status = "REPAIR_WINDOW"
+        else:
+            status = "NEUTRAL_ROTATION"
     elif limit_down_rate >= 0.02 or ret5 <= -0.03:
         status = "STRESS"
     elif ret5 >= 0.03 and limit_up_rate >= 0.01:
@@ -53,6 +65,140 @@ def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict
                       "liquidity_score": amount},
         "input_fingerprints": [], "is_fitted": False, "health_status": "PASS",
     }
+
+
+def regime_history(
+    provider,
+    start: str,
+    end: str,
+    definitions: dict | None = None,
+) -> pd.DataFrame:
+    """Return per-trade-date regime features and status, using T data only.
+
+    Output columns:
+      trade_date, status, confidence(PASS/WARN/BLOCK),
+      median_ret_5d, limit_up_rate, limit_down_rate, total_amount_cny,
+      limit_ecology_score, trend_score, liquidity_score,
+      feature_health(PASS/WARN/BLOCK)
+
+    Uses CSI1000 benchmark as reference universe.
+    """
+    from .market_data.contracts import DataRequest
+
+    # Get CSI1000 benchmark data
+    try:
+        benchmark = provider.read("benchmark_csi1000", DataRequest.build(start=start, end=end))
+    except Exception:
+        try:
+            benchmark = provider.read("index.csi1000_daily", DataRequest.build(start=start, end=end))
+        except Exception:
+            return pd.DataFrame()
+
+    if benchmark.empty:
+        return pd.DataFrame()
+
+    benchmark = benchmark.copy()
+    benchmark["trade_date"] = pd.to_datetime(benchmark["trade_date"])
+    benchmark = benchmark.sort_values("trade_date")
+
+    # Get stock-level data for limit-up/down and amount
+    universe_codes = []
+    # Primary: use provider.universe() which reads from text snapshot files
+    try:
+        codes = provider.universe("csi1000", as_of=end or start)
+        if codes:
+            universe_codes = codes
+    except Exception:
+        pass
+    # Fallback: use stock_basic table to get all A-share codes
+    if not universe_codes:
+        try:
+            sb = provider.read("stock_basic", DataRequest.build())
+            if not sb.empty and "stock_code" in sb.columns:
+                universe_codes = sb["stock_code"].tolist()
+        except Exception:
+            pass
+
+    rows = []
+    trade_dates = sorted(benchmark["trade_date"].unique())
+
+    for date in trade_dates:
+        date_str = str(date.date())
+        # Build small price frame for current date
+        try:
+            prices = provider.read("stock_daily", DataRequest.build(
+                start=date_str, end=date_str,
+                stock_codes=universe_codes if universe_codes else None,
+                columns=("stock_code", "trade_date", "close", "amount_cny", "volume_shares"),
+            ))
+        except Exception:
+            prices = pd.DataFrame()
+
+        try:
+            limits = provider.read("stk_limit", DataRequest.build(
+                start=date_str, end=date_str,
+                stock_codes=universe_codes if universe_codes else None,
+                columns=("stock_code", "trade_date", "up_limit", "down_limit"),
+            ))
+            if not limits.empty and not prices.empty:
+                prices = prices.merge(
+                    limits[["stock_code", "trade_date", "up_limit", "down_limit"]],
+                    on=["stock_code", "trade_date"], how="left",
+                )
+        except Exception:
+            pass
+
+        if prices.empty:
+            snapshot = market_snapshot(pd.DataFrame(), date_str)
+        else:
+            # Get prior 5 days for pct_change calculation
+            try:
+                from datetime import timedelta
+                prior_start = (date - pd.Timedelta(days=10)).strftime("%Y-%m-%d")
+                hist = provider.read("stock_daily", DataRequest.build(
+                    start=prior_start, end=date_str,
+                    stock_codes=universe_codes if universe_codes else None,
+                    columns=("stock_code", "trade_date", "close"),
+                ))
+                if not hist.empty:
+                    hist = hist.sort_values(["stock_code", "trade_date"])
+                    all_prices = pd.concat([hist, prices], ignore_index=True).drop_duplicates(
+                        subset=["stock_code", "trade_date"], keep="last"
+                    )
+                    snapshot = market_snapshot(all_prices, date_str)
+                else:
+                    snapshot = market_snapshot(prices, date_str)
+            except Exception:
+                snapshot = market_snapshot(prices, date_str)
+
+        # Determine feature health
+        feature_health = "PASS"
+        confidence = "PASS"
+        if snapshot.get("status") == "UNKNOWN":
+            feature_health = "WARN" if snapshot.get("reason") != "no_price_data" else "BLOCK"
+
+        rows.append({
+            "trade_date": date_str,
+            "status": snapshot.get("status", "UNKNOWN"),
+            "confidence": confidence,
+            "median_ret_5d": snapshot.get("median_ret_5d"),
+            "limit_up_rate": snapshot.get("limit_up_rate"),
+            "limit_down_rate": snapshot.get("limit_down_rate"),
+            "total_amount_cny": snapshot.get("total_amount_cny"),
+            "limit_ecology_score": snapshot.get("features", {}).get("limit_ecology_score"),
+            "trend_score": snapshot.get("features", {}).get("trend_score"),
+            "liquidity_score": snapshot.get("features", {}).get("liquidity_score"),
+            "feature_health": feature_health,
+        })
+
+    result = pd.DataFrame(rows)
+    if not result.empty:
+        known_statuses = {"RISK_ON_DIFFUSION", "NEUTRAL_ROTATION", "STRESS", "UNKNOWN",
+                          "RISK_ON_CONCENTRATED", "REPAIR_WINDOW"}
+        unknown = result[~result["status"].isin(known_statuses)]
+        if not unknown.empty:
+            result.loc[unknown.index, "status"] = "UNKNOWN"
+    return result
 
 
 def activation_plan(snapshot: dict, decisions: pd.DataFrame, policy: dict | None = None,
@@ -93,3 +239,114 @@ def activation_plan(snapshot: dict, decisions: pd.DataFrame, policy: dict | None
             "effective_from": snapshot.get("trade_date"),
         })
     return pd.DataFrame(rows)
+
+
+
+def daily_regime_weights(
+    provider,
+    start: str,
+    end: str,
+    strategies: list[str],
+    policy_path,
+    health_status: str = "PASS",
+) -> pd.DataFrame:
+    """Compute per-trade-date weight_multiplier per strategy from regime policy.
+
+    Uses batch data loading for efficiency (single stock_daily + stk_limit read),
+    then computes market_snapshot per date to get regime status.
+
+    Returns DataFrame with columns:
+      trade_date, strategy_id, weight_multiplier, regime_status, enabled
+    """
+    from .activation import load_activation_policy
+    from .market_data.contracts import DataRequest
+    from datetime import timedelta
+    from .rotation import combined_rotation_factors
+
+    # Load activation policy
+    policy = load_activation_policy(policy_path) if policy_path else {}
+    strategy_policy = policy.get("strategies", {})
+
+    # Get CSI1000 universe
+    universe_codes = []
+    # Primary: use provider.universe() which reads from text snapshot files
+    try:
+        codes = provider.universe("csi1000", as_of=end or start)
+        if codes:
+            universe_codes = codes
+    except Exception:
+        pass
+    # Fallback: use stock_basic table to get all A-share codes
+    if not universe_codes:
+        try:
+            sb = provider.read("stock_basic", DataRequest.build())
+            if not sb.empty and "stock_code" in sb.columns:
+                universe_codes = sb["stock_code"].tolist()
+        except Exception:
+            pass
+
+    # Load stock_daily + limit data in batch for the full period
+    # Include 10 prior days for rolling return calculation
+    prior_start = (pd.Timestamp(start) - timedelta(days=10)).strftime("%Y-%m-%d") if start else start
+    request = DataRequest.build(
+        start=prior_start or start, end=end,
+        stock_codes=universe_codes if universe_codes else None,
+    )
+    prices = provider.read("stock_daily", request)
+    if prices.empty:
+        return pd.DataFrame()
+    
+    limits = provider.read("stk_limit", request)
+    if not limits.empty:
+        prices = prices.merge(
+            limits[["stock_code", "trade_date", "up_limit", "down_limit"]],
+            on=["stock_code", "trade_date"], how="left",
+        )
+    
+    prices["trade_date"] = pd.to_datetime(prices["trade_date"])
+    prices = prices.sort_values(["stock_code", "trade_date"])
+
+    # Compute per-date regime and map to weight_multipliers
+    # Use the full prices DataFrame (includes prior days for rolling calcs)
+    rows = []
+    trade_dates = sorted(prices["trade_date"].unique())
+    # Filter to requested date range
+    start_ts = pd.Timestamp(start) if start else trade_dates[0]
+    end_ts = pd.Timestamp(end) if end else trade_dates[-1]
+    trade_dates = [d for d in trade_dates if start_ts <= d <= end_ts]
+
+    for date in trade_dates:
+        date_str = str(date.date())
+        # Get data up to this date for snapshot (needed for rolling calcs)
+        snapshot = market_snapshot(prices, date_str)
+        status = snapshot.get("status", "UNKNOWN")
+
+        for sid in strategies:
+            rule = strategy_policy.get(sid, {})
+            rule = rule.get("rules", {}).get(status, {}) if isinstance(rule, dict) else {}
+            enabled = bool(rule.get("enabled", False))
+            weight_multiplier = float(rule.get("weight_multiplier", 0.0)) if enabled else 0.0
+            # Apply E5c complement rotation factor (Direction 4)
+            try:
+                rot = combined_rotation_factors(status)
+                if sid in rot and enabled and rot[sid] != 1.0:
+                    weight_multiplier *= rot[sid]
+                # E5c variant strategies also get rotation
+                elif sid.startswith("e5c_") and enabled:
+                    e5c_factor = rot.get("e5c", 1.0)
+                    if e5c_factor != 1.0:
+                        weight_multiplier *= e5c_factor
+            except Exception:
+                pass
+            rows.append({
+                "trade_date": date_str,
+                "strategy_id": sid,
+                "weight_multiplier": weight_multiplier,
+                "regime_status": status,
+                "enabled": enabled,
+            })
+
+    result = pd.DataFrame(rows)
+    if not result.empty:
+        result["trade_date"] = pd.to_datetime(result["trade_date"])
+    return result

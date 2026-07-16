@@ -54,7 +54,8 @@ def normalise_signals(df: pd.DataFrame, strategy_id: str, version: str, hold_day
                        ("defect_tags", "")]:
         if col not in out:
             out[col] = value
-    out = out[SIGNAL_COLUMNS].dropna(subset=["signal_date", "stock_code"])
+    extra_cols = [c for c in out.columns if c not in SIGNAL_COLUMNS and c not in FORBIDDEN_SIGNAL_COLUMNS]
+    out = out[SIGNAL_COLUMNS + extra_cols].dropna(subset=["signal_date", "stock_code"])
     dup = out.duplicated(["strategy_id", "strategy_version", "signal_date", "stock_code", "signal_instance"])
     if dup.any():
         raise ValueError(f"duplicate signals: {int(dup.sum())}")
