@@ -811,8 +811,11 @@ def build_e5c(
     # Remove internal tracking column that leaked through normalization
     if "date_variant" in signals.columns:
         signals.pop("date_variant")
-    # Remove scoring internals that survived normalization
-    for _col in ("score", "rank_pct", "amount", "trailing_avg_amount_20d"):
+    # Remove internal tracking columns that leaked through normalization.
+    # score / rank_pct are required by validate_signals (SIGNAL_COLUMNS contract),
+    # so keep them. amount / trailing_avg_amount_20d are internal diagnostics
+    # not part of the signal-board contract and can be dropped.
+    for _col in ("amount", "trailing_avg_amount_20d"):
         if _col in signals.columns:
             signals.pop(_col)
     signals["beta_tag"] = "mom_ic+mtrend_lowvol"

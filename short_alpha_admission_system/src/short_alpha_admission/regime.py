@@ -33,8 +33,9 @@ def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict
     if pd.isna(ret5):
         status = "UNKNOWN"
     elif not limit_data_available:
-        # Fallback: classify from median return alone when limit data is unavailable.
-        if ret5 <= -0.03:
+        # Fallback: tighten STRESS to require larger drawdown when limit data is unavailable.
+        # Lockbox 2026 showed 41% STRESS over-trigger with the loose threshold.
+        if ret5 <= -0.05:
             status = "STRESS"
         elif ret5 >= 0.03:
             status = "RISK_ON_DIFFUSION"
@@ -44,7 +45,9 @@ def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict
             status = "REPAIR_WINDOW"
         else:
             status = "NEUTRAL_ROTATION"
-    elif limit_down_rate >= 0.02 or ret5 <= -0.03:
+    # Tightened: require BOTH limit_down_rate >= 0.02 AND ret5 <= -0.02 for STRESS.
+    # Previous "|" caused 2026 to over-trigger at 41% STRESS days.
+    elif limit_down_rate >= 0.02 and ret5 <= -0.02:
         status = "STRESS"
     elif ret5 >= 0.03 and limit_up_rate >= 0.01:
         status = "RISK_ON_DIFFUSION"

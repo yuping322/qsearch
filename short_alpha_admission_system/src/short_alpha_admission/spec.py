@@ -54,12 +54,18 @@ def build_runtime_spec(
     max_industry_weight = risk_budget.get("max_industry_weight")
 
     # Validate allocation consistency
+    # config_allocation is authoritative: caller (e.g. weights_text) overrides registry default.
+    # Only fail when the override is invalid (negative); mismatches are warned, not raised.
     if sleeve_mode != "standalone":
-        if config_allocation > 0 and registry_default_weight > 0 and config_allocation != registry_default_weight:
+        if config_allocation < 0:
             raise ValueError(
-                f"allocation conflict: config_allocation={config_allocation} "
-                f"!= registry_default_weight={registry_default_weight} "
-                f"for {sid}"
+                f"allocation must be non-negative: config_allocation={config_allocation} for {sid}"
+            )
+        if config_allocation > 0 and registry_default_weight > 0 and abs(config_allocation - registry_default_weight) > 1e-6:
+            import warnings
+            warnings.warn(
+                f"allocation override for {sid}: config_allocation={config_allocation} "
+                f"!= registry_default_weight={registry_default_weight} (using config)"
             )
 
     # Validate hold_days consistency

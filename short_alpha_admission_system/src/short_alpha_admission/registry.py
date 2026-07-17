@@ -37,7 +37,8 @@ from .strategies import (
    build_zhihu_gdhs_small_cap,
    build_zhihu_momentum_fusion,
    build_pure_small_mv,
-   build_small_cap_enhanced,
+    build_small_cap_enhanced,
+    build_small_cap_div_lowvol,
     build_small_cap_momentum,
    build_gdhs_quality_fusion,
    build_rolling_ic_fusion,
@@ -67,6 +68,10 @@ def _build_pure_small_mv(root: Path, start: str, end: str | None, *, data_provid
 
 def _build_small_cap_enhanced(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_small_cap_enhanced(root, start, end, data_provider=data_provider)
+
+
+def _build_small_cap_div_lowvol(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_small_cap_div_lowvol(root, start, end, data_provider=data_provider)
 
 def _build_small_cap_momentum(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_small_cap_momentum(root, start, end, data_provider=data_provider)
@@ -511,6 +516,17 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             "source_quality": "local_contract_v1", "family": "gdhs_zhihu_small",
             "known_at_policy": "T_after_close",
             "research_evidence": "GDHS+lowTO+narrow+small+moneyflow 5-factor fusion. Expected Rank IC 0.10-0.15. Top 20 CSI1000.",
+        },
+        uses_market_data_provider=True,
+    ),
+    "small_cap_div_lowvol": StrategySpec(
+        strategy_id="small_cap_div_lowvol", version="v1", builder=_build_small_cap_div_lowvol,
+        card_path=cards / "small_cap_div_lowvol.yaml", role="Window", default_weight=0.03,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "small_cap_price_volume",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "Full-path factor screen: Rank IC 0.0762, Sharpe 2.1296, turnover 0.0434 on CSI1000 h=5.",
         },
         uses_market_data_provider=True,
     ),
