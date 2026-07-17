@@ -7,6 +7,8 @@ gate against accidental schema drift.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -42,6 +44,191 @@ from short_alpha_admission.config import PeriodSpec
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────
+
+@pytest.fixture(scope="module")
+def review_output_fixture() -> Path:
+    """Path to generated CSV fixture files for schema contract tests."""
+    return Path(__file__).resolve().parent / "fixtures" / "review_output"
+
+
+# ── Review Board Schema Registry ───────────────────────────────────────────
+# Column names match the actual CSV output of each board function.
+# Update when a board schema changes in the review modules.
+
+REVIEW_BOARD_SCHEMAS: dict[str, dict] = {
+    "single_strategy_board": {
+        "required_columns": [
+            "strategy_id", "strategy_version", "n_days", "mean", "ann_return",
+            "sharpe", "max_drawdown", "win_rate", "total_return",
+            "avg_active_positions", "avg_capital_usage",
+            "best_year", "best_year_contribution",
+            "ex_best_year_return", "ex_best_year_sharpe",
+            "top_5_day_contribution", "weak_period_regime_tags",
+            "top_10_name_contribution", "evidence_status",
+        ],
+        "required_types": {"ann_return": float, "sharpe": float, "n_days": int},
+        "min_rows": 1,
+    },
+    "period_board": {
+        "required_columns": [
+            "strategy_id", "strategy_version", "scenario_id", "period_label",
+            "n_days", "mean", "ann_return", "sharpe", "max_drawdown",
+            "win_rate", "total_return", "active_day_rate", "avg_capital_usage",
+            "max_capital_usage", "avg_active_positions", "total_turnover",
+            "full_excess_total", "capital_matched_excess_total",
+            "evidence_status",
+        ],
+        "required_types": {"ann_return": float, "sharpe": float, "n_days": int},
+        "min_rows": 1,
+    },
+    "yearly_board": {
+        "required_columns": [
+            "strategy_id", "strategy_version", "year", "n_days", "mean",
+            "ann_return", "sharpe", "max_drawdown", "win_rate", "total_return",
+            "evidence_status",
+        ],
+        "required_types": {"ann_return": float, "sharpe": float, "year": int},
+        "min_rows": 1,
+    },
+    "overlap_risk_board": {
+        "required_columns": [
+            "left_strategy_id", "right_strategy_id",
+            "pnl_corr", "both_active_corr", "worst_market_10pct_corr",
+            "same_crash_jaccard", "left_crash_days", "right_crash_days",
+            "same_crash_days", "same_experiment_family", "family_variant_corr",
+            "drawdown_corr", "mean_position_jaccard",
+        ],
+        "min_rows": 1,
+    },
+    "combo_marginal_board": {
+        "required_columns": [
+            "comparison", "removed_strategy_id",
+            "n_days", "mean", "ann_return", "sharpe", "max_drawdown",
+            "win_rate", "total_return",
+            "delta_sharpe_vs_base", "delta_total_return_vs_base",
+            "delta_max_drawdown", "delta_crash_overlap_vs_base",
+            "delta_capacity_usage_vs_base",
+        ],
+        "required_types": {"ann_return": float, "sharpe": float, "n_days": int},
+        "min_rows": 0,
+    },
+    "execution_board": {
+        "required_columns": [
+            "strategy_id", "strategy_version", "scenario_id", "period_label",
+            "signal_count", "tradable_signal_rate", "fill_ratio",
+            "requested_notional", "filled_notional", "max_capital_usage",
+            "mean_open_gap", "mean_entry_price", "reject_reasons",
+            "pnl_n_days", "pnl_mean", "pnl_ann_return", "pnl_sharpe",
+            "pnl_max_drawdown", "pnl_win_rate", "pnl_total_return",
+            "evidence_status",
+        ],
+        "min_rows": 0,
+    },
+    "gate_board": {
+        "required_columns": [
+            "gate_id", "gate_version", "target_strategy_id", "period_label",
+            "gate_on_days", "gate_off_days",
+            "on_return", "off_return", "on_minus_off",
+            "hit_rate", "false_positive_rate", "false_negative_rate",
+            "yearly_on_minus_off", "evidence_status",
+        ],
+        "min_rows": 0,
+    },
+    "style_attribution_board": {
+        "required_columns": [
+            "strategy_id", "trade_date", "exposure_status",
+            "circ_mv_cny", "market_cap", "vol20", "beta20",
+            "turnover_rate_f_pct", "turnover",
+        ],
+        "min_rows": 0,
+    },
+    "decision_table": {
+        "required_columns": [
+            "strategy_id", "strategy_version",
+            "engineering_status", "data_status",
+            "trial_census_status", "admission_decision", "decision_reason",
+        ],
+        "min_rows": 1,
+    },
+}
+
+
+# ── Parametrized CSV-based Schema Contract Tests ──────────────────────────
+# These tests validate that the serialised CSV fixture files contain the
+# columns declared in REVIEW_BOARD_SCHEMAS, covering the write/read path.
+
+@pytest.mark.parametrize(
+    "board_name,schema",
+    [(n, s) for n, s in REVIEW_BOARD_SCHEMAS.items() if s["min_rows"] > 0],
+)
+def test_review_board_csv_has_rows(board_name, schema, review_output_fixture):
+    """Board CSV exists and has at least min_rows."""
+    path = review_output_fixture / f"review_{board_name}.csv"
+    assert path.exists(), f"Missing fixture: {path}"
+    df = pd.read_csv(path)
+    assert len(df) >= schema["min_rows"], (
+        f"{board_name}: expected >= {schema['min_rows']} rows, got {len(df)}"
+    )
+
+
+@pytest.mark.parametrize(
+    "board_name,schema",
+    REVIEW_BOARD_SCHEMAS.items(),
+)
+def test_review_board_csv_required_columns(board_name, schema, review_output_fixture):
+    """Board CSV contains all required_columns."""
+    path = review_output_fixture / f"review_{board_name}.csv"
+    if not path.exists():
+        pytest.skip(f"Fixture not found: {path}")
+    df = pd.read_csv(path)
+    if df.empty:
+        pytest.skip(f"Empty board: {board_name}")
+    for col in schema["required_columns"]:
+        assert col in df.columns, f"{board_name} missing required column: {col}"
+
+
+@pytest.mark.parametrize(
+    "board_name,schema",
+    [(n, s) for n, s in REVIEW_BOARD_SCHEMAS.items() if s.get("required_types")],
+)
+def test_review_board_csv_column_types(board_name, schema, review_output_fixture):
+    """Non-null values in typed columns have the expected Python dtype."""
+    path = review_output_fixture / f"review_{board_name}.csv"
+    if not path.exists():
+        pytest.skip(f"Fixture not found: {path}")
+    df = pd.read_csv(path)
+    if df.empty:
+        pytest.skip(f"Empty board: {board_name}")
+    for col, expected_dtype in schema["required_types"].items():
+        non_null = df[col].dropna()
+        if non_null.empty:
+            continue
+        actual_types = non_null.apply(type)
+        assert actual_types.eq(expected_dtype).all(), (
+            f"{board_name}: column '{col}' expected {expected_dtype.__name__}, "
+            f"got mixed types: {actual_types.value_counts().to_dict()}"
+        )
+
+
+@pytest.mark.parametrize(
+    "board_name,schema",
+    REVIEW_BOARD_SCHEMAS.items(),
+)
+def test_review_board_csv_no_extra_required(board_name, schema, review_output_fixture):
+    """Every CSV column outside the required set is documented (no silent drift)."""
+    path = review_output_fixture / f"review_{board_name}.csv"
+    if not path.exists():
+        pytest.skip(f"Fixture not found: {path}")
+    df = pd.read_csv(path)
+    if df.empty:
+        pytest.skip(f"Empty board: {board_name}")
+    required = set(schema["required_columns"])
+    extra = set(df.columns) - required
+    assert not extra, (
+        f"{board_name}: undocumented columns: {sorted(extra)}. "
+        "Add them to REVIEW_BOARD_SCHEMAS or remove from the board output."
+    )
+
 
 @pytest.fixture
 def daily_pnl() -> pd.DataFrame:

@@ -231,6 +231,11 @@ def build_rolling_ic_fusion(
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame()
 
+    # Compute pct_change from close if not already in raw data
+    panel["pct_change"] = panel.groupby("stock_code", group_keys=False)["close"].transform(
+        lambda x: x.pct_change().fillna(0.0) * 100.0,
+    )
+
     # Enrich with daily_basic
     db = data_provider.read("daily_basic", request)
     if not db.empty:

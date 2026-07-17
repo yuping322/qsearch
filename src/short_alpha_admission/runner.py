@@ -554,32 +554,58 @@ def run_registered(
         # Phase 1.5: Cross-strategy coordination (方向四)
         # ═══════════════════════════════════════════════════════════════
         if "e5c" in core_signals:
-            from .strategies.e5c import merge_strategy_signals, compute_cross_strategy_synergy
-            # Merge e5c with overlapping core strategies to avoid concentration
-            for target_id in ("structure_repair", "moneyflow_confirm", "industry_heat"):
-                if target_id in core_signals:
-                    try:
-                        merged, merge_report = merge_strategy_signals(
-                            core_signals["e5c"], core_signals[target_id],
+            from .strategies.e5c import (
+                merge_strategy_signals,
+                compute_cross_strategy_synergy,
+                compute_cross_strategy_weights,
+            )
+
+            # Step A: Moneyflow × E5c double-gate (方向四: 双层 gate)
+            # Boost e5c stocks confirmed by moneyflow signals (1.5×)
+            for mf_id in ("structure_repair", "moneyflow_confirm"):
+                if mf_id not in core_signals:
+                    continue
+                try:
+                    mf_signals = core_signals[mf_id]
+                    double_gated = compute_cross_strategy_weights(
+                        core_signals["e5c"], mf_signals,
+                        double_gate_mode="e5c_filter",
+                    )
+                    if not double_gated.empty:
+                        core_signals["e5c"] = double_gated
+                        synergy = compute_cross_strategy_synergy(
+                            double_gated, mf_signals,
                         )
-                        if not merged.empty:
-                            core_signals["e5c"] = merged
-                            # Persist merge report for diagnostics
-                            merge_report.to_parquet(
-                                staging / "strategies" / "e5c" / f"merge_report_{target_id}.parquet",
-                                index=False,
-                            )
-                        # Compute and persist synergy diagnostics (方向四)
-                        synergy: dict[str, float] = compute_cross_strategy_synergy(
-                            core_signals["e5c"], core_signals[target_id],
-                        )
-                        synergy_record = {"target_id": target_id, **synergy}
+                        synergy_record = {"target_id": mf_id, "mode": "double_gate_boost", **synergy}
                         pd.DataFrame([synergy_record]).to_parquet(
-                            staging / "strategies" / "e5c" / f"synergy_{target_id}.parquet",
+                            staging / "strategies" / "e5c" / f"synergy_double_gate_{mf_id}.parquet",
                             index=False,
                         )
-                    except Exception:
-                        pass
+                except Exception:
+                    pass
+
+            # Step B: Industry_heat override — remove overlapping stocks
+            if "industry_heat" in core_signals:
+                try:
+                    merged, merge_report = merge_strategy_signals(
+                        core_signals["e5c"], core_signals["industry_heat"],
+                    )
+                    if not merged.empty:
+                        core_signals["e5c"] = merged
+                        merge_report.to_parquet(
+                            staging / "strategies" / "e5c" / f"merge_report_industry_heat.parquet",
+                            index=False,
+                        )
+                    synergy = compute_cross_strategy_synergy(
+                        core_signals["e5c"], core_signals["industry_heat"],
+                    )
+                    synergy_record = {"target_id": "industry_heat", "mode": "overlap_removal", **synergy}
+                    pd.DataFrame([synergy_record]).to_parquet(
+                        staging / "strategies" / "e5c" / f"synergy_industry_heat.parquet",
+                        index=False,
+                    )
+                except Exception:
+                    pass
 
         # ═══════════════════════════════════════════════════════════════
         # Phase 2: Apply multiplicative overlay boosts to core signals
