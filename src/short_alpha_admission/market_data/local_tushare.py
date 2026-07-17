@@ -405,24 +405,45 @@ class LocalTushareProvider:
         return pd.concat(frames, ignore_index=True), used, ["external_factor_cache"]
 
     def _gdhs_daily(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
-        """Read GDHS (shareholder count) data from the daily-rebuilt parquet.
-
-        The data source is a single pre-built parquet file (gdhs_daily_rebuilt.parquet)
-        with forward-filled quarterly shareholder count data.
-        """
+        """Read the announcement-date point-in-time shareholder-count panel."""
         path = self.data_root / "tushare" / "gdhs_daily_rebuilt.parquet"
         if not path.exists():
             return self._empty("gdhs_daily"), [], ["source_missing"]
-        frame = pd.read_parquet(path)
+        keep = [
+            "stock_code", "trade_date", "source_ann_date", "source_end_date",
+            "gdhs_count_current", "gdhs_change_pct", "holder_number_1q", "gdhs_age_days",
+            "top10_source_ann_date", "top10_source_end_date",
+            "top10_total_ratio", "top10_herfindahl", "top10_top1_ratio",
+        ]
+        filters: list[tuple[str, str, object]] = []
+        if request.start:
+            filters.append(("trade_date", ">=", pd.Timestamp(request.start).date()))
+        if request.end:
+            filters.append(("trade_date", "<=", pd.Timestamp(request.end).date()))
+        if request.stock_codes:
+            filters.append(("stock_code", "in", list(request.stock_codes)))
+        try:
+            frame = pd.read_parquet(path, columns=keep, filters=filters or None)
+        except (TypeError, ValueError):
+            # Backward-compatible diagnostic path for pre-1.1 local files. The
+            # contract validation below will report missing PIT evidence fields.
+            frame = pd.read_parquet(path)
         frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
+        for column in (
+            "trade_date", "source_ann_date", "source_end_date",
+            "top10_source_ann_date", "top10_source_end_date",
+        ):
+            if column in frame.columns:
+                frame[column] = pd.to_datetime(frame[column], errors="coerce")
         frame = self._date_filter(frame, request)
         if request.stock_codes:
             frame = frame[frame["stock_code"].isin(set(request.stock_codes))]
         if frame.empty:
             return self._empty("gdhs_daily"), [path], ["no_rows"]
-        keep = ["stock_code", "trade_date", "gdhs_count_current", "gdhs_change_pct",
-                "holder_number_1q", "top10_total_ratio", "top10_herfindahl", "top10_top1_ratio"]
-        return frame[[c for c in keep if c in frame.columns]], [path], ["forward_filled_quarterly"]
+        issues = ["announcement_date_pit", "forward_filled_between_announcements"]
+        if frame.get("top10_herfindahl", pd.Series(dtype=float)).isna().all():
+            issues.append("top10_pit_unavailable")
+        return frame[[c for c in keep if c in frame.columns]], [path], issues
 
     def _fina_indicator(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
         """Read financial indicator data from per-stock quarterly parquet files.

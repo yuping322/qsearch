@@ -125,27 +125,29 @@ strategies:
        profile_id: null
        weight_multiplier: 0.0
 
- # 方向3(防守版): flow_calm_flow_turn — 低波VWAP稳态, 常开低权重覆层
- # 方向2: 所有非stress环境都保留部分仓位, 乐观期减半
+ # 方向3(防守版): flow_calm_flow_turn — 低波VWAP稳态
+ # 方向2: 仅REPAIR_WINDOW保留薄层仓位, 其它期降到最小或关闭
+ # Lockbox 2024-07 -> 2026-06 LOO 实证: 此策略伤害组合 -0.079 Sharpe
+ # -> 大幅收紧, 仅在 REPAIR_WINDOW 保留薄覆层作为窗口期辅助
  flow_calm_flow_turn:
    current_production_eligible: false
    rules:
      REPAIR_WINDOW:
        enabled: true
        profile_id: null
-       weight_multiplier: 1.0
+       weight_multiplier: 0.3
      NEUTRAL_ROTATION:
        enabled: true
        profile_id: null
-       weight_multiplier: 1.0
+       weight_multiplier: 0.3
      RISK_ON_CONCENTRATED:
        enabled: true
        profile_id: null
-       weight_multiplier: 0.5
+       weight_multiplier: 0.2
      RISK_ON_DIFFUSION:
        enabled: true
        profile_id: null
-       weight_multiplier: 0.5
+       weight_multiplier: 0.0
      STRESS:
        enabled: true
        profile_id: null

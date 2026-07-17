@@ -36,6 +36,7 @@ from .moneyflow import (
 )
 from .pure_small_mv import build_pure_small_mv
 from .small_cap_enhanced import build_small_cap_enhanced
+from .small_cap_div_lowvol import build_small_cap_div_lowvol
 from .f7_f15_resonance import (
     build_f7_f15_resonance,
     build_f7_f15_resonance_v8,
@@ -73,6 +74,7 @@ __all__ = [
     "build_small_cap_momentum",
     "build_gdhs_quality_fusion",
     "build_pure_small_mv", "build_small_cap_enhanced",
+    "build_small_cap_div_lowvol",
     "build_f7_f15_resonance", "build_f7_f15_resonance_v8",
     "build_rolling_ic_fusion",
     "build_small_cap_fusion",
