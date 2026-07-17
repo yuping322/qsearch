@@ -1,0 +1,26 @@
+{
+  "source": "zhihu_sentiment_v5",
+  "expression": "rank(zscore(negate(ts_mean(rzmre,10) / (ts_mean(rzye,10)+1))) + zscore(negate(ts_mean(turnover_rate_f,10))) + zscore(negate(div(ts_mean(high-low,10), ts_mean(close,10)))))",
+  "name": "A4_to10_narr10_10",
+  "category": "sentiment",
+  "subcategory": "retail_contrarian",
+  "avg_ic": 0.1005,
+  "max_ic": 0.1286,
+  "notes": "Combines A4 margin contrarian with volume/price signals",
+  "avg_abs_ic": 0.1005,
+  "n_pools": 11,
+  "formulation": "2026-06-23T16:29:40.104447",
+  "horizon_breakdown": {
+    "csi1000_h10": 0.0978,
+    "csi1000_h20": 0.1028,
+    "csi2000_h10": 0.1109,
+    "csi2000_h20": 0.1168,
+    "csi500_h10": 0.0857,
+    "csi500_h20": 0.0906,
+    "csi500_h30": 0.0951,
+    "csi500_h40": 0.1015,
+    "csi500_h5": 0.0756,
+    "hs300_h10": 0.0994,
+    "hs300_h20": 0.1286
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "source": "zhihu_v6_retail",
+  "expression": "rank(zscore(negate(ts_mean(turnover_rate_f,5))) + zscore(negate(div(ts_mean(high-low,10), ts_mean(close,10)))) + zscore(negate(ts_mean(buy_sm_vol,10) / (ts_mean(sell_sm_vol,10) + ts_mean(buy_sm_vol,10) + 1))))",
+  "name": "V4_sm_w5_w10_w10",
+  "category": "sentiment",
+  "subcategory": "retail_contrarian",
+  "avg_ic": 0.0822,
+  "max_ic": 0.112774,
+  "notes": "Retail small-order sentiment contrarian factor"
+}
