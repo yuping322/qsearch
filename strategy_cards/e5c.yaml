@@ -27,7 +27,10 @@ hypothesis:
     方向三 (2026-07-15) 成本后回测完成：e6_gate_60_40, next_vwap_15bp_2pct, 2025 H1.
     Sharpe=3.15, AnnRet=38.7%, MaxDD=-5.6%, WinRate=64.1%, 12.9% cost drag.
     Trial census populated (117 days, 5850 signals). 方向三 next_vwap/capacity/industry 验证通过。
-    方向四 cross-strategy merge 已在 runner.py Phase 1.5 接入。
+    方向四 cross-strategy merge 已在 runner.py Phase 1.5 接入 (2026-07-17 升级为双层 gate):
+    - structure_repair + moneyflow_confirm 走 compute_cross_strategy_weights(double_gate_mode="e5c_filter"),
+      重叠股 target_weight × 1.5 后归一化 (双层 gate boost)
+    - industry_heat 保留 merge_strategy_signals 剔除重叠股 (overlap_removal)
     方向五 ps 列缺失已修复（local_tushare/_daily_basic keep 列表加了 ps）。
     剩余缺陷: stock_daily 截至 2026-06-22。数据源 blocking (pit_fetch_timestamp_unavailable; source_missing)
     阻断了 admission decision。需要补齐数据才能进入 Forward Paper。
