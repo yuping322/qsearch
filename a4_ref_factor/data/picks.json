@@ -1,0 +1,889 @@
+{
+  "2026-02-11": {
+    "date": "2026-02-11",
+    "n_stocks": 3754,
+    "buy": [
+      "sz.920112",
+      "sz.920300",
+      "sh.601238",
+      "sz.920023",
+      "sh.600025",
+      "sz.002675",
+      "sh.600167",
+      "sh.601156",
+      "sz.000009",
+      "sh.600094"
+    ],
+    "sell": [
+      "sz.002165",
+      "sh.688712",
+      "sz.002471",
+      "sz.002506",
+      "sh.603618",
+      "sh.603103",
+      "sz.002218",
+      "sz.301636",
+      "sz.301362",
+      "sz.002342"
+    ],
+    "buy_fwd5d": 0.0036068321222037956,
+    "sell_fwd5d": -0.08716451559748029,
+    "ic": {
+      "ic": 0.12335628220130918,
+      "n": 3754
+    },
+    "buy_detail": [
+      {
+        "code": "sz.920112",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920300",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.601238",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920023",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600025",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002675",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600167",
+        "name": "联美控股",
+        "industry": {
+          "ts_code": "600167.SH",
+          "name": "联美控股",
+          "industry": "供气供热"
+        }
+      },
+      {
+        "code": "sh.601156",
+        "name": "东航物流",
+        "industry": {
+          "ts_code": "601156.SH",
+          "name": "东航物流",
+          "industry": "仓储物流"
+        }
+      },
+      {
+        "code": "sz.000009",
+        "name": "中国宝安",
+        "industry": {
+          "ts_code": "000009.SZ",
+          "name": "中国宝安",
+          "industry": "电气设备"
+        }
+      },
+      {
+        "code": "sh.600094",
+        "name": "",
+        "industry": ""
+      }
+    ],
+    "sell_detail": [
+      {
+        "code": "sz.002165",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.688712",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002471",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002506",
+        "name": "协鑫集成",
+        "industry": {
+          "ts_code": "002506.SZ",
+          "name": "协鑫集成",
+          "industry": "电气设备"
+        }
+      },
+      {
+        "code": "sh.603618",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.603103",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002218",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.301636",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.301362",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002342",
+        "name": "",
+        "industry": ""
+      }
+    ]
+  },
+  "2026-05-12": {
+    "date": "2026-05-12",
+    "n_stocks": 3747,
+    "buy": [
+      "sh.601238",
+      "sz.920964",
+      "sh.600802",
+      "sh.600720",
+      "sh.600648",
+      "sh.601577",
+      "sz.000650",
+      "sh.603668",
+      "sh.600161",
+      "sz.000869"
+    ],
+    "sell": [
+      "sz.300300",
+      "sz.301217",
+      "sz.002297",
+      "sh.600379",
+      "sh.603399",
+      "sz.920012",
+      "sz.002580",
+      "sz.920186",
+      "sz.301599",
+      "sz.920200"
+    ],
+    "buy_fwd5d": -0.04726465907043422,
+    "sell_fwd5d": -0.04024335947370612,
+    "ic": {
+      "ic": -0.045033584606705146,
+      "n": 3747
+    },
+    "buy_detail": [
+      {
+        "code": "sh.601238",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920964",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600802",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600720",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600648",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.601577",
+        "name": "长沙银行",
+        "industry": {
+          "ts_code": "601577.SH",
+          "name": "长沙银行",
+          "industry": "银行"
+        }
+      },
+      {
+        "code": "sz.000650",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.603668",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600161",
+        "name": "天坛生物",
+        "industry": {
+          "ts_code": "600161.SH",
+          "name": "天坛生物",
+          "industry": "生物制药"
+        }
+      },
+      {
+        "code": "sz.000869",
+        "name": "张裕A",
+        "industry": {
+          "ts_code": "000869.SZ",
+          "name": "张裕A",
+          "industry": "红黄酒"
+        }
+      }
+    ],
+    "sell_detail": [
+      {
+        "code": "sz.300300",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.301217",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002297",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600379",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.603399",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920012",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002580",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920186",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.301599",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920200",
+        "name": "",
+        "industry": ""
+      }
+    ]
+  },
+  "2026-06-11": {
+    "date": "2026-06-11",
+    "n_stocks": 3762,
+    "buy": [
+      "sz.920395",
+      "sh.600648",
+      "sz.920266",
+      "sh.601238",
+      "sh.603668",
+      "sz.002007",
+      "sz.000800",
+      "sz.920685",
+      "sz.920639",
+      "sz.920895"
+    ],
+    "sell": [
+      "sz.920725",
+      "sh.603938",
+      "sz.301313",
+      "sz.001896",
+      "sh.688549",
+      "sz.920510",
+      "sz.920211",
+      "sz.301669",
+      "sh.600403",
+      "sz.920206"
+    ],
+    "buy_fwd5d": -0.018983473494306922,
+    "sell_fwd5d": -0.0449559302831386,
+    "ic": {
+      "ic": -0.022305554239655027,
+      "n": 3762
+    },
+    "buy_detail": [
+      {
+        "code": "sz.920395",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600648",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920266",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.601238",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.603668",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.002007",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.000800",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920685",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920639",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920895",
+        "name": "",
+        "industry": ""
+      }
+    ],
+    "sell_detail": [
+      {
+        "code": "sz.920725",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.603938",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.301313",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.001896",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.688549",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920510",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920211",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.301669",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sh.600403",
+        "name": "",
+        "industry": ""
+      },
+      {
+        "code": "sz.920206",
+        "name": "",
+        "industry": ""
+      }
+    ]
+  },
+  "2026-06-18": {
+    "date": "2026-06-18",
+    "n_stocks": 487,
+    "buy": [
+      "sh.600718",
+      "sh.600167",
+      "sh.600755",
+      "sh.603858",
+      "sh.600271",
+      "sz.000009",
+      "sh.601156",
+      "sz.300026",
+      "sh.600380",
+      "sz.000089"
+    ],
+    "sell": [
+      "sh.600487",
+      "sz.000636",
+      "sh.688082",
+      "sh.600667",
+      "sh.600498",
+      "sz.300285",
+      "sh.688200",
+      "sh.601958",
+      "sh.600378",
+      "sh.600500"
+    ],
+    "buy_fwd5d": null,
+    "sell_fwd5d": null,
+    "ic": {
+      "ic": -0.14151058980478362,
+      "n": 487
+    },
+    "buy_detail": [
+      {
+        "code": "sh.600718",
+        "name": "东软集团",
+        "industry": {
+          "ts_code": "600718.SH",
+          "name": "东软集团",
+          "industry": "软件服务"
+        }
+      },
+      {
+        "code": "sh.600167",
+        "name": "联美控股",
+        "industry": {
+          "ts_code": "600167.SH",
+          "name": "联美控股",
+          "industry": "供气供热"
+        }
+      },
+      {
+        "code": "sh.600755",
+        "name": "厦门国贸",
+        "industry": {
+          "ts_code": "600755.SH",
+          "name": "厦门国贸",
+          "industry": "仓储物流"
+        }
+      },
+      {
+        "code": "sh.603858",
+        "name": "步长制药",
+        "industry": {
+          "ts_code": "603858.SH",
+          "name": "步长制药",
+          "industry": "中成药"
+        }
+      },
+      {
+        "code": "sh.600271",
+        "name": "航天信息",
+        "industry": {
+          "ts_code": "600271.SH",
+          "name": "航天信息",
+          "industry": "软件服务"
+        }
+      },
+      {
+        "code": "sz.000009",
+        "name": "中国宝安",
+        "industry": {
+          "ts_code": "000009.SZ",
+          "name": "中国宝安",
+          "industry": "电气设备"
+        }
+      },
+      {
+        "code": "sh.601156",
+        "name": "东航物流",
+        "industry": {
+          "ts_code": "601156.SH",
+          "name": "东航物流",
+          "industry": "仓储物流"
+        }
+      },
+      {
+        "code": "sz.300026",
+        "name": "红日药业",
+        "industry": {
+          "ts_code": "300026.SZ",
+          "name": "红日药业",
+          "industry": "中成药"
+        }
+      },
+      {
+        "code": "sh.600380",
+        "name": "健康元",
+        "industry": {
+          "ts_code": "600380.SH",
+          "name": "健康元",
+          "industry": "化学制药"
+        }
+      },
+      {
+        "code": "sz.000089",
+        "name": "深圳机场",
+        "industry": {
+          "ts_code": "000089.SZ",
+          "name": "深圳机场",
+          "industry": "机场"
+        }
+      }
+    ],
+    "sell_detail": [
+      {
+        "code": "sh.600487",
+        "name": "亨通光电",
+        "industry": {
+          "ts_code": "600487.SH",
+          "name": "亨通光电",
+          "industry": "通信设备"
+        }
+      },
+      {
+        "code": "sz.000636",
+        "name": "风华高科",
+        "industry": {
+          "ts_code": "000636.SZ",
+          "name": "风华高科",
+          "industry": "元器件"
+        }
+      },
+      {
+        "code": "sh.688082",
+        "name": "盛美上海",
+        "industry": {
+          "ts_code": "688082.SH",
+          "name": "盛美上海",
+          "industry": "半导体"
+        }
+      },
+      {
+        "code": "sh.600667",
+        "name": "太极实业",
+        "industry": {
+          "ts_code": "600667.SH",
+          "name": "太极实业",
+          "industry": "半导体"
+        }
+      },
+      {
+        "code": "sh.600498",
+        "name": "烽火通信",
+        "industry": {
+          "ts_code": "600498.SH",
+          "name": "烽火通信",
+          "industry": "通信设备"
+        }
+      },
+      {
+        "code": "sz.300285",
+        "name": "国瓷材料",
+        "industry": {
+          "ts_code": "300285.SZ",
+          "name": "国瓷材料",
+          "industry": "陶瓷"
+        }
+      },
+      {
+        "code": "sh.688200",
+        "name": "华峰测控",
+        "industry": {
+          "ts_code": "688200.SH",
+          "name": "华峰测控",
+          "industry": "半导体"
+        }
+      },
+      {
+        "code": "sh.601958",
+        "name": "金钼股份",
+        "industry": {
+          "ts_code": "601958.SH",
+          "name": "金钼股份",
+          "industry": "小金属"
+        }
+      },
+      {
+        "code": "sh.600378",
+        "name": "昊华科技",
+        "industry": {
+          "ts_code": "600378.SH",
+          "name": "昊华科技",
+          "industry": "化工原料"
+        }
+      },
+      {
+        "code": "sh.600500",
+        "name": "中化国际",
+        "industry": {
+          "ts_code": "600500.SH",
+          "name": "中化国际",
+          "industry": "塑料"
+        }
+      }
+    ]
+  },
+  "2026-06-22": {
+    "date": "2026-06-22",
+    "n_stocks": 487,
+    "buy": [
+      "sh.600718",
+      "sh.600167",
+      "sh.600755",
+      "sz.000401",
+      "sz.000009",
+      "sh.603858",
+      "sh.600271",
+      "sz.000869",
+      "sh.600655",
+      "sh.601156"
+    ],
+    "sell": [
+      "sz.300438",
+      "sh.600498",
+      "sh.688082",
+      "sh.601991",
+      "sh.600667",
+      "sh.688200",
+      "sz.300285",
+      "sh.600500",
+      "sh.600378",
+      "sh.601958"
+    ],
+    "buy_fwd5d": null,
+    "sell_fwd5d": null,
+    "ic": {
+      "ic": -0.18174423609997792,
+      "n": 487
+    },
+    "buy_detail": [
+      {
+        "code": "sh.600718",
+        "name": "东软集团",
+        "industry": {
+          "ts_code": "600718.SH",
+          "name": "东软集团",
+          "industry": "软件服务"
+        }
+      },
+      {
+        "code": "sh.600167",
+        "name": "联美控股",
+        "industry": {
+          "ts_code": "600167.SH",
+          "name": "联美控股",
+          "industry": "供气供热"
+        }
+      },
+      {
+        "code": "sh.600755",
+        "name": "厦门国贸",
+        "industry": {
+          "ts_code": "600755.SH",
+          "name": "厦门国贸",
+          "industry": "仓储物流"
+        }
+      },
+      {
+        "code": "sz.000401",
+        "name": "金隅冀东",
+        "industry": {
+          "ts_code": "000401.SZ",
+          "name": "金隅冀东",
+          "industry": "水泥"
+        }
+      },
+      {
+        "code": "sz.000009",
+        "name": "中国宝安",
+        "industry": {
+          "ts_code": "000009.SZ",
+          "name": "中国宝安",
+          "industry": "电气设备"
+        }
+      },
+      {
+        "code": "sh.603858",
+        "name": "步长制药",
+        "industry": {
+          "ts_code": "603858.SH",
+          "name": "步长制药",
+          "industry": "中成药"
+        }
+      },
+      {
+        "code": "sh.600271",
+        "name": "航天信息",
+        "industry": {
+          "ts_code": "600271.SH",
+          "name": "航天信息",
+          "industry": "软件服务"
+        }
+      },
+      {
+        "code": "sz.000869",
+        "name": "张裕A",
+        "industry": {
+          "ts_code": "000869.SZ",
+          "name": "张裕A",
+          "industry": "红黄酒"
+        }
+      },
+      {
+        "code": "sh.600655",
+        "name": "豫园股份",
+        "industry": {
+          "ts_code": "600655.SH",
+          "name": "豫园股份",
+          "industry": "百货"
+        }
+      },
+      {
+        "code": "sh.601156",
+        "name": "东航物流",
+        "industry": {
+          "ts_code": "601156.SH",
+          "name": "东航物流",
+          "industry": "仓储物流"
+        }
+      }
+    ],
+    "sell_detail": [
+      {
+        "code": "sz.300438",
+        "name": "鹏辉能源",
+        "industry": {
+          "ts_code": "300438.SZ",
+          "name": "鹏辉能源",
+          "industry": "电气设备"
+        }
+      },
+      {
+        "code": "sh.600498",
+        "name": "烽火通信",
+        "industry": {
+          "ts_code": "600498.SH",
+          "name": "烽火通信",
+          "industry": "通信设备"
+        }
+      },
+      {
+        "code": "sh.688082",
+        "name": "盛美上海",
+        "industry": {
+          "ts_code": "688082.SH",
+          "name": "盛美上海",
+          "industry": "半导体"
+        }
+      },
+      {
+        "code": "sh.601991",
+        "name": "大唐发电",
+        "industry": {
+          "ts_code": "601991.SH",
+          "name": "大唐发电",
+          "industry": "火力发电"
+        }
+      },
+      {
+        "code": "sh.600667",
+        "name": "太极实业",
+        "industry": {
+          "ts_code": "600667.SH",
+          "name": "太极实业",
+          "industry": "半导体"
+        }
+      },
+      {
+        "code": "sh.688200",
+        "name": "华峰测控",
+        "industry": {
+          "ts_code": "688200.SH",
+          "name": "华峰测控",
+          "industry": "半导体"
+        }
+      },
+      {
+        "code": "sz.300285",
+        "name": "国瓷材料",
+        "industry": {
+          "ts_code": "300285.SZ",
+          "name": "国瓷材料",
+          "industry": "陶瓷"
+        }
+      },
+      {
+        "code": "sh.600500",
+        "name": "中化国际",
+        "industry": {
+          "ts_code": "600500.SH",
+          "name": "中化国际",
+          "industry": "塑料"
+        }
+      },
+      {
+        "code": "sh.600378",
+        "name": "昊华科技",
+        "industry": {
+          "ts_code": "600378.SH",
+          "name": "昊华科技",
+          "industry": "化工原料"
+        }
+      },
+      {
+        "code": "sh.601958",
+        "name": "金钼股份",
+        "industry": {
+          "ts_code": "601958.SH",
+          "name": "金钼股份",
+          "industry": "小金属"
+        }
+      }
+    ]
+  },
+  "2026-06-23": {
+    "date": "2026-06-23",
+    "n_stocks": 0,
+    "buy": [],
+    "sell": [],
+    "ic": null,
+    "buy_detail": [],
+    "sell_detail": []
+  }
+}

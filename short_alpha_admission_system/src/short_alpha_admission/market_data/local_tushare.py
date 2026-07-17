@@ -188,7 +188,7 @@ class LocalTushareProvider:
         return rows
 
     def _stock_daily(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
-        frame, paths = self._per_stock("stocks", request, source="stock_daily")
+        frame, paths = self._per_stock("stocks", request, source="stock_daily", aggregate_name="stock_daily_full.parquet")
         if frame.empty:
             return self._empty("stock_daily"), paths, ["no_rows"]
         frame = self._date_filter(frame, request)
@@ -464,7 +464,7 @@ class LocalTushareProvider:
         elif not codes:
             existing = sorted(directory.glob("*.parquet"))
         else:
-            paths = [directory / f"{code.replace(., _)}.parquet" for code in codes]
+            paths = [directory / f"{code.replace('.', '_')}.parquet" for code in codes]
             existing = [path for path in paths if path.exists()]
             missing = [path for path in paths if not path.exists()]
             self._missing_by_source[source] = (len(missing), len(paths))
@@ -473,7 +473,24 @@ class LocalTushareProvider:
             return pd.DataFrame(), []
         frames: list[pd.DataFrame] = []
         for path in existing:
-            piece = pd.read_parquet(path)
+            # Build row-group filters for aggregate parquet to avoid full-table scan
+            filters = None
+            if aggregate_name and path.name == aggregate_name:
+                pa_filters = []
+                if request.start:
+                    pa_filters.append(("trade_date", ">=", pd.Timestamp(request.start)))
+                if request.end:
+                    pa_filters.append(("trade_date", "<=", pd.Timestamp(request.end)))
+                if codes:
+                    pa_filters.append(("stock_code", "in", codes))
+                if pa_filters:
+                    filters = pa_filters
+            try:
+                piece = pd.read_parquet(path, filters=filters)
+            except Exception:
+                # Fallback if row-group filtering fails (e.g. large_string vs timestamp
+                # type mismatch). The in-memory filter still runs below.
+                piece = pd.read_parquet(path)
             if "stock_code" not in piece.columns:
                 piece["stock_code"] = normalize_stock_code(path.stem)
             else:

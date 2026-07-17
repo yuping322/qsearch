@@ -1,0 +1,1052 @@
+{
+  "2026-03-20": {
+    "date": "2026-03-20",
+    "n_total": 3784,
+    "buy_signals": [
+      {
+        "code": "sh.688693",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603056",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920873",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.300027",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688278",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920300",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920970",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920699",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.002675",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688175",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sh.600821",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301680",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688295",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301658",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600722",
+        "details": {
+          "close": 9.14,
+          "pct_change": 5.5427
+        }
+      },
+      {
+        "code": "sz.301667",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.000533",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603248",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920078",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920028",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "avg_buy_forward_5d": -0.01357696823994735,
+    "avg_sell_forward_5d": 0.006917148227875669
+  },
+  "2026-04-17": {
+    "date": "2026-04-17",
+    "n_total": 3796,
+    "buy_signals": [
+      {
+        "code": "sz.300067",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301022",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601238",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600720",
+        "details": {
+          "close": 5.27,
+          "pct_change": -0.1894
+        }
+      },
+      {
+        "code": "sz.000089",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.002127",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600908",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.000012",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601997",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600055",
+        "details": {
+          "close": 11.27,
+          "pct_change": -1.6579
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sz.002342",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301696",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.002361",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603459",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688811",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920012",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603293",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301513",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301666",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920177",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "avg_buy_forward_5d": 0.0705680194459924,
+    "avg_sell_forward_5d": 0.22270481635324035
+  },
+  "2026-06-11": {
+    "date": "2026-06-11",
+    "n_total": 3781,
+    "buy_signals": [
+      {
+        "code": "sh.688121",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920395",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600648",
+        "details": {
+          "close": 8.51,
+          "pct_change": 0.1176
+        }
+      },
+      {
+        "code": "sz.920266",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601238",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603668",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.002007",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.000800",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920685",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920639",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sh.603938",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301313",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.001896",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688549",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920510",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920211",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.301669",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600403",
+        "details": {
+          "close": 6.28,
+          "pct_change": 4.4925
+        }
+      },
+      {
+        "code": "sz.920206",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.920083",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "avg_buy_forward_5d": -0.016638722174492138,
+    "avg_sell_forward_5d": 0.45383775391697956
+  },
+  "2026-06-12": {
+    "date": "2026-06-12",
+    "n_total": 1878,
+    "buy_signals": [
+      {
+        "code": "sh.688121",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600648",
+        "details": {
+          "close": 8.51,
+          "pct_change": 0.1176
+        }
+      },
+      {
+        "code": "sh.601238",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603668",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.000009",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600167",
+        "details": {
+          "close": 5.67,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600308",
+        "details": {
+          "close": 3.19,
+          "pct_change": 1.9169
+        }
+      },
+      {
+        "code": "sh.688569",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600718",
+        "details": {
+          "close": 7.8,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600802",
+        "details": {
+          "close": 4.5,
+          "pct_change": 0.4464
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sh.603124",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600578",
+        "details": {
+          "close": 7.49,
+          "pct_change": -1.3175
+        }
+      },
+      {
+        "code": "sh.688519",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603135",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600162",
+        "details": {
+          "close": 3.94,
+          "pct_change": 10.0559
+        }
+      },
+      {
+        "code": "sh.600378",
+        "details": {
+          "close": 66.34,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.603938",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688456",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688549",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600403",
+        "details": {
+          "close": 6.28,
+          "pct_change": 4.4925
+        }
+      }
+    ],
+    "avg_buy_forward_5d": -0.018845123121578773,
+    "avg_sell_forward_5d": 0.05913688974657063
+  },
+  "2026-06-18": {
+    "date": "2026-06-18",
+    "n_total": 487,
+    "buy_signals": [
+      {
+        "code": "sh.600718",
+        "details": {
+          "close": 7.8,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600167",
+        "details": {
+          "close": 5.67,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600755",
+        "details": {
+          "close": 5.63,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.603858",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600271",
+        "details": {
+          "close": 7.02,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.000009",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601156",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.300026",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600380",
+        "details": {
+          "close": 9.87,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.000089",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sh.600487",
+        "details": {
+          "close": 117.31,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.000636",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688082",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600667",
+        "details": {
+          "close": 20.92,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600498",
+        "details": {
+          "close": 82.75,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.300285",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.688200",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601958",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600378",
+        "details": {
+          "close": 66.34,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600500",
+        "details": {
+          "close": 8.04,
+          "pct_change": NaN
+        }
+      }
+    ],
+    "avg_buy_forward_5d": null,
+    "avg_sell_forward_5d": null
+  },
+  "2026-06-22": {
+    "date": "2026-06-22",
+    "n_total": 487,
+    "buy_signals": [
+      {
+        "code": "sh.600718",
+        "details": {
+          "close": 7.8,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600167",
+        "details": {
+          "close": 5.67,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600755",
+        "details": {
+          "close": 5.63,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.000401",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.000009",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.603858",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600271",
+        "details": {
+          "close": 7.02,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.000869",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600655",
+        "details": {
+          "close": 4.44,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.601156",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sz.300438",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600498",
+        "details": {
+          "close": 82.75,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.688082",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601991",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600667",
+        "details": {
+          "close": 20.92,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.688200",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.300285",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600500",
+        "details": {
+          "close": 8.04,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600378",
+        "details": {
+          "close": 66.34,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.601958",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "avg_buy_forward_5d": null,
+    "avg_sell_forward_5d": null
+  },
+  "2026-06-23": {
+    "date": "2026-06-23",
+    "n_total": 318,
+    "buy_signals": [
+      {
+        "code": "sh.600755",
+        "details": {
+          "close": 5.63,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600167",
+        "details": {
+          "close": 5.67,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600718",
+        "details": {
+          "close": 7.8,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.603858",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600655",
+        "details": {
+          "close": 4.44,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600161",
+        "details": {
+          "close": 12.24,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.601828",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600597",
+        "details": {
+          "close": 6.5,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.600848",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sz.300026",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "sell_signals": [
+      {
+        "code": "sh.688082",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600500",
+        "details": {
+          "close": 8.04,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.300373",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600667",
+        "details": {
+          "close": 20.92,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.688200",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.601991",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600707",
+        "details": {
+          "close": 13.64,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sz.300285",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      },
+      {
+        "code": "sh.600378",
+        "details": {
+          "close": 66.34,
+          "pct_change": NaN
+        }
+      },
+      {
+        "code": "sh.601958",
+        "details": {
+          "close": null,
+          "pct_change": null
+        }
+      }
+    ],
+    "avg_buy_forward_5d": null,
+    "avg_sell_forward_5d": null
+  }
+}

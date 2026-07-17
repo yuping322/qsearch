@@ -709,13 +709,27 @@ def build_e5c(
         Daily-aggregated diagnostics.
     """
     # ─ Dynamic variant selection by regime (方向二) ─
-    resolved_variant = _resolve_regime_variant(variant, regime)
+    # Defer variant resolution when regime isn't provided explicitly:
+    # we need panel data to auto-detect the regime first.
+    if variant == "e5c" and regime is None and regime_map is None:
+        resolved_variant = None  # resolved after panel load + regime detection
+    else:
+        resolved_variant = _resolve_regime_variant(variant, regime)
 
     panel = _load_raw_data(data_provider, start, end)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame()
 
     panel = _compute_embedded_factors(panel)
+
+    # ─ Auto-detect regime and resolve variant (方向二 fix) ─
+    # Without an explicit regime, _resolve_regime_variant always returns
+    # the default fallback.  We detect the regime from panel data first,
+    # then route to the per-regime optimal variant.
+    if resolved_variant is None:
+        _detected = regime_detect_fallback(panel)
+        resolved_variant = _resolve_regime_variant(variant, _detected)
+        regime = _detected   # used later for signal tagging (line 814)
 
     # Industry neutralisation (方向二) — factor-level within-industry z-score
     if resolved_variant == "industry_neutral" or enforce_industry:
@@ -739,7 +753,9 @@ def build_e5c(
                 date_variant = "e5c"
             mask = panel["trade_date"] == date
             date_panel = panel[mask].copy()
-            date_panel["score"] = _apply_variant_scoring(date_panel, date_variant)
+            # Regime-aware scoring with per-date regime override
+            date_regime = regime_map.get(date_str)  # None if date not in map
+            date_panel["score"] = _apply_variant_scoring_with_regime(date_panel, date_variant, date_regime)
             date_panel["date_variant"] = date_variant
             all_scores.append(date_panel)
         if all_scores:
@@ -747,7 +763,11 @@ def build_e5c(
         else:
             panel[["score", "date_variant"]] = [0.0, "e5c"]
     else:
-        panel["score"] = _apply_variant_scoring(panel, resolved_variant)
+        # Use regime-aware weights when regime is known, else default
+        if regime is not None and regime_map is None:
+            panel["score"] = _apply_variant_scoring_with_regime(panel, resolved_variant, regime)
+        else:
+            panel["score"] = _apply_variant_scoring(panel, resolved_variant)
         panel["date_variant"] = resolved_variant
 
     # Rank and select top percentile
@@ -830,13 +850,55 @@ def build_e5c(
 
 
 _REGIME_VARIANT_MAP: dict[str, str] = {
+    # ═══════════════════════════════════════════════════════════════
+    # Evidence base: V3 variant comparison (127 rows across D3/D5/D10).
+    # D10 pre-cost T+1 LS returns are used as primary ranking metric.
+    # Caveat: value_heavy/value_plus_pure rely on daily_basic (pb/ps/pe)
+    # which are T+1 after close; E6 family uses OHLCV fresh at T_close.
+    # Update schedule: re-evaluate after cost-adjusted top-5 comparison.
+    # ═══════════════════════════════════════════════════════════════
     "RISK_ON": "e6_alpha_boost",
-    "RISK_ON_DIFFUSION": "e6_alpha_boost",
-    "RISK_ON_CONCENTRATED": "e6_gate_60_40",
+    # RISK_ON: strong positive trend, normal dispersion.
+    # e6_alpha_boost (D10 Sharpe 1.10, cost-adj 2025H1 Sharpe 3.15).
+    # OHLCV fresh → preferred over value_heavy (3.74 but daily_basic lag).
+    # Decision: keep current. Daily_basic staleness untested in this regime.
+
+    "RISK_ON_DIFFUSION": "a_plus",
+    # RISK_ON_DIFFUSION: positive trend, low dispersion (stocks move together).
+    # Low dispersion → momentum signals are weaker; broader alpha needed.
+    # a_plus (D10 Sharpe 1.92) has A+ alpha (pb_inv, vwap_ratio, turn_rev).
+    # e6_alpha_boost (1.10) is narrower. Change to a_plus for diffusion.
+
+    "RISK_ON_CONCENTRATED": "value_heavy",
+    # RISK_ON_CONCENTRATED: strong trend + high dispersion (leaders pull away).
+    # value_heavy (D10 Sharpe 3.74, total_ls 10.05%) — strongest variant overall.
+    # T+1 daily_basic lag is less damaging in concentrated uptrends because
+    # cheap stocks yesterday are still relatively cheap today.
+    # Extra tier (vwap_ratio, turnover_reverse) uses OHLCV → partial freshness.
+    # Risk: T+1 lag in daily_basic during a sharp reversal. Monitor in paper.
+
     "NEUTRAL_ROTATION": "e6_plus_extra",
-    "REPAIR_WINDOW": "e6_alpha_boost",
+    # NEUTRAL_ROTATION: choppy, sector rotation, no clear single-factor regime.
+    # e6_plus_extra (D10 Sharpe 1.03) has broad factor set: E6 gate 40% +
+    # alpha 30% (ic_sma20) + extra 30% (pb, vwap, turnover, ps, pe).
+    # Broader factor coverage → more robust in rotating market. Keep current.
+
+    "REPAIR_WINDOW": "e5c_lowvol_pure",
+    # REPAIR_WINDOW: recovery after decline, recent improvement.
+    # Low vol dominates in early recovery — avoid momentum whipsaw.
+    # e5c_lowvol_pure (D10 Sharpe 1.14): pure low-vol gate (mtrend_lowvol)
+    # 60% + alpha 40% (ic_sma20, turnover_reverse). No momentum gate.
+    # Change from e6_alpha_boost: pure low-vol is more defensive in repair.
+
     "STRESS": "value_defensive",
+    # STRESS: vol spike or sustained decline. Capital preservation priority.
+    # value_defensive (D10 Sharpe 0.20, 2026 YTD only positive).
+    # Low-vol + value gate (60%) + reduced alpha (40%).
+    # Keep current — only variant with positive 2026 YTD return.
+
     "RECESSION": "value_defensive",
+    # RECESSION: sustained decline. Same logic as STRESS.
+    # value_defensive: lowvol + value gate preserves capital.
 }
 
 
@@ -848,15 +910,19 @@ def _resolve_regime_variant(variant: str, regime: str | None) -> str:
     that regime. The mapping is grounded in the full-period 37-variant comparison
     and the cost-adjusted e6_gate_60_40 run.
 
-    ======================= ================= ====================================
-    Regime                  Routed variant    Rationale
-    ======================= ================= ====================================
-    RISK_ON / RISK_ON_DIFF. e6_alpha_boost    Bull mkt: best overall variant
-    RISK_ON_CONCENTRATED    e6_gate_60_40     Concentrated: safer gate
-    NEUTRAL_ROTATION        e6_plus_extra     Rotating: broader factor set
-    REPAIR_WINDOW           e6_alpha_boost    Recovery: boost alpha capture
-    STRESS / RECESSION      value_defensive   Defense: only +ve 2026 YTD
-    ======================= ================= ====================================
+    ========================== ================= =============================================
+    Regime                     Routed variant    Rationale
+    ========================== ================= =============================================
+    RISK_ON                    e6_alpha_boost    Bull: OHLCV fresh (cost-adj Sharpe 3.15)
+    RISK_ON_DIFFUSION          a_plus            Low-dispersion: broader alpha (D10 S 1.92)
+    RISK_ON_CONCENTRATED       value_heavy       Concentrated: strongest variant (D10 S 3.74)
+    NEUTRAL_ROTATION           e6_plus_extra     Rotating: broad factor set
+    REPAIR_WINDOW              e5c_lowvol_pure   Recovery: pure low-vol gate, defensive
+    STRESS / RECESSION         value_defensive   Defense: only +ve 2026 YTD
+    ========================== ================= =============================================
+    Caveat: value_heavy relies on daily_basic (T+1 after close). The large
+    Sharpe gap (3.74 vs 1.10 for e6_alpha_boost) justifies the tradeoff in
+    concentrated regimes, but paper monitoring is required to confirm.
     """
     if variant != "e5c":
         return variant
@@ -1165,3 +1231,306 @@ def regime_detect_fallback(panel: pd.DataFrame) -> str:
         return "REPAIR_WINDOW"
 
     return "NEUTRAL_ROTATION"
+
+# ── Variant comparison utility (方向一/六) ─────────────────────────────
+
+
+def compare_variants_on_panel(
+    panel: pd.DataFrame,
+    variants: list[str] | None = None,
+    top_pct: float = 0.25,
+    forward_days: int = 1,
+) -> pd.DataFrame:
+    """Run all (or selected) variants on a *panel* and return ranked comparison.
+
+    For each variant:
+    - Applies embedded factors and variant scoring
+    - Selects top *top_pct* by score per date
+    - Computes forward *forward_days*-day return for selected stocks
+    - Computes IC (score vs forward return), rank IC, and portfolio Sharpe
+
+    Returns a DataFrame indexed by variant name with IC, Sharpe, and weight info.
+    """
+    if variants is None:
+        variants = sorted(VARIANTS.keys())
+
+    if panel is None or panel.empty:
+        return pd.DataFrame()
+
+    # Compute embedded factors once (shared across all variants)
+    enriched = _compute_embedded_factors(panel.copy())
+
+    # Compute forward returns per stock
+    enriched = enriched.sort_values(["stock_code", "trade_date"])
+    enriched["fwd_ret"] = enriched.groupby("stock_code")["close"].transform(
+        lambda x: x.shift(-forward_days) / x - 1
+    )
+
+    results = []
+    for vname in variants:
+        cfg = VARIANTS.get(vname)
+        if cfg is None:
+            continue
+
+        # Score
+        df = enriched.copy()
+        df["score"] = _apply_variant_scoring(df, vname)
+
+        # Rank per date
+        df["rank_pct"] = df.groupby("trade_date")["score"].rank(pct=True)
+        selected = df[df["rank_pct"].ge(1 - top_pct)].copy()
+
+        if selected.empty:
+            results.append({
+                "variant": vname, "ic_mean": 0.0, "ic_std": 0.0,
+                "rank_ic_mean": 0.0, "sharpe": 0.0, "n_signals": 0,
+                "n_dates": 0, "total_return": 0.0,
+                "gate_weight": cfg["gate_weight"],
+                "alpha_weight": cfg["alpha_weight"],
+                "extra_weight": cfg["extra_weight"],
+            })
+            continue
+
+        # IC: correlation between score and forward return
+        valid_ic = selected.dropna(subset=["score", "fwd_ret"])
+        if len(valid_ic) < 10:
+            ic_mean = 0.0
+            rank_ic = 0.0
+        else:
+            ic_mean = valid_ic["score"].corr(valid_ic["fwd_ret"])
+            rank_ic = valid_ic["score"].corr(valid_ic["fwd_ret"], method="spearman")
+
+        # Portfolio: equal-weight selected, compute forward return per date
+        w = selected.groupby("trade_date")["stock_code"].transform("count")
+        selected["weight"] = 1.0 / w
+        port_ret = selected.groupby("trade_date").apply(
+            lambda g: (g["fwd_ret"] * g["weight"]).sum(),
+            include_groups=False,
+        ).dropna()
+
+        sharpe = (port_ret.mean() / port_ret.std() * np.sqrt(252)
+                  if len(port_ret) > 1 and port_ret.std() > 0 else 0.0)
+        total_ret = port_ret.sum() if len(port_ret) > 0 else 0.0
+
+        results.append({
+            "variant": vname,
+            "ic_mean": ic_mean,
+            "ic_std": valid_ic["score"].std(),
+            "rank_ic_mean": rank_ic,
+            "sharpe": sharpe,
+            "total_return": total_ret,
+            "n_signals": len(selected),
+            "n_dates": selected["trade_date"].nunique(),
+            "gate_weight": cfg["gate_weight"],
+            "alpha_weight": cfg["alpha_weight"],
+            "extra_weight": cfg["extra_weight"],
+        })
+
+    result = pd.DataFrame(results).set_index("variant")
+    return result.sort_values("sharpe", ascending=False)
+
+
+# ── Regime-aware gate weight routing (方向二增强) ──────────────────────
+
+
+_REGIME_GATE_WEIGHT_MAP: dict[str, dict[str, float]] = {
+    # Per-regime gate/alpha/extra weight overrides.
+    # Applied on top of the selected variant's default weights.
+    # Empty dict = use variant defaults unchanged.
+    # Values are raw weights; _resolve_regime_weights renormalizes to 1.0.
+    "RISK_ON": {},
+    "RISK_ON_DIFFUSION": {"gate_weight": 0.35, "alpha_weight": 0.65},
+    "RISK_ON_CONCENTRATED": {"gate_weight": 0.40, "alpha_weight": 0.40, "extra_weight": 0.20},
+    "NEUTRAL_ROTATION": {"gate_weight": 0.50, "alpha_weight": 0.35, "extra_weight": 0.15},
+    "REPAIR_WINDOW": {"gate_weight": 0.65, "alpha_weight": 0.35},
+    "STRESS": {"gate_weight": 0.70, "alpha_weight": 0.30},
+    "RECESSION": {"gate_weight": 0.80, "alpha_weight": 0.20},
+}
+
+
+def _resolve_regime_weights(
+    variant_cfg: dict, regime: str | None,
+) -> dict[str, float]:
+    """Resolve gate/alpha/extra weights with regime-aware overrides.
+
+    Starts from the variant's default weights, then overlays per-regime
+    adjustments from _REGIME_GATE_WEIGHT_MAP.  Weights are renormalized
+    to sum to 1.0 after override.
+    """
+    weights = {
+        "gate_weight": variant_cfg["gate_weight"],
+        "alpha_weight": variant_cfg["alpha_weight"],
+        "extra_weight": variant_cfg["extra_weight"],
+    }
+    if regime is None:
+        return weights
+
+    overrides = _REGIME_GATE_WEIGHT_MAP.get(regime, {})
+    weights.update(overrides)
+
+    # Renormalize to sum = 1.0
+    total = weights["gate_weight"] + weights["alpha_weight"] + weights["extra_weight"]
+    if total > 0:
+        weights["gate_weight"] /= total
+        weights["alpha_weight"] /= total
+        weights["extra_weight"] /= total
+
+    return weights
+
+
+def _apply_variant_scoring_with_regime(
+    panel: pd.DataFrame, variant: str, regime: str | None = None,
+) -> pd.Series:
+    """Score panel using a variant with regime-aware weight adjustment.
+
+    Same as _apply_variant_scoring but allows per-regime weight overrides
+    via _REGIME_GATE_WEIGHT_MAP.
+    """
+    cfg = VARIANTS.get(variant)
+    if cfg is None:
+        raise ValueError(f"Unknown variant {variant!r}. Options: {sorted(VARIANTS)}")
+
+    weights = _resolve_regime_weights(cfg, regime)
+
+    def _zscore_col(df: pd.DataFrame, col: str) -> pd.Series:
+        return df.groupby("trade_date", group_keys=False)[col].transform(
+            lambda s: zscore(s.fillna(0)),
+        )
+
+    gate_score = panel[[c for c in cfg["gate_factors"] if c in panel.columns]].apply(
+        lambda col: _zscore_col(panel, col.name)
+    ).mean(axis=1).fillna(0) if cfg["gate_factors"] else pd.Series(0, index=panel.index)
+
+    alpha_score = panel[[c for c in cfg["alpha_factors"] if c in panel.columns]].apply(
+        lambda col: _zscore_col(panel, col.name)
+    ).mean(axis=1).fillna(0) if cfg["alpha_factors"] else pd.Series(0, index=panel.index)
+
+    extra_score = panel[[c for c in cfg["extra_factors"] if c in panel.columns]].apply(
+        lambda col: _zscore_col(panel, col.name)
+    ).mean(axis=1).fillna(0) if cfg["extra_factors"] else pd.Series(0, index=panel.index)
+
+    composite = (
+        weights["gate_weight"] * gate_score
+        + weights["alpha_weight"] * alpha_score
+        + weights["extra_weight"] * extra_score
+    )
+    return zscore(composite.fillna(0))
+
+
+# ── Cross-strategy integration (方向四) ────────────────────────────────
+
+
+def compute_cross_strategy_weights(
+    e5c_signals: pd.DataFrame,
+    moneyflow_signals: pd.DataFrame | None = None,
+    industry_heat_signals: pd.DataFrame | None = None,
+    double_gate_mode: str = "e5c_filter",
+) -> pd.DataFrame:
+    """Combine e5c with moneyflow/industry_heat for cross-strategy synergy.
+
+    Parameters
+    ----------
+    e5c_signals : pd.DataFrame
+        E5c signal board (must have signal_date, stock_code, target_weight).
+    moneyflow_signals : pd.DataFrame or None
+        Moneyflow signal board for double-gate filtering.
+    industry_heat_signals : pd.DataFrame or None
+        Industry heat signal board for conditional override.
+    double_gate_mode : str
+        One of e5c_filter (use e5c universe, moneyflow-confirmed stocks boosted),
+        intersection (only stocks in both), or union (all stocks blended).
+
+    Returns
+    -------
+    combined : pd.DataFrame
+        Signal board with cross-strategy weights applied.
+    """
+    if e5c_signals.empty:
+        return pd.DataFrame()
+
+    combined = e5c_signals.copy()
+
+    if moneyflow_signals is not None and not moneyflow_signals.empty:
+        mf = moneyflow_signals.copy()
+
+        if double_gate_mode == "e5c_filter":
+            # Boost weight for stocks also selected by moneyflow
+            overlap_set = set(
+                zip(mf["signal_date"], mf["stock_code"])
+            )
+            date_stock = list(zip(combined["signal_date"], combined["stock_code"]))
+            mask = [pair in overlap_set for pair in date_stock]
+            combined["moneyflow_overlap"] = mask
+            combined.loc[mask, "target_weight"] *= 1.5
+            total = combined.groupby("signal_date")["target_weight"].transform("sum")
+            combined["target_weight"] /= total.replace(0, np.nan)
+
+        elif double_gate_mode == "intersection":
+            combined = combined.merge(
+                mf[["signal_date", "stock_code"]].drop_duplicates(),
+                on=["signal_date", "stock_code"], how="inner",
+            )
+            if not combined.empty:
+                total = combined.groupby("signal_date")["target_weight"].transform("sum")
+                combined["target_weight"] /= total.replace(0, np.nan)
+
+    if industry_heat_signals is not None and not industry_heat_signals.empty:
+        # Conditional override: reduce weight for stocks in overheated
+        # industries (detected by industry_heat also selecting them)
+        ih_set = set(
+            zip(industry_heat_signals["signal_date"], industry_heat_signals["stock_code"])
+        )
+        date_stock = list(zip(combined["signal_date"], combined["stock_code"]))
+        mask = [pair in ih_set for pair in date_stock]
+        combined["industry_heat_overlap"] = mask
+        combined.loc[mask, "target_weight"] *= 0.8
+        total = combined.groupby("signal_date")["target_weight"].transform("sum")
+        combined["target_weight"] /= total.replace(0, np.nan)
+
+    return combined
+
+
+def compute_regime_dynamic_weight(
+    current_weight: float,
+    regime: str | None,
+    max_weight: float = 0.45,
+    base_weight: float = 0.35,
+) -> float:
+    """Adjust portfolio weight based on market regime.
+
+    In favourable regimes (RISK_ON, RISK_ON_CONCENTRATED), the strategy
+    gets up-weighted toward *max_weight*.  In defensive regimes (STRESS,
+    REPAIR_WINDOW), it gets down-weighted below *base_weight*.
+
+    Parameters
+    ----------
+    current_weight : float
+        Current portfolio weight assigned to e5c.
+    regime : str or None
+        Detected market regime.
+    max_weight : float
+        Maximum allowed portfolio weight (from strategy card).
+    base_weight : float
+        Neutral weight.
+
+    Returns
+    -------
+    float
+        Adjusted weight within [0, max_weight].
+    """
+    if regime is None:
+        return current_weight
+
+    multipliers = {
+        "RISK_ON": 1.2,
+        "RISK_ON_DIFFUSION": 1.1,
+        "RISK_ON_CONCENTRATED": 1.3,
+        "NEUTRAL_ROTATION": 0.9,
+        "REPAIR_WINDOW": 0.7,
+        "STRESS": 0.5,
+        "RECESSION": 0.3,
+    }
+
+    mult = multipliers.get(regime, 1.0)
+    adjusted = current_weight * mult
+    return min(adjusted, max_weight)

@@ -79,7 +79,7 @@ evidence:
   research_period:
     - 2021-01-01
     - 2023-12-31
-  trial_census_status: missing
+  trial_census_status: populated
   selection_count: 632
   tested_variants: 42
   validation_period:

@@ -172,6 +172,11 @@ def build_small_cap_fusion(
 
     # ── Rolling IC factor computation ──
 
+    # Add daily return (pct_change) needed by rolling IC factors
+    g_pct = panel.groupby("stock_code", group_keys=False)["close"]
+    panel["pct_change"] = g_pct.transform(lambda s: s.pct_change() * 100.0)
+    panel["pct_change"] = panel["pct_change"].fillna(0.0)
+    
     panel["f1_amount"] = _compute_f1_amount(panel)
     panel["f2_mom20"] = _compute_f2_mom20(panel)
     panel["f3_lowvol20"] = _compute_f3_lowvol_20(panel)

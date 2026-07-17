@@ -42,6 +42,7 @@ from .f7_f15_resonance import (
 )
 from .zhihu_gdhs_small_cap import build_zhihu_gdhs_small_cap
 from .small_cap_momentum import build_small_cap_momentum
+from .zhihu_momentum_fusion import build_zhihu_momentum_fusion
 from .gdhs_quality_fusion import build_gdhs_quality_fusion
 from .rolling_ic_fusion import build_rolling_ic_fusion
 from .small_cap_fusion import build_small_cap_fusion
@@ -68,6 +69,7 @@ __all__ = [
     "build_moneyflow_confirm", "build_flow_netmf_tech",
     "build_flow_calm_flow_turn",
     "build_zhihu_gdhs_small_cap",
+    "build_zhihu_momentum_fusion",
     "build_small_cap_momentum",
     "build_gdhs_quality_fusion",
     "build_pure_small_mv", "build_small_cap_enhanced",

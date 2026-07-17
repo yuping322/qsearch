@@ -11,6 +11,19 @@ from .strategies import (
     build_e5c,
     VARIANTS as E5C_VARIANTS,
     build_industry_heat_regime,
+    build_lhb_overlay_variants,
+    build_lhb_enhancement_variants,
+    build_lhb_inst_buy_top30,
+    build_lhb_inst_buy_neglect_hi,
+    build_lhb_inst_buy_neglect_hi_variants,
+    build_lhb_best_reasons_neglect_hi,
+    build_lhb_s_grade_neglect_hi,
+    build_lhb_s_grade,
+    build_lhb_net_buy_pos_neglect_hi,
+    build_lhb_gap_controlled_5pct,
+    build_lhb_inst_buy_pos,
+    build_lhb_net_buy_ratio_10,
+    build_lhb_union,
     build_industry_heat_enhanced,
     build_industry_heat_v4,
     build_lhb_overlay, build_lhb_enhancement,
@@ -22,6 +35,7 @@ from .strategies import (
     build_f7_f15_resonance,
     build_f7_f15_resonance_v8,
    build_zhihu_gdhs_small_cap,
+   build_zhihu_momentum_fusion,
    build_pure_small_mv,
    build_small_cap_enhanced,
     build_small_cap_momentum,
@@ -97,6 +111,59 @@ def _build_lhb_provider(root: Path, start: str, end: str | None, *, data_provide
 def _build_lhb_enhancement_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_lhb_enhancement(root, start, end, variant="s_grade", data_provider=data_provider)
 
+def _build_lhb_overlay_variants_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_overlay_variants(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_enhancement_variants_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_enhancement_variants(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_inst_buy_top30_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_inst_buy_top30(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_inst_buy_neglect_hi_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_inst_buy_neglect_hi(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_inst_buy_neglect_hi_variants_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_inst_buy_neglect_hi_variants(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_best_reasons_neglect_hi_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_best_reasons_neglect_hi(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_s_grade_neglect_hi_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_s_grade_neglect_hi(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_union_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_union(root, start, end, data_provider=data_provider)
+
+
+
+
+def _build_lhb_s_grade_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_s_grade(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_net_buy_pos_neglect_hi_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_net_buy_pos_neglect_hi(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_gap_controlled_5pct_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_gap_controlled_5pct(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_inst_buy_pos_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_inst_buy_pos(root, start, end, data_provider=data_provider)
+
+
+def _build_lhb_net_buy_ratio_10_provider(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_lhb_net_buy_ratio_10(root, start, end, data_provider=data_provider)
+
 
 
 def _build_e5c(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -149,6 +216,9 @@ def _build_flow_calm(root: Path, start: str, end: str | None, *, data_provider, 
 
 def _build_zhihu_gdhs_small_cap(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_zhihu_gdhs_small_cap(root, start, end, data_provider=data_provider)
+
+def _build_zhihu_momentum_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_zhihu_momentum_fusion(root, start, end, data_provider=data_provider)
 
 def _build_small_cap_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_small_cap_fusion(root, start, end, data_provider=data_provider)
@@ -233,9 +303,101 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             uses_market_data_provider=True,
         ),
 
+        "lhb_overlay_variants": StrategySpec(
+            strategy_id="lhb_overlay_variants", version="vendor_event_v2", builder=_build_lhb_overlay_variants_provider,
+            card_path=cards / "lhb_overlay_variants.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_overlay", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_union": StrategySpec(
+            strategy_id="lhb_union", version="vendor_event_v2", builder=_build_lhb_union_provider,
+            card_path=cards / "lhb_union.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_overlay", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_enhancement_variants": StrategySpec(
+            strategy_id="lhb_enhancement_variants", version="vendor_event_v2", builder=_build_lhb_enhancement_variants_provider,
+            card_path=cards / "lhb_enhancement_variants.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_enhancement", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp", "overlay_semantics": "multiplicative"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_inst_buy_top30": StrategySpec(
+            strategy_id="lhb_inst_buy_top30", version="vendor_event_v1", builder=_build_lhb_inst_buy_top30_provider,
+            card_path=cards / "lhb_inst_buy_top30.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_inst_buy_neglect_hi": StrategySpec(
+            strategy_id="lhb_inst_buy_neglect_hi", version="vendor_event_v1", builder=_build_lhb_inst_buy_neglect_hi_provider,
+            card_path=cards / "lhb_inst_buy_neglect_hi.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_inst_buy_neglect_hi_variants": StrategySpec(
+            strategy_id="lhb_inst_buy_neglect_hi_variants", version="vendor_event_v2", builder=_build_lhb_inst_buy_neglect_hi_variants_provider,
+            card_path=cards / "lhb_inst_buy_neglect_hi_variants.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_best_reasons_neglect_hi": StrategySpec(
+            strategy_id="lhb_best_reasons_neglect_hi", version="vendor_event_v1", builder=_build_lhb_best_reasons_neglect_hi_provider,
+            card_path=cards / "lhb_best_reasons_neglect_hi.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_s_grade_neglect_hi": StrategySpec(
+            strategy_id="lhb_s_grade_neglect_hi", version="vendor_event_v1", builder=_build_lhb_s_grade_neglect_hi_provider,
+            card_path=cards / "lhb_s_grade_neglect_hi.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_s_grade": StrategySpec(
+            strategy_id="lhb_s_grade", version="vendor_event_v1", builder=_build_lhb_s_grade_provider,
+            card_path=cards / "lhb_s_grade.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_enhancement", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp", "overlay_semantics": "multiplicative"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_net_buy_pos_neglect_hi": StrategySpec(
+            strategy_id="lhb_net_buy_pos_neglect_hi", version="vendor_event_v1", builder=_build_lhb_net_buy_pos_neglect_hi_provider,
+            card_path=cards / "lhb_net_buy_pos_neglect_hi.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_gap_controlled_5pct": StrategySpec(
+            strategy_id="lhb_gap_controlled_5pct", version="vendor_event_v1", builder=_build_lhb_gap_controlled_5pct_provider,
+            card_path=cards / "lhb_gap_controlled_5pct.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_inst_buy_pos": StrategySpec(
+            strategy_id="lhb_inst_buy_pos", version="vendor_event_v1", builder=_build_lhb_inst_buy_pos_provider,
+            card_path=cards / "lhb_inst_buy_pos.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+        "lhb_net_buy_ratio_10": StrategySpec(
+            strategy_id="lhb_net_buy_ratio_10", version="vendor_event_v1", builder=_build_lhb_net_buy_ratio_10_provider,
+            card_path=cards / "lhb_net_buy_ratio_10.yaml", role="Overlay", default_weight=0.0,
+            entry_model="next_vwap", hold_days=3,
+            metadata={"source_quality": "local_contract_v1", "family": "lhb_inst_buy", "known_at_policy": "T_after_close_assumed_lhb", "pit_status": "assumption_pending_source_timestamp"},
+            uses_market_data_provider=True,
+        ),
+
         "moneyflow_repair": StrategySpec(
             strategy_id="moneyflow_repair", version=MONEYFLOW_VERSION, builder=_build_moneyflow,
-            card_path=cards / "moneyflow_repair.yaml", role="Window", default_weight=0.30,
+            card_path=cards / "moneyflow_repair.yaml", role="Window", default_weight=0.0,
             entry_model="next_vwap", hold_days=5,
             metadata={"source_quality": "local_contract_v1", "family": "moneyflow_repair", "known_at_policy": "T_after_close"},
             uses_market_data_provider=True,
@@ -318,7 +480,18 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
             "research_evidence": "GDHS+Zhihu+Small Cap 4-factor equal-weight fusion. Expected Rank IC 0.10-0.14. LowTO Narrow factors unique to this strategy.",
         },
         uses_market_data_provider=True,
-        ),
+    ),
+    "zhihu_momentum_fusion": StrategySpec(
+        strategy_id="zhihu_momentum_fusion", version="v1", builder=_build_zhihu_momentum_fusion,
+        card_path=cards / "zhihu_momentum_fusion.yaml", role="Window", default_weight=0.03,
+        entry_model="next_vwap", hold_days=5,
+        metadata={
+            "source_quality": "local_contract_v1", "family": "gdhs_zhihu_small",
+            "known_at_policy": "T_after_close",
+            "research_evidence": "GDHS+lowTO+narrow+small+momentum_20d 5-factor fusion. No moneyflow, no rolling IC. Expected Rank IC 0.10-0.15.",
+        },
+        uses_market_data_provider=True,
+    ),
     "pure_small_mv": StrategySpec(
         strategy_id="pure_small_mv", version="v1", builder=_build_pure_small_mv,
         card_path=cards / "pure_small_mv.yaml", role="Window", default_weight=0.03,

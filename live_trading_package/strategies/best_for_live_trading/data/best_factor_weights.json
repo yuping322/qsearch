@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "project": "QSearch Live Trading",
+    "version": "1.0.0",
+    "generated_at": "2026-06-21",
+    "pool": "csi500",
+    "horizon": 5,
+    "cost_rate": 0.0015,
+    "start": "2020-01-01",
+    "end": "2026-06-18"
+  },
+  "primary_strategies": {
+    "S5_lowvol_momentum": {
+      "name": "S5_低波动率动量",
+      "sharpe": 0.787,
+      "annual_return_pct": 14.44,
+      "max_dd_pct": -28.12,
+      "calmar": 0.51,
+      "top_pct": 0.10,
+      "weighting": "equal",
+      "data_sources": ["OHLCV", "MoneyFlow"],
+      "factors": {
+        "F15_mf_vol_ratio": { "weight": 0.20, "family": "MoneyFlow", "single_sharpe": 0.645, "role": "Alpha核心驱动" },
+        "F7_high_pct_52w": { "weight": 0.20, "family": "Momentum", "single_sharpe": 0.501, "role": "趋势增强" },
+        "F3_vol_20": { "weight": 0.20, "family": "LowVol", "single_sharpe": 0.285, "role": "回撤保护" },
+        "F1_mom_5": { "weight": 0.20, "family": "Momentum", "single_sharpe": 0.103, "role": "短期趋势&分散器" },
+        "F2_mom_10": { "weight": 0.20, "family": "Momentum", "single_sharpe": 0.279, "role": "中期趋势" }
+      },
+      "variants": {
+        "top2_linear": { "sharpe": 0.860, "annual_return_pct": 17.88, "max_dd_pct": -21.60, "calmar": 0.828, "top_pct": 0.02, "note": "v7最终推荐" },
+        "top1_linear": { "sharpe": 0.993, "annual_return_pct": 22.09, "max_dd_pct": -21.90, "calmar": 0.93, "top_pct": 0.01, "note": "OOS-2026差" }
+      }
+    },
+    "M6_positive_alpha": {
+      "name": "M6_积极Alpha",
+      "sharpe": 0.883,
+      "annual_return_pct": 17.57,
+      "max_dd_pct": -27.56,
+      "calmar": 0.637,
+      "top_pct": 0.10,
+      "weighting": "linear",
+      "data_sources": ["OHLCV", "MoneyFlow"],
+      "factors": {
+        "F15_mf_vol_ratio": { "weight": 0.30, "single_sharpe": 0.645, "role": "核心Alpha引擎" },
+        "F7_high_pct_52w": { "weight": 0.30, "single_sharpe": 0.501, "role": "趋势主攻" },
+        "MF_Composite": { "weight": 0.20, "single_sharpe": 0.488, "role": "Alpha增强", "sub_factors": ["mf_buy_ratio", "mf_net_5"] },
+        "F10_anti_beta": { "weight": 0.20, "single_sharpe": 0.444, "single_mdd_pct": -37.6, "role": "贝塔中性分散" }
+      }
+    },
+    "M2_S9_extreme_low_drawdown": {
+      "name": "M2_S9极致低回撤",
+      "sharpe": 0.831,
+      "annual_return_pct": 15.35,
+      "max_dd_pct": -25.43,
+      "calmar": 0.604,
+      "top_pct": 0.10,
+      "weighting": "weighted",
+      "factors": {
+        "F15_mf_vol_ratio": { "weight": 0.25, "role": "核心Alpha引擎" },
+        "F3_vol_20": { "weight": 0.25, "role": "回撤保护底座" },
+        "F7_high_pct_52w": { "weight": 0.20, "role": "趋势主攻" },
+        "F10_anti_beta": { "weight": 0.15, "role": "贝塔中性分散" },
+        "F12_mf_buy_ratio": { "weight": 0.15, "role": "Alpha增强" }
+      }
+    }
+  },
+  "ohlcv_only_strategies": {
+    "S4_optimal_ohlcv": {
+      "name": "S4_最优OHLCV", "sharpe": 0.522, "annual_return_pct": 8.50, "max_dd_pct": -29.10, "calmar": 0.29,
+      "factors": { "F7_high_pct_52w": {"weight":0.20}, "F10_anti_beta": {"weight":0.20}, "F5_vwap_ratio": {"weight":0.20}, "F4_vol_60": {"weight":0.20}, "F3_vol_20": {"weight":0.20} }
+    },
+    "S7_classic_triple": {
+      "name": "S7_经典三因子", "sharpe": 0.638, "annual_return_pct": 12.72, "max_dd_pct": -30.98, "calmar": 0.41,
+      "factors": { "F7_high_pct_52w": {"weight":0.20}, "F3_vol_20": {"weight":0.20}, "F5_vwap_ratio": {"weight":0.20}, "F6_zs_close_20": {"weight":0.20}, "F2_mom_10": {"weight":0.20} }
+    }
+  },
+  "supporting_factors": {
+    "ZH_low_to_low_vol": { "oos_ic": 0.0393, "oos_ir": 3.32, "turnover_pct": 5.0, "data_source": "OHLCV+turnover", "usage": "组合增强层" },
+    "ZH_oversold_rebound": { "oos_sharpe": 3.53, "oos_ic": 0.093, "data_source": "OHLCV", "usage": "小盘跌深反弹" },
+    "CA_agree_basis_qvix": { "sharpe": 4.16, "data_source": "IF基差+QVIX", "usage": "大盘择时" }
+  },
+  "verified_oos_factors": [
+    {"factor":"rzye_avdiff_10", "oos25_ir":9.9, "oos26_ic":0.014, "weight":0.20, "verdict":"最稳定"},
+    {"factor":"rzye_delta_5", "oos25_ir":9.3, "oos26_ic":0.014, "weight":0.18, "verdict":"优秀"},
+    {"factor":"mf_bigplayer_lowvol", "oos25_ir":8.5, "oos26_ic":0.039, "weight":0.16, "verdict":"跨期一致"},
+    {"factor":"low_turnover", "oos25_ir":2.4, "oos26_ic":0.025, "weight":0.10, "verdict":"低频稳健"}
+  ],
+  "factor_rankings_by_sharpe_local": [
+    {"rank":1,"factor":"F15_mf_vol_ratio","sharpe":0.645,"family":"MoneyFlow","data":"免费(Tushare)"},
+    {"rank":2,"factor":"F7_high_pct_52w","sharpe":0.501,"family":"Momentum","data":"免费(OHLCV)"},
+    {"rank":3,"factor":"F12_mf_buy_ratio","sharpe":0.488,"family":"MoneyFlow","data":"免费(Tushare)"},
+    {"rank":4,"factor":"F13_mf_neg_sell","sharpe":0.476,"family":"MoneyFlow","data":"免费(Tushare)"},
+    {"rank":5,"factor":"F10_anti_beta","sharpe":0.444,"family":"Technical","data":"免费(OHLCV)"},
+    {"rank":6,"factor":"F14_mf_net_5","sharpe":0.442,"family":"MoneyFlow","data":"免费(Tushare)"},
+    {"rank":7,"factor":"F5_vwap_ratio","sharpe":0.394,"family":"OHLCV","data":"免费(OHLCV)"},
+    {"rank":8,"factor":"F4_vol_60","sharpe":0.360,"family":"LowVol","data":"免费(OHLCV)"},
+    {"rank":9,"factor":"F3_vol_20","sharpe":0.285,"family":"LowVol","data":"免费(OHLCV)"},
+    {"rank":10,"factor":"F2_mom_10","sharpe":0.279,"family":"Momentum","data":"免费(OHLCV)"}
+  ],
+  "risk_warnings": [
+    "OOS-2026所有方案偏弱, 市场风格切换中",
+    "IC衰减趋势: IS->OOS25 -84%",
+    "2024年1月极端行情S5最大回撤-28.1%",
+    "资金流数据可能中断, 备选纯OHLCV方案",
+    "建议每季度评估一次因子IC, 动态调参"
+  ]
+}

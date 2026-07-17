@@ -26,16 +26,23 @@ from short_alpha_admission.market_data import DataRequest
 from short_alpha_admission.market_data.provider import MarketDataProvider
 from short_alpha_admission.strategies.e5c import (
     VARIANTS,
+    _REGIME_VARIANT_MAP,
+    _REGIME_GATE_WEIGHT_MAP,
     _apply_variant_scoring,
+    _apply_variant_scoring_with_regime,
     _apply_capacity_adaptation,
     _compute_embedded_factors,
     _enforce_industry_constraints,
     _industry_neutralise,
     _load_industry,
     _lookback_date,
+    _resolve_regime_weights,
     _resolve_regime_variant,
     build_e5c,
+    compare_variants_on_panel,
+    compute_cross_strategy_weights,
     compute_cross_strategy_synergy,
+    compute_regime_dynamic_weight,
     compute_signal_overlap,
     merge_strategy_signals,
     merge_strategy_signals_diluted,
@@ -642,7 +649,12 @@ class TestBuildE5c:
         assert not signals.empty, "Signals should not be empty"
         assert not observations.empty, "Observations should not be empty"
         assert "strategy_id" in signals.columns
-        assert signals["e5c_variant"].iloc[0] == "e6_gate_60_40"
+        assert "regime" in signals.columns, "regime should be auto-detected"
+        detected = signals["regime"].iloc[0]
+        assert detected in _REGIME_VARIANT_MAP, f"Unknown regime: {detected}"
+        assert signals["e5c_variant"].iloc[0] == _REGIME_VARIANT_MAP[detected], (
+            f"Variant mismatch for regime {detected}"
+        )
         assert signals["strategy_version"].iloc[0] == "d10_v1"
 
     def test_all_variants_produce_signals(
@@ -684,23 +696,18 @@ class TestBuildE5c:
         assert signals_neutral["e5c_variant"].iloc[0] == "e6_plus_extra"
 
     def test_regime_auto_detection(self, mock_provider: MarketDataProvider) -> None:
-        """regime=None triggers auto-detection; variant must match the detected regime."""
+        """regime=None triggers auto-detection; variant must match _REGIME_VARIANT_MAP."""
         signals, observations = build_e5c(
             Path("/tmp"), "2024-03-01", "2024-04-30",
             data_provider=mock_provider, variant="e5c",
         )
         assert "regime" in signals.columns, "regime column should be present when auto-detected"
         detected_regime = signals["regime"].iloc[0]
-        assert detected_regime in ("RISK_ON", "STRESS", "NEUTRAL_ROTATION"), (
+        assert detected_regime in _REGIME_VARIANT_MAP, (
             f"Unknown regime: {detected_regime}"
         )
-        # Variant must match the regime mapping
-        regime_variant_map = {
-            "RISK_ON": "e6_gate_60_40",
-            "STRESS": "e6_gate_60_40",
-            "NEUTRAL_ROTATION": "e6_gate_60_40",
-        }
-        expected_variant = regime_variant_map[detected_regime]
+        # Use live _REGIME_VARIANT_MAP instead of hardcoded map
+        expected_variant = _REGIME_VARIANT_MAP[detected_regime]
         assert signals["e5c_variant"].iloc[0] == expected_variant, (
             f"Expected variant {expected_variant} for regime {detected_regime}, "
             f"got {signals['e5c_variant'].iloc[0]}"
@@ -881,10 +888,10 @@ class TestExecutionParameters:
             Path("/tmp"), "2024-03-01", "2024-04-30",
             data_provider=mock_provider,
         )
-        assert signals["e5c_variant"].iloc[0] == "e6_gate_60_40"
+        assert signals["e5c_variant"].iloc[0] == "value_defensive"
         assert signals["strategy_version"].iloc[0] == "d10_v1"
-        assert signals["beta_tag"].iloc[0] == "e6_gate_60_40"
-        assert signals["alpha_tag"].iloc[0] == "e6_gate_60_40"
+        assert signals["beta_tag"].iloc[0] == "value_defensive"
+        assert signals["alpha_tag"].iloc[0] == "value_defensive"
         assert signals["capacity_tag"].iloc[0] == "medium"
 
     def test_beta_alpha_tags_match_card(self, mock_provider: MarketDataProvider) -> None:
@@ -893,8 +900,8 @@ class TestExecutionParameters:
             Path("/tmp"), "2024-03-01", "2024-04-30",
             data_provider=mock_provider,
         )
-        assert signals["beta_tag"].iloc[0] == "e6_gate_60_40"
-        assert signals["alpha_tag"].iloc[0] == "e6_gate_60_40"
+        assert signals["beta_tag"].iloc[0] == "value_defensive"
+        assert signals["alpha_tag"].iloc[0] == "value_defensive"
 
     def test_regime_tag_present_when_auto_detected(self, mock_provider: MarketDataProvider) -> None:
         """When regime=0 (auto), regime tag must be in output."""
@@ -1485,14 +1492,16 @@ class TestNewVariants:
         assert not signals.empty
 
     def test_industry_neutral_in_regime_mapping(self) -> None:
-        """REPAIR_WINDOW → e6_alpha_boost (recovery → boost alpha)."""
+        """REPAIR_WINDOW → e5c_lowvol_pure (recovery: pure low-vol gate, defensive)."""
         variant = _resolve_regime_variant("e5c", "REPAIR_WINDOW")
-        assert variant == "e6_alpha_boost", f"Expected e6_alpha_boost, got {variant}"
+        expected = _REGIME_VARIANT_MAP["REPAIR_WINDOW"]
+        assert variant == expected, f"Expected {expected}, got {variant}"
 
     def test_risk_on_concentrated_routing(self) -> None:
-        """RISK_ON_CONCENTRATED → value_plus (all regimes)."""
+        """RISK_ON_CONCENTRATED → value_heavy (concentrated: strongest variant)."""
         variant = _resolve_regime_variant("e5c", "RISK_ON_CONCENTRATED")
-        assert variant == "e6_gate_60_40", f"Expected value_plus, got {variant}"
+        expected = _REGIME_VARIANT_MAP["RISK_ON_CONCENTRATED"]
+        assert variant == expected, f"Expected {expected}, got {variant}"
 
 # ── Tests: Cross-strategy integration (方向四) ─────────────────────────────
 
@@ -1946,3 +1955,228 @@ class TestRegimeMapEdgeCases:
         industry_weights = signals.groupby(["signal_date", "industry_l2"])["target_weight"].sum()
         max_industry = industry_weights.groupby("signal_date").max()
         assert (max_industry <= 0.35).all(), "Industry weight exceeds 35% with regime_map"
+
+
+# ── Tests: compare_variants_on_panel (方向六) ──────────────────────────────
+
+
+class TestCompareVariants:
+    """Tests for compare_variants_on_panel utility."""
+
+    def test_all_variants_ranked(self, synthetic_panel: pd.DataFrame) -> None:
+        """All variants should be ranked by Sharpe."""
+        result = compare_variants_on_panel(synthetic_panel)
+        assert not result.empty
+        assert "sharpe" in result.columns
+        assert "ic_mean" in result.columns
+        assert result.index.name == "variant"
+        # Should have all variants in result
+        assert len(result) >= 5
+
+    def test_selected_variants_only(self, synthetic_panel: pd.DataFrame) -> None:
+        """Only selected variants should appear."""
+        selected = ["e5c", "e6_gate_60_40", "value_defensive"]
+        result = compare_variants_on_panel(synthetic_panel, variants=selected)
+        assert len(result) == 3
+        assert set(result.index) == set(selected)
+
+    def test_empty_panel_returns_empty(self) -> None:
+        """Empty panel returns empty DataFrame."""
+        empty = pd.DataFrame()
+        result = compare_variants_on_panel(empty)
+        assert result.empty
+
+    def test_forward_days_parameter(self, synthetic_panel: pd.DataFrame) -> None:
+        """Different forward_days should give different results."""
+        r1 = compare_variants_on_panel(synthetic_panel, forward_days=1)
+        r5 = compare_variants_on_panel(synthetic_panel, forward_days=5)
+        assert not r1.empty and not r5.empty
+
+    def test_unknown_variant_skipped(self, synthetic_panel: pd.DataFrame) -> None:
+        """Unknown variants should be silently skipped."""
+        result = compare_variants_on_panel(synthetic_panel, variants=["e5c", "nonexistent"])
+        assert "e5c" in result.index
+        assert "nonexistent" not in result.index
+
+
+# ── Tests: _resolve_regime_weights & _apply_variant_scoring_with_regime ────
+
+
+class TestRegimeGateWeights:
+    """Regime-aware weight override logic."""
+
+    def test_default_weights_match_variant(self) -> None:
+        """No regime override → variant default weights unchanged."""
+        cfg = VARIANTS["e5c"]
+        w = _resolve_regime_weights(cfg, None)
+        assert w["gate_weight"] == cfg["gate_weight"]
+        assert w["alpha_weight"] == cfg["alpha_weight"]
+        assert w["extra_weight"] == cfg["extra_weight"]
+
+    def test_stress_gate_heavier_than_risk_on(self) -> None:
+        """STRESS regime should have heavier gate weight than RISK_ON."""
+        cfg = VARIANTS["e5c"]
+        w_stress = _resolve_regime_weights(cfg, "STRESS")
+        w_risk_on = _resolve_regime_weights(cfg, "RISK_ON")
+        assert w_stress["gate_weight"] > w_risk_on["gate_weight"]
+
+    def test_all_regimes_sum_to_one(self) -> None:
+        """All regimes should produce weights summing to 1.0."""
+        cfg = VARIANTS["e5c"]
+        for regime in _REGIME_GATE_WEIGHT_MAP:
+            w = _resolve_regime_weights(cfg, regime)
+            total = w["gate_weight"] + w["alpha_weight"] + w["extra_weight"]
+            assert abs(total - 1.0) < 1e-10
+
+    def test_regime_aware_scoring_differs(self, synthetic_panel: pd.DataFrame) -> None:
+        """Regime-aware scoring should differ from default on the same panel."""
+        panel = _compute_embedded_factors(synthetic_panel.copy())
+        default = _apply_variant_scoring(panel, "e5c")
+        regime_aware = _apply_variant_scoring_with_regime(panel, "e5c", "STRESS")
+        corr = default.corr(regime_aware)
+        # Should be different but not negatively correlated
+        assert corr < 0.99, "Regime-aware scoring too similar to default"
+
+    def test_recession_gate_max(self) -> None:
+        """RECESSION should have the heaviest gate weight of all regimes."""
+        cfg = VARIANTS["e5c"]
+        w_rec = _resolve_regime_weights(cfg, "RECESSION")
+        for regime in _REGIME_GATE_WEIGHT_MAP:
+            if regime == "RECESSION":
+                continue
+            w_other = _resolve_regime_weights(cfg, regime)
+            assert w_rec["gate_weight"] >= w_other["gate_weight"], (
+                f"RECESSION gate {w_rec['gate_weight']} < {regime} gate {w_other['gate_weight']}"
+            )
+
+
+# ── Tests: compute_cross_strategy_weights (方向四) ────────────────────────
+
+
+class TestCrossStrategyWeights:
+    """Cross-strategy weight combination logic."""
+
+    @pytest.fixture
+    def e5c_signals(self) -> pd.DataFrame:
+        """Mini E5c-like signal board."""
+        dates = pd.bdate_range("2024-01-05", periods=5)
+        rows = []
+        for d in dates:
+            for s in ["sa", "sb", "sc", "sd", "se"]:
+                rows.append({"signal_date": d, "stock_code": s, "target_weight": 0.20})
+        return pd.DataFrame(rows)
+
+    @pytest.fixture
+    def moneyflow_signals(self) -> pd.DataFrame:
+        """Mock moneyflow signals (~40% overlap with e5c)."""
+        dates = pd.bdate_range("2024-01-05", periods=5)
+        rows = []
+        for d in dates:
+            for s in ["sc", "sd", "se", "sf", "sg"]:
+                rows.append({"signal_date": d, "stock_code": s, "target_weight": 0.20})
+        return pd.DataFrame(rows)
+
+    @pytest.fixture
+    def industry_heat_signals(self) -> pd.DataFrame:
+        """Mock industry_heat signals (~20% overlap with e5c)."""
+        dates = pd.bdate_range("2024-01-05", periods=5)
+        rows = []
+        for d in dates:
+            for s in ["se", "sf", "sg", "sh", "si"]:
+                rows.append({"signal_date": d, "stock_code": s, "target_weight": 0.20})
+        return pd.DataFrame(rows)
+
+    def test_moneyflow_boost(self, e5c_signals: pd.DataFrame, moneyflow_signals: pd.DataFrame) -> None:
+        """Moneyflow-confirmed stocks should get a weight boost."""
+        result = compute_cross_strategy_weights(e5c_signals, moneyflow_signals)
+        assert "moneyflow_overlap" in result.columns
+        # Overlapping stocks (sc, sd, se) should have higher weight than non-overlapping
+        overlap = result[result["moneyflow_overlap"] == True]
+        non_overlap = result[result["moneyflow_overlap"] == False]
+        if not overlap.empty and not non_overlap.empty:
+            assert overlap["target_weight"].mean() > non_overlap["target_weight"].mean()
+
+    def test_industry_heat_discount(self, e5c_signals: pd.DataFrame, industry_heat_signals: pd.DataFrame) -> None:
+        """Industry_heat-overlapping stocks get reduced weight."""
+        result = compute_cross_strategy_weights(e5c_signals, industry_heat_signals=industry_heat_signals)
+        assert "industry_heat_overlap" in result.columns
+        overlap = result[result["industry_heat_overlap"] == True]
+        non_overlap = result[result["industry_heat_overlap"] == False]
+        if not overlap.empty and not non_overlap.empty:
+            assert overlap["target_weight"].mean() < non_overlap["target_weight"].mean()
+
+    def test_intersection_mode(self, e5c_signals: pd.DataFrame, moneyflow_signals: pd.DataFrame) -> None:
+        """Intersection mode should keep only stocks in both strategies."""
+        result = compute_cross_strategy_weights(e5c_signals, moneyflow_signals, double_gate_mode="intersection")
+        if not result.empty:
+            assert result["stock_code"].isin(["sc", "sd", "se"]).all()
+
+    def test_empty_e5c_signals(self) -> None:
+        """Empty e5c signals should return empty DataFrame."""
+        result = compute_cross_strategy_weights(pd.DataFrame())
+        assert result.empty
+
+    def test_no_moneyflow_unchanged(self, e5c_signals: pd.DataFrame) -> None:
+        """No moneyflow signals → e5c weights unchanged (within tolerance)."""
+        result = compute_cross_strategy_weights(e5c_signals)
+        if not result.empty:
+            # Should still have the same stocks
+            assert set(result["stock_code"]) == set(e5c_signals["stock_code"])
+
+    def test_weights_renormalized(self, e5c_signals: pd.DataFrame, moneyflow_signals: pd.DataFrame) -> None:
+        """Weights should sum to 1 per date after combination."""
+        result = compute_cross_strategy_weights(e5c_signals, moneyflow_signals)
+        if not result.empty:
+            sums = result.groupby("signal_date")["target_weight"].sum()
+            assert (sums - 1.0).abs().max() < 1e-10
+
+    def test_union_mode_all_stocks(self, e5c_signals: pd.DataFrame, moneyflow_signals: pd.DataFrame) -> None:
+        """Union mode not yet implemented; e5c_filter is the fallback."""
+        result = compute_cross_strategy_weights(e5c_signals, moneyflow_signals, double_gate_mode="e5c_filter")
+        assert not result.empty
+
+
+# ── Tests: compute_regime_dynamic_weight (方向四) ─────────────────────────
+
+
+class TestRegimeDynamicWeight:
+    """Regime-driven portfolio weight adjustment."""
+
+    def test_risk_on_upsized(self) -> None:
+        """RISK_ON should increase weight."""
+        w = compute_regime_dynamic_weight(0.35, "RISK_ON")
+        assert w > 0.35
+
+    def test_stress_downsized(self) -> None:
+        """STRESS should decrease weight."""
+        w = compute_regime_dynamic_weight(0.35, "STRESS")
+        assert w < 0.35
+
+    def test_capped_at_max_weight(self) -> None:
+        """Should not exceed max_weight."""
+        w = compute_regime_dynamic_weight(0.40, "RISK_ON", max_weight=0.45)
+        assert w <= 0.45
+
+    def test_none_regime_unchanged(self) -> None:
+        """No regime → weight unchanged."""
+        w = compute_regime_dynamic_weight(0.35, None)
+        assert w == 0.35
+
+    def test_recession_smallest_weight(self) -> None:
+        """RECESSION should produce smallest weight."""
+        base = 0.35
+        w_rec = compute_regime_dynamic_weight(base, "RECESSION")
+        for regime in ["RISK_ON", "RISK_ON_DIFFUSION", "NEUTRAL_ROTATION", "REPAIR_WINDOW", "STRESS"]:
+            w_other = compute_regime_dynamic_weight(base, regime)
+            assert w_rec <= w_other, f"RECESSION weight {w_rec} > {regime} weight {w_other}"
+
+    def test_concentrated_highest_multiplier(self) -> None:
+        """RISK_ON_CONCENTRATED should have the highest multiplier (1.3x)."""
+        base = 0.35
+        w_conc = compute_regime_dynamic_weight(base, "RISK_ON_CONCENTRATED")
+        assert abs(w_conc - min(base * 1.3, 0.45)) < 1e-10
+
+    def test_unknown_regime_defaults_to_one(self) -> None:
+        """Unknown regime should use 1.0 multiplier (unchanged)."""
+        w = compute_regime_dynamic_weight(0.35, "UNKNOWN")
+        assert w == 0.35

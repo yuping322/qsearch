@@ -747,6 +747,20 @@ def build_lhb_enhancement(
     daily["source_quality"] = "external_research"
     return signals, daily
 
+
+def _rebrand_signals(
+    strategy_id: str,
+    strategy_version: str,
+    result: tuple[pd.DataFrame, pd.DataFrame],
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Override strategy_id and strategy_version on returned signals."""
+    signals, daily = result
+    signals = signals.copy()
+    signals["strategy_id"] = strategy_id
+    signals["strategy_version"] = strategy_version
+    return signals, daily
+
+
 def build_lhb_overlay_variants(root: Path, start: str, end: str | None = None,
                                *, data_provider=None,
                                variant: str = "best_reasons",
@@ -754,8 +768,11 @@ def build_lhb_overlay_variants(root: Path, start: str, end: str | None = None,
                                max_open_gap_up: float | None = 0.05,
                                hold_days: int = 3) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Alias: variant-aware LHB overlay builder."""
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant=variant,
-                             entry_model=entry_model, max_open_gap_up=max_open_gap_up, hold_days=hold_days)
+    return _rebrand_signals(
+        "lhb_overlay_variants", "vendor_event_v2",
+        build_lhb_overlay(root, start, end, data_provider=data_provider, variant=variant,
+                          entry_model=entry_model, max_open_gap_up=max_open_gap_up, hold_days=hold_days),
+    )
 
 
 def build_lhb_enhancement_variants(root: Path, start: str, end: str | None = None,
@@ -764,8 +781,11 @@ def build_lhb_enhancement_variants(root: Path, start: str, end: str | None = Non
                                    entry_model: str = "next_vwap",
                                    hold_days: int = 3) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Alias: variant-aware LHB enhancement builder."""
-    return build_lhb_enhancement(root, start, end, data_provider=data_provider, variant=variant,
-                                 entry_model=entry_model, hold_days=hold_days)
+    return _rebrand_signals(
+        "lhb_enhancement_variants", "vendor_event_v2",
+        build_lhb_enhancement(root, start, end, data_provider=data_provider, variant=variant,
+                              entry_model=entry_model, hold_days=hold_days),
+    )
 
 
 def build_lhb_research(
@@ -789,65 +809,101 @@ def build_lhb_research(
     This is intended for validation and signal-quality comparison, not for
     live overlay allocation. See strategy_cards/lhb_research.yaml.
     """
-    return build_lhb_overlay(
-        root, start, end,
-        variant=variant,
-        entry_model="next_open",
-        max_open_gap_up=None,
-        hold_days=5,
-        top_n=top_n,
-        data_provider=data_provider,
+    return _rebrand_signals(
+        "lhb_research", "vendor_event_v1",
+        build_lhb_overlay(
+            root, start, end,
+            variant=variant,
+            entry_model="next_open",
+            max_open_gap_up=None,
+            hold_days=5,
+            top_n=top_n,
+            data_provider=data_provider,
+        ),
     )
 def build_lhb_inst_buy_top30(root: Path, start: str, end: str | None = None,
                              *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="inst_buy_enhanced")
+    return _rebrand_signals(
+        "lhb_inst_buy_top30", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="inst_buy_enhanced"),
+    )
 
 
 def build_lhb_inst_buy_neglect_hi(root: Path, start: str, end: str | None = None,
                                   *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="inst_buy_pos_neglect_hi")
+    return _rebrand_signals(
+        "lhb_inst_buy_neglect_hi", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="inst_buy_pos_neglect_hi"),
+    )
 
 
 def build_lhb_inst_buy_neglect_hi_variants(root: Path, start: str, end: str | None = None,
                                           *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="best_reasons_neglect_hi")
+    return _rebrand_signals(
+        "lhb_inst_buy_neglect_hi_variants", "vendor_event_v2",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="best_reasons_neglect_hi"),
+    )
 
 
 def build_lhb_best_reasons_neglect_hi(root: Path, start: str, end: str | None = None,
                                      *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="best_reasons_neglect_hi")
+    return _rebrand_signals(
+        "lhb_best_reasons_neglect_hi", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="best_reasons_neglect_hi"),
+    )
 
 
 def build_lhb_s_grade_neglect_hi(root: Path, start: str, end: str | None = None,
                                 *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_enhancement(root, start, end, data_provider=data_provider, variant="s_grade")
+    return _rebrand_signals(
+        "lhb_s_grade_neglect_hi", "vendor_event_v1",
+         build_lhb_enhancement(root, start, end, data_provider=data_provider, variant="s_grade"),
+    )
 
 
 def build_lhb_s_grade(root: Path, start: str, end: str | None = None,
                       *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_enhancement(root, start, end, data_provider=data_provider, variant="s_grade")
+    return _rebrand_signals(
+        "lhb_s_grade", "vendor_event_v1",
+         build_lhb_enhancement(root, start, end, data_provider=data_provider, variant="s_grade"),
+    )
 
 
 def build_lhb_union(root: Path, start: str, end: str | None = None,
                     *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="net_buy_pos")
+    return _rebrand_signals(
+        "lhb_union", "vendor_event_v2",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="net_buy_pos"),
+    )
 
 
 def build_lhb_net_buy_pos_neglect_hi(root: Path, start: str, end: str | None = None,
                                     *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="net_buy_pos_neglect_hi")
+    return _rebrand_signals(
+        "lhb_net_buy_pos_neglect_hi", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="net_buy_pos_neglect_hi"),
+    )
 
 
 def build_lhb_gap_controlled_5pct(root: Path, start: str, end: str | None = None,
                                   *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="gap_controlled_5pct")
+    return _rebrand_signals(
+        "lhb_gap_controlled_5pct", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="gap_controlled_5pct"),
+    )
 
 
 def build_lhb_inst_buy_pos(root: Path, start: str, end: str | None = None,
                            *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="inst_buy_enhanced")
+    return _rebrand_signals(
+        "lhb_inst_buy_pos", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="inst_buy_enhanced"),
+    )
 
 
 def build_lhb_net_buy_ratio_10(root: Path, start: str, end: str | None = None,
                                *, data_provider=None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_lhb_overlay(root, start, end, data_provider=data_provider, variant="net_buy_ratio_10")
+    return _rebrand_signals(
+        "lhb_net_buy_ratio_10", "vendor_event_v1",
+         build_lhb_overlay(root, start, end, data_provider=data_provider, variant="net_buy_ratio_10"),
+    )

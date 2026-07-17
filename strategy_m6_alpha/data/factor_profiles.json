@@ -1,0 +1,129 @@
+{
+  "factor_families": {
+    "资金流因子": {
+      "r_F7_raw": {
+        "full_name": "主力资金流因子",
+        "construction": "基于大单净买入金额的标准化排名",
+        "ic_2026": 0.0385,
+        "icir_2026": 0.274,
+        "status": "active_2026",
+        "weight_original": 0.30,
+        "weight_adjusted_2026": 0.50,
+        "note": "2026年最强单一因子，统计显著(t=2.81)"
+      },
+      "r_F12_mf_buy_ratio": {
+        "full_name": "主力买入占比",
+        "construction": "大单买入金额/总成交金额的排名",
+        "ic_2026": 0.0156,
+        "icir_2026": 0.134,
+        "status": "active_2026_weak",
+        "weight_original": 0.20,
+        "weight_adjusted_2026": 0.20,
+        "note": "IC为正但较弱，2026年正率仅47.6%"
+      },
+      "r_F15_raw": {
+        "full_name": "综合资金流(核心动量)",
+        "construction": "多维度资金流量综合得分排名",
+        "ic_2026": -0.0093,
+        "icir_2026": -0.160,
+        "status": "degraded_2026",
+        "weight_original": 0.30,
+        "weight_adjusted_2026": 0.0,
+        "note": "2026年风格切换，IC转负，已排除"
+      },
+      "r_F10_anti_beta": {
+        "full_name": "反贝塔(低波动防御)",
+        "construction": "低Beta股票的排名，逆风偏好",
+        "ic_2026": -0.0196,
+        "icir_2026": -0.081,
+        "status": "degraded_2026",
+        "weight_original": 0.20,
+        "weight_adjusted_2026": 0.0,
+        "note": "2026年防御策略失效，IC为负，已排除"
+      },
+      "r_rzye_delta_5": {
+        "full_name": "融资余额5日变动",
+        "construction": "融资余额5日变化率的排名",
+        "ic_2026": 0.0072,
+        "icir_2026": 0.095,
+        "status": "active_2026_weak",
+        "weight_adjusted_2026": 0.10,
+        "note": "IC弱正，作为辅助因子纳入"
+      }
+    },
+    "技术面因子": {
+      "r_vol_breakout_pe": {
+        "full_name": "成交量突破因子",
+        "construction": "成交量相对前N日均值的倍数排名",
+        "ic_2026": 0.0187,
+        "icir_2026": 0.196,
+        "status": "active_2026",
+        "weight_adjusted_2026": 0.20,
+        "note": "2026年IC为正，量价配合有效"
+      },
+      "r_macd": {
+        "full_name": "MACD动量因子",
+        "construction": "MACD指标的标准化排名",
+        "ic_2026": 0.0067,
+        "icir_2026": 0.042,
+        "status": "active_2026_weak"
+      },
+      "r_obv": {
+        "full_name": "OBV能量潮",
+        "construction": "OBV指标的标准化排名",
+        "ic_2026": 0.0017,
+        "icir_2026": 0.013,
+        "status": "no_power_2026"
+      }
+    },
+    "估值因子": {
+      "r_pe_inv": {
+        "full_name": "PE倒数(市盈率倒数)",
+        "construction": "1/PE的排名",
+        "ic_2026": 0.0245,
+        "icir_2026": 0.128,
+        "status": "active_2026"
+      },
+      "r_pe_rzmre": {
+        "full_name": "PE分位数因子",
+        "construction": "当前PE在历史5年中的分位数排名",
+        "ic_2026": 0.0319,
+        "icir_2026": 0.197,
+        "status": "active_2026",
+        "note": "2026年IC第二优"
+      },
+      "r_netmf_pe": {
+        "full_name": "净资金流PE调整",
+        "construction": "结合资金流的调整PE排名",
+        "ic_2026": 0.0264,
+        "icir_2026": 0.205,
+        "status": "active_2026",
+        "note": "2026年综合表现优异"
+      }
+    }
+  },
+  "strategy_refs": {
+    "M6_积极Alpha": {
+      "factors": ["r_F15_raw", "r_F7_raw", "r_F12_mf_buy_ratio", "r_F10_anti_beta"],
+      "weights": [0.30, 0.30, 0.20, 0.20],
+      "construction": "加权平均排名",
+      "rebalance": "每日",
+      "hold": "5日",
+      "pool": "CSI500 Top 10%"
+    },
+    "M6_2026调整版": {
+      "factors": ["r_F7_raw", "r_F12_mf_buy_ratio", "r_vol_breakout_pe", "r_rzye_delta_5"],
+      "weights": [0.50, 0.20, 0.20, 0.10],
+      "construction": "加权平均排名",
+      "rebalance": "每日",
+      "hold": "5日",
+      "pool": "CSI500 Top 10%"
+    }
+  },
+  "ic_summary_2026": {
+    "best": {"factor": "r_F7_raw", "mean_ic": 0.0385, "icir": 0.274},
+    "second": {"factor": "r_pe_rzmre", "mean_ic": 0.0319, "icir": 0.197},
+    "third": {"factor": "r_netmf_pe", "mean_ic": 0.0264, "icir": 0.205},
+    "worst_m6": {"factor": "r_F10_anti_beta", "mean_ic": -0.0196, "icir": -0.081}
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "full": {
+    "generated_by": "scripts/a4_phase0_baseline.py",
+    "period": {
+      "start": "2010-04-02",
+      "end": "2026-06-22",
+      "n_days": 3937
+    },
+    "annual_return": 0.1308,
+    "annual_sharpe": 0.8201,
+    "max_drawdown": -0.5532,
+    "avg_turnover": 0.4166,
+    "win_rate": 0.4421,
+    "total_return": 6.3444,
+    "n_rebalances": 787
+  },
+  "2024plus": {
+    "generated_by": "scripts/a4_phase0_baseline.py",
+    "period": {
+      "start": "2024-01-02",
+      "end": "2026-06-22",
+      "n_days": 595
+    },
+    "annual_return": 0.4803,
+    "annual_sharpe": 1.8821,
+    "max_drawdown": -0.2124,
+    "avg_turnover": 0.5199,
+    "win_rate": 0.4815,
+    "total_return": 1.6346,
+    "n_rebalances": 118
+  }
+}
