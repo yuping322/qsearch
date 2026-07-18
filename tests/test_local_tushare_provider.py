@@ -75,6 +75,19 @@ def test_provider_normalizes_units_and_records_sources(tmp_path: Path) -> None:
     assert snapshot["snapshot_sha256"]
 
 
+def test_provider_snapshot_reuses_unchanged_file_hashes(tmp_path: Path, monkeypatch) -> None:
+    _write_fixture(tmp_path)
+    provider = LocalTushareProvider(tmp_path)
+    provider.read("stock_daily", DataRequest.build("2025-01-02", "2025-01-03", ["sh.600000"]))
+    calls = []
+    original = provider._sha256
+    monkeypatch.setattr(provider, "_sha256", lambda path: calls.append(path) or original(path))
+    first = provider.snapshot()
+    second = provider.snapshot()
+    assert first["source_files"] == second["source_files"]
+    assert len(calls) == len(first["source_files"])
+
+
 def test_provider_rejects_duplicate_canonical_primary_keys(tmp_path: Path) -> None:
     _write_fixture(tmp_path, duplicate_price=True)
     provider = LocalTushareProvider(tmp_path)
@@ -95,6 +108,18 @@ def test_industry_point_request_carries_last_known_membership_forward(tmp_path: 
     ))
     assert result.iloc[0].trade_date == pd.Timestamp("2026-07-17")
     assert result.iloc[0].industry_source_trade_date == pd.Timestamp("2026-07-13")
+
+
+def test_stk_limit_prefers_local_aggregate_when_available(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    directory = tmp_path / "data" / "tushare" / "stk_limit"
+    source = pd.read_parquet(directory / "sh_600000.parquet")
+    source.to_parquet(directory / "stk_limit_full.parquet", index=False)
+    provider = LocalTushareProvider(tmp_path)
+    result = provider.read("stk_limit", DataRequest.build("2025-01-02", "2025-01-03", ["sh.600000"]))
+    assert len(result) == 2
+    paths = provider.snapshot()["reads"][-1]["paths"]
+    assert any(path.endswith("stk_limit_full.parquet") for path in paths)
 
 
 def test_industry_point_request_prefers_a_published_daily_overlay(tmp_path: Path) -> None:

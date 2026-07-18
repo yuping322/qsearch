@@ -22,6 +22,7 @@ from short_alpha_admission.data_catalog import (
     check_freshness,
     map_freshness_to_hard_blocks,
     verify_publish_time_assumption,
+    snapshot_sources,
 )
 
 
@@ -51,6 +52,22 @@ class TestFreshnessRules:
         bench = FRESHNESS_RULES["benchmark_csi1000"]
         daily = FRESHNESS_RULES["stock_daily"]
         assert bench["required_gap_calendar_days"] <= daily["required_gap_calendar_days"]
+
+    def test_industry_pit_canonical_alias_is_discoverable(self, tmp_path):
+        path = tmp_path / "data" / "industry_pit" / "sw2021_membership_daily.parquet"
+        path.parent.mkdir(parents=True)
+        pd.DataFrame({
+            "stock_code": ["sz.000001"],
+            "trade_date": pd.to_datetime(["2021-01-04"]),
+            "industry_l2": ["银行"],
+        }).to_parquet(path, index=False)
+
+        class Card:
+            data_sources = [{"logical_name": "industry_pit", "known_at": "T_CLOSE"}]
+
+        snapshots = snapshot_sources(tmp_path, [Card()], "2021-01-04", "2021-01-04")
+        assert snapshots[0].logical_name == "industry_pit"
+        assert snapshots[0].status == "PASS"
 
 
 # ── Tests: check_freshness (with mock provider) ──────────────────────────

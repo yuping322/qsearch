@@ -673,6 +673,23 @@ class TestBuildE5c:
             else:
                 assert signals["e5c_variant"].iloc[0] == vid, f"{vid}: variant tag mismatch"
 
+    def test_fixed_top_n_limits_daily_names_and_keeps_weights_normalised(
+        self, mock_provider: MarketDataProvider,
+    ) -> None:
+        signals, _ = build_e5c(
+            Path("/tmp"), "2024-03-01", "2024-04-30",
+            data_provider=mock_provider, variant="e5c", top_n=3,
+        )
+        assert signals.groupby("signal_date")["stock_code"].nunique().max() == 3
+        assert signals.groupby("signal_date")["target_weight"].sum().eq(1.0).all()
+
+    def test_fixed_top_n_rejects_non_positive_value(self, mock_provider: MarketDataProvider) -> None:
+        with pytest.raises(ValueError, match="top_n must be positive"):
+            build_e5c(
+                Path("/tmp"), "2024-03-01", "2024-04-30",
+                data_provider=mock_provider, variant="e5c", top_n=0,
+            )
+
     def test_industry_neutral_variant_loads_industry(
         self, mock_provider: MarketDataProvider,
     ) -> None:

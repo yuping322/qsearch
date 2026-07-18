@@ -71,6 +71,8 @@ class LocalTushareProvider:
         self._missing_by_source: dict[str, tuple[int, int]] = {}
         self._fetched_at: dict[str, float] = {}
         self._source_file_mtimes: dict[str, list[dict[str, object]]] = {}
+        self._source_file_hash_cache: dict[str, str] = {}
+        self._source_file_hash_signature: tuple[tuple[str, int, int], ...] | None = None
 
     def fetched_at(self, dataset_id: str) -> float | None:
         canonical = canonical_dataset_id(dataset_id)
@@ -174,12 +176,25 @@ class LocalTushareProvider:
     def snapshot(self) -> dict[str, object]:
         source_files = []
         source_file_mtimes = {}
-        for path in sorted(self._paths):
+        current_paths = sorted(self._paths)
+        signature = tuple(
+            (str(path), path.stat().st_mtime_ns, path.stat().st_size)
+            for path in current_paths if path.exists()
+        )
+        if signature != self._source_file_hash_signature:
+            self._source_file_hash_cache = {
+                str(path): self._sha256(path)
+                for path in current_paths if path.exists()
+            }
+            self._source_file_hash_signature = signature
+        for path in current_paths:
+            if not path.exists():
+                continue
             stat = path.stat()
             source_files.append({
                 "path": str(path.relative_to(self.root)) if path.is_relative_to(self.root) else str(path),
                 "byte_count": stat.st_size,
-                "sha256": self._sha256(path),
+                "sha256": self._source_file_hash_cache[str(path)],
             })
         for ds_id, mt_list in self._source_file_mtimes.items():
             source_file_mtimes[ds_id] = mt_list
@@ -256,7 +271,13 @@ class LocalTushareProvider:
         return frame[[column for column in keep if column in frame.columns]].dropna(subset=["trade_date", "stock_code"]), paths, self._missing_issue("moneyflow")
 
     def _stk_limit(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
-        frame, paths = self._per_stock("tushare/stk_limit", request, source="stk_limit")
+        # A one-time local aggregate avoids scanning thousands of per-symbol
+        # files for every long-history execution/regime request.  The per-file
+        # layout remains the fallback for machines that have not built it yet.
+        frame, paths = self._per_stock(
+            "tushare/stk_limit", request, source="stk_limit",
+            aggregate_name="stk_limit_full.parquet",
+        )
         if frame.empty:
             return self._empty("stk_limit"), paths, ["no_rows"]
         frame = self._date_filter(frame, request)

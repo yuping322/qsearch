@@ -48,7 +48,20 @@ zero signals.
 
 ## Current evidence boundary
 
-The registered `all_access_final_smoke` baseline is an engineering smoke baseline. Its identity is fixed, but its short observed period is not sufficient for promotion or live use. Long-history recomputation currently has a high local-cache cost and should be made incremental before it becomes the routine evaluation path.
+The registered `all_access_final_smoke` baseline is an engineering smoke
+baseline. The current long-history baseline is
+`unified_four_core_long_current_20260718`; it has a fixed manifest and local
+data snapshot and covers 2021-2026 for the strategies that passed the data and
+runtime gates. In that run, E5c was blocked by the then-unfixed
+`industry_pit` catalog alias and LHB remained shadow, so the report is not a
+four-strategy promotion result. The corrected alias and a separate LHB
+shadow run must be regenerated before claiming current-version four-line
+comparability.
+
+Legacy 2021-2026 artifacts are retained as `legacy_reference`; they are useful
+for locating regime and execution issues but are not interchangeable with the
+current runner's OOS evidence. Long-history recomputation is still too costly
+for routine daily use until E5c factor/price-limit inputs are cached.
 
 ## LHB diagnosis
 

@@ -682,6 +682,7 @@ def build_e5c(
     hold_days: int = 10, *,
     data_provider: MarketDataProvider,
     variant: str = "e5c",
+    top_n: int | None = None,
     capacity_adaptation: bool = False,
     enforce_industry: bool = False,
     regime_map: dict[str, str] | None = None,
@@ -770,9 +771,22 @@ def build_e5c(
             panel["score"] = _apply_variant_scoring(panel, resolved_variant)
         panel["date_variant"] = resolved_variant
 
-    # Rank and select top percentile
+    if top_n is not None and top_n <= 0:
+        raise ValueError("top_n must be positive when provided")
+
+    # Rank and select. The percentile form remains available for research;
+    # the frozen forward book uses a fixed Top-N so daily tranches can meet
+    # A-share board-lot sizing.
     panel["rank_pct"] = panel.groupby("trade_date")["score"].rank(pct=True)
-    selected = panel[panel["rank_pct"].ge(1 - top_pct)].copy()
+    if top_n is None:
+        selected = panel[panel["rank_pct"].ge(1 - top_pct)].copy()
+    else:
+        selected = (
+            panel.sort_values(["trade_date", "score", "stock_code"], ascending=[True, False, True])
+            .groupby("trade_date", group_keys=False)
+            .head(top_n)
+            .copy()
+        )
     if selected.empty:
         return pd.DataFrame(), pd.DataFrame()
 

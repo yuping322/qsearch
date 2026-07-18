@@ -1,6 +1,6 @@
 schema_version: strategy_card/1.1
 strategy_id: e5c
-version: d10_v1
+version: d10_v2_top30
 display_name: E5c 中短周期因子底座
 status: validation
 hypothesis:
@@ -39,13 +39,13 @@ signal_definition:
   beta: factor_iv_lowvol_50 + factor_basis_mtrend_lowvol
   gate_weight: 0.60
   alpha_weight: 0.40
-  selection: daily top percentile from current E5c reconstruction
+  selection: daily Top 30 from current E5c reconstruction; fixed for forward paper so every D10 tranche can meet A-share board-lot sizing.
   side: long
   hold_days: 10
   rebalance: daily
   overlay_semantics: none
 parameters:
-  top_pct: 0.25
+  top_n: 30
 regime:
   expected:
     - broad_equity_normal

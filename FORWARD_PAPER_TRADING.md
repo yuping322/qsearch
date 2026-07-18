@@ -3,7 +3,7 @@
 ## Purpose
 
 This book records forward observations for the frozen paper profile
-`config/strategy_profiles/forward_paper_v1.yaml`.
+`config/strategy_profiles/forward_paper_v2.yaml`.
 It is not broker routing, not a live account, and not a place to optimize a
 strategy after each bad day.  A session is created only after T-day data has
 arrived; the resulting signal is a T+1 planned order.
@@ -12,15 +12,16 @@ The fixed baseline is defined by the frozen paper profile:
 
 | Strategy | Allocation | Entry | Holding period |
 |---|---:|---|---:|
-| E5c | 35% | T+1 open | D10 |
+| E5c Top 30 | 35% | T+1 VWAP | D10 |
 | Industry Heat | 25% | T+1 VWAP | D3 |
 | LHB overlay | 5% | T+1 VWAP | D3 |
-| Moneyflow repair | 20% | T+1 VWAP | D5 |
-| Cash | 15% | - | - |
+| Moneyflow repair (legacy control) | 0% / Shadow | T+1 VWAP | D5 |
+| Cash | 35% | - | - |
 
-No regime rule changes these weights in the first forward book. Regime and
-activation remain observational outputs so their value can be judged without
-rewriting history.
+No regime rule changes these weights in the first forward book. Moneyflow
+repair remains in the daily run only as a standalone legacy comparison and
+cannot change portfolio NAV. Regime and activation remain observational
+outputs so their value can be judged without rewriting history.
 
 ## Start Conditions
 
@@ -45,7 +46,7 @@ After the market closes and data updates complete, run the freshness gate:
 .venv/bin/python ops/daily_refresh.py verify --trade-date YYYY-MM-DD
 
 .venv/bin/python run_paper.py --trade-date YYYY-MM-DD \
-  --run-id forward_paper_daily_v5 --book-kind FORWARD --check-only
+  --run-id forward_paper_daily_v6 --book-kind FORWARD --check-only
 ```
 
 `BLOCK` means a strategy is not allowed to form a new T-day signal.  `WARN`
@@ -56,7 +57,7 @@ When the preflight passes, create the session:
 
 ```bash
 .venv/bin/python run_paper.py --trade-date YYYY-MM-DD \
-  --history-start 2021-01-01 --run-id forward_paper_daily_v5 --book-kind FORWARD
+  --history-start 2021-01-01 --run-id forward_paper_daily_v6 --book-kind FORWARD
 ```
 
 The command is idempotent for the same date and frozen configuration.  It
@@ -66,7 +67,7 @@ configuration.
 ## Book Layout
 
 ```text
-output/short_alpha_review/paper/forward_paper_daily_v5/
+output/short_alpha_review/paper/forward_paper_daily_v6/
   state.json
   manifest.json
   sessions/trade_date=YYYY-MM-DD/
@@ -101,6 +102,14 @@ with altered logic.
 Daily: source blocks, generated signals, planned T+1 entries, fills/rejections,
 current holdings, capital usage, and whether a session completed.
 
+For the first settlement on `2026-07-21`:
+
+```bash
+.venv/bin/python ops/forward_paper_check.py \
+  --book ../output/short_alpha_review/paper/forward_paper_daily_v6 \
+  --trade-date 2026-07-21
+```
+
 Weekly: per-strategy returns, drawdown, turnover, signal count, empty-signal
 days, fill ratio, capacity rejects, and overlap across the four sleeves.
 
@@ -115,7 +124,10 @@ it outside this project, then import an approved new strategy version.
 - Current LHB and PCR timestamps still carry the strategy-card PIT warnings.
 - A missing/stale source blocks the affected strategy rather than silently
   reusing old data.
+- The first session on 2026-07-20 is signal generation only; it has no prior
+  orders to settle. On 2026-07-21, inspect fills, `LOT_TOO_SMALL`, capital use
+  and first PnL with `ops/forward_paper_check.py`.
 - The first reliable evaluation window begins only after continuous forward
-  sessions.  Treat the first 20 trading days as operational validation; use at
+  sessions. Treat the first 20 trading days as operational validation; use at
   least 60 trading days, and enough sparse LHB events, before discussing a
   strategy conclusion.

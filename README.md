@@ -73,7 +73,7 @@ short_alpha_admission_system/run_paper.py
 
 | 策略 | 工程状态 | 可以相信的部分 | 还不能相信的部分 |
 |---|---|---|---|
-| `e5c/d10_v1` | 已迁移 | T+1 open、滚动 D10、资金占用可重放 | 因子公式和外部 cache 仍是 proxy |
+| `e5c/d10_v2_top30` | 已迁移 | T+1 VWAP、固定 Top 30、滚动 D10、资金占用可重放 | 因子生产版本与数据新鲜度仍需验证 |
 | `industry_heat/tradable_diffusion_v1` | 已迁移 | PIT 行业映射、T+1 VWAP、滚动 D3 已接通 | PCR 发布时间、历史 ST 和弱期仍需审计 |
 | `structure_repair/v2_local_tushare` | 已迁移 | 本地数据契约、单位、PIT policy、T+1 VWAP、滚动 D5 已接通 | 历史 ST、CSI1000 快照与资金流覆盖仍是 WARN；不代表已获准入 |
 | `lhb_overlay/vendor_event_v1` | 已迁移 | T+1 VWAP、滚动 D3，供应商未来收益不入账 | 实际公告发布时间未知，仍只能 Watch |
@@ -178,7 +178,7 @@ src/short_alpha_admission/strategies/
 
 | strategy_id | 定位 | 当前角色 | 当前证据 | 当前问题 |
 |---|---|---|---|---|
-| `e5c` | 中短周期底座 | Core 候选 | T+1 open、滚动 D10 工程链已通 | 公式与 factor cache 仍是 proxy |
+| `e5c` | 中短周期底座 | Core 候选 | T+1 VWAP、固定 Top 30、滚动 D10 工程链已通 | 因子生产版本与数据新鲜度仍需验证 |
 | `industry_heat` | 热板块 beta + 内部 alpha | Window 候选 | tradable diffusion 有首轮准入证据 | 选股少、成本敏感、退潮失效 |
 | `structure_repair` | 错杀修复 | Window 候选 | T+1 VWAP、滚动 D5 工程链已通 | 当前固定版本收益弱，单位/风格待审计 |
 | `lhb_overlay` | 事件增强 | Overlay / Watch | T+1 VWAP、滚动 D3 工程链已通 | 样本稀疏，真实发布时间未知 |

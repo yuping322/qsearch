@@ -35,3 +35,17 @@ def test_legacy_research_universe_is_not_the_default_roster():
 
     assert len(default.allocations) == 17
     assert len(research.allocations) > len(default.allocations)
+
+
+def test_forward_v2_keeps_moneyflow_as_zero_weight_legacy_control():
+    config = load_config(_HERE / "config" / "strategy_profiles" / "forward_paper_v2.yaml")
+    validate_config(config)
+
+    assert [item.strategy_id for item in config.allocations] == [
+        "e5c", "industry_heat", "lhb_overlay", "moneyflow_repair",
+    ]
+    assert config.allocations[0].version == "d10_v2_top30"
+    moneyflow = config.allocations[-1]
+    assert moneyflow.run_state == "SHADOW"
+    assert moneyflow.allocation == 0.0
+    assert sum(item.allocation for item in config.allocations if item.run_state == "ACTIVE") == 0.65

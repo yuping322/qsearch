@@ -42,7 +42,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["verify", "refresh", "publish-existing"])
     parser.add_argument("--trade-date", required=True)
-    parser.add_argument("--profile", default=str(PROJECT / "config" / "strategy_profiles" / "forward_paper_v1.yaml"))
+    parser.add_argument("--profile", default=str(PROJECT / "config" / "strategy_profiles" / "forward_paper_v2.yaml"))
     parser.add_argument("--only", help="comma-separated unified-refresh datasets for recovery")
     args = parser.parse_args()
     profile = Path(args.profile)
