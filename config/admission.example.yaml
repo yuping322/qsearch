@@ -4,7 +4,7 @@ mode: admission
 data:
   provider: local_tushare
   root: ../
-  factor_cache_root: ../../analysis_v2/data_cache/factors
+  factor_cache_root: ../data/factor_cache/e5c_embedded_v2
   strict: true
 
 run:

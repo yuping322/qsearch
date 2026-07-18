@@ -24,7 +24,11 @@ def normalize_stock_code(value: object) -> str:
     if "." in text:
         left, right = text.split(".", 1)
         if left.lower() in {"sh", "sz", "bj"}:
-            return f"{left.lower()}.{right.zfill(6)}"
+            digits = right.zfill(6)
+            # Some legacy stock_basic caches labelled the new 920xxx Beijing
+            # board codes as ``sz``. The digits are authoritative here.
+            exchange = "bj" if digits.startswith("92") else left.lower()
+            return f"{exchange}.{digits}"
         if right.upper() in {"SH", "SZ", "BJ"}:
             return f"{right.lower()}.{left.zfill(6)}"
     digits = re.sub(r"\D", "", text)
@@ -32,7 +36,7 @@ def normalize_stock_code(value: object) -> str:
         return ""
     digits = digits[-6:]
     prefix = "sh" if digits.startswith(("5", "6", "9")) else "sz"
-    if digits.startswith(("4", "8")):
+    if digits.startswith(("4", "8", "92")):
         prefix = "bj"
     return f"{prefix}.{digits}"
 
@@ -102,6 +106,7 @@ class LocalTushareProvider:
             "e5c_factor_cache": self._e5c_factor_cache,
            "gdhs_daily": self._gdhs_daily,
             "fina_indicator": self._fina_indicator,
+            "universe_csi1000_pit": self._universe_csi1000_pit,
        }
         if canonical not in dispatch:
             raise DataContractError(f"{self.provider_id} cannot read dataset {dataset_id}")
@@ -140,6 +145,25 @@ class LocalTushareProvider:
             f"snapshot_date:{snapshot_date.date()}",
         ])
         return codes
+
+    def universe_history(self, pool: str, start: str, end: str | None = None) -> pd.DataFrame:
+        if pool != "csi1000":
+            raise DataContractError(f"only csi1000 is implemented for local provider, got {pool!r}")
+        return self.read("universe_csi1000_pit", DataRequest.build(start, end))
+
+    def _universe_csi1000_pit(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
+        path = self.data_root / "tushare" / "index_weight" / "csi1000_pit.parquet"
+        if not path.exists():
+            return self._empty("universe_csi1000_pit"), [], ["source_missing"]
+        frame = pd.read_parquet(path)
+        frame["snapshot_date"] = pd.to_datetime(frame["snapshot_date"], errors="coerce")
+        frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
+        start_ts = pd.Timestamp(request.start) if request.start else frame["snapshot_date"].min()
+        end_ts = pd.Timestamp(request.end) if request.end else frame["snapshot_date"].max()
+        prior = frame.loc[frame["snapshot_date"].lt(start_ts), "snapshot_date"].max()
+        lower = prior if pd.notna(prior) else start_ts
+        result = frame[frame["snapshot_date"].between(lower, end_ts)].copy()
+        return result, [path], [] if not result.empty else ["no_rows"]
 
     def known_at(self, dataset_ids: list[str], dates: pd.Series) -> pd.Series:
         policies = [contract_for(dataset_id).known_at_policy for dataset_id in dataset_ids]
@@ -297,18 +321,55 @@ class LocalTushareProvider:
 
     def _industry_pit(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
         path = self.data_root / "industry_pit" / "sw2021_membership_daily.parquet"
-        if not path.exists():
+        overlay_dir = self.data_root / "daily_refresh" / "industry_pit"
+        overlays = sorted(overlay_dir.glob("trade_date=*.parquet")) if overlay_dir.exists() else []
+        if not path.exists() and not overlays:
             return self._empty("industry_pit"), [], ["source_missing"]
-        frame = pd.read_parquet(path, columns=["trade_date", "stock_code", "ts_code", "industry", "l2_name"])
+        columns = ["trade_date", "stock_code", "ts_code", "industry", "l2_name"]
+        point_request = bool(request.start and request.end and request.start == request.end)
+        filters = [("trade_date", "<=", pd.Timestamp(request.end))] if point_request else None
+        frames = []
+        paths: list[Path] = []
+        if path.exists():
+            frames.append(pd.read_parquet(path, columns=columns, filters=filters))
+            paths.append(path)
+        for overlay in overlays:
+            overlay_frame = pd.read_parquet(overlay)
+            overlay_frame["trade_date"] = pd.to_datetime(overlay_frame["trade_date"], errors="coerce")
+            if point_request:
+                overlay_frame = overlay_frame.loc[overlay_frame["trade_date"].le(pd.Timestamp(request.end))]
+            else:
+                overlay_frame = self._date_filter(overlay_frame, request)
+            if not overlay_frame.empty:
+                frames.append(overlay_frame)
+                paths.append(overlay)
+        frame = pd.concat(frames, ignore_index=True, sort=False)
         if "stock_code" not in frame:
             frame["stock_code"] = frame["ts_code"].map(normalize_stock_code)
         else:
             frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
-        frame["industry_l2"] = frame["l2_name"].fillna(frame["industry"])
+        frame["industry_l2"] = frame.get("industry_l2", frame.get("l2_name")).fillna(frame.get("l2_name")).fillna(frame.get("industry"))
+        frame = frame.drop_duplicates(["stock_code", "trade_date"], keep="last")
+        if point_request:
+            target = pd.Timestamp(request.end)
+            if request.stock_codes:
+                frame = frame[frame["stock_code"].isin(set(request.stock_codes))]
+            # Industry membership changes infrequently.  Carrying the most
+            # recent already-known membership forward is the PIT-correct
+            # representation for a date after the latest vendor snapshot.
+            frame = frame.sort_values(["stock_code", "trade_date"])
+            frame = frame.groupby("stock_code", as_index=False).tail(1).copy()
+            frame["industry_source_trade_date"] = frame["trade_date"]
+            frame["trade_date"] = target
+            issues = ["industry_membership_carried_forward"] if (
+                frame["industry_source_trade_date"] < target
+            ).any() else []
+            keep = ["stock_code", "trade_date", "industry_l2", "industry_source_trade_date"]
+            return frame[keep], paths, issues if not frame.empty else ["no_rows"]
         frame = self._date_filter(frame, request)
         if request.stock_codes:
             frame = frame[frame["stock_code"].isin(set(request.stock_codes))]
-        return frame[["stock_code", "trade_date", "industry_l2"]], [path], []
+        return frame[["stock_code", "trade_date", "industry_l2"]], paths, []
 
     def _option_pcr(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:
         path = self.data_root / "cross_asset" / "option_pcr.parquet"
@@ -475,6 +536,7 @@ class LocalTushareProvider:
 
     def _per_stock(self, relative_dir: str, request: DataRequest, *, source: str, aggregate_name: str | None = None) -> tuple[pd.DataFrame, list[Path]]:
         directory = self.data_root / relative_dir
+        overlay_directory = self.data_root / "daily_refresh" / source
         codes = sorted({normalize_stock_code(code) for code in request.stock_codes if normalize_stock_code(code)})
         existing: list[Path] = []
         # Priority fast path: aggregated file exists → load once instead of N files
@@ -490,10 +552,23 @@ class LocalTushareProvider:
             missing = [path for path in paths if not path.exists()]
             self._missing_by_source[source] = (len(missing), len(paths))
         self._missing_by_source.setdefault(source, (0, 0))
-        if not existing:
+        overlays = sorted(overlay_directory.glob("trade_date=*.parquet")) if overlay_directory.exists() else []
+        # Partition names make the common latest-day case cheap without reading
+        # irrelevant release files.  The in-memory date filter remains the
+        # authoritative guard for legacy or malformed names.
+        if request.start or request.end:
+            lower = pd.Timestamp(request.start).strftime("%Y-%m-%d") if request.start else None
+            upper = pd.Timestamp(request.end).strftime("%Y-%m-%d") if request.end else None
+            overlays = [
+                path for path in overlays
+                if (lower is None or path.stem.removeprefix("trade_date=") >= lower)
+                and (upper is None or path.stem.removeprefix("trade_date=") <= upper)
+            ]
+        paths_to_read = [*existing, *overlays]
+        if not paths_to_read:
             return pd.DataFrame(), []
         frames: list[pd.DataFrame] = []
-        for path in existing:
+        for path in paths_to_read:
             # Build row-group filters for aggregate parquet to avoid full-table scan
             filters = None
             if aggregate_name and path.name == aggregate_name:
@@ -517,13 +592,26 @@ class LocalTushareProvider:
             else:
                 piece["stock_code"] = piece["stock_code"].map(normalize_stock_code)
             if not piece.empty:
+                piece["_daily_refresh_overlay"] = path in overlays
                 frames.append(piece.dropna(axis=1, how="all"))
         if not frames:
             return pd.DataFrame(), existing
         result = pd.concat(frames, ignore_index=True)
         if request.stock_codes and codes:
             result = result[result["stock_code"].isin(set(codes))]
-        return result, existing
+        # An overlay replaces only a matching legacy row.  Do not deduplicate
+        # legacy rows here: the data contract must still expose a corrupted
+        # legacy primary key to its validator.
+        if {"stock_code", "trade_date", "_daily_refresh_overlay"}.issubset(result.columns):
+            overlays_frame = result[result["_daily_refresh_overlay"]].copy()
+            legacy_frame = result[~result["_daily_refresh_overlay"]].copy()
+            if not overlays_frame.empty:
+                overlay_keys = pd.MultiIndex.from_frame(overlays_frame[["stock_code", "trade_date"]])
+                legacy_keys = pd.MultiIndex.from_frame(legacy_frame[["stock_code", "trade_date"]])
+                legacy_frame = legacy_frame[~legacy_keys.isin(overlay_keys)]
+            result = pd.concat([legacy_frame, overlays_frame], ignore_index=True)
+            result = result.drop(columns=["_daily_refresh_overlay"])
+        return result, paths_to_read
 
     def _date_filter(self, frame: pd.DataFrame, request: DataRequest) -> pd.DataFrame:
         if "trade_date" not in frame.columns:
@@ -556,8 +644,9 @@ class LocalTushareProvider:
 
     def _record(self, dataset_id: str, request: DataRequest, frame: pd.DataFrame, paths: list[Path], issues: list[str]) -> None:
         self._paths.update(paths)
-        date_min = str(frame["trade_date"].min().date()) if not frame.empty and "trade_date" in frame else None
-        date_max = str(frame["trade_date"].max().date()) if not frame.empty and "trade_date" in frame else None
+        date_column = "trade_date" if "trade_date" in frame else "snapshot_date" if "snapshot_date" in frame else None
+        date_min = str(frame[date_column].min().date()) if not frame.empty and date_column else None
+        date_max = str(frame[date_column].max().date()) if not frame.empty and date_column else None
         status = "BLOCK" if any(issue in {"source_missing", "no_rows"} for issue in issues) else (
             "WARN" if issues or contract_for(dataset_id).pit_quality == "WARN" else "PASS"
         )

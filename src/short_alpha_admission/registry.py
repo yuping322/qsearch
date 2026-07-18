@@ -43,6 +43,7 @@ from .strategies import (
    build_gdhs_quality_fusion,
    build_rolling_ic_fusion,
    build_small_cap_fusion,
+   build_small_cap_quality_flow_fusion,
 
 )
 from .strategies.moneyflow import (
@@ -193,11 +194,19 @@ def _build_industry_heat(root: Path, start: str, end: str | None, *, data_provid
 
 
 def _build_industry_heat_v2(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
+    signals, obs = build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
+    if not signals.empty:
+        signals = signals.copy()
+        signals["strategy_version"] = "tradable_diffusion_v2"
+    return signals, obs
 
 
 def _build_industry_heat_v3(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
+    signals, obs = build_industry_heat_enhanced(root, start, end, data_provider=data_provider)
+    if not signals.empty:
+        signals = signals.copy()
+        signals["strategy_version"] = "tradable_diffusion_v3"
+    return signals, obs
 
 
 def _build_industry_heat_v4(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -227,6 +236,11 @@ def _build_zhihu_momentum_fusion(root: Path, start: str, end: str | None, *, dat
 
 def _build_small_cap_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
     return build_small_cap_fusion(root, start, end, data_provider=data_provider)
+
+
+def _build_small_cap_quality_flow_fusion(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
+    return build_small_cap_quality_flow_fusion(root, start, end, data_provider=data_provider)
+
 
 def _make_e5c_variant_builder(variant: str):
     """Create a builder for a specific E5c variant."""
@@ -574,6 +588,14 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
         },
         uses_market_data_provider=True,
     ),
+    "small_cap_quality_flow_fusion": StrategySpec(
+        strategy_id="small_cap_quality_flow_fusion", version="v1", builder=_build_small_cap_quality_flow_fusion,
+        card_path=cards / "small_cap_quality_flow_fusion.yaml", role="Window", default_weight=0.03,
+        entry_model="next_vwap", hold_days=5,
+        metadata={"source_quality": "local_contract_v1", "family": "small_cap_quality_flow_value",
+                  "known_at_policy": "T_after_close"},
+        uses_market_data_provider=True,
+    ),
     }
     # ── E5c variant specs (方向一) ──
     for vname in [
@@ -601,9 +623,12 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
         "e5c_value_momentum",
     ]:
         vbuilder = _make_e5c_variant_builder(vname)
+        variant_card = cards / f"e5c_{vname}.yaml"
+        if not variant_card.exists():
+            variant_card = cards / "e5c.yaml"
         registry[f"e5c_{vname}"] = StrategySpec(
             strategy_id=f"e5c_{vname}", version=f"d10_{vname}", builder=vbuilder,
-            card_path=cards / "e5c.yaml", role="Core", default_weight=0.0,
+            card_path=variant_card, role="Core", default_weight=0.0,
             entry_model="next_vwap", hold_days=10,
             metadata={"source_quality": "local_artifact", "family": "e5c", "variant": vname,
                       "known_at_policy": "T_after_close"},

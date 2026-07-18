@@ -2,12 +2,13 @@
 
 ## Purpose
 
-This book records forward observations for the frozen four-strategy baseline.
+This book records forward observations for the frozen paper profile
+`config/strategy_profiles/forward_paper_v1.yaml`.
 It is not broker routing, not a live account, and not a place to optimize a
 strategy after each bad day.  A session is created only after T-day data has
 arrived; the resulting signal is a T+1 planned order.
 
-The fixed baseline is defined by `config/admission.yaml`:
+The fixed baseline is defined by the frozen paper profile:
 
 | Strategy | Allocation | Entry | Holding period |
 |---|---:|---|---:|
@@ -17,7 +18,7 @@ The fixed baseline is defined by `config/admission.yaml`:
 | Moneyflow repair | 20% | T+1 VWAP | D5 |
 | Cash | 15% | - | - |
 
-No regime rule changes these weights in the first forward book.  Regime and
+No regime rule changes these weights in the first forward book. Regime and
 activation remain observational outputs so their value can be judged without
 rewriting history.
 
@@ -25,10 +26,12 @@ rewriting history.
 
 Create a new book only after all of the following are true:
 
-1. The Local Tushare cache and E5c factor cache have been updated through the
-   actual trade date.
+1. A `DATA_READY` manifest exists for the actual trade date under
+   `output/short_alpha_review/data_refresh/`.
 2. The preflight command returns no `BLOCK` rows.
-3. The command is run after data is genuinely available, not after a later
+3. The book was frozen before the first eligible signal date using
+   `run_paper.py --paper-init --book-kind FORWARD`.
+4. The command is run after data is genuinely available, not after a later
    backfill has revealed the day.
 
 Historical catch-up sessions are useful rehearsals but must be labelled
@@ -39,11 +42,10 @@ Historical catch-up sessions are useful rehearsals but must be labelled
 After the market closes and data updates complete, run the freshness gate:
 
 ```bash
-PYTHONPATH=short_alpha_admission_system/src \
-  .venv/bin/python short_alpha_admission_system/run_paper.py \
-  --trade-date YYYY-MM-DD \
-  --run-id forward_paper_v1 \
-  --check-only
+.venv/bin/python ops/daily_refresh.py verify --trade-date YYYY-MM-DD
+
+.venv/bin/python run_paper.py --trade-date YYYY-MM-DD \
+  --run-id forward_paper_daily_v5 --book-kind FORWARD --check-only
 ```
 
 `BLOCK` means a strategy is not allowed to form a new T-day signal.  `WARN`
@@ -53,11 +55,8 @@ day with no LHB row is a warning rather than evidence that the source failed.
 When the preflight passes, create the session:
 
 ```bash
-PYTHONPATH=short_alpha_admission_system/src \
-  .venv/bin/python short_alpha_admission_system/run_paper.py \
-  --trade-date YYYY-MM-DD \
-  --history-start 2021-01-01 \
-  --run-id forward_paper_v1
+.venv/bin/python run_paper.py --trade-date YYYY-MM-DD \
+  --history-start 2021-01-01 --run-id forward_paper_daily_v5 --book-kind FORWARD
 ```
 
 The command is idempotent for the same date and frozen configuration.  It
@@ -67,7 +66,7 @@ configuration.
 ## Book Layout
 
 ```text
-output/short_alpha_review/paper/forward_paper_v1/
+output/short_alpha_review/paper/forward_paper_daily_v5/
   state.json
   manifest.json
   sessions/trade_date=YYYY-MM-DD/
@@ -88,9 +87,14 @@ output/short_alpha_review/paper/forward_paper_v1/
   paper_rollup_summary.csv
 ```
 
-Files below `sessions/` are immutable daily evidence.  The root-level parquet
+Files below `sessions/` are immutable daily evidence. The T+1 fill is computed
+from the preceding session's stored `planned_orders.parquet`, never from a
+rebuilt historical signal. The root-level parquet
 files are rebuilt only by concatenating those sessions.  `manifest.json`
 contains hashes so the book can be used as the paper input to `run_review.py`.
+The frozen contract includes the runtime source hash. Any code or profile change
+requires a new book ID; an existing forward book is never silently continued
+with altered logic.
 
 ## What To Review
 

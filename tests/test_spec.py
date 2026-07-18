@@ -114,9 +114,9 @@ class TestBuildRuntimeSpec:
         assert spec.max_industry_weight is None
         assert len(spec.risk_budget_hash) == 64
 
-    def test_allocation_conflict_raises(self, card_with_risk_budget):
-        with pytest.raises(ValueError, match="allocation conflict"):
-            build_runtime_spec(card_with_risk_budget, 0.25, 0.30, sleeve_mode="portfolio")
+    def test_config_allocation_is_authoritative(self, card_with_risk_budget):
+        spec = build_runtime_spec(card_with_risk_budget, 0.25, 0.30, sleeve_mode="portfolio")
+        assert spec.allocation == 0.25
 
     def test_allocation_standalone_allows_conflict(self, card_with_risk_budget):
         spec = build_runtime_spec(card_with_risk_budget, 0.25, 0.30, sleeve_mode="standalone")

@@ -32,6 +32,7 @@ from ..market_data import DataRequest
 from ..market_data.provider import MarketDataProvider
 from ..schema import normalise_signals
 from .gdhs_factors import gdhs_score
+from .small_cap_universe import apply_universe_history, load_universe
 
 
 STRATEGY_VERSION = "v1"
@@ -95,7 +96,7 @@ def build_small_cap_enhanced(
     daily : pd.DataFrame
         Per-date summary.
     """
-    codes = data_provider.universe(pool, as_of=end or start)
+    codes, universe_history = load_universe(data_provider, pool, start, end)
     request = DataRequest.build(start=start, end=end, stock_codes=codes)
     panel = data_provider.read("stock_daily", request)
     if panel.empty:
@@ -159,6 +160,7 @@ def build_small_cap_enhanced(
         "flow_tech": _flow_technical(panel),
     }
     panel = _zscore_components(panel, components)
+    panel = apply_universe_history(panel, universe_history)
     selected = _select_top(panel, top_n)
 
     # Known-at

@@ -8,6 +8,7 @@ import pandas as pd
 
 from .accounting import calendarize_daily, daily_pnl
 from .activation import build_activation
+from .allocation import allocation_ledger, resolve_base_allocations
 from .artifacts import artifact_hashes, git_state, prepare_run, publish_run, sha256_file, source_tree_hash, write_json
 from .cards import load_card, validate_card_against_runtime
 from .config import ExecutionScenario, RunConfig, load_config
@@ -19,6 +20,7 @@ from .market_data import DataRequest, local_provider_from_config
 from .market_data.contracts import canonical_dataset_id
 from .market_data.provider import MarketDataProvider
 from .pit import validate_known_at
+from .paths import resolve_output_root
 from .registry import StrategySpec, resolve_registry
 from .review import add_evidence_status, strategy_board, strategy_board_extended
 from .review_combination import combination_board
@@ -26,6 +28,8 @@ from .review_execution import capacity_board, execution_board
 from .review_overlap import overlap_risk_board
 from .review_periods import period_board, yearly_board
 from .review_style import style_attribution
+from .regime import regime_history
+from .review_gate import activation_gate_board
 from .schema import validate_signals
 from .trial_census import trial_census, produce_trial_census_report
 from .spec import build_runtime_spec, validate_runtime_spec
@@ -314,9 +318,10 @@ def run_registered(
     max_open_gap: float | None = None, participation_rate: float | None = None,
     config_path: Path | None = None, all_scenarios: bool = False,
 ) -> Path:
-    strategy_ids = strategy_ids or ["e5c", "industry_heat", "lhb_overlay",
-                                    "structure_repair", "moneyflow_confirm", "flow_netmf_tech",
-                                    "flow_calm_flow_turn"]
+    output_root = resolve_output_root(project_root, output_root, kind="runs")
+    if config_path is None:
+        roster_path = project_root / "config" / "paper_roster_v1.yaml"
+        config_path = roster_path if roster_path.exists() else None
     config = load_config(config_path, run_id=run_id, start=start, end=end, output_root=output_root,
                          weights_text=weights_text, cost=cost, capital_base_cny=capital_base_cny,
                          min_amount_cny=min_amount_cny, max_open_gap=max_open_gap,
@@ -328,41 +333,40 @@ def run_registered(
         max_open_gap if max_open_gap is not None else 0.07,
         participation_rate if participation_rate is not None else 0.02,
     )
+    strategy_ids = strategy_ids or [item.strategy_id for item in config.allocations if item.is_runnable]
+    if not strategy_ids:
+        raise ValueError("no ACTIVE or SHADOW strategies are configured")
     specs = resolve_registry(project_root, strategy_ids)
     cards = [load_card(spec.card_path) for spec in specs]
-    allocations = {item.strategy_id: item.allocation for item in config.allocations if item.enabled}
-    if config.sleeve_mode == "standalone":
-        allocations = {spec.strategy_id: 1.0 for spec in specs}
-        for spec, card in zip(specs, cards):
-            is_multiplicative = _is_multiplicative(card)
-            allocation = allocations.get(spec.strategy_id, 0.0)
-            allocation_specs = {item.strategy_id: item for item in config.allocations}
-            configured_version = allocation_specs.get(spec.strategy_id).version if spec.strategy_id in allocation_specs else None
-            if configured_version and configured_version != spec.version:
-                raise ValueError(f"config version mismatch for {spec.strategy_id}: {configured_version} != {spec.version}")
-            if config.sleeve_mode == "portfolio" and allocation <= 0 and not is_multiplicative:
-                raise ValueError(f"selected strategy has no positive portfolio allocation: {spec.strategy_id}")
-            validate_card_against_runtime(card, strategy_id=spec.strategy_id, version=spec.version,
-                                          hold_days=spec.hold_days, entry_model=spec.entry_model,
-                                          role=spec.role,
-                                          allocation=allocation if (config.sleeve_mode == "portfolio" and not is_multiplicative) else None)
+    run_states = {item.strategy_id: item.run_state for item in config.allocations if item.enabled}
+    family_ids = {item.strategy_id: item.family_id or "unclassified" for item in config.allocations}
+    base_allocation = resolve_base_allocations(config, specs, cards)
+    allocations = {sid: item.base_weight for sid, item in base_allocation.items()}
+    # ── Hard-validate card↔spec identity / contract for ALL sleeve modes ──
+    # (Previously nested under the standalone branch; the portfolio path silently
+    # skipped these checks, which is why admission manifests looked PASS even
+    # when registry↔config weights diverged.  Now we always raise.)
+    for spec, card in zip(specs, cards):
+        is_multiplicative = _is_multiplicative(card)
+        allocation = allocations.get(spec.strategy_id, 0.0)
+        state = run_states.get(spec.strategy_id, "ACTIVE")
+        if config.sleeve_mode == "portfolio" and state == "ACTIVE" and allocation <= 0 and not is_multiplicative:
+            raise ValueError(
+                f"selected strategy has no positive portfolio allocation: {spec.strategy_id}"
+            )
+        validate_card_against_runtime(
+            card,
+            strategy_id=spec.strategy_id, version=spec.version,
+            hold_days=spec.hold_days, entry_model=spec.entry_model,
+            role=spec.role,
+            allocation=allocation if (config.sleeve_mode == "portfolio" and state == "ACTIVE" and not is_multiplicative) else None,
+        )
     provider = local_provider_from_config(root, project_root, config.data)
     calendar, benchmark = _calendar(provider, config.start, config.end, config.benchmark_id)
 
-    # ── Daily regime activation plan (Direction 2: Regime Gate) ──
+    # Admission treats regime as an observation. Applying a policy here would
+    # make the gate an unreviewed timing strategy during selection.
     daily_activation = pd.DataFrame()
-    activation_policy_path = project_root / "config" / "regime" / "activation_policy.dev.yaml"
-    if config.sleeve_mode == "portfolio" and activation_policy_path.exists():
-        try:
-            from .regime import daily_regime_weights
-            strategy_ids_for_regime = [spec.strategy_id for spec in specs]
-            daily_activation = daily_regime_weights(
-                provider, config.start, config.end,
-                strategy_ids_for_regime,
-                activation_policy_path,
-            )
-        except Exception:
-            daily_activation = pd.DataFrame()
     staging, final = prepare_run(output_root, config.run_id)
     errors: list[str] = []
     # ── Phase 1 containers ──
@@ -372,9 +376,12 @@ def run_registered(
     core_prices: dict[str, pd.DataFrame] = {}
     core_cards: dict[str, object] = {}
     daily_frames: list[pd.DataFrame] = []
+    standalone_daily_frames: list[pd.DataFrame] = []
     holdings_frames: list[pd.DataFrame] = []
+    standalone_holdings_frames: list[pd.DataFrame] = []
     primary_holdings_frames: list[pd.DataFrame] = []
     execution_frames: list[pd.DataFrame] = []
+    standalone_execution_frames: list[pd.DataFrame] = []
     price_frames: list[pd.DataFrame] = []
     strategy_rows: list[dict[str, Any]] = []
     scenario_list = list(config.scenarios) if all_scenarios else [config.primary]
@@ -417,9 +424,9 @@ def run_registered(
                     card,
                     config_allocation=allocations.get(spec.strategy_id, 0.0),
                     registry_default_weight=getattr(spec, "default_weight", 0.0),
-                    sleeve_mode=config.sleeve_mode,
+                    sleeve_mode=(config.sleeve_mode if run_states.get(spec.strategy_id) == "ACTIVE" else "standalone"),
                 )
-                validate_runtime_spec(rs, sleeve_mode=config.sleeve_mode)
+                validate_runtime_spec(rs, sleeve_mode=(config.sleeve_mode if run_states.get(spec.strategy_id) == "ACTIVE" else "standalone"))
                 runtime_specs[spec.strategy_id] = {
                     "strategy_id": rs.strategy_id,
                     "strategy_version": rs.strategy_version,
@@ -433,6 +440,8 @@ def run_registered(
                     "max_single_name_weight": rs.max_single_name_weight,
                     "max_industry_weight": rs.max_industry_weight,
                     "risk_budget_hash": rs.risk_budget_hash,
+                    "run_state": run_states.get(spec.strategy_id, "ACTIVE"),
+                    "family_id": family_ids.get(spec.strategy_id, "unclassified"),
                 }
             except ValueError as e:
                 errors.append(f"{spec.strategy_id} RuntimeSpec: {e}")
@@ -450,6 +459,19 @@ def run_registered(
             strategy_dir = staging / "strategies" / spec.strategy_id
             strategy_dir.mkdir(parents=True, exist_ok=True)
             try:
+                source_items = [snapshot_by_name.get(str(item.get("logical_name"))) for item in card.data_sources]
+                source_items = [item for item in source_items if item is not None]
+                if any(item.status == "BLOCK" for item in source_items):
+                    strategy_rows.append({
+                        "strategy_id": spec.strategy_id, "strategy_version": spec.version,
+                        "card_sha256": card.sha256, "allocation": allocations.get(spec.strategy_id, 0.0),
+                        "run_state": run_states.get(spec.strategy_id, "ACTIVE"),
+                        "family_id": family_ids.get(spec.strategy_id, "unclassified"),
+                        "engineering_status": "DATA_BLOCKED", "data_status": "BLOCK",
+                        "data_issues": ";".join(sorted({issue for item in source_items for issue in item.issues})),
+                        "trial_census_status": str(card.raw.get("evidence", {}).get("trial_census_status", "missing")),
+                    })
+                    continue
                 # Build regime_map from daily_activation if available (方向二)
                 builder_kwargs = {}
                 if not daily_activation.empty:
@@ -467,7 +489,30 @@ def run_registered(
                 else:
                     raw_signals, observations = spec.builder(root, config.start, config.end)
                 if raw_signals.empty:
-                    raise RuntimeError("builder generated no signals")
+                    # An empty signal set is a legitimate daily outcome for a
+                    # sparse/event strategy.  Keep it distinct from a broken
+                    # builder so the routine runner can still publish PARTIAL.
+                    source_items = [snapshot_by_name.get(str(item.get("logical_name"))) for item in card.data_sources]
+                    source_items = [item for item in source_items if item is not None]
+                    data_status = (
+                        "BLOCK" if any(item.status == "BLOCK" for item in source_items)
+                        else "WARN" if any(item.status == "WARN" for item in source_items)
+                        else "PASS"
+                    )
+                    strategy_rows.append({
+                        "strategy_id": spec.strategy_id,
+                        "strategy_version": spec.version,
+                        "card_sha256": card.sha256,
+                        "allocation": allocations.get(spec.strategy_id, 0.0),
+                        "run_state": run_states.get(spec.strategy_id, "ACTIVE"),
+                        "family_id": family_ids.get(spec.strategy_id, "unclassified"),
+                        "engineering_status": "NO_SIGNAL",
+                        "data_status": data_status,
+                        "data_issues": ";".join(sorted({issue for item in source_items for issue in item.issues})),
+                        "trial_census_status": str(card.raw.get("evidence", {}).get("trial_census_status", "missing")),
+                        "signal_count": 0,
+                    })
+                    continue
                 if raw_signals.strategy_id.nunique() != 1 or raw_signals.strategy_id.iloc[0] != spec.strategy_id:
                     raise ValueError("builder returned unexpected strategy id")
                 if raw_signals.strategy_version.nunique() != 1 or raw_signals.strategy_version.iloc[0] != spec.version:
@@ -495,6 +540,8 @@ def run_registered(
                     strategy_rows.append({
                         "strategy_id": spec.strategy_id, "strategy_version": spec.version,
                         "card_sha256": card.sha256, "allocation": allocations.get(spec.strategy_id, 0.0),
+                        "run_state": run_states.get(spec.strategy_id, "ACTIVE"),
+                        "family_id": family_ids.get(spec.strategy_id, "unclassified"),
                         "engineering_status": "OVERLAY_SKIPPED", "data_status": data_status,
                         "data_issues": data_issues, "trial_census_status": trial_status,
                         "signal_count": int(len(raw_signals)),
@@ -553,7 +600,8 @@ def run_registered(
         # ═══════════════════════════════════════════════════════════════
         # Phase 1.5: Cross-strategy coordination (方向四)
         # ═══════════════════════════════════════════════════════════════
-        if "e5c" in core_signals:
+        coordination_enabled = bool(config.extra.get("evaluation", {}).get("enable_cross_strategy_coordination", False))
+        if coordination_enabled and "e5c" in core_signals:
             from .strategies.e5c import (
                 merge_strategy_signals,
                 compute_cross_strategy_synergy,
@@ -623,11 +671,17 @@ def run_registered(
                 if spec.strategy_id not in core_signals:
                     continue
                 strategy_dir = staging / "strategies" / spec.strategy_id
+                # Phase 3 must be independently safe to rerun.  A strategy
+                # can reach this phase after a data-blocked/empty-signal
+                # branch or after a partial prior phase, so do not rely on
+                # Phase 1 having created the directory.
+                strategy_dir.mkdir(parents=True, exist_ok=True)
                 raw_signals = core_signals[spec.strategy_id]
                 observations = core_observations[spec.strategy_id]
                 prices = core_prices[spec.strategy_id]
                 card = core_cards[spec.strategy_id]
                 allocation = allocations.get(spec.strategy_id, 0.0)
+                state = run_states.get(spec.strategy_id, "ACTIVE")
 
                 pit_rejections = validate_known_at(raw_signals)
                 pit_rejections.to_parquet(strategy_dir / "signal_rejections.parquet", index=False)
@@ -643,35 +697,59 @@ def run_registered(
                     card_exec = card.raw.get('execution', {})
                     card_stop_loss_pct = float(card_exec.get('stop_loss_pct', 0.0))
                     card_trailing_stop_pct = float(card_exec.get('trailing_stop_pct', 0.0))
-                    executions, daily, holdings = _scenario_run(
-                        root, spec, raw_signals, prices, calendar, benchmark, scenario, allocation, config,
+                    # Every runnable strategy gets a fully-funded independent
+                    # sleeve so that Active and Shadow candidates are comparable.
+                    standalone_executions, standalone_daily, standalone_holdings = _scenario_run(
+                        root, spec, raw_signals, prices, calendar, benchmark, scenario, 1.0, config,
                         card_stop_loss_pct=card_stop_loss_pct,
                         card_trailing_stop_pct=card_trailing_stop_pct,
                     )
                     scenario_dir = strategy_dir / "scenarios" / scenario.scenario_id
                     scenario_dir.mkdir(parents=True, exist_ok=True)
-                    prepared = _prepare_signals(raw_signals, spec, config.run_id, scenario, allocation)
+                    standalone_dir = strategy_dir / "standalone" / scenario.scenario_id
+                    standalone_dir.mkdir(parents=True, exist_ok=True)
+                    prepared = _prepare_signals(raw_signals, spec, config.run_id, scenario, allocation if state == "ACTIVE" else 0.0)
                     prepared.to_parquet(scenario_dir / "signal_board.parquet", index=False)
-                    executions.to_parquet(scenario_dir / "execution_board.parquet", index=False)
-                    holdings.to_parquet(scenario_dir / "holdings.parquet", index=False)
-                    daily.to_parquet(scenario_dir / "daily_strategy_pnl.parquet", index=False)
+                    standalone_prepared = _prepare_signals(raw_signals, spec, config.run_id, scenario, 1.0)
+                    standalone_prepared.to_parquet(standalone_dir / "signal_board.parquet", index=False)
+                    standalone_executions.to_parquet(standalone_dir / "execution_board.parquet", index=False)
+                    standalone_holdings.to_parquet(standalone_dir / "holdings.parquet", index=False)
+                    standalone_daily.to_parquet(standalone_dir / "daily_strategy_pnl.parquet", index=False)
+                    standalone_daily = standalone_daily.copy()
+                    standalone_daily["run_state"] = state
+                    standalone_daily["family_id"] = family_ids.get(spec.strategy_id, "unclassified")
+                    standalone_daily["measurement_scope"] = "standalone"
+                    standalone_daily_frames.append(standalone_daily)
+                    standalone_holdings_frames.append(standalone_holdings)
+                    standalone_execution_frames.append(standalone_executions)
+                    if state == "ACTIVE":
+                        executions, daily, holdings = _scenario_run(
+                            root, spec, raw_signals, prices, calendar, benchmark, scenario, allocation, config,
+                            card_stop_loss_pct=card_stop_loss_pct,
+                            card_trailing_stop_pct=card_trailing_stop_pct,
+                        )
+                        executions.to_parquet(scenario_dir / "execution_board.parquet", index=False)
+                        holdings.to_parquet(scenario_dir / "holdings.parquet", index=False)
+                        daily.to_parquet(scenario_dir / "daily_strategy_pnl.parquet", index=False)
+                        daily_frames.append(daily)
+                        holdings_frames.append(holdings)
+                        execution_frames.append(executions)
+                        if scenario.scenario_id == config.primary_scenario:
+                            primary_holdings_frames.append(holdings)
                     if scenario.scenario_id == config.primary_scenario:
                         observations.to_parquet(strategy_dir / "signal_observations.parquet", index=False)
                         _legacy_diff(root, strategy_dir, prepared, spec.strategy_id)
-                    daily_frames.append(daily)
-                    holdings_frames.append(holdings)
-                    execution_frames.append(executions)
-                    if scenario.scenario_id == config.primary_scenario:
-                        primary_holdings_frames.append(holdings)
             except Exception as exc:
                 errors.append(f"{spec.strategy_id} Phase3: {type(exc).__name__}: {exc}")
                 strategy_rows.append({"strategy_id": spec.strategy_id, "strategy_version": spec.version,
                                       "card_sha256": card.sha256, "allocation": allocations.get(spec.strategy_id, 0.0),
+                                      "run_state": run_states.get(spec.strategy_id, "ACTIVE"),
+                                      "family_id": family_ids.get(spec.strategy_id, "unclassified"),
                                       "engineering_status": "FAILED", "data_status": "UNKNOWN",
                                       "data_issues": "scenario_execution_failed", "trial_census_status": "unknown", "error": str(exc)})
                 continue
 
-        if not daily_frames:
+        if not standalone_daily_frames:
             import sys as _sys; print("COLLECTED_ERRORS:", errors, file=_sys.stderr); raise RuntimeError("all selected strategies failed")
 
         # ── Build engineering status rows ──
@@ -694,35 +772,35 @@ def run_registered(
             strategy_rows.append({
                 "strategy_id": sid, "strategy_version": spec.version,
                 "card_sha256": card.sha256, "allocation": allocations.get(sid, 0.0),
+                "run_state": run_states.get(sid, "ACTIVE"),
+                "family_id": family_ids.get(sid, "unclassified"),
                 "engineering_status": "PASS", "data_status": data_status,
                 "data_issues": data_issues, "trial_census_status": trial_status,
                 "signal_count": int(len(raw_signals)),
             })
 
-        # ── Portfolio aggregation ──
+        # ── Independent strategy evidence + active portfolio aggregation ──
+        standalone_all_daily = pd.concat(standalone_daily_frames, ignore_index=True)
+        standalone_primary_daily = standalone_all_daily[
+            standalone_all_daily.scenario_id.eq(config.primary_scenario)
+        ].copy()
+        standalone_all_daily.to_parquet(staging / "standalone_strategy_daily_pnl.parquet", index=False)
+        if standalone_execution_frames:
+            pd.concat(standalone_execution_frames, ignore_index=True).to_parquet(
+                staging / "standalone_execution_board.parquet", index=False
+            )
+        if standalone_holdings_frames:
+            pd.concat(standalone_holdings_frames, ignore_index=True).to_parquet(
+                staging / "standalone_holdings.parquet", index=False
+            )
+        if not daily_frames:
+            raise RuntimeError("no ACTIVE strategy produced an executable daily ledger")
         all_daily = pd.concat(daily_frames, ignore_index=True)
         primary_daily = all_daily[all_daily.scenario_id.eq(config.primary_scenario)].copy()
         # Base allocation from config
         primary_daily["portfolio_allocation"] = (
             primary_daily["strategy_id"].map(allocations).fillna(0.0)
         )
-        # Apply regime-based weight_multiplier if available (Direction 2)
-        if not daily_activation.empty:
-            act_map = daily_activation.rename(
-                columns={"weight_multiplier": "regime_weight"}
-            )[["trade_date", "strategy_id", "regime_weight"]].copy()
-            act_map["trade_date"] = pd.to_datetime(act_map["trade_date"])
-            primary_daily["trade_date"] = pd.to_datetime(primary_daily["trade_date"])
-            primary_daily = primary_daily.merge(
-                act_map, on=["trade_date", "strategy_id"], how="left"
-            )
-            primary_daily["regime_weight"] = primary_daily["regime_weight"].fillna(1.0)
-            primary_daily["portfolio_allocation"] *= primary_daily["regime_weight"]
-            # Re-normalize per date to keep total <= 1.0
-            total_per_date = primary_daily.groupby("trade_date")["portfolio_allocation"].transform("sum")
-            if (total_per_date > 1.000001).any():
-                primary_daily["portfolio_allocation"] /= total_per_date.replace(0, 1.0)
-            primary_daily.drop(columns=["regime_weight"], inplace=True)
         portfolio = primary_daily.groupby("trade_date", as_index=False).agg(
             gross_return=("gross_return", lambda s: float((s * primary_daily.loc[s.index, "portfolio_allocation"]).sum())),
             entry_cost_return=("entry_cost_return", lambda s: float((s * primary_daily.loc[s.index, "portfolio_allocation"]).sum())),
@@ -751,15 +829,30 @@ def run_registered(
         all_executions = pd.concat(execution_frames, ignore_index=True)
         all_executions.to_parquet(staging / "all_execution_board.parquet", index=False)
         strategy_frame = pd.concat([
-            strategy_board_extended(group) for _, group in primary_daily.groupby(["strategy_id", "strategy_version"], dropna=False)
-        ], ignore_index=True) if not primary_daily.empty else pd.DataFrame()
+            strategy_board_extended(group) for _, group in standalone_primary_daily.groupby(["strategy_id", "strategy_version"], dropna=False)
+        ], ignore_index=True) if not standalone_primary_daily.empty else pd.DataFrame()
+        if not strategy_frame.empty:
+            strategy_frame["run_state"] = strategy_frame["strategy_id"].map(run_states).fillna("ACTIVE")
+            strategy_frame["family_id"] = strategy_frame["strategy_id"].map(family_ids).fillna("unclassified")
         add_evidence_status(strategy_frame).to_csv(staging / "review_single_strategy_board.csv", index=False)
-        periods = period_board(all_daily, config.periods)
+        periods = period_board(standalone_all_daily, config.periods)
         add_evidence_status(periods).to_csv(staging / "review_period_board.csv", index=False)
-        add_evidence_status(yearly_board(primary_daily)).to_csv(staging / "review_yearly_board.csv", index=False)
-        add_evidence_status(execution_board(all_executions, all_daily, config.periods)).to_csv(staging / "review_execution_board.csv", index=False)
-        add_evidence_status(capacity_board(all_executions, all_daily, config.periods)).to_csv(staging / "review_capacity_board.csv", index=False)
-        add_evidence_status(overlap_risk_board(primary_daily, holdings=all_holdings if primary_holdings_frames else None, cards=cards)).to_csv(staging / "review_overlap_risk_board.csv", index=False)
+        add_evidence_status(yearly_board(standalone_primary_daily)).to_csv(staging / "review_yearly_board.csv", index=False)
+        standalone_executions = pd.concat(standalone_execution_frames, ignore_index=True)
+        add_evidence_status(execution_board(standalone_executions, standalone_all_daily, config.periods)).to_csv(staging / "review_execution_board.csv", index=False)
+        add_evidence_status(capacity_board(standalone_executions, standalone_all_daily, config.periods)).to_csv(staging / "review_capacity_board.csv", index=False)
+        standalone_holdings = pd.concat(standalone_holdings_frames, ignore_index=True) if standalone_holdings_frames else pd.DataFrame()
+        add_evidence_status(overlap_risk_board(standalone_primary_daily, holdings=standalone_holdings, cards=cards)).to_csv(staging / "review_overlap_risk_board.csv", index=False)
+        contribution_daily = primary_daily.copy()
+        contribution_daily["portfolio_contribution"] = contribution_daily["net_return"] * contribution_daily["portfolio_allocation"]
+        contribution = pd.concat([
+            strategy_board_extended(group.rename(columns={"portfolio_contribution": "net_return"}))
+            for _, group in contribution_daily.drop(columns=["net_return"]).groupby(["strategy_id", "strategy_version"], dropna=False)
+        ], ignore_index=True) if not contribution_daily.empty else pd.DataFrame()
+        if not contribution.empty:
+            contribution["run_state"] = "ACTIVE"
+            contribution["measurement_scope"] = "portfolio_contribution"
+        contribution.to_csv(staging / "review_portfolio_contribution_board.csv", index=False)
         if primary_holdings_frames:
             all_holdings = pd.concat(primary_holdings_frames, ignore_index=True)
             held_keys = all_holdings[["stock_code", "trade_date"]].drop_duplicates()
@@ -877,6 +970,7 @@ def run_registered(
 
         decisions = decision_table(strategy_frame, periods, engineering, primary_scenario=config.primary_scenario)
         decisions.to_csv(staging / "decision_table.csv", index=False)
+        allocation_ledger(base_allocation).to_csv(staging / "allocation_ledger.csv", index=False)
         regime_prices = provider.read("benchmark_csi1000", DataRequest.build(start=config.start, end=config.end)).copy()
         regime_prices["stock_code"] = "CSI1000"
         provider_snapshot = provider.snapshot()
@@ -913,6 +1007,34 @@ def run_registered(
             specs=specs, holdings=all_holdings,
             primary_daily=primary_daily, periods=periods,
         )
+        # One compact, segment-level board for human health checks.  It uses
+        # the same daily PnL and execution artifacts as the formal review.
+        from .review_health import health_check_board
+        regime_path = staging / "regime_history.parquet"
+        regime_frame = pd.read_parquet(regime_path) if regime_path.exists() else pd.DataFrame()
+        health = health_check_board(
+            primary_daily,
+            executions=all_executions[all_executions.scenario_id.eq(config.primary_scenario)]
+            if "scenario_id" in all_executions else all_executions,
+            regime_history=regime_frame,
+            periods=config.periods,
+        )
+        if not health.empty:
+            health.to_csv(staging / "review_health_check_board.csv", index=False)
+        from .review_lhb import lhb_diagnosis_board
+        lhb_board = lhb_diagnosis_board(
+            all_executions[all_executions.scenario_id.eq(config.primary_scenario)]
+            if "scenario_id" in all_executions else all_executions,
+            primary_daily,
+        )
+        if not lhb_board.empty:
+            lhb_board.to_csv(staging / "review_lhb_diagnosis.csv", index=False)
+        # ``periods`` above is the rendered period-board DataFrame.  Gate
+        # review needs the immutable PeriodSpec from config, otherwise a
+        # complete run can fail while writing its final evidence artifacts.
+        activation_gate = activation_gate_board(primary_daily, daily_activation, periods=config.periods)
+        if not activation_gate.empty:
+            activation_gate.to_csv(staging / "review_activation_gate_board.csv", index=False)
         manifest = {
             "schema_version": "admission_manifest/1.1", "run_id": config.run_id, "mode": config.mode,
             "start": config.start, "end": config.end, "sleeve_mode": config.sleeve_mode,

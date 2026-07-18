@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from short_alpha_admission.refresh.orchestrator import DailyRefresh
+from short_alpha_admission.refresh.sources import EmbeddedE5CFactorSource, RoutedSource
+from short_alpha_admission.refresh.publish import _merge, commit_staged_publications, publish_dataset
+from short_alpha_admission.market_data import DataRequest, LocalTushareProvider
+
+
+class FakeTushare:
+    source_id = "fake_tushare"
+
+    def fetch(self, dataset_id: str, trade_date: str) -> pd.DataFrame:
+        day = pd.Timestamp(trade_date)
+        if dataset_id == "trade_calendar":
+            return pd.DataFrame({"exchange": ["SSE"], "trade_date": [day], "is_open": [1], "pretrade_date": [day - pd.Timedelta(days=1)]})
+        if dataset_id == "benchmark_csi1000":
+            return pd.DataFrame({"ts_code": ["000852.SH"], "trade_date": [day], "close": [1000.0], "pct_chg": [1.0], "open": [990.0], "high": [1001.0], "low": [989.0]})
+        base = {"ts_code": ["600000.SH", "000001.SZ"], "trade_date": [day, day]}
+        if dataset_id == "stock_daily":
+            return pd.DataFrame({**base, "open": [10.0, 11.0], "high": [11.0, 12.0], "low": [9.0, 10.0], "close": [10.5, 11.5], "vol": [100.0, 100.0], "amount": [105.0, 115.0], "pct_chg": [1.0, 2.0]})
+        if dataset_id == "stk_limit":
+            return pd.DataFrame({**base, "pre_close": [10.0, 11.0], "up_limit": [11.0, 12.1], "down_limit": [9.0, 9.9]})
+        if dataset_id == "daily_basic":
+            return pd.DataFrame({**base, "close": [10.5, 11.5], "pb": [1.0, 1.1], "circ_mv": [100.0, 200.0], "turnover_rate_f": [2.0, 3.0]})
+        if dataset_id == "moneyflow":
+            return pd.DataFrame({**base, "net_mf_amount": [10.0, -5.0], "net_mf_vol": [100.0, -50.0]})
+        raise KeyError(dataset_id)
+
+
+def test_refresh_publishes_a_complete_core_release(tmp_path: Path) -> None:
+    result = DailyRefresh(tmp_path, FakeTushare()).run("2026-07-17")
+    assert result.status == "DATA_READY"
+    assert (result.output_dir / "manifest.json").exists()
+    assert (result.output_dir / "publish_progress.json").exists()
+    assert (tmp_path / "data" / "daily_refresh" / "stock_daily" / "trade_date=2026-07-17.parquet").exists()
+    assert (tmp_path / "data" / "daily_refresh" / "stk_limit" / "trade_date=2026-07-17.parquet").exists()
+    assert (tmp_path / "data" / "benchmark" / "benchmark_csi1000.parquet").exists()
+    first = pd.read_parquet(tmp_path / "data" / "daily_refresh" / "stock_daily" / "trade_date=2026-07-17.parquet")
+    assert first.loc[0, "stock_code"] == "sh.600000"
+    assert first.loc[0, "trade_date"] == pd.Timestamp("2026-07-17")
+
+
+def test_refresh_blocks_and_does_not_publish_if_one_source_is_bad(tmp_path: Path) -> None:
+    class Broken(FakeTushare):
+        def fetch(self, dataset_id: str, trade_date: str) -> pd.DataFrame:
+            frame = super().fetch(dataset_id, trade_date)
+            return frame.iloc[0:0] if dataset_id == "moneyflow" else frame
+    result = DailyRefresh(tmp_path, Broken()).run("2026-07-17")
+    assert result.status == "DATA_BLOCKED"
+    assert (result.output_dir / "manifest.json").exists()
+    assert not (tmp_path / "data" / "daily_refresh" / "stock_daily" / "trade_date=2026-07-17.parquet").exists()
+    assert result.source_status.loc[result.source_status.dataset_id.eq("moneyflow"), "status"].iloc[0] == "BLOCK"
+
+
+def test_calendar_can_be_derived_only_when_same_day_stock_data_proves_market_open(tmp_path: Path) -> None:
+    class NoCalendar(FakeTushare):
+        def fetch(self, dataset_id: str, trade_date: str) -> pd.DataFrame:
+            return pd.DataFrame() if dataset_id == "trade_calendar" else super().fetch(dataset_id, trade_date)
+    result = DailyRefresh(tmp_path, NoCalendar()).run("2026-07-17")
+    calendar = result.source_status[result.source_status.dataset_id.eq("trade_calendar")].iloc[0]
+    assert result.status == "DATA_READY"
+    assert calendar.status == "PASS"
+    assert calendar.reason == "derived_open_from_stock_daily"
+
+
+def test_extended_release_publishes_pcr_and_project_owned_e5c_artifact(tmp_path: Path) -> None:
+    class Extended(FakeTushare):
+        def fetch(self, dataset_id: str, trade_date: str) -> pd.DataFrame:
+            if dataset_id == "option_pcr":
+                return pd.DataFrame({"trade_date": [pd.Timestamp(trade_date)], "option_symbol": ["510300"], "pcr_volume": [0.9]})
+            return super().fetch(dataset_id, trade_date)
+    source = RoutedSource({
+        "trade_calendar": Extended(), "stock_daily": Extended(), "stk_limit": Extended(),
+        "daily_basic": Extended(), "moneyflow": Extended(), "benchmark_csi1000": Extended(),
+        "option_pcr": Extended(), "e5c_factor_cache": EmbeddedE5CFactorSource(tmp_path),
+    })
+    result = DailyRefresh(tmp_path, source).run(
+        "2026-07-17", datasets=("trade_calendar", "stock_daily", "stk_limit", "daily_basic", "moneyflow", "benchmark_csi1000", "option_pcr", "e5c_factor_cache"), publish=True,
+    )
+    assert result.status == "DATA_READY"
+    assert (tmp_path / "data" / "cross_asset" / "option_pcr.parquet").exists()
+    assert (tmp_path / "data" / "factor_cache" / "e5c_embedded_v2" / "2026" / "2026-07-17" / "factors.parquet").exists()
+    assert result.source_status.status.eq("PASS").all()
+
+
+def test_extended_release_publishes_industry_membership_overlay(tmp_path: Path) -> None:
+    class Extended(FakeTushare):
+        def fetch(self, dataset_id: str, trade_date: str) -> pd.DataFrame:
+            if dataset_id == "industry_pit":
+                return pd.DataFrame({
+                    "ts_code": ["600000.SH"], "trade_date": [pd.Timestamp(trade_date)],
+                    "l1_name": ["金融"], "l2_name": ["银行"],
+                })
+            return super().fetch(dataset_id, trade_date)
+    result = DailyRefresh(tmp_path, Extended()).run("2026-07-17", datasets=("industry_pit",))
+    assert result.status == "DATA_READY"
+    assert (tmp_path / "data" / "daily_refresh" / "industry_pit" / "trade_date=2026-07-17.parquet").exists()
+
+
+def test_local_provider_prefers_a_daily_overlay_over_a_legacy_stock_file(tmp_path: Path) -> None:
+    legacy = tmp_path / "data" / "stocks"
+    legacy.mkdir(parents=True)
+    pd.DataFrame({"stock_code": ["sh.600000"], "trade_date": [pd.Timestamp("2026-07-17")],
+                  "open": [10.0], "high": [10.0], "low": [10.0], "close": [10.0],
+                  "volume": [1.0], "amount": [1.0]}).to_parquet(legacy / "sh_600000.parquet", index=False)
+    overlay = tmp_path / "data" / "daily_refresh" / "stock_daily"
+    overlay.mkdir(parents=True)
+    pd.DataFrame({"stock_code": ["sh.600000"], "trade_date": [pd.Timestamp("2026-07-17")],
+                  "open": [11.0], "high": [11.0], "low": [11.0], "close": [11.0],
+                  "volume": [1.0], "amount": [1.0]}).to_parquet(overlay / "trade_date=2026-07-17.parquet", index=False)
+    provider = LocalTushareProvider(tmp_path)
+    result = provider.read("stock_daily", DataRequest.build(start="2026-07-17", end="2026-07-17"))
+    assert len(result) == 1
+    assert result.iloc[0].close == 11.0
+
+
+def test_publish_merge_normalizes_legacy_string_dates() -> None:
+    merged = _merge(
+        pd.DataFrame({"trade_date": ["2026-07-16"], "close": [1.0]}),
+        pd.DataFrame({"trade_date": [pd.Timestamp("2026-07-17")], "close": [2.0]}),
+        ["trade_date"],
+    )
+    assert len(merged) == 2
+    assert pd.api.types.is_datetime64_any_dtype(merged["trade_date"])
+
+
+def test_prepared_publication_is_invisible_until_commit(tmp_path: Path) -> None:
+    incoming = pd.DataFrame({
+        "stock_code": ["sh.600000"], "trade_date": [pd.Timestamp("2026-07-17")],
+        "open": [10.0], "high": [10.0], "low": [9.0], "close": [10.0],
+        "volume": [1.0], "amount": [1.0], "pct_change": [0.0], "vwap": [1.0],
+    })
+    stage = tmp_path / "data" / ".staging" / "publish"
+    publish_dataset(tmp_path / "data", "stock_daily", incoming, stage_root=stage)
+    target = tmp_path / "data" / "daily_refresh" / "stock_daily" / "trade_date=2026-07-17.parquet"
+    assert not target.exists()
+    commit_staged_publications(tmp_path / "data", stage)
+    assert target.exists()

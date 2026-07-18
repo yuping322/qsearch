@@ -8,879 +8,885 @@ global_hard_blocks:
 - execution_health_failed
 - live_kill_switch
 strategies:
- e5c:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
- # 方向1: structure_repair 是主alpha腿 — 结构层作为Core, 纯多头修复
- # direction_4: E5c弱区补位时超配(×1.30 via rotation), 乐观大幅减配(×0.3 base ×0.70 rotation = 0.21)
- structure_repair:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.1
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.3
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向1: moneyflow_confirm 薄层确认覆层 — 仅调整structure_repair选股权重
- # 方向2: 乐观/高CA环境下关闭(enable=false), 恐慌/修复周期全量
- moneyflow_confirm:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-
- # 方向3(进攻版): flow_netmf_tech — 高换手进攻型, 仅修复窗口和中性期启用
- # 方向2: 乐观高CA完全关闭 (高换手成本敏感期不适合)
- flow_netmf_tech:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向3(防守版): flow_calm_flow_turn — 低波VWAP稳态
- # 方向2: 仅REPAIR_WINDOW保留薄层仓位, 其它期降到最小或关闭
- # Lockbox 2024-07 -> 2026-06 LOO 实证: 此策略伤害组合 -0.079 Sharpe
- # -> 大幅收紧, 仅在 REPAIR_WINDOW 保留薄覆层作为窗口期辅助
- flow_calm_flow_turn:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.3
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.3
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.2
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向4: E5c value gate — 配合rotation做弱区补位
- # 方向2: 乐观高CA超配, 修复期减配
- e5c_value_gate:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- e5c_value_gate_40_60:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- e5c_value_plus:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向4: 行业热度 — 高CA集中期关闭, 修复期保留
- industry_heat:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- industry_heat_v3:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.9
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 龙虎榜覆层 — 仅修复和中性期启用
- lhb_overlay:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_union:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_overlay_variants:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_enhancement:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_enhancement_variants:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_inst_buy_top30:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_inst_buy_neglect_hi:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_inst_buy_neglect_hi_variants:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_best_reasons_neglect_hi:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- lhb_s_grade_neglect_hi:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向4: zhihu_gdhs_small_cap (研究策略, 不用于生产)
- # 小市值增强融合策略(5因子:GDHS+lowTO+narrow+small+flow_tech)
- # 修复期和中性期启用flow_tech，其他市场状态关闭
- small_cap_enhanced:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- zhihu_gdhs_small_cap:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     NEUTRAL_ROTATION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-
- # 方向二: E6门控60/40配权
- e5c_e6_gate_60_40:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向二: 防御型变体(STRESS时自动路由)
- e5c_value_defensive:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
- # 方向二: E6门控+增强alpha(含价值因子)
- e5c_e6_plus_extra:
-   current_production_eligible: false
-   rules:
-     RISK_ON_DIFFUSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.2
-     RISK_ON_CONCENTRATED:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.8
-     NEUTRAL_ROTATION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 1.0
-     REPAIR_WINDOW:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.5
-     STRESS:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: true
-       profile_id: null
-       weight_multiplier: 0.0
-
-# 方向二: E6门控 70/30 (高gate置信度)
- e5c_e6_gate_70_30:
-  current_production_eligible: false
-  rules:
-    RISK_ON_DIFFUSION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 1.2
-    RISK_ON_CONCENTRATED:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.8
-    NEUTRAL_ROTATION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 1.0
-    REPAIR_WINDOW:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.5
-    STRESS:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.0
-    RECESSION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.0
-
-# 方向二: E6门控+增强alpha(含价值因子) — 实盘模拟最佳variant
- e5c_e6_alpha_boost:
-  current_production_eligible: false
-  rules:
-    RISK_ON_DIFFUSION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 1.2
-    RISK_ON_CONCENTRATED:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.8
-    NEUTRAL_ROTATION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 1.0
-    REPAIR_WINDOW:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.5
-    STRESS:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.0
-    RECESSION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.0
-
-# 方向二: E6门控+动量混合
- e5c_e6_momentum_blend:
-  current_production_eligible: false
-  rules:
-    RISK_ON_DIFFUSION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 1.2
-    RISK_ON_CONCENTRATED:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.8
-    NEUTRAL_ROTATION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 1.0
-    REPAIR_WINDOW:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.5
-    STRESS:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.0
-    RECESSION:
-      enabled: true
-      profile_id: null
-      weight_multiplier: 0.0
-
-  # 旧登记项(保留兼容) — 以下为研究策略, 不用于生产
- moneyflow_repair:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     NEUTRAL_ROTATION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- f7_f15_resonance:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     NEUTRAL_ROTATION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
- rolling_ic_fusion_v5_clean:
-   current_production_eligible: false
-   rules:
-     REPAIR_WINDOW:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     NEUTRAL_ROTATION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_CONCENTRATED:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RISK_ON_DIFFUSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     STRESS:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
-     RECESSION:
-       enabled: false
-       profile_id: null
-       weight_multiplier: 0.0
+  e5c:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  structure_repair:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.1
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.3
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  moneyflow_confirm:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+  flow_netmf_tech:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  flow_calm_flow_turn:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.3
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.3
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.2
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_value_gate:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_value_gate_40_60:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_value_plus:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  industry_heat:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  industry_heat_v3:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.9
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_overlay:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_union:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_overlay_variants:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_enhancement:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_enhancement_variants:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_inst_buy_top30:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_inst_buy_neglect_hi:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_inst_buy_neglect_hi_variants:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_best_reasons_neglect_hi:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  lhb_s_grade_neglect_hi:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  small_cap_enhanced:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  zhihu_gdhs_small_cap:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      NEUTRAL_ROTATION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+  e5c_e6_gate_60_40:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_value_defensive:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_e6_plus_extra:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_e6_gate_70_30:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_e6_alpha_boost:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_e6_momentum_blend:
+    current_production_eligible: false
+    rules:
+      RISK_ON_DIFFUSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.2
+      RISK_ON_CONCENTRATED:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.8
+      NEUTRAL_ROTATION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 1.0
+      REPAIR_WINDOW:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.5
+      STRESS:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: true
+        profile_id: null
+        weight_multiplier: 0.0
+  moneyflow_repair:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      NEUTRAL_ROTATION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  f7_f15_resonance:
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      NEUTRAL_ROTATION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  rolling_ic_fusion_v5_clean: &id001
+    current_production_eligible: false
+    rules:
+      REPAIR_WINDOW:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      NEUTRAL_ROTATION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_CONCENTRATED:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RISK_ON_DIFFUSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      STRESS:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+      RECESSION:
+        enabled: false
+        profile_id: null
+        weight_multiplier: 0.0
+  e5c_a_plus: *id001
+  e5c_a_plus_ps: *id001
+  e5c_alpha_blend: *id001
+  e5c_alpha_concentrated: *id001
+  e5c_e2_clean: *id001
+  e5c_e2_gate: *id001
+  e5c_e5c_all_season: *id001
+  e5c_e5c_lowvol_pure: *id001
+  e5c_e5c_s2_hybrid: *id001
+  e5c_e5c_turnover_contraction: *id001
+  e5c_e5c_value_momentum: *id001
+  e5c_e6_gate: *id001
+  e5c_e6_gate_40_60: *id001
+  e5c_e6_s4_hybrid: *id001
+  e5c_industry_gate_only: *id001
+  e5c_industry_neutral: *id001
+  e5c_mom_lowvol_defensive: *id001
+  e5c_s2_multisource: *id001
+  e5c_s2_value_gate: *id001
+  e5c_s4_boosted: *id001
+  e5c_s4_value_trend: *id001
+  e5c_value_gate_80_20: *id001
+  e5c_value_gate_pe_inv: *id001
+  e5c_value_heavy: *id001
+  e5c_value_momentum_gate: *id001
+  e5c_value_plus_pure: *id001
+  e5c_value_trend_hybrid: *id001
+  e5c_value_triple_gate: *id001
+  e5c_value_vwap_gate: *id001
+  e5c_vwap_momentum: *id001
+  e5c_weight_50_25_25: *id001
+  e5c_weight_equal: *id001
+  f7_f15_resonance_v8: *id001
+  gdhs_quality_fusion: *id001
+  industry_heat_v4: *id001
+  lhb_gap_controlled_5pct: *id001
+  lhb_inst_buy_pos: *id001
+  lhb_net_buy_pos_neglect_hi: *id001
+  lhb_net_buy_ratio_10: *id001
+  lhb_s_grade: *id001
+  pure_small_mv: *id001
+  small_cap_div_lowvol: *id001
+  small_cap_fusion: *id001
+  small_cap_momentum: *id001
+  small_cap_quality_flow_fusion: *id001
+  zhihu_momentum_fusion: *id001

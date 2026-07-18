@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+"""Immutable book metadata for rehearsal and true forward paper sessions."""
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .artifacts import source_tree_hash, write_json
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def book_metadata_path(book: Path) -> Path:
+    return book / "book_config.json"
+
+
+def init_book(
+    book: Path,
+    *,
+    project_root: Path,
+    profile_path: Path,
+    strategy_ids: list[str],
+    book_kind: str,
+    first_eligible_trade_date: str | None = None,
+) -> dict:
+    kind = book_kind.upper()
+    if kind not in {"REHEARSAL", "FORWARD"}:
+        raise ValueError("book_kind must be REHEARSAL or FORWARD")
+    profile_path = profile_path.resolve()
+    if not profile_path.exists():
+        raise FileNotFoundError(profile_path)
+    book.mkdir(parents=True, exist_ok=True)
+    path = book_metadata_path(book)
+    payload = {
+        "schema_version": "paper_book_config/1.0",
+        "book_kind": kind,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "profile_path": str(profile_path),
+        "profile_sha256": file_sha256(profile_path),
+        "runtime_source_sha256": source_tree_hash(project_root / "src"),
+        "strategies": sorted(strategy_ids),
+        "first_eligible_trade_date": first_eligible_trade_date,
+    }
+    if path.exists():
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        comparable = ("book_kind", "profile_sha256", "runtime_source_sha256", "strategies", "first_eligible_trade_date")
+        if any(existing.get(key) != payload.get(key) for key in comparable):
+            raise FileExistsError(f"paper book is already frozen with another contract: {book}")
+        return existing
+    write_json(path, payload)
+    return payload
+
+
+def require_book(
+    book: Path,
+    *,
+    project_root: Path,
+    profile_path: Path,
+    strategy_ids: list[str],
+    require_forward: bool,
+) -> dict:
+    path = book_metadata_path(book)
+    if not path.exists():
+        if require_forward:
+            raise RuntimeError("forward paper requires a frozen book; run paper-init before market close")
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("profile_sha256") != file_sha256(profile_path.resolve()):
+        raise RuntimeError("paper profile changed after book freeze; start a new book")
+    if sorted(payload.get("strategies", [])) != sorted(strategy_ids):
+        raise RuntimeError("paper strategy roster changed after book freeze; start a new book")
+    if require_forward and payload.get("book_kind") != "FORWARD":
+        raise RuntimeError("forward session requires a FORWARD book")
+    if require_forward and payload.get("runtime_source_sha256") != source_tree_hash(project_root / "src"):
+        raise RuntimeError("paper runtime changed after book freeze; start a new book")
+    return payload
+
+
+def release_manifest(release_root: Path, trade_date: str) -> tuple[str | None, dict | None]:
+    path = release_root / f"trade_date={trade_date}" / "manifest.json"
+    if not path.exists():
+        return None, None
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return file_sha256(path), payload

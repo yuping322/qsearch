@@ -29,6 +29,7 @@ from ..market_data.provider import MarketDataProvider
 from ..data import zscore
 from ..schema import normalise_signals
 from .gdhs_factors import gdhs_score
+from .small_cap_universe import apply_universe_history, load_universe
 
 
 STRATEGY_VERSION = "v1"
@@ -77,7 +78,7 @@ def build_zhihu_gdhs_small_cap(
     Selection: Top-30 daily from CSI1000 universe
     Entry: next_vwap, Hold: 5 days, Role: Window
     """
-    codes = data_provider.universe(pool, as_of=end or start)
+    codes, universe_history = load_universe(data_provider, pool, start, end)
     request = DataRequest.build(start=start, end=end, stock_codes=codes)
     panel = data_provider.read("stock_daily", request)
     if panel.empty:
@@ -125,6 +126,7 @@ def build_zhihu_gdhs_small_cap(
         "small": -pd.to_numeric(panel["circ_mv_cny"], errors="coerce"),
     }
     panel = _zscore_components(panel, components)
+    panel = apply_universe_history(panel, universe_history)
     selected = _select_top(panel, top_n)
 
     # Known-at: GDHS is T_AFTER_CLOSE (same as daily_basic), stock_daily is T_CLOSE

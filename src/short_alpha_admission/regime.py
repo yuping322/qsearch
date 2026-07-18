@@ -122,57 +122,100 @@ def regime_history(
         except Exception:
             pass
 
+    # Read the stock-level inputs once for the whole history.  The previous
+    # implementation called ``stk_limit`` and ``stock_daily`` once per day,
+    # which turned a five-year regime build into thousands of full cache scans.
+    # Keeping the computation in memory also makes the regime snapshot and its
+    # input fingerprint refer to one coherent data read.
+    try:
+        all_prices = provider.read("stock_daily", DataRequest.build(
+            start=start, end=end,
+            stock_codes=universe_codes if universe_codes else None,
+            columns=("stock_code", "trade_date", "close", "amount_cny", "volume_shares"),
+        ))
+    except Exception:
+        all_prices = pd.DataFrame()
+    try:
+        all_limits = provider.read("stk_limit", DataRequest.build(
+            start=start, end=end,
+            stock_codes=universe_codes if universe_codes else None,
+            columns=("stock_code", "trade_date", "up_limit", "down_limit"),
+        ))
+    except Exception:
+        all_limits = pd.DataFrame()
+
+    if not all_prices.empty:
+        all_prices = all_prices.copy()
+        all_prices["trade_date"] = pd.to_datetime(all_prices["trade_date"], errors="coerce")
+        all_prices = all_prices.dropna(subset=["stock_code", "trade_date"])
+        all_prices = all_prices.sort_values(["stock_code", "trade_date"])
+        grouped = all_prices.groupby("stock_code", sort=False)
+        all_prices["ret_5d"] = grouped["close"].pct_change(5)
+        all_prices["ret_20d"] = grouped["close"].pct_change(20)
+        if not all_limits.empty:
+            all_limits = all_limits.copy()
+            all_limits["trade_date"] = pd.to_datetime(all_limits["trade_date"], errors="coerce")
+            keep = [c for c in ["stock_code", "trade_date", "up_limit", "down_limit"] if c in all_limits]
+            all_prices = all_prices.merge(
+                all_limits[keep].drop_duplicates(["stock_code", "trade_date"]),
+                on=["stock_code", "trade_date"], how="left",
+            )
+
+    def snapshot_from_latest(latest: pd.DataFrame) -> dict:
+        if latest.empty:
+            return market_snapshot(pd.DataFrame(), None)
+        ret5 = float(latest["ret_5d"].median()) if latest["ret_5d"].notna().any() else np.nan
+        ret20 = float(latest["ret_20d"].median()) if latest["ret_20d"].notna().any() else np.nan
+        limit_data_available = {"up_limit", "down_limit"}.issubset(latest.columns)
+        if limit_data_available:
+            up = pd.to_numeric(latest["up_limit"], errors="coerce")
+            down = pd.to_numeric(latest["down_limit"], errors="coerce")
+            close = pd.to_numeric(latest["close"], errors="coerce")
+            is_up = close.ge(up * 0.999) & up.notna()
+            is_down = close.le(down * 1.001) & down.notna()
+            limit_up_rate = float(is_up.mean())
+            limit_down_rate = float(is_down.mean())
+        else:
+            limit_up_rate = np.nan
+            limit_down_rate = np.nan
+        amount = float(pd.to_numeric(latest.get("amount_cny"), errors="coerce").sum()) if "amount_cny" in latest else np.nan
+        if pd.isna(ret5):
+            status = "UNKNOWN"
+        elif not limit_data_available:
+            if ret5 <= -0.05:
+                status = "STRESS"
+            elif ret5 >= 0.03:
+                status = "RISK_ON_DIFFUSION"
+            elif ret5 >= 0.01:
+                status = "RISK_ON_CONCENTRATED"
+            elif ret5 <= -0.01:
+                status = "REPAIR_WINDOW"
+            else:
+                status = "NEUTRAL_ROTATION"
+        elif limit_down_rate >= 0.02 and ret5 <= -0.02:
+            status = "STRESS"
+        elif ret5 >= 0.03 and limit_up_rate >= 0.01:
+            status = "RISK_ON_DIFFUSION"
+        elif ret5 >= 0.01 and limit_up_rate > 0:
+            status = "RISK_ON_CONCENTRATED"
+        elif ret5 <= -0.01 and limit_up_rate > limit_down_rate:
+            status = "REPAIR_WINDOW"
+        else:
+            status = "NEUTRAL_ROTATION"
+        return {
+            "status": status, "median_ret_5d": ret5, "median_ret_20d": ret20,
+            "limit_up_rate": limit_up_rate, "limit_down_rate": limit_down_rate,
+            "total_amount_cny": amount,
+            "features": {"limit_ecology_score": limit_up_rate - limit_down_rate,
+                          "trend_score": ret5, "liquidity_score": amount},
+        }
+
     rows = []
     trade_dates = sorted(benchmark["trade_date"].unique())
-
     for date in trade_dates:
-        date_str = str(date.date())
-        # Build small price frame for current date
-        try:
-            prices = provider.read("stock_daily", DataRequest.build(
-                start=date_str, end=date_str,
-                stock_codes=universe_codes if universe_codes else None,
-                columns=("stock_code", "trade_date", "close", "amount_cny", "volume_shares"),
-            ))
-        except Exception:
-            prices = pd.DataFrame()
-
-        try:
-            limits = provider.read("stk_limit", DataRequest.build(
-                start=date_str, end=date_str,
-                stock_codes=universe_codes if universe_codes else None,
-                columns=("stock_code", "trade_date", "up_limit", "down_limit"),
-            ))
-            if not limits.empty and not prices.empty:
-                prices = prices.merge(
-                    limits[["stock_code", "trade_date", "up_limit", "down_limit"]],
-                    on=["stock_code", "trade_date"], how="left",
-                )
-        except Exception:
-            pass
-
-        if prices.empty:
-            snapshot = market_snapshot(pd.DataFrame(), date_str)
-        else:
-            # Get prior 5 days for pct_change calculation
-            try:
-                from datetime import timedelta
-                prior_start = (date - pd.Timedelta(days=10)).strftime("%Y-%m-%d")
-                hist = provider.read("stock_daily", DataRequest.build(
-                    start=prior_start, end=date_str,
-                    stock_codes=universe_codes if universe_codes else None,
-                    columns=("stock_code", "trade_date", "close"),
-                ))
-                if not hist.empty:
-                    hist = hist.sort_values(["stock_code", "trade_date"])
-                    all_prices = pd.concat([hist, prices], ignore_index=True).drop_duplicates(
-                        subset=["stock_code", "trade_date"], keep="last"
-                    )
-                    snapshot = market_snapshot(all_prices, date_str)
-                else:
-                    snapshot = market_snapshot(prices, date_str)
-            except Exception:
-                snapshot = market_snapshot(prices, date_str)
+        date_str = str(pd.Timestamp(date).date())
+        latest = all_prices[all_prices["trade_date"].eq(pd.Timestamp(date))] if not all_prices.empty else pd.DataFrame()
+        snapshot = snapshot_from_latest(latest)
 
         # Determine feature health
         feature_health = "PASS"
@@ -204,17 +247,28 @@ def regime_history(
     return result
 
 
+def _admission_satisfies(decision: object, minimum: str) -> bool:
+    rank = {"Reject": 0, "DataBlocked": 0, "Watch": 1, "Promote": 2}
+    threshold = {"watch": 1, "promote": 2, "admission_validated": 2}.get(str(minimum).lower(), 2)
+    return rank.get(str(decision), 0) >= threshold
+
+
 def activation_plan(snapshot: dict, decisions: pd.DataFrame, policy: dict | None = None,
                     health_status: str = "PASS", kill_switch: bool = False) -> pd.DataFrame:
-    """Generate a deterministic, default-off activation plan."""
+    """Generate a deterministic, fail-closed activation plan.
+
+    Both point-in-time and historical plans use this evaluator. A policy rule
+    cannot enable a strategy unless admission, production eligibility, data
+    health, and the market-state contract all agree.
+    """
     policy = policy or {}
     strategy_policy = policy.get("strategies", {})
     status = snapshot.get("status", "UNKNOWN")
     rows = []
     for row in decisions.to_dict("records"):
         sid = row.get("strategy_id")
-        rule = strategy_policy.get(sid, {})
-        rule = rule.get("rules", {}).get(status, {}) if isinstance(rule, dict) else {}
+        strategy_rule = strategy_policy.get(sid, {})
+        rule = strategy_rule.get("rules", {}).get(status, {}) if isinstance(strategy_rule, dict) else {}
         hard_blocks = []
         if kill_switch:
             hard_blocks.append("live_kill_switch")
@@ -222,8 +276,11 @@ def activation_plan(snapshot: dict, decisions: pd.DataFrame, policy: dict | None
             hard_blocks.append("market_data_incomplete")
         if status == "UNKNOWN":
             hard_blocks.append("regime_unknown_without_support")
-        if row.get("admission_decision") != "Promote":
+        decision = row.get("admission_decision", row.get("decision"))
+        if not _admission_satisfies(decision, policy.get("minimum_admission_status", "Promote")):
             hard_blocks.append("admission_not_validated")
+        if not bool(strategy_rule.get("current_production_eligible", False)):
+            hard_blocks.append("production_not_eligible")
         enabled = bool(rule.get("enabled", False)) and not hard_blocks
         if status == "STRESS" and sid in {"industry_heat", "lhb_overlay", "lhb_net_buy_pos", "lhb_inst_hint"}:
             recommended_action = "PAUSE"
@@ -232,6 +289,7 @@ def activation_plan(snapshot: dict, decisions: pd.DataFrame, policy: dict | None
         else:
             recommended_action = "WATCH"
         rows.append({
+            "trade_date": snapshot.get("trade_date"),
             "strategy_id": sid, "strategy_version": row.get("strategy_version"),
             "market_status": status, "enabled": enabled,
             "recommended_action": recommended_action,
@@ -252,6 +310,7 @@ def daily_regime_weights(
     strategies: list[str],
     policy_path,
     health_status: str = "PASS",
+    decisions: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Compute per-trade-date weight_multiplier per strategy from regime policy.
 
@@ -268,7 +327,10 @@ def daily_regime_weights(
 
     # Load activation policy
     policy = load_activation_policy(policy_path) if policy_path else {}
-    strategy_policy = policy.get("strategies", {})
+    if decisions is None:
+        decisions = pd.DataFrame([
+            {"strategy_id": sid, "admission_decision": "Reject"} for sid in strategies
+        ])
 
     # Get CSI1000 universe
     universe_codes = []
@@ -324,30 +386,12 @@ def daily_regime_weights(
         snapshot = market_snapshot(prices, date_str)
         status = snapshot.get("status", "UNKNOWN")
 
-        for sid in strategies:
-            rule = strategy_policy.get(sid, {})
-            rule = rule.get("rules", {}).get(status, {}) if isinstance(rule, dict) else {}
-            enabled = bool(rule.get("enabled", False))
-            weight_multiplier = float(rule.get("weight_multiplier", 0.0)) if enabled else 0.0
-            # Apply E5c complement rotation factor (Direction 4)
-            try:
-                rot = combined_rotation_factors(status)
-                if sid in rot and enabled and rot[sid] != 1.0:
-                    weight_multiplier *= rot[sid]
-                # E5c variant strategies also get rotation
-                elif sid.startswith("e5c_") and enabled:
-                    e5c_factor = rot.get("e5c", 1.0)
-                    if e5c_factor != 1.0:
-                        weight_multiplier *= e5c_factor
-            except Exception:
-                pass
-            rows.append({
-                "trade_date": date_str,
-                "strategy_id": sid,
-                "weight_multiplier": weight_multiplier,
-                "regime_status": status,
-                "enabled": enabled,
-            })
+        daily = activation_plan(snapshot, decisions, policy=policy, health_status=health_status)
+        if daily.empty:
+            continue
+        daily["trade_date"] = pd.Timestamp(date_str)
+        daily["regime_status"] = status
+        rows.extend(daily.to_dict("records"))
 
     result = pd.DataFrame(rows)
     if not result.empty:

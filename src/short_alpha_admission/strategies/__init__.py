@@ -47,6 +47,7 @@ from .zhihu_momentum_fusion import build_zhihu_momentum_fusion
 from .gdhs_quality_fusion import build_gdhs_quality_fusion
 from .rolling_ic_fusion import build_rolling_ic_fusion
 from .small_cap_fusion import build_small_cap_fusion
+from .small_cap_quality_flow_fusion import build_small_cap_quality_flow_fusion
 
 __all__ = [
     "build_e5c", "build_industry_heat", "build_industry_heat_regime",
@@ -77,6 +78,6 @@ __all__ = [
     "build_small_cap_div_lowvol",
     "build_f7_f15_resonance", "build_f7_f15_resonance_v8",
     "build_rolling_ic_fusion",
-    "build_small_cap_fusion",
+    "build_small_cap_fusion", "build_small_cap_quality_flow_fusion",
     "VARIANTS",
 ]

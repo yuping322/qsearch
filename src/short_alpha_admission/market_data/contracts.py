@@ -136,14 +136,21 @@ CONTRACTS: dict[str, DatasetContract] = {
         ("stock_code",),
         "SNAPSHOT_ASOF_APPROXIMATE", "constituent snapshot", "WARN",
     ),
-   "gdhs_daily": DatasetContract(
-       "gdhs_daily", "local_tushare/1.0", ("stock_code", "trade_date"),
-       ("stock_code", "trade_date", "gdhs_count_current", "gdhs_change_pct", "holder_number_1q",
+    "universe_csi1000_pit": DatasetContract(
+        "universe_csi1000_pit", "local_tushare/1.0", ("snapshot_date", "stock_code"),
+        ("snapshot_date", "stock_code", "weight"),
+        "T_AFTER_CLOSE_POLICY", "weight=percentage points", "PASS",
+    ),
+    "gdhs_daily": DatasetContract(
+       "gdhs_daily", "local_tushare/1.1", ("stock_code", "trade_date"),
+       ("stock_code", "trade_date", "source_ann_date", "source_end_date",
+        "gdhs_count_current", "gdhs_change_pct", "holder_number_1q", "gdhs_age_days",
+        "top10_source_ann_date", "top10_source_end_date",
         "top10_total_ratio", "top10_herfindahl", "top10_top1_ratio"),
        "T_AFTER_CLOSE_POLICY",
-       "gdhs_count_current=normalized_index_0to100; gdhs_change_pct=percentage_points; "
-       "holder_number_1q=normalized_index_0to100; top10_*_ratio=percentage_points",
-       "WARN",
+       "gdhs_count_current=count; holder_number_1q=count; gdhs_change_pct=percentage_points; "
+       "gdhs_age_days=calendar_days; top10_*_ratio=percentage_points",
+       "PASS",
    ),
     "fina_indicator": DatasetContract(
         "fina_indicator", "local_tushare/1.0", ("stock_code", "stat_date"),
@@ -171,6 +178,7 @@ ALIASES = {
     "market.trade_calendar": "trade_calendar",
     "index.csi1000_daily": "benchmark_csi1000",
     "universe.csi1000": "universe_csi1000",
+    "universe.csi1000_pit": "universe_csi1000_pit",
    "equity.st_flags_pit": "st_flags_pit",
    "gdhs.daily": "gdhs_daily",
     "fina.indicator": "fina_indicator",

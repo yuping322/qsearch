@@ -1,0 +1,105 @@
+schema_version: strategy_card/1.1
+strategy_id: e5c_e6_momentum_blend
+version: d10_e6_momentum_blend
+display_name: E5c variant e6_momentum_blend
+status: validation
+hypothesis:
+  economic_logic: e6 gate (iv_lowvol_50 + mtrend_lowvol) 从 OHLCV 日内数据实时计算，在 T+1 执行时比 daily_basic 因子更新鲜。低波保护在熊市提供近乎平坦的回报，牛市捕捉动量延续。
+  expected_edge: 组合边际贡献为正、与其他策略（moneyflow、industry_heat）低相关，起到尾部保护作用。
+  falsification: 真实 T+1 执行 validation/lockbox 成本后 Sharpe < 0.3，或组合边际贡献不显著。
+  notes: "方向一 (2026-07-15) T+1 修正比较完成。37 variants (新增 e6_gate_70_30, e6_alpha_boost, e6_momentum_blend)。 方向二 (2026-07-15) per-regime 最优变种路由已实现：RISK_ON→e6_alpha_boost, RISK_ON_DIFFUSION→e6_alpha_boost, RISK_ON_CONCENTRATED→e6_gate_60_40, NEUTRAL_ROTATION→e6_plus_extra, REPAIR_WINDOW→e6_alpha_boost, STRESS→value_defensive, RECESSION→value_defensive. 因子级行业中性化 (within-industry z-score) 已通过 enforce_industry=True 接入默认 pipeline， 不再是仅 `industry_neutral` 变种独有。Registry _build_e5c 改用 variant=e5c (动态路由) 替代 静态 e6_gate_60_40。 \U0001F3C6 e6_alpha_boost (2wk paper +1.23%) 超越 e6_gate_60_40 — E6 gate + 增强 alpha (pb_inv, vwap_ratio, turnover_reverse)。 value_gate 从 biased ~2.0 跌至 0.28（daily_basic 因子 T+1 失效）。 e6 系列熊市 (2022-23) 近乎平坦 (-0.02 Sharpe)，牛市 (2021 2.50, 2025 1.97) 强劲。 value_defensive 在 2026 YTD 唯一正收益 (Sharpe +0.30)，可作为 2026 防御备选。 方向二 regime routing 已全部改为 e6_gate_60_40（旧 routing 指向 value_plus #32/35）。 方向二 industry 中性化已验证生效（industry_gate_only vs e5c Sharpe diff = 0.43）。 方向三 (2026-07-15) 成本后回测完成：e6_gate_60_40, next_vwap_15bp_2pct, 2025 H1. Sharpe=3.15, AnnRet=38.7%, MaxDD=-5.6%, WinRate=64.1%, 12.9% cost drag. Trial census populated (117 days, 5850 signals). 方向三 next_vwap/capacity/industry 验证通过。 方向四 cross-strategy merge 已在 runner.py Phase 1.5 接入 (2026-07-17 升级为双层 gate): - structure_repair + moneyflow_confirm 走 compute_cross_strategy_weights(double_gate_mode=\"e5c_filter\"),\n  重叠股 target_weight × 1.5 后归一化 (双层 gate boost)\n- industry_heat 保留 merge_strategy_signals 剔除重叠股 (overlap_removal) 方向五 ps 列缺失已修复（local_tushare/_daily_basic keep 列表加了 ps）。 剩余缺陷: stock_daily 截至 2026-06-22。数据源 blocking (pit_fetch_timestamp_unavailable; source_missing) 阻断了 admission decision。需要补齐数据才能进入 Forward Paper。\n"
+signal_definition:
+  alpha: factor_basis_ic_sma20
+  beta: factor_iv_lowvol_50 + factor_basis_mtrend_lowvol
+  gate_weight: 0.6
+  alpha_weight: 0.4
+  selection: daily top percentile from current E5c reconstruction
+  side: long
+  hold_days: 10
+  rebalance: daily
+  overlay_semantics: none
+parameters:
+  top_pct: 0.25
+regime:
+  expected:
+  - broad_equity_normal
+  forbidden:
+  - execution_unverified
+execution:
+  decision_time: T_after_close
+  entry_model: next_vwap
+  alternatives:
+  - next_vwap
+  - next_close
+  max_participation: 0.02
+  allow_renormalize_after_reject: false
+data:
+  sources:
+  - known_at: T_close
+    logical_name: stock_daily
+  - known_at: T_after_close_policy
+    logical_name: daily_basic
+  - known_at: T_close
+    logical_name: industry_pit
+  point_in_time_risks:
+  - factor_cache_producer_version
+  - current_proxy_formula
+evidence:
+  experiment_family: e5c
+  external_code_revision: current_workspace
+  external_evidence_id: e5c_legacy_proxy_001
+  external_project: qsearch_and_analysis_v2
+  final_experiment_id: e5c_e6_momentum_blend_01
+  lockbox_period:
+  - 2025-01-01
+  - 2026-12-31
+  research_period:
+  - 2021-01-01
+  - 2023-12-31
+  trial_census_status: populated
+  selection_count: 632
+  tested_variants: 42
+  validation_period:
+  - 2024-01-01
+  - 2024-12-31
+  variant_comparison:
+    best_variant: e6_alpha_boost
+    best_variant_ic: 0.023
+    best_variant_sharpe: 0.72
+  blocked_variants: 'none (ps/pe column fix applied 2026-07-16: _load_raw_data now keeps ps, pe)'
+  cost_adjusted:
+    output_path: output/short_alpha_review/runs/e5c_e6gate_60_40_cost_adj_v3
+    period: 2025-01-01 to 2025-06-30
+    scenario: next_vwap_15bp_2pct
+    sharpe: 3.15
+    ann_return: 0.387
+    max_drawdown: -0.056
+    win_rate: 0.641
+    total_return: 0.193
+    fill_ratio: 0.789
+    avg_capital_usage: 0.61
+    note: Cost-adjusted standalone run, 15bp one-way, 2% participation, 12.9% cost drag. Decision DataBlocked due to global data freshness.
+    default_ic: -0.006
+    default_sharpe: 0.26
+    impact: e6_gate_60_40 improves Sharpe by +0.37 vs default e5c (T+1 LS returns, 0.63 vs 0.26). e6 family (iv_lowvol_50 + mtrend_lowvol) dominates because OHLCV factors are fresher at T+1. value_gate family dropped from 2.0 to 0.28 due to daily_basic staleness. Bear market (2022-23) Sharpe -0.02. 2026 YTD weakness (-0.91). Cost-adjusted run at output/short_alpha_review/runs/e5c_e6gate_60_40_cost_adj_v3.
+    method: 'Daily T+1 LS returns 2021-01 to 2026-07-10, top_pct=0.25, hold=1d. Cost-adjusted: next_vwap_15bp_2pct standalone run.'
+  variant: e6_momentum_blend
+expected_defects:
+- cost_sensitive
+- weak_year_reverse
+- execution_proxy
+- drawdown_clustered
+- data_freshness
+risk_budget:
+  max_industry_weight: 0.3
+  max_portfolio_weight: 0.45
+  max_single_name_weight: 0.03
+admission:
+  hard_blocks: []
+  minimum_decision: Watch
+  requested_role: Core
+ownership:
+  code_entrypoint: src/short_alpha_admission/strategies/e5c.py::build_e5c(variant='e6_momentum_blend')
+  created_at: 2026-07-12 12:00:00+08:00
+  notes: Auto-split per-variant card from base e5c.yaml. Uses build_e5c(variant=...).
+  owner: short_alpha_research

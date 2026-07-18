@@ -16,6 +16,8 @@ from short_alpha_admission.reporting.builder import build_views
 from short_alpha_admission.reporting.renderer import render_packet
 from short_alpha_admission.reporting.server import serve
 from short_alpha_admission.reporting.source import RunSource
+from short_alpha_admission.baseline import compare_baseline, register_baseline
+from short_alpha_admission.longitudinal import build_longitudinal_review
 
 
 def _build(args: argparse.Namespace) -> int:
@@ -52,6 +54,23 @@ def main() -> int:
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=8765)
     serve_parser.set_defaults(func=lambda args: serve(Path(args.packet), args.host, args.port))
+    baseline = sub.add_parser("baseline", help="register or compare immutable run identity")
+    baseline_sub = baseline.add_subparsers(dest="baseline_command", required=True)
+    register = baseline_sub.add_parser("register")
+    register.add_argument("--run-dir", required=True)
+    register.add_argument("--registry", required=True)
+    register.add_argument("--name", default="current")
+    register.set_defaults(func=lambda args: (print(json.dumps(register_baseline(Path(args.run_dir), Path(args.registry), args.name), indent=2, ensure_ascii=False)) or 0))
+    compare = baseline_sub.add_parser("compare")
+    compare.add_argument("--run-dir", required=True)
+    compare.add_argument("--registry", required=True)
+    compare.add_argument("--name", default="current")
+    compare.set_defaults(func=lambda args: (print(json.dumps(compare_baseline(Path(args.run_dir), Path(args.registry), args.name), indent=2, ensure_ascii=False)) or 0))
+    longitudinal = sub.add_parser("longitudinal", help="merge completed runs without regenerating signals")
+    longitudinal.add_argument("--run-dir", action="append", required=True, dest="run_dirs")
+    longitudinal.add_argument("--output-dir", required=True)
+    longitudinal.add_argument("--paper-dir")
+    longitudinal.set_defaults(func=lambda args: (print(build_longitudinal_review([Path(item) for item in args.run_dirs], Path(args.output_dir), Path(args.paper_dir) if args.paper_dir else None)) or 0))
     args = parser.parse_args()
     result = args.func(args)
     return int(result or 0)
