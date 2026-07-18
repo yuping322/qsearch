@@ -173,7 +173,7 @@ def _build_lhb_net_buy_ratio_10_provider(root: Path, start: str, end: str | None
 
 
 def _build_e5c(root: Path, start: str, end: str | None, *, data_provider, **kwargs) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Build E5c with regime-aware variant routing + execution safeguards.
+    """Build the frozen E5c forward baseline with executable Top-30 sizing.
 
     Uses ``variant="e5c"`` so that ``_resolve_regime_variant`` selects the
     per-regime optimal variant dynamically.  Industry neutralisation is active
@@ -181,11 +181,16 @@ def _build_e5c(root: Path, start: str, end: str | None, *, data_provider, **kwar
     """
     signals, obs = build_e5c(root, start, end, data_provider=data_provider,
                               variant="e5c",
+                              top_n=30,
                               capacity_adaptation=True,
                               enforce_industry=True)
     if not signals.empty:
         signals = signals.copy()
         signals["strategy_id"] = "e5c"
+        signals["strategy_version"] = "d10_v2_top30"
+    if not obs.empty:
+        obs = obs.copy()
+        obs["strategy_version"] = "d10_v2_top30"
     return signals, obs
 
 
@@ -267,7 +272,7 @@ def build_registry(project_root: Path) -> dict[str, StrategySpec]:
     cards = project_root / "strategy_cards"
     registry = {
         "e5c": StrategySpec(
-            strategy_id="e5c", version="d10_v1", builder=_build_e5c,
+            strategy_id="e5c", version="d10_v2_top30", builder=_build_e5c,
             card_path=cards / "e5c.yaml", role="Core", default_weight=0.35,
             entry_model="next_vwap", hold_days=10,
             metadata={"source_quality": "local_artifact", "family": "e5c", "known_at_policy": "T_after_close"},

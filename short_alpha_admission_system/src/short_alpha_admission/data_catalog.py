@@ -182,6 +182,10 @@ def _paths_for_source(root: Path, logical_name: str) -> list[Path]:
         "stk_limit": [data / "tushare" / "stk_limit", data / "daily_refresh" / "stk_limit"],
         "moneyflow": [data / "tushare" / "moneyflow", data / "daily_refresh" / "moneyflow"],
         "lhb_detail_summary": [data / "tushare" / "lhb_detail" / "lhb_detail_full.parquet", data / "lhb_full.parquet"],
+        # ``industry_pit`` is the canonical contract name used by the E5c
+        # card; keep the source-specific alias pointing at the same frozen
+        # SW2021 membership file for compatibility with older cards.
+        "industry_pit": [data / "industry_pit" / "sw2021_membership_daily.parquet"],
         "industry_pit.sw2021_membership_daily": [data / "industry_pit" / "sw2021_membership_daily.parquet"],
         "option_pcr": [data / "cross_asset" / "option_pcr.parquet", data / "option" / "option_pcr.parquet", data / "options" / "option_pcr.parquet"],
         "e5c_factor_cache": [
@@ -212,6 +216,7 @@ def _missing_required_columns(paths: list[Path], logical_name: str) -> list[str]
         "stk_limit": {"trade_date"},
         "moneyflow": {"trade_date"},
         "lhb_detail_summary": {"上榜日", "代码"},
+        "industry_pit": {"trade_date"},
         "industry_pit.sw2021_membership_daily": {"trade_date"},
         "option_pcr": {"trade_date", "pcr_volume"},
         "gdhs.daily": {"trade_date", "source_ann_date", "source_end_date", "gdhs_count_current"},
