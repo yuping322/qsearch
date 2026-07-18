@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from short_alpha_admission.paper_book import init_book, require_book
+from short_alpha_admission.paths import canonical_output_root, resolve_output_root
+
+
+def test_relative_output_paths_are_workspace_relative(tmp_path: Path) -> None:
+    project = tmp_path / "short_alpha_admission_system"
+    project.mkdir()
+    assert canonical_output_root(project) == tmp_path / "output" / "short_alpha_review"
+    assert resolve_output_root(project, "output/short_alpha_review/runs") == tmp_path / "output" / "short_alpha_review" / "runs"
+
+
+def test_forward_book_must_be_frozen_and_profile_cannot_change(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    (project / "src").mkdir(parents=True)
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("strategies: []\n", encoding="utf-8")
+    book = tmp_path / "book"
+    with pytest.raises(RuntimeError, match="requires a frozen book"):
+        require_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"], require_forward=True)
+    init_book(
+        book, project_root=project, profile_path=profile, strategy_ids=["alpha"],
+        book_kind="FORWARD", first_eligible_trade_date="2026-07-20",
+    )
+    assert require_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"], require_forward=True)["book_kind"] == "FORWARD"
+    profile.write_text("strategies: [changed]\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="profile changed"):
+        require_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"], require_forward=True)
+
+
+def test_forward_book_rejects_runtime_source_change(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    source = project / "src"
+    source.mkdir(parents=True)
+    (source / "runtime.py").write_text("VERSION = 1\n", encoding="utf-8")
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("strategies: []\n", encoding="utf-8")
+    book = tmp_path / "book"
+    init_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"],
+              book_kind="FORWARD", first_eligible_trade_date="2026-07-20")
+    (source / "runtime.py").write_text("VERSION = 2\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="runtime changed"):
+        require_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"], require_forward=True)

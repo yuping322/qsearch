@@ -8,7 +8,6 @@ import time as time_module
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-os.environ.setdefault("TUSHARE_TOKEN", "4b33969578cd316eb788f60605711745360834aded78ac672f2a0537")
 sys.path.insert(0, str(PROJECT_ROOT))
 from qsearch.core.logging import setup_logging
 setup_logging()

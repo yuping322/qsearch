@@ -21,7 +21,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("dl_hsgt_rep")
 
-TUSHARE_TOKEN = os.environ.get("TUSHARE_TOKEN", "4b33969578cd316eb788f60605711745360834aded78ac672f2a0537")
+TUSHARE_TOKEN = os.environ.get("TUSHARE_TOKEN", "")
 END_YM = "2026-06"
 
 

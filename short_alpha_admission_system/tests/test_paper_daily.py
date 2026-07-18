@@ -41,3 +41,26 @@ def test_daily_paper_uses_provider_and_keeps_an_isolated_book(tmp_path: Path) ->
     assert repeated == session
     status = pd.read_csv(session / "strategy_status.csv")
     assert status.loc[0, "strategy_id"] == "industry_heat"
+
+
+def test_daily_paper_settles_only_the_preceding_session_orders(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    project = root / "short_alpha_admission_system"
+    first = run_paper_daily(
+        root=root, project_root=project, strategy_ids=["moneyflow_repair"],
+        trade_date="2025-02-06", history_start="2025-01-01",
+        output_root=tmp_path, run_id="two_day_rehearsal",
+    )
+    assert len(pd.read_parquet(first / "planned_orders.parquet")) > 0
+    assert pd.read_parquet(first / "fills.parquet").empty
+
+    second = run_paper_daily(
+        root=root, project_root=project, strategy_ids=["moneyflow_repair"],
+        trade_date="2025-02-07", history_start="2025-01-01",
+        output_root=tmp_path, run_id="two_day_rehearsal",
+    )
+    fills = pd.read_parquet(second / "fills.parquet")
+    assert not fills.empty
+    assert fills["signal_date"].eq(pd.Timestamp("2025-02-06")).all()
+    assert fills["entry_date"].eq(pd.Timestamp("2025-02-07")).all()
+    assert (second / "paper_report.html").exists()

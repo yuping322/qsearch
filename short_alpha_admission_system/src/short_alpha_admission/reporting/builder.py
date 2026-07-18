@@ -10,6 +10,7 @@ import pandas as pd
 import yaml
 
 from .source import RunSource, json_safe, records
+from ..review_health import health_check_board
 
 
 REPORT_VERSION = "review_packet/1.0"
@@ -171,6 +172,8 @@ def _overlap_view(source: RunSource, strategy_views: list[dict[str, Any]]) -> di
     correlation = source.optional_csv("review_pnl_overlap.csv")
     if correlation.empty:
         correlation = source.optional_csv("pnl_correlation_matrix.csv")
+    if correlation.empty:
+        correlation = source.optional_csv("review_overlap_risk_board.csv")
     drawdown = source.optional_csv("review_drawdown_overlap.csv")
     holdings = source.optional_csv("review_holding_overlap.csv")
     marginal = source.optional_csv("review_combo_marginal.csv")
@@ -210,6 +213,9 @@ def _quality_view(source: RunSource, strategy_views: list[dict[str, Any]], paper
         "review_drawdown_overlap.csv": (source.path / "review_drawdown_overlap.csv").exists(),
         "review_holding_overlap.csv": (source.path / "review_holding_overlap.csv").exists(),
         "review_combo_marginal.csv": (source.path / "review_combo_marginal.csv").exists(),
+        "review_health_check_board.csv": (source.path / "review_health_check_board.csv").exists(),
+        "review_lhb_diagnosis.csv": (source.path / "review_lhb_diagnosis.csv").exists(),
+        "review_activation_gate_board.csv": (source.path / "review_activation_gate_board.csv").exists(),
     }
     missing = [name for name, exists in optional.items() if not exists]
     return {
@@ -219,6 +225,23 @@ def _quality_view(source: RunSource, strategy_views: list[dict[str, Any]], paper
         "strategy_rows": rows,
         "paper_manifest": paper.manifest if paper else None,
     }
+
+
+def _health_view(source: RunSource) -> list[dict[str, Any]]:
+    existing = source.optional_csv("review_health_check_board.csv")
+    if not existing.empty:
+        return records(existing)
+    daily = source.optional_parquet("all_strategy_daily_pnl.parquet")
+    executions = source.optional_parquet("all_execution_board.parquet")
+    regime = source.optional_parquet("regime_history.parquet")
+    if daily.empty:
+        return []
+    from ..config import PeriodSpec
+    periods = PeriodSpec(**{
+        key: tuple(value) for key, value in (source.manifest.get("periods", {}) or {}).items()
+        if key in {"research", "validation", "lockbox"}
+    })
+    return records(health_check_board(daily, executions=executions, regime_history=regime, periods=periods))
 
 
 def build_views(source: RunSource, paper: RunSource | None = None, cards_dir: Path | None = None) -> dict[str, Any]:
@@ -253,6 +276,7 @@ def build_views(source: RunSource, paper: RunSource | None = None, cards_dir: Pa
         "strategies": strategies,
         "overlap": _overlap_view(source, strategies),
         "data_quality": _quality_view(source, strategies, paper),
+        "health_checks": _health_view(source),
     }
 
 

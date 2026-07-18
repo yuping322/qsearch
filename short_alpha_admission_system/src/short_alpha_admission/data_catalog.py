@@ -36,6 +36,21 @@ FRESHNESS_RULES = {
     "daily_basic": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
     "moneyflow": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
     "benchmark_csi1000": {"required_gap_calendar_days": 3, "block_if_older_than": 7},
+    # E5c is an input cache rather than a raw market feed: it must be fresh
+    # enough for an ACTIVE strategy to run, and its fingerprint is captured in
+    # the declared source snapshot.
+    "e5c_factor_cache": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
+    "option_pcr": {"required_gap_calendar_days": 5, "block_if_older_than": 10},
+    "st_flags_pit": {"required_gap_calendar_days": 14, "block_if_older_than": 45},
+    "universe_csi1000_pit": {"required_gap_calendar_days": 120, "block_if_older_than": 190},
+    # LHB is event driven.  A quiet market or a delayed event feed is useful
+    # operational information, but cannot by itself block unrelated sleeves.
+    "lhb_detail_summary": {
+        "required_gap_calendar_days": 5,
+        "block_if_older_than": 10,
+        "empty_status": "WARN",
+        "stale_status": "WARN",
+    },
 }
 
 
@@ -65,10 +80,11 @@ def check_freshness(
             continue
 
         if data.empty:
+            empty_status = str(rule.get("empty_status", "BLOCK"))
             rows.append({
-                "logical_source": source_name, "status": "BLOCK",
+                "logical_source": source_name, "status": empty_status,
                 "last_available_date": None, "days_gap": None,
-                "reason": "source_empty",
+                "reason": "source_empty" if empty_status == "BLOCK" else "source_empty_event_or_sparse",
             })
             continue
 
@@ -95,6 +111,9 @@ def check_freshness(
             status = "WARN"
         else:
             status = "PASS"
+
+        if status == "BLOCK" and rule.get("stale_status"):
+            status = str(rule["stale_status"])
 
         rows.append({
             "logical_source": source_name,
@@ -137,7 +156,7 @@ def _date_range(paths: list[Path]) -> tuple[str | None, str | None]:
         try:
             parquet = pq.ParquetFile(path)
             names = parquet.schema.names
-            date_col = next((col for col in ("trade_date", "date", "上榜日") if col in names), None)
+            date_col = next((col for col in ("trade_date", "snapshot_date", "date", "上榜日") if col in names), None)
             if date_col is None:
                 continue
             index = names.index(date_col)
@@ -156,17 +175,24 @@ def _date_range(paths: list[Path]) -> tuple[str | None, str | None]:
 def _paths_for_source(root: Path, logical_name: str) -> list[Path]:
     data = root / "data"
     mapping = {
-        "stock_daily": [data / "stocks"],
+        "stock_daily": [data / "stocks", data / "daily_refresh" / "stock_daily"],
         "benchmark_csi1000": [data / "benchmark" / "benchmark_csi1000.parquet"],
-        "daily_basic": [data / "tushare" / "daily_basic"],
-        "daily_basic.turnover_rate_f": [data / "tushare" / "daily_basic"],
-        "stk_limit": [data / "tushare" / "stk_limit"],
-        "moneyflow": [data / "tushare" / "moneyflow"],
+        "daily_basic": [data / "tushare" / "daily_basic", data / "daily_refresh" / "daily_basic"],
+        "daily_basic.turnover_rate_f": [data / "tushare" / "daily_basic", data / "daily_refresh" / "daily_basic"],
+        "stk_limit": [data / "tushare" / "stk_limit", data / "daily_refresh" / "stk_limit"],
+        "moneyflow": [data / "tushare" / "moneyflow", data / "daily_refresh" / "moneyflow"],
         "lhb_detail_summary": [data / "tushare" / "lhb_detail" / "lhb_detail_full.parquet", data / "lhb_full.parquet"],
         "industry_pit.sw2021_membership_daily": [data / "industry_pit" / "sw2021_membership_daily.parquet"],
         "option_pcr": [data / "cross_asset" / "option_pcr.parquet", data / "option" / "option_pcr.parquet", data / "options" / "option_pcr.parquet"],
-        "e5c_factor_cache": [root.parent / "analysis_v2" / "data_cache" / "factors"],
+        "e5c_factor_cache": [
+            data / "factor_cache" / "e5c_embedded_v2",
+            root.parent / "analysis_v2" / "data_cache" / "factors",
+        ],
         "stock_basic": [data / "tushare" / "stock_basic"],
+        "st_flags_pit": [data / "tushare" / "namechange"],
+        "gdhs.daily": [data / "tushare" / "gdhs_daily_rebuilt.parquet"],
+        "universe.csi1000_pit": [data / "tushare" / "index_weight" / "csi1000_pit.parquet"],
+        "universe_csi1000_pit": [data / "tushare" / "index_weight" / "csi1000_pit.parquet"],
     }
     matches: list[Path] = []
     for candidate in mapping.get(logical_name, []):
@@ -188,6 +214,9 @@ def _missing_required_columns(paths: list[Path], logical_name: str) -> list[str]
         "lhb_detail_summary": {"上榜日", "代码"},
         "industry_pit.sw2021_membership_daily": {"trade_date"},
         "option_pcr": {"trade_date", "pcr_volume"},
+        "gdhs.daily": {"trade_date", "source_ann_date", "source_end_date", "gdhs_count_current"},
+        "universe.csi1000_pit": {"snapshot_date", "stock_code", "weight"},
+        "universe_csi1000_pit": {"snapshot_date", "stock_code", "weight"},
     }.get(logical_name)
     if not expected or not paths:
         return []

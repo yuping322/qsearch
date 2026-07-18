@@ -81,7 +81,7 @@ if os.path.exists(names_cache):
     print(f"  Cache hit: {len(stock_names)} names")
 else:
     import tushare as ts
-    pro = ts.pro_api('4b33969578cd316eb788f60605711745360834aded78ac672f2a0537')
+    pro = ts.pro_api(os.environ["TUSHARE_TOKEN"])
     codes = factors['stock_code'].unique()
     all_stocks = pro.stock_basic()
     sm = {row['ts_code'][:6]: row['name'] for _, row in all_stocks.iterrows()}
@@ -203,7 +203,7 @@ if len(jun18_row) > 0:
     
     try:
         import tushare as ts
-        pro = ts.pro_api('4b33969578cd316eb788f60605711745360834aded78ac672f2a0537')
+        pro = ts.pro_api(os.environ["TUSHARE_TOKEN"])
         
         # Get latest CSI500 close
         csi500_jun18 = csi500[csi500['trade_date'] >= pd.Timestamp('2026-06-01')]

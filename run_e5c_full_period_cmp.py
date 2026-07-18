@@ -214,6 +214,10 @@ def main():
     panel = _compute_embedded_factors(panel)
     print(f"  Factors computed ({time.time()-t1:.1f}s)", flush=True)
 
+    # Add next_day_ret for portfolio simulation
+    # pct_change is daily return in % units (e.g. 1.5 = 1.5% return)
+    panel["next_day_ret"] = panel.groupby("stock_code")["pct_change"].shift(-1)
+
     # Filter to signal period
     signal_panel = panel[panel["trade_date"] >= pd.Timestamp(START)].copy()
     # Drop warmup-only rows (before START) to reduce size

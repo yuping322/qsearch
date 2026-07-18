@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from .normalize import normalize
+from .publish import commit_staged_publications, publish_dataset, sha256
+from .sources import DailySource, fetched_at_utc
+from .validate import validate
+
+
+CORE_DATASETS = ("trade_calendar", "stock_daily", "stk_limit", "daily_basic", "moneyflow", "benchmark_csi1000")
+# Industry membership is a slow-moving PIT mapping.  The provider carries the
+# latest known mapping forward with its effective date, so it is deliberately
+# not a daily source gate.  PCR and E5c are true daily paper inputs.
+EXTENDED_DATASETS = ("option_pcr", "e5c_factor_cache")
+
+
+@dataclass(frozen=True)
+class RefreshResult:
+    trade_date: str
+    status: str
+    output_dir: Path
+    source_status: pd.DataFrame
+
+
+class DailyRefresh:
+    """Refresh a date as an auditable release; no partial source is published."""
+
+    def __init__(self, root: Path, source: DailySource, output_root: Path | None = None) -> None:
+        self.root = Path(root)
+        self.data_root = self.root / "data"
+        self.source = source
+        # Keep mutable operational receipts separate from immutable,
+        # profile-aware releases published by data_release.py.
+        self.output_root = output_root or self.root / "output" / "short_alpha_review" / "daily_refresh_runs"
+
+    @staticmethod
+    def _write_json_atomic(path: Path, payload: dict[str, object]) -> None:
+        temporary = path.with_suffix(path.suffix + ".writing")
+        temporary.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+        os.replace(temporary, path)
+
+    def run(self, trade_date: str, *, datasets: tuple[str, ...] = CORE_DATASETS, publish: bool = True) -> RefreshResult:
+        date = pd.Timestamp(trade_date).strftime("%Y-%m-%d")
+        out = self.output_root / f"trade_date={date}"
+        stage = self.data_root / ".staging" / "daily_refresh" / f"trade_date={date}"
+        out.mkdir(parents=True, exist_ok=True)
+        stage.mkdir(parents=True, exist_ok=True)
+        self._write_json_atomic(out / "manifest.json", {
+            "schema_version": "daily_refresh/1.1", "trade_date": date,
+            "status": "RUNNING", "source_id": self.source.source_id,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "publish_requested": publish, "published": {},
+        })
+        rows: list[dict[str, object]] = []
+        staged: dict[str, pd.DataFrame] = {}
+        for dataset_id in datasets:
+            started = fetched_at_utc()
+            try:
+                raw = self.source.fetch(dataset_id, date)
+                normalized = normalize(dataset_id, raw)
+                normalized.to_parquet(stage / f"{dataset_id}.parquet", index=False)
+                check = validate(dataset_id, normalized, date)
+                staged[dataset_id] = normalized if check.status == "PASS" else pd.DataFrame()
+                rows.append({"dataset_id": dataset_id, "status": check.status, "reason": check.reason,
+                             "row_count": check.row_count, "symbol_count": check.symbol_count,
+                             "started_at": started, "finished_at": fetched_at_utc(),
+                             "staged_sha256": sha256(stage / f"{dataset_id}.parquet")})
+            except Exception as exc:
+                rows.append({"dataset_id": dataset_id, "status": "BLOCK", "reason": f"fetch_error:{type(exc).__name__}",
+                             "row_count": 0, "symbol_count": 0, "started_at": started,
+                             "finished_at": fetched_at_utc(), "staged_sha256": None})
+        board = pd.DataFrame(rows)
+        # Some vendor calendar endpoints are published later than the daily
+        # market tables.  A non-empty all-market daily response is direct
+        # evidence that T was open, so it may repair only that one calendar row.
+        # The provenance remains explicit; a missing stock response never gets
+        # this fallback.
+        calendar_row = board.index[board.dataset_id.eq("trade_calendar") & board.status.eq("BLOCK")]
+        stock_ready = not staged.get("stock_daily", pd.DataFrame()).empty
+        if len(calendar_row) and stock_ready:
+            existing_path = self.data_root / "tushare" / "trade_cal" / "all.parquet"
+            previous = pd.NaT
+            if existing_path.exists():
+                existing = pd.read_parquet(existing_path)
+                if {"trade_date", "is_open"}.issubset(existing.columns):
+                    opens = pd.to_datetime(existing.loc[pd.to_numeric(existing.is_open, errors="coerce").eq(1), "trade_date"], errors="coerce")
+                    previous = opens[opens.lt(pd.Timestamp(date))].max()
+            if pd.isna(previous):
+                previous = pd.Timestamp(date) - pd.offsets.BDay(1)
+            derived = pd.DataFrame({"exchange": ["SSE"], "trade_date": [pd.Timestamp(date)],
+                                    "is_open": [1], "pretrade_date": [previous]})
+            staged["trade_calendar"] = derived
+            derived.to_parquet(stage / "trade_calendar.parquet", index=False)
+            check = validate("trade_calendar", derived, date)
+            row = calendar_row[0]
+            board.loc[row, ["status", "reason", "row_count", "symbol_count", "staged_sha256"]] = [
+                check.status, "derived_open_from_stock_daily", check.row_count, check.symbol_count,
+                sha256(stage / "trade_calendar.parquet"),
+            ]
+        ready = not board.status.eq("BLOCK").any()
+        published: dict[str, list[dict[str, object]]] = {}
+        if ready and publish:
+            publish_stage = stage / "publish"
+            for dataset_id, frame in staged.items():
+                published[dataset_id] = publish_dataset(
+                    self.data_root, dataset_id, frame, stage_root=publish_stage,
+                )
+                # No canonical target is visible during preparation.
+                self._write_json_atomic(out / "publish_progress.json", {
+                    "schema_version": "daily_refresh_publish_progress/1.0",
+                    "trade_date": date, "status": "PREPARING",
+                    "published": published,
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                })
+            self._write_json_atomic(out / "publish_progress.json", {
+                "schema_version": "daily_refresh_publish_progress/1.0",
+                "trade_date": date, "status": "COMMITTING",
+                "published": published,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            })
+            commit_staged_publications(self.data_root, publish_stage)
+        status = "DATA_READY" if ready else "DATA_BLOCKED"
+        board["published"] = bool(ready and publish)
+        board.to_csv(out / "source_status.csv", index=False)
+        coverage = board[["dataset_id", "row_count", "symbol_count", "status", "reason"]]
+        coverage.to_csv(out / "coverage.csv", index=False)
+        manifest = {
+            "schema_version": "daily_refresh/1.1", "trade_date": date, "status": status,
+            "source_id": self.source.source_id, "created_at": datetime.now(timezone.utc).isoformat(),
+            "publish_requested": publish, "published": published,
+            "source_status": board.to_dict(orient="records"),
+        }
+        self._write_json_atomic(out / "manifest.json", manifest)
+        if (out / "publish_progress.json").exists():
+            self._write_json_atomic(out / "publish_progress.json", {
+                "schema_version": "daily_refresh_publish_progress/1.0",
+                "trade_date": date, "status": "COMPLETE" if ready else "BLOCKED",
+                "published": published,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            })
+        return RefreshResult(date, status, out, board)

@@ -75,7 +75,7 @@ short_alpha_admission_system/run_paper.py
 |---|---|---|---|
 | `e5c/d10_v1` | 已迁移 | T+1 open、滚动 D10、资金占用可重放 | 因子公式和外部 cache 仍是 proxy |
 | `industry_heat/tradable_diffusion_v1` | 已迁移 | PIT 行业映射、T+1 VWAP、滚动 D3 已接通 | PCR 发布时间、历史 ST 和弱期仍需审计 |
-| `moneyflow_repair/v2_local_tushare` | 已迁移 | 本地数据契约、单位、PIT policy、T+1 VWAP、滚动 D5 已接通 | 历史 ST、CSI1000 快照与资金流覆盖仍是 WARN；不代表已获准入 |
+| `structure_repair/v2_local_tushare` | 已迁移 | 本地数据契约、单位、PIT policy、T+1 VWAP、滚动 D5 已接通 | 历史 ST、CSI1000 快照与资金流覆盖仍是 WARN；不代表已获准入 |
 | `lhb_overlay/vendor_event_v1` | 已迁移 | T+1 VWAP、滚动 D3，供应商未来收益不入账 | 实际公告发布时间未知，仍只能 Watch |
 
 详细证据和字段差距见 [CURRENT_STATE.md](CURRENT_STATE.md)。
@@ -114,7 +114,7 @@ PYTHONPATH=short_alpha_admission_system/src \
 src/short_alpha_admission/strategies/
 ```
 
-探索代码不放在本项目。四个现有策略要迁入正式代码目录，因为它们是第一批基线，即使 `moneyflow_repair` 当前是 Reject，也需要保留当前终审结论的可复现实现。迁移的是最终信号构造和必要 adapter，不是历史脚本、参数扫描和研究过程。
+探索代码不放在本项目。四个现有策略要迁入正式代码目录，因为它们是第一批基线，即使 `structure_repair` 当前是 Reject，也需要保留当前终审结论的可复现实现。迁移的是最终信号构造和必要 adapter，不是历史脚本、参数扫描和研究过程。
 
 后续新策略在任意外部项目开发。准备统一终审时，按 [STRATEGY_IMPORT_GUIDE.md](STRATEGY_IMPORT_GUIDE.md) 整理最终迁入包；本项目只约束迁入后的代码。
 
@@ -122,7 +122,7 @@ src/short_alpha_admission/strategies/
 
 这个目录用于承载一个独立目标：
 
-> 构建短周期进攻策略准入系统，把 E5c、行业热度、资金流修复、LHB overlay，以及后续挖掘出的所有短周期策略，统一放进同一套评审、过滤、组合和上线纪律里。
+> 构建短周期进攻策略准入系统，把 E5c、行业热度、structure repair、LHB overlay，以及后续挖掘出的所有短周期策略，统一放进同一套评审、过滤、组合和上线纪律里。
 
 它不是新的因子挖掘器，也不是新的大回测框架。
 
@@ -180,14 +180,14 @@ src/short_alpha_admission/strategies/
 |---|---|---|---|---|
 | `e5c` | 中短周期底座 | Core 候选 | T+1 open、滚动 D10 工程链已通 | 公式与 factor cache 仍是 proxy |
 | `industry_heat` | 热板块 beta + 内部 alpha | Window 候选 | tradable diffusion 有首轮准入证据 | 选股少、成本敏感、退潮失效 |
-| `moneyflow_repair` | 错杀修复 | Window 候选 | T+1 VWAP、滚动 D5 工程链已通 | 当前固定版本收益弱，单位/风格待审计 |
+| `structure_repair` | 错杀修复 | Window 候选 | T+1 VWAP、滚动 D5 工程链已通 | 当前固定版本收益弱，单位/风格待审计 |
 | `lhb_overlay` | 事件增强 | Overlay / Watch | T+1 VWAP、滚动 D3 工程链已通 | 样本稀疏，真实发布时间未知 |
 
 阶段性判断：
 
 - `E5c` 保留为主线候选，但要先冻结真实公式和因子 PIT；
 - `industry_heat` 是当前最接近 Window 准入的版本，仍需长期 paper；
-- `moneyflow_repair` 当前版本不能 Promote，但资金修复逻辑可在外部继续研究新版本；
+- `structure_repair` 当前版本不能 Promote，但资金修复逻辑可在外部继续研究新版本；moneyflow 只保留为加权或确认项，不再作为主因子；
 - `LHB` 当前只按小权重 overlay 评审，不承担主仓位。
 
 ## 4. 系统边界
@@ -678,7 +678,7 @@ execution/tradable_return_board.csv
 
 - E5c；
 - industry_heat；
-- moneyflow_repair；
+- structure_repair；
 - LHB overlay；
 - 全部进入同一口径。
 

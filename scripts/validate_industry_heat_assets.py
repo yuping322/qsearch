@@ -119,6 +119,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
 
     industry_path = DATA / "industry" / "industry_2026-06.parquet"
+    pit_industry_path = DATA / "industry_pit" / "sw2021_membership_daily.parquet"
     stocks_dir = DATA / "stocks"
     daily_basic_dir = DATA / "tushare" / "daily_basic"
     moneyflow_dir = DATA / "tushare" / "moneyflow"
@@ -148,6 +149,17 @@ def main() -> int:
         industry,
         ["stock_code", "industry"],
         "Current cache is a static month-level snapshot; PIT industry history is still preferred.",
+    )
+
+    pit_industry = _read_parquet(pit_industry_path)
+    if not pit_industry.empty and "trade_date" in pit_industry.columns:
+        pit_industry["trade_date"] = pd.to_datetime(pit_industry["trade_date"], errors="coerce")
+    pit_industry_check = _summarize_df(
+        "pit_industry_map",
+        pit_industry_path,
+        pit_industry,
+        ["trade_date", "stock_code", "industry"],
+        "Primary source for time-aware industry diffusion and intra-industry selection.",
     )
 
     # Stocks sample
@@ -352,6 +364,7 @@ def main() -> int:
 
     checks = [
         industry_check,
+        pit_industry_check,
         stock_check,
         daily_basic_check,
         moneyflow_check,

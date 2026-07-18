@@ -6,6 +6,8 @@ from typing import Any
 
 import yaml
 
+from .paths import resolve_output_root
+
 
 @dataclass(frozen=True)
 class PeriodSpec:
@@ -40,6 +42,16 @@ class StrategyAllocation:
     version: str | None
     allocation: float
     enabled: bool = True
+    run_state: str = "ACTIVE"
+    family_id: str | None = None
+
+    @property
+    def participates_in_portfolio(self) -> bool:
+        return self.enabled and self.run_state == "ACTIVE" and self.allocation > 0
+
+    @property
+    def is_runnable(self) -> bool:
+        return self.enabled and self.run_state in {"ACTIVE", "SHADOW"}
 
 
 @dataclass(frozen=True)
@@ -137,6 +149,7 @@ def load_config(path: Path, *, run_id: str | None = None, start: str | None = No
                 weights_text: str | None = None, cost: float | None = None,
                 capital_base_cny: float | None = None, min_amount_cny: float | None = None,
                 max_open_gap: float | None = None, participation_rate: float | None = None) -> RunConfig:
+    path = path.resolve()
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     run = raw.get("run", {})
     execution = raw.get("execution", {})
@@ -150,6 +163,8 @@ def load_config(path: Path, *, run_id: str | None = None, start: str | None = No
             version=item.get("version"),
             allocation=float(item.get("allocation", 0.0)),
             enabled=bool(item.get("enabled", True)),
+            run_state=str(item.get("run_state", "ACTIVE")).upper(),
+            family_id=(str(item["family_id"]) if item.get("family_id") is not None else None),
         )
         for item in raw.get("strategies", [])
     )
@@ -165,7 +180,11 @@ def load_config(path: Path, *, run_id: str | None = None, start: str | None = No
             sid, value = item.split("=", 1)
             override_allocations[sid.strip()] = float(value)
         allocations = tuple(
-            StrategyAllocation(item.strategy_id, item.version, override_allocations.get(item.strategy_id, item.allocation), item.enabled)
+            StrategyAllocation(
+                item.strategy_id, item.version,
+                override_allocations.get(item.strategy_id, item.allocation), item.enabled,
+                item.run_state, item.family_id,
+            )
             for item in allocations
         )
     execution = dict(execution)
@@ -203,7 +222,9 @@ def load_config(path: Path, *, run_id: str | None = None, start: str | None = No
         block_star_board=bool(execution.get("block_star_board", True)),
         max_exit_delay=int(execution.get("max_exit_delay", 5)),
         renormalize_after_reject=bool(execution.get("renormalize_after_reject", False)),
-        output_root=output_root or Path(raw.get("outputs", {}).get("root", "output/short_alpha_review/runs")),
+        output_root=(Path(output_root).resolve() if output_root is not None else resolve_output_root(
+            path.parent.parent, raw.get("outputs", {}).get("root"), kind="runs"
+        )),
         data=DataConfig(
             provider=str(data_raw.get("provider", "local_tushare")),
             root=str(data_raw["root"]) if data_raw.get("root") is not None else None,
@@ -232,8 +253,14 @@ def validate_config(config: RunConfig) -> None:
         raise ValueError("duplicate strategy allocations are not allowed")
     if any(item.allocation < 0 for item in config.allocations):
         raise ValueError("strategy allocations must be non-negative")
+    invalid_states = sorted({item.run_state for item in config.allocations} - {"ACTIVE", "SHADOW", "ARCHIVED"})
+    if invalid_states:
+        raise ValueError(f"unsupported strategy run_state values: {', '.join(invalid_states)}")
+    shadow_with_weight = [item.strategy_id for item in config.allocations if item.run_state == "SHADOW" and item.allocation != 0]
+    if shadow_with_weight:
+        raise ValueError("shadow strategies must have zero allocation: " + ", ".join(shadow_with_weight))
     if config.sleeve_mode == "portfolio":
-        active_sum = sum(item.allocation for item in config.allocations if getattr(item, 'enabled', True) and item.allocation > 0)
+        active_sum = sum(item.allocation for item in config.allocations if item.participates_in_portfolio)
         if active_sum > 1.000001:
             raise ValueError(f"portfolio allocations must sum to at most one (got {active_sum:.6f})")
     if any(s.participation_rate <= 0 or s.participation_rate > 1 for s in config.scenarios):

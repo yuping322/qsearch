@@ -16,7 +16,7 @@ from short_alpha_admission.runner import run_registered
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run registered short-alpha strategies singly or as a portfolio")
-    parser.add_argument("--strategies", default="e5c,industry_heat,lhb_overlay,structure_repair,moneyflow_confirm,flow_netmf_tech,flow_calm_flow_turn")
+    parser.add_argument("--strategies", help="comma-separated explicit override; default uses all ACTIVE and SHADOW strategies in the roster")
     parser.add_argument("--weights", help="comma-separated strategy_id=weight pairs")
     parser.add_argument("--start")
     parser.add_argument("--end")
@@ -30,7 +30,7 @@ def main() -> int:
     parser.add_argument("--config", default=str(PROJECT / "config" / "admission.yaml"))
     parser.add_argument("--all-scenarios", action="store_true")
     args = parser.parse_args()
-    ids = [item.strip() for item in args.strategies.split(",") if item.strip()]
+    ids = [item.strip() for item in args.strategies.split(",") if item.strip()] if args.strategies else None
     run_registered(
         root=ROOT, project_root=PROJECT, strategy_ids=ids, start=args.start, end=args.end,
         output_root=Path(args.output_root), run_id=args.run_id, weights_text=args.weights,

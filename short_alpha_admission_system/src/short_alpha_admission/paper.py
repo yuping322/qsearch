@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from .accounting import daily_pnl
+from .allocation import resolve_base_allocations
 from .artifacts import write_json
 from .cards import load_card
 from .config import load_config
@@ -15,7 +16,8 @@ from .execution import ExecutionConfig, apply_execution
 from .market_data import DataRequest, local_provider_from_config
 from .market_data.contracts import canonical_dataset_id
 from .registry import resolve_registry
-from .runner import _weights
+from .paths import data_release_root
+from .paper_book import release_manifest, require_book
 from .schema import validate_signals
 from .paper_report import generate_paper_session_report, generate_paper_book_report
 
@@ -68,31 +70,30 @@ def _prices(provider, signals: pd.DataFrame, start: str, end: str | None) -> pd.
     return prices
 
 
-def _paper_context(project_root: Path, specs, weights_text: str | None):
-    config_path = project_root / "config" / "admission.yaml"
-    config = None
-    if config_path.exists():
-        try:
-            config = load_config(config_path)
-        except (ValueError, KeyError) as exc:
-            # Paper mode can proceed with registry defaults when
-            # the full admission config is not paper-compatible
-            config = None
+def _default_profile(project_root: Path) -> Path:
+    # The paper and admission CLIs must share the same default universe.
+    # Legacy profiles remain available only when passed explicitly.
+    preferred = project_root / "config" / "paper_roster_v1.yaml"
+    return preferred if preferred.exists() else project_root / "config" / "admission.yaml"
+
+
+def _paper_context(project_root: Path, specs, weights_text: str | None, profile_path: Path | None = None):
+    config_path = (profile_path or _default_profile(project_root)).resolve()
+    if not config_path.exists():
+        raise FileNotFoundError(f"paper profile is required: {config_path}")
     if weights_text:
-        weights = _weights(specs, weights_text)
-    elif config is not None:
-        configured = {item.strategy_id: item.allocation for item in config.allocations}
-        weights = {spec.strategy_id: configured.get(spec.strategy_id, spec.default_weight) for spec in specs}
-    else:
-        weights = {spec.strategy_id: spec.default_weight for spec in specs}
+        raise ValueError("paper weights are frozen by the profile; create a new profile instead of --weights")
+    config = load_config(config_path)
+    states = {item.strategy_id: item.run_state for item in config.allocations}
     cards = [load_card(spec.card_path) for spec in specs]
+    base = resolve_base_allocations(config, specs, cards)
+    weights = {sid: allocation.base_weight for sid, allocation in base.items()}
     for spec, card in zip(specs, cards):
-        if weights[spec.strategy_id] <= 0:
+        if states.get(spec.strategy_id) == "ACTIVE" and weights[spec.strategy_id] <= 0:
             raise ValueError(f"paper weight must be positive for {spec.strategy_id}")
-        if card.max_portfolio_weight is not None and weights[spec.strategy_id] > card.max_portfolio_weight + 1e-9:
+        if states.get(spec.strategy_id) == "ACTIVE" and card.max_portfolio_weight is not None and weights[spec.strategy_id] > card.max_portfolio_weight + 1e-9:
             raise ValueError(f"paper weight exceeds card max for {spec.strategy_id}")
-    entry_model = config.primary.entry_model if config is not None else None
-    return config, weights, cards, entry_model
+    return config, weights, cards, config.primary.entry_model, states, config_path
 
 
 def _next_trade_date(provider, date: pd.Timestamp) -> pd.Timestamp:
@@ -147,6 +148,78 @@ def _source_health(provider, cards, date: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _pending_orders_for_date(book: Path, date: str) -> pd.DataFrame:
+    """Read immutable orders created by earlier sessions for today's entry."""
+    frames = []
+    for session in sorted((book / "sessions").glob("trade_date=*")):
+        path = session / "planned_orders.parquet"
+        if not path.exists():
+            continue
+        orders = pd.read_parquet(path)
+        if "planned_entry_date" not in orders:
+            continue
+        planned = pd.to_datetime(orders["planned_entry_date"], errors="coerce")
+        matched = orders[planned.eq(pd.Timestamp(date))].copy()
+        if not matched.empty:
+            frames.append(matched)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def _prior_fills(book: Path) -> pd.DataFrame:
+    frames = []
+    for session in sorted((book / "sessions").glob("trade_date=*")):
+        path = session / "fills.parquet"
+        if path.exists():
+            frame = pd.read_parquet(path)
+            if not frame.empty:
+                frames.append(frame)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def _settle_pending_orders(
+    provider,
+    pending: pd.DataFrame,
+    specs,
+    weights: dict[str, float],
+    states: dict[str, str],
+    *,
+    date: str,
+    cost: float,
+    paper_slippage_bps: float,
+    capital_base_cny: float,
+    min_amount_cny: float,
+    max_open_gap: float,
+    participation_rate: float,
+) -> pd.DataFrame:
+    """Turn yesterday's persisted orders into today's simulated fills."""
+    if pending.empty:
+        return pd.DataFrame()
+    fills = []
+    for spec in specs:
+        orders = pending[pending["strategy_id"].eq(spec.strategy_id)].copy()
+        if orders.empty:
+            continue
+        entry_model = str(orders.get("entry_model", pd.Series([spec.entry_model])).iloc[0])
+        prices = _prices(provider, orders, str(pd.to_datetime(orders["signal_date"]).min().date()), date)
+        capital_weight = weights[spec.strategy_id] if states.get(spec.strategy_id, "ACTIVE") == "ACTIVE" else 1.0
+        executions = apply_execution(orders, prices, ExecutionConfig(
+            one_way_cost=cost, capital_base_cny=capital_base_cny * capital_weight,
+            min_amount_cny=min_amount_cny, max_open_gap=max_open_gap,
+            participation_rate=participation_rate, entry_model=entry_model,
+            scenario_id=f"paper_{entry_model}_{int(cost * 10000)}bp",
+        ))
+        executions = executions[executions["entry_date"].eq(pd.Timestamp(date))].copy()
+        if executions.empty:
+            continue
+        executions["paper_status"] = executions["can_enter"].map({True: "SIMULATED", False: "REJECTED"})
+        executions["paper_slippage_bps"] = paper_slippage_bps
+        executions["model_entry_price"] = executions["entry_price"]
+        executions.loc[executions["can_enter"], "entry_price"] *= 1.0 + paper_slippage_bps / 10000.0
+        executions["paper_fill_price"] = executions["entry_price"]
+        fills.append(executions)
+    return pd.concat(fills, ignore_index=True) if fills else pd.DataFrame()
+
+
 def _write_rollup(book: Path, *, run_id: str, strategies: list[str]) -> None:
     """Rebuild book-level logs only from immutable session artifacts."""
     sessions = sorted((book / "sessions").glob("trade_date=*"))
@@ -156,6 +229,7 @@ def _write_rollup(book: Path, *, run_id: str, strategies: list[str]) -> None:
         "fills.parquet": "paper_fill_log.parquet",
         "holdings.parquet": "paper_holdings.parquet",
         "daily_pnl.parquet": "paper_daily_pnl.parquet",
+        "portfolio_daily_pnl.parquet": "paper_portfolio_daily_pnl.parquet",
         "data_health.parquet": "paper_data_health.parquet",
     }
     for source, target in mapping.items():
@@ -209,14 +283,23 @@ def paper_preflight(
     strategy_ids: list[str] | None,
     trade_date: str,
     weights_text: str | None = None,
+    profile_path: Path | None = None,
+    require_release: bool = False,
 ) -> pd.DataFrame:
     """Return the per-strategy current-day data gate without writing a book."""
     specs = resolve_registry(project_root, strategy_ids)
-    config, _, cards, _ = _paper_context(project_root, specs, weights_text)
-    if config is None:
-        raise RuntimeError("paper preflight requires config/admission.yaml")
+    config, _, cards, _, _, _ = _paper_context(project_root, specs, weights_text, profile_path)
     provider = local_provider_from_config(root, project_root, config.data)
-    return _source_health(provider, cards, pd.Timestamp(trade_date).strftime("%Y-%m-%d"))
+    date = pd.Timestamp(trade_date).strftime("%Y-%m-%d")
+    health = _source_health(provider, cards, date)
+    if require_release:
+        release_hash, release = release_manifest(data_release_root(project_root), date)
+        health = health.copy()
+        health["release_id"] = release_hash
+        if not release_hash or not release or release.get("status") != "DATA_READY":
+            health.loc[:, "status"] = "BLOCK"
+            health.loc[:, "reason"] = "data_release_missing_or_not_ready"
+    return health
 
 
 def run_paper_session(
@@ -234,12 +317,11 @@ def run_paper_session(
     min_amount_cny: float = 10_000_000.0,
     max_open_gap: float = 0.07,
     participation_rate: float = 0.02,
+    profile_path: Path | None = None,
 ) -> Path:
     specs = resolve_registry(project_root, strategy_ids)
-    config, weights, cards, configured_entry_model = _paper_context(project_root, specs, weights_text)
-    provider = local_provider_from_config(root, project_root, config.data) if config is not None else None
-    if provider is None:
-        raise RuntimeError("paper session requires config/admission.yaml to define the local data provider")
+    config, weights, cards, configured_entry_model, states, _ = _paper_context(project_root, specs, weights_text, profile_path)
+    provider = local_provider_from_config(root, project_root, config.data)
     out = output_root / run_id
     if out.exists():
         raise FileExistsError(f"paper run directory already exists: {out}")
@@ -262,10 +344,13 @@ def run_paper_session(
         signals = signals.copy()
         signals["entry_model"] = entry_model
         validate_signals(signals)
-        signals["portfolio_weight"] = weights[spec.strategy_id]
+        state = states.get(spec.strategy_id, "ACTIVE")
+        effective_weight = weights[spec.strategy_id] if state == "ACTIVE" else 1.0
+        signals["portfolio_weight"] = weights[spec.strategy_id] if state == "ACTIVE" else 0.0
+        signals["run_state"] = state
         prices = _prices(provider, signals, start, end)
         executions = apply_execution(signals, prices, ExecutionConfig(
-            one_way_cost=cost, capital_base_cny=capital_base_cny * weights[spec.strategy_id],
+            one_way_cost=cost, capital_base_cny=capital_base_cny * effective_weight,
             min_amount_cny=min_amount_cny, max_open_gap=max_open_gap,
             participation_rate=participation_rate, entry_model=entry_model,
         ))
@@ -286,6 +371,9 @@ def run_paper_session(
         )
         daily, _ = daily_pnl(paper_executions, prices, cost=cost, max_exit_delay=5)
         daily["paper_run_id"] = run_id
+        daily["run_state"] = state
+        daily["measurement_scope"] = "portfolio" if state == "ACTIVE" else "standalone_shadow"
+        daily["portfolio_contribution"] = daily["net_return"] * (weights[spec.strategy_id] if state == "ACTIVE" else 0.0)
         signal_frames.append(signals)
         order_frames.append(orders)
         fill_frames.append(fills)
@@ -347,6 +435,8 @@ def run_paper_daily(
     min_amount_cny: float = 10_000_000.0,
     max_open_gap: float = 0.07,
     participation_rate: float = 0.02,
+    profile_path: Path | None = None,
+    book_kind: str = "REHEARSAL",
 ) -> Path:
     """Append one deterministic paper session.
 
@@ -356,12 +446,14 @@ def run_paper_daily(
     idempotent.
     """
     specs = resolve_registry(project_root, strategy_ids)
-    config, weights, cards, configured_entry_model = _paper_context(project_root, specs, weights_text)
-    provider = local_provider_from_config(root, project_root, config.data) if config is not None else None
-    if provider is None:
-        raise RuntimeError("paper daily requires config/admission.yaml to define the local data provider")
+    config, weights, cards, configured_entry_model, states, resolved_profile = _paper_context(project_root, specs, weights_text, profile_path)
+    provider = local_provider_from_config(root, project_root, config.data)
     date = pd.Timestamp(trade_date).strftime("%Y-%m-%d")
     root_out = output_root / run_id
+    book_contract = require_book(
+        root_out, project_root=project_root, profile_path=resolved_profile, strategy_ids=[spec.strategy_id for spec in specs],
+        require_forward=book_kind.upper() == "FORWARD",
+    )
     session = root_out / "sessions" / f"trade_date={date}"
     root_out.mkdir(parents=True, exist_ok=True)
     state = root_out / "state.json"
@@ -369,6 +461,13 @@ def run_paper_daily(
         previous_date = pd.Timestamp(json.loads(state.read_text(encoding="utf-8")).get("last_trade_date"))
         if previous_date > pd.Timestamp(date):
             raise ValueError(f"paper trade_date moves backwards: {date} < {previous_date.date()}")
+    release_hash, release = release_manifest(data_release_root(project_root), date)
+    if book_kind.upper() == "FORWARD":
+        if not release_hash or not release or release.get("status") != "DATA_READY":
+            raise RuntimeError("forward paper requires a DATA_READY release for the signal date")
+        first_eligible = book_contract.get("first_eligible_trade_date")
+        if first_eligible and date < str(first_eligible)[:10]:
+            raise RuntimeError("forward session predates the frozen book cutover")
     config_payload = {
         "trade_date": date, "history_start": history_start, "strategies": [{"strategy_id": s.strategy_id} for s in specs],
         "weights": weights, "one_way_cost": cost, "paper_slippage_bps": paper_slippage_bps,
@@ -376,6 +475,8 @@ def run_paper_daily(
         "min_amount_cny": min_amount_cny, "max_open_gap": max_open_gap,
         "entry_model": configured_entry_model, "strategy_versions": {s.strategy_id: s.version for s in specs},
         "card_sha256": {s.strategy_id: c.sha256 for s, c in zip(specs, cards)},
+        "profile_sha256": book_contract.get("profile_sha256"), "book_kind": book_kind.upper(),
+        "data_release_id": release_hash,
     }
     config_hash = hashlib.sha256(json.dumps(config_payload, sort_keys=True).encode()).hexdigest()
     existing_manifest = session / "manifest.json"
@@ -396,48 +497,59 @@ def run_paper_daily(
     blocked = set(health.loc[health.status.eq("BLOCK"), "strategy_id"].unique()) if not health.empty else set()
     strategy_status: list[dict[str, object]] = []
     for spec in specs:
+        run_state = states.get(spec.strategy_id, "ACTIVE")
         if spec.strategy_id in blocked:
-            strategy_status.append({"strategy_id": spec.strategy_id, "status": "DATA_BLOCKED",
+            strategy_status.append({"strategy_id": spec.strategy_id, "run_state": run_state, "status": "DATA_BLOCKED",
                                     "reason": ";".join(health.loc[(health.strategy_id.eq(spec.strategy_id)) & health.status.eq("BLOCK"), "reason"].tolist())})
             continue
-        signals_all, _ = spec.builder(root, history_start, date, data_provider=provider)
-        if signals_all.empty:
-            strategy_status.append({"strategy_id": spec.strategy_id, "status": "NO_SIGNAL", "reason": "builder_generated_no_signals"})
+        try:
+            signals_all, _ = spec.builder(root, history_start, date, data_provider=provider)
+        except Exception as exc:
+            strategy_status.append({"strategy_id": spec.strategy_id, "run_state": run_state, "status": "FAILED",
+                                    "reason": f"builder_error:{type(exc).__name__}"})
             continue
-        strategy_status.append({"strategy_id": spec.strategy_id, "status": "READY", "reason": ""})
+        if signals_all.empty:
+            strategy_status.append({"strategy_id": spec.strategy_id, "run_state": run_state, "status": "NO_SIGNAL", "reason": "builder_generated_no_signals"})
+            continue
+        strategy_status.append({"strategy_id": spec.strategy_id, "run_state": run_state, "status": "READY", "reason": ""})
         entry_model = configured_entry_model or spec.entry_model
         signals_all = signals_all.copy()
         signals_all["entry_model"] = entry_model
+        signals_all["run_state"] = run_state
         validate_signals(signals_all)
         current_signals = signals_all[signals_all["signal_date"].eq(pd.Timestamp(date))].copy()
-        past_signals = signals_all[signals_all["signal_date"].lt(pd.Timestamp(date))].copy()
         if not current_signals.empty:
-            current_signals["portfolio_weight"] = weights[spec.strategy_id]
+            current_signals["portfolio_weight"] = weights[spec.strategy_id] if run_state == "ACTIVE" else 0.0
             current_signals["paper_status"] = "PENDING_T_PLUS_1"
             current_signals["planned_entry_date"] = _next_trade_date(provider, pd.Timestamp(date))
             signal_frames.append(current_signals)
             order_frames.append(current_signals.copy())
-        if past_signals.empty:
-            continue
-        prices = _prices(provider, past_signals, history_start, date)
-        executions = apply_execution(past_signals, prices, ExecutionConfig(
-            one_way_cost=cost, capital_base_cny=capital_base_cny * weights[spec.strategy_id],
-            min_amount_cny=min_amount_cny, max_open_gap=max_open_gap,
-            participation_rate=participation_rate, entry_model=entry_model,
-            scenario_id=f"paper_{entry_model}_{int(cost * 10000)}bp",
-        ))
-        current_fills = executions[executions["entry_date"].eq(pd.Timestamp(date))].copy()
-        current_fills["paper_status"] = current_fills["can_enter"].map({True: "SIMULATED", False: "REJECTED"})
-        current_fills["paper_slippage_bps"] = paper_slippage_bps
-        current_fills["paper_fill_price"] = current_fills["entry_price"] * (1.0 + paper_slippage_bps / 10000.0)
-        paper_executions = executions.copy()
-        current_mask = paper_executions["entry_date"].eq(pd.Timestamp(date)) & paper_executions["can_enter"]
-        paper_executions.loc[current_mask, "entry_price"] = paper_executions.loc[current_mask, "entry_price"] * (1.0 + paper_slippage_bps / 10000.0)
-        daily, holdings = daily_pnl(paper_executions, prices, cost=cost, max_exit_delay=5)
+    # Settlement deliberately reads yesterday's persisted orders.  It never
+    # rebuilds historical signals with today's code or data.
+    current_fills = _settle_pending_orders(
+        provider, _pending_orders_for_date(root_out, date), specs, weights, states,
+        date=date, cost=cost, paper_slippage_bps=paper_slippage_bps,
+        capital_base_cny=capital_base_cny, min_amount_cny=min_amount_cny,
+        max_open_gap=max_open_gap, participation_rate=participation_rate,
+    )
+    if not current_fills.empty:
+        fill_frames.append(current_fills)
+    prior_fills = _prior_fills(root_out)
+    fill_history = [frame for frame in [prior_fills, current_fills] if not frame.empty]
+    all_fills = pd.concat(fill_history, ignore_index=True) if fill_history else pd.DataFrame()
+    if not all_fills.empty:
+        prices = _prices(provider, all_fills, str(pd.to_datetime(all_fills["signal_date"]).min().date()), date)
+        daily, holdings = daily_pnl(all_fills[all_fills["can_enter"]].copy(), prices, cost=cost, max_exit_delay=5)
         daily = daily[daily["trade_date"].eq(pd.Timestamp(date))].copy()
         holdings = holdings[holdings["trade_date"].eq(pd.Timestamp(date))].copy()
-        if not current_fills.empty:
-            fill_frames.append(current_fills)
+        for spec in specs:
+            state_value = states.get(spec.strategy_id, "ACTIVE")
+            mask = daily["strategy_id"].eq(spec.strategy_id) if "strategy_id" in daily else pd.Series(False, index=daily.index)
+            daily.loc[mask, "run_state"] = state_value
+            daily.loc[mask, "measurement_scope"] = "portfolio" if state_value == "ACTIVE" else "standalone_shadow"
+            daily.loc[mask, "portfolio_contribution"] = daily.loc[mask, "net_return"] * (weights[spec.strategy_id] if state_value == "ACTIVE" else 0.0)
+        if not holdings.empty:
+            holdings["run_state"] = holdings["strategy_id"].map(states).fillna("ACTIVE")
         if not daily.empty:
             pnl_frames.append(daily)
         if not holdings.empty:
@@ -455,7 +567,17 @@ def run_paper_daily(
         fills_all = pd.concat(fill_frames, ignore_index=True)
         pnl_all = enhance_daily_pnl(pnl_all, fills_all, capital_base_cny)
         pnl_frames = [pnl_all]
-    pd.concat(pnl_frames, ignore_index=True).to_parquet(session / "daily_pnl.parquet", index=False) if pnl_frames else pd.DataFrame().to_parquet(session / "daily_pnl.parquet", index=False)
+    pnl_session = pd.concat(pnl_frames, ignore_index=True) if pnl_frames else pd.DataFrame()
+    pnl_session.to_parquet(session / "daily_pnl.parquet", index=False)
+    if not pnl_session.empty:
+        active_pnl = pnl_session[pnl_session["run_state"].eq("ACTIVE")].copy()
+        portfolio_pnl = active_pnl.groupby("trade_date", as_index=False).agg(
+            net_return=("portfolio_contribution", "sum"),
+            active_strategy_count=("strategy_id", "nunique"),
+        )
+    else:
+        portfolio_pnl = pd.DataFrame(columns=["trade_date", "net_return", "active_strategy_count"])
+    portfolio_pnl.to_parquet(session / "portfolio_daily_pnl.parquet", index=False)
     pd.concat(holding_frames, ignore_index=True).to_parquet(session / "holdings.parquet", index=False) if holding_frames else pd.DataFrame().to_parquet(session / "holdings.parquet", index=False)
     summary = pd.DataFrame([{
         "trade_date": date,
@@ -466,11 +588,18 @@ def run_paper_daily(
     }])
     summary.to_csv(session / "deviation_summary.csv", index=False)
     pd.DataFrame(strategy_status).to_csv(session / "strategy_status.csv", index=False)
+    active_ready = any(row.get("run_state") == "ACTIVE" and row.get("status") in {"READY", "NO_SIGNAL"} for row in strategy_status)
+    session_status = "PARTIAL" if any(row.get("status") in {"DATA_BLOCKED", "FAILED"} for row in strategy_status) else "COMPLETE"
+    if not active_ready:
+        session_status = "FAILED"
     write_json(session / "manifest.json", {
         "schema_version": "paper_session/1.0", "run_id": run_id, "mode": "paper_daily",
         "trade_date": date, "history_start": history_start, "config_sha256": config_hash,
+        "book_kind": book_kind.upper(), "data_release_id": release_hash,
+        "previous_session": json.loads(state.read_text(encoding="utf-8")).get("last_session") if state.exists() else None,
         "live_order_routing": False, "created_at": datetime.now().isoformat(),
         "strategy_status": strategy_status,
+        "status": session_status,
         "data_health": {"block_count": int(health.status.eq("BLOCK").sum()) if not health.empty else 0,
                         "warn_count": int(health.status.eq("WARN").sum()) if not health.empty else 0},
         "data_snapshot": provider.snapshot(),

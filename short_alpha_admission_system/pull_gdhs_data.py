@@ -1,39 +1,33 @@
 #!/usr/bin/env python3
-"""Download tushare stk_holdernumber (股东户数) data for all A-share stocks.
+"""Build a point-in-time shareholder-count (GDHS) daily panel.
 
-Produces a single rebuilt parquet file ``data/tushare/gdhs_daily_rebuilt.parquet``
-with forward-filled quarterly shareholder count data for use by
-the GDHS factor computation module (``gdhs_factors.py``).
+The Tushare ``stk_holdernumber`` endpoint exposes the report period
+(``end_date``), the public announcement date (``ann_date``), and the actual
+shareholder count (``holder_num``).  A signal may use a disclosure only on or
+after ``ann_date``.  Using ``end_date`` as the effective date leaks future
+information, often by several weeks.
 
-The rebuild process:
-1. Download raw ``stk_holdernumber`` data via tushare pro for each stock.
-2. Forward-fill to daily frequency using the trade calendar.
-3. Preserve top10 holder columns from existing data where available.
-4. Write the combined parquet.
-
-API caveat (2026-07):
-  tushare ``stk_holdernumber`` returns only 4 columns:
-    ts_code, ann_date, end_date, holder_num
-  No ``change_pct``, ``top10_*``, or ``holder_avg`` fields are available.
-  - ``change_pct`` is computed as (current/prev-1)*100 from sequential end_dates.
-  - Top10 columns are preserved from any existing parquet, or left as NaN.
-
-Rate limiting: tushare free tier = 500 calls/minute. For 5400 stocks this takes
-~11 minutes minimum. The script adds 0.12s sleep between calls to stay under
-the rate limit (~500/min).
+This script keeps a resumable raw API cache and creates an admission-grade
+daily panel whose values become effective on the first trading session on or
+after the announcement date.  Writes are atomic: the production parquet is
+replaced only after the rebuilt file passes its invariants.
 
 Usage
 -----
-    PYTHONPATH=src TUSHARE_TOKEN=xxx .venv/bin/python pull_gdhs_data.py
+    # Download/refresh the raw cache, then rebuild the daily PIT panel.
+    .venv/bin/python pull_gdhs_data.py --refresh
 
-Requires a valid tushare API token set via environment variable
-``TUSHARE_TOKEN``.
+    # Rebuild from an existing raw cache without calling Tushare.
+    .venv/bin/python pull_gdhs_data.py --skip-download
 """
 
 from __future__ import annotations
 
-import time
+import argparse
+import os
 import sys
+import shutil
+import time
 from pathlib import Path
 
 import numpy as np
@@ -46,221 +40,528 @@ if str(SRC) not in sys.path:
 from short_alpha_admission.market_data.local_tushare import normalize_stock_code
 
 
-RATE_LIMIT_SLEEP = 0.13  # ~460 calls/min, safe for 500/min limit
+RATE_LIMIT_SLEEP = 0.13
+RAW_COLUMNS = ["stock_code", "ann_date", "end_date", "holder_num"]
+TOP10_RAW_COLUMNS = [
+    "stock_code", "ann_date", "end_date", "holder_name", "hold_amount", "hold_ratio",
+]
+DAILY_COLUMNS = [
+    "stock_code",
+    "trade_date",
+    "source_ann_date",
+    "source_end_date",
+    "gdhs_count_current",
+    "holder_number_1q",
+    "gdhs_change_pct",
+    "gdhs_age_days",
+    "top10_source_ann_date",
+    "top10_source_end_date",
+    "top10_total_ratio",
+    "top10_herfindahl",
+    "top10_top1_ratio",
+]
 
 
-def _load_stock_basic(root: Path) -> pd.DataFrame:
-    path = root / "data" / "tushare" / "stock_basic" / "static.parquet"
+def _atomic_parquet(frame: pd.DataFrame, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    frame.to_parquet(temporary, index=False)
+    os.replace(temporary, path)
+
+
+def _load_stock_basic(data_root: Path) -> pd.DataFrame:
+    path = data_root / "tushare" / "stock_basic" / "static.parquet"
     if not path.exists():
-        print(f"ERROR: stock_basic not found at {path}")
-        sys.exit(1)
-    df = pd.read_parquet(path, columns=["stock_code"])
-    df["stock_code"] = df["stock_code"].map(normalize_stock_code)
-    return df.dropna(subset=["stock_code"])
+        raise FileNotFoundError(f"stock_basic not found: {path}")
+    frame = pd.read_parquet(path, columns=["stock_code"])
+    frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
+    return frame.dropna(subset=["stock_code"]).drop_duplicates()
 
 
-def _load_trade_calendar(root: Path) -> pd.DataFrame:
-    from short_alpha_admission.market_data.local_tushare import LocalTushareProvider
-    from short_alpha_admission.market_data.contracts import DataRequest
-    provider = LocalTushareProvider(root, strict=False)
-    cal = provider.read("trade_calendar", DataRequest.build())
-    if cal.empty:
-        print("WARNING: trade calendar is empty, using all calendar days")
-        return pd.DataFrame()
-    trading = cal[cal["is_open"] == 1]["trade_date"].drop_duplicates().sort_values()
-    return pd.DataFrame({"trade_date": trading})
-
-
-def _load_existing_data(root: Path) -> pd.DataFrame:
-    """Load existing parquet to preserve top10_* columns if available."""
-    path = root / "data" / "tushare" / "gdhs_daily_rebuilt.parquet"
-    if path.exists():
-        df = pd.read_parquet(path)
-        top10_cols = [c for c in df.columns if c.startswith("top10_")]
-        if top10_cols:
-            print(f"Found existing data with {len(top10_cols)} top10 columns: {top10_cols}")
-            keep = ["stock_code", "trade_date"] + top10_cols
-            return df[keep].copy()
-    return pd.DataFrame()
-
-
-def _compute_change_pct(raw: pd.DataFrame) -> pd.DataFrame:
-    """Compute gdhs_change_pct from holder_num changes between end_dates per stock."""
-    raw = raw.sort_values(["stock_code", "end_date"]).copy()
-    raw["prev_holder_num"] = raw.groupby("stock_code")["holder_num"].shift(1)
-    raw["gdhs_change_pct"] = np.where(
-        raw["prev_holder_num"].notna() & (raw["prev_holder_num"] > 0),
-        (raw["holder_num"] / raw["prev_holder_num"] - 1) * 100.0,
-        np.nan,
+def _load_trade_dates(data_root: Path) -> pd.DataFrame:
+    path = data_root / "tushare" / "trade_cal" / "all.parquet"
+    if not path.exists():
+        raise FileNotFoundError(f"trade calendar not found: {path}")
+    frame = pd.read_parquet(path)
+    frame["trade_date"] = pd.to_datetime(frame["trade_date"], errors="coerce")
+    if "is_open" in frame.columns:
+        frame = frame[pd.to_numeric(frame["is_open"], errors="coerce").eq(1)]
+    return (
+        frame[["trade_date"]]
+        .dropna()
+        .drop_duplicates()
+        .sort_values("trade_date")
+        .reset_index(drop=True)
     )
-    return raw.drop(columns=["prev_holder_num"])
 
 
-def _download_all_stocks(pro, codes: list[str], output_path: Path) -> pd.DataFrame:
-    total = len(codes)
-    all_frames: list[pd.DataFrame] = []
-    downloaded = 0
-    skipped = 0
-    last_report = 0
+def _to_ts_code(stock_code: str) -> str:
+    exchange, code = stock_code.split(".", 1)
+    suffix = "SH" if exchange == "sh" else "BJ" if exchange == "bj" else "SZ"
+    return f"{code}.{suffix}"
 
-    for i, code in enumerate(codes, 1):
-        parts = code.split(".")
-        if len(parts) != 2:
-            skipped += 1
-            continue
-        ts_code = f"{parts[1].upper()}.{parts[0].upper()}"
 
-        # Rate limiting: sleep every call
-        if i > 1:
-            time.sleep(RATE_LIMIT_SLEEP)
+def _normalise_raw(raw: pd.DataFrame) -> pd.DataFrame:
+    missing = sorted(set(RAW_COLUMNS) - set(raw.columns))
+    if missing:
+        raise ValueError(f"GDHS raw cache missing columns: {missing}")
+    frame = raw[RAW_COLUMNS].copy()
+    frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
+    frame["ann_date"] = pd.to_datetime(frame["ann_date"], errors="coerce")
+    frame["end_date"] = pd.to_datetime(frame["end_date"], errors="coerce")
+    frame["holder_num"] = pd.to_numeric(frame["holder_num"], errors="coerce")
+    frame = frame.dropna(subset=RAW_COLUMNS)
+    frame = frame[frame["holder_num"].gt(0)]
+    frame = frame[frame["ann_date"].ge(frame["end_date"])]
+    return (
+        frame.drop_duplicates()
+        .sort_values(["stock_code", "ann_date", "end_date", "holder_num"])
+        .reset_index(drop=True)
+    )
 
+
+def _normalise_top10_raw(raw: pd.DataFrame) -> pd.DataFrame:
+    missing = sorted(set(TOP10_RAW_COLUMNS) - set(raw.columns))
+    if missing:
+        raise ValueError(f"GDHS top-10 raw cache missing columns: {missing}")
+    frame = raw[TOP10_RAW_COLUMNS].copy()
+    frame["stock_code"] = frame["stock_code"].map(normalize_stock_code)
+    frame["ann_date"] = pd.to_datetime(frame["ann_date"], errors="coerce")
+    frame["end_date"] = pd.to_datetime(frame["end_date"], errors="coerce")
+    frame["holder_name"] = frame["holder_name"].astype("string")
+    frame["hold_amount"] = pd.to_numeric(frame["hold_amount"], errors="coerce")
+    frame["hold_ratio"] = pd.to_numeric(frame["hold_ratio"], errors="coerce")
+    frame = frame.dropna(subset=["stock_code", "ann_date", "end_date", "holder_name", "hold_ratio"])
+    frame = frame[frame["hold_ratio"].ge(0) & frame["ann_date"].ge(frame["end_date"])]
+    return (
+        frame.drop_duplicates()
+        .sort_values(["stock_code", "ann_date", "end_date", "hold_ratio"], ascending=[True, True, True, False])
+        .reset_index(drop=True)
+    )
+
+
+def _download_raw(
+    pro,
+    codes: list[str],
+    cache_path: Path,
+    *,
+    refresh: bool,
+    sleep_seconds: float = RATE_LIMIT_SLEEP,
+    checkpoint_every: int = 100,
+) -> pd.DataFrame:
+    cached = pd.DataFrame(columns=RAW_COLUMNS)
+    if cache_path.exists():
+        cached = _normalise_raw(pd.read_parquet(cache_path))
+    cached_codes = set(cached["stock_code"])
+    pending = codes if refresh else [code for code in codes if code not in cached_codes]
+    print(
+        f"Raw cache: {len(cached):,} rows / {len(cached_codes):,} stocks; "
+        f"API requests pending: {len(pending):,}",
+        flush=True,
+    )
+
+    downloaded: list[pd.DataFrame] = []
+    failures: list[str] = []
+    for index, stock_code in enumerate(pending, 1):
+        if index > 1:
+            time.sleep(sleep_seconds)
         try:
-            df = pro.stk_holdernumber(
-                ts_code=ts_code,
+            result = pro.stk_holdernumber(
+                ts_code=_to_ts_code(stock_code),
                 fields="ts_code,ann_date,end_date,holder_num",
             )
         except Exception as exc:
-            print(f"  [{i}/{total}] {code} — ERROR: {exc}")
-            skipped += 1
-            # On rate limit, sleep extra
+            failures.append(stock_code)
+            print(f"[{index}/{len(pending)}] {stock_code}: {type(exc).__name__}: {exc}", flush=True)
             if "频率超限" in str(exc):
-                print("  Rate limited, sleeping 3s...")
                 time.sleep(3.0)
             continue
-
-        if df is None or df.empty:
-            skipped += 1
-            if i % 500 == 0:
-                print(f"  [{i}/{total}] {code} — no data")
+        if result is None or result.empty:
+            failures.append(stock_code)
             continue
+        result = result.copy()
+        result["stock_code"] = stock_code
+        downloaded.append(result[["stock_code", "ann_date", "end_date", "holder_num"]])
 
-        # Keep only rows with actual holder_num
-        df = df[df["holder_num"].notna()].copy()
-        if df.empty:
-            skipped += 1
-            continue
+        if index % checkpoint_every == 0:
+            combined = _normalise_raw(pd.concat([cached, *downloaded], ignore_index=True))
+            _atomic_parquet(combined, cache_path)
+            cached = combined
+            downloaded.clear()
+            print(
+                f"Checkpoint {index}/{len(pending)}: {len(cached):,} rows, "
+                f"{cached.stock_code.nunique():,} stocks, failures={len(failures)}",
+                flush=True,
+            )
 
-        df["stock_code"] = code
-        all_frames.append(df[["stock_code", "end_date", "holder_num"]].copy())
-        downloaded += 1
-
-        if i - last_report >= 100 or downloaded == 1:
-            print(f"  [{i}/{total}] {code} — downloaded ({downloaded} total, skipped {skipped})")
-            last_report = i
-
-    print(f"\nDownload complete: {downloaded} stocks with data, {skipped} skipped/empty")
-    if not all_frames:
-        print("ERROR: no GDHS data downloaded. Check API access.")
-        sys.exit(1)
-
-    raw = pd.concat(all_frames, ignore_index=True)
-    raw["end_date"] = pd.to_datetime(raw["end_date"], errors="coerce")
-    raw["holder_num"] = pd.to_numeric(raw["holder_num"], errors="coerce")
-
-    # Rename to match admission naming
-    raw = raw.rename(columns={
-        "holder_num": "gdhs_count_current",
-    })
-
-    return raw
-
-
-def _forward_fill_daily(raw: pd.DataFrame, all_dates: pd.DataFrame, existing: pd.DataFrame) -> pd.DataFrame:
-    """Forward-fill GDHS data to daily frequency per stock."""
-    # Compute change_pct from sequential disclosures
-    raw = _compute_change_pct(raw)
-
-    daily_rows: list[pd.DataFrame] = []
-    stocks = raw["stock_code"].unique()
-    for idx, stock_code in enumerate(stocks):
-        group = raw[raw["stock_code"] == stock_code].sort_values("end_date")
-
-        gdhs_cols = ["end_date", "gdhs_count_current", "gdhs_change_pct"]
-        gdhs = group[gdhs_cols].copy().rename(columns={"end_date": "trade_date"})
-
-        # Merge with all trading dates and forward-fill
-        merged = all_dates.merge(gdhs, on="trade_date", how="left")
-        merged["gdhs_count_current"] = merged["gdhs_count_current"].ffill()
-        # change_pct is 0 on non-disclosure days
-        merged["gdhs_change_pct"] = merged["gdhs_change_pct"].fillna(0.0)
-        merged["stock_code"] = stock_code
-
-        # Add holder_number_1q = gdhs_count_current (placeholder for now)
-        merged["holder_number_1q"] = merged["gdhs_count_current"]
-
-        daily_rows.append(merged)
-
-        if (idx + 1) % 1000 == 0:
-            print(f"  Forward-fill: {idx + 1}/{len(stocks)} stocks")
-
-    daily = pd.concat(daily_rows, ignore_index=True)
-    daily = daily.dropna(subset=["gdhs_count_current"])
-    daily = daily.sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
-
-    # Merge top10 columns from existing data
-    if not existing.empty:
-        existing["trade_date"] = pd.to_datetime(existing["trade_date"], errors="coerce")
-        daily = daily.merge(
-            existing,
-            on=["stock_code", "trade_date"],
-            how="left",
-            validate="one_to_one",
+    combined = _normalise_raw(pd.concat([cached, *downloaded], ignore_index=True))
+    # Keep historical cache rows. Exact duplicate removal above makes refreshes idempotent.
+    _atomic_parquet(combined, cache_path)
+    coverage = combined["stock_code"].nunique() / max(len(codes), 1)
+    if coverage < 0.95:
+        raise RuntimeError(
+            f"GDHS raw coverage is only {coverage:.1%}: "
+            f"{combined.stock_code.nunique()}/{len(codes)} stocks"
         )
+    print(
+        f"Download complete: {len(combined):,} rows, "
+        f"{combined.stock_code.nunique():,} stocks, failures={len(failures)}",
+        flush=True,
+    )
+    return combined
 
+
+def _download_top10_raw(
+    pro,
+    codes: list[str],
+    cache_path: Path,
+    *,
+    refresh: bool,
+    sleep_seconds: float = RATE_LIMIT_SLEEP,
+    checkpoint_every: int = 100,
+) -> pd.DataFrame:
+    cached = pd.DataFrame(columns=TOP10_RAW_COLUMNS)
+    if cache_path.exists():
+        cached = _normalise_top10_raw(pd.read_parquet(cache_path))
+    cached_codes = set(cached["stock_code"])
+    pending = codes if refresh else [code for code in codes if code not in cached_codes]
+    print(
+        f"Top-10 raw cache: {len(cached):,} rows / {len(cached_codes):,} stocks; "
+        f"API requests pending: {len(pending):,}",
+        flush=True,
+    )
+
+    downloaded: list[pd.DataFrame] = []
+    failures: list[str] = []
+    for index, stock_code in enumerate(pending, 1):
+        if index > 1:
+            time.sleep(sleep_seconds)
+        try:
+            result = pro.top10_holders(
+                ts_code=_to_ts_code(stock_code),
+                fields="ts_code,ann_date,end_date,holder_name,hold_amount,hold_ratio",
+            )
+        except Exception as exc:
+            failures.append(stock_code)
+            print(f"[top10 {index}/{len(pending)}] {stock_code}: {type(exc).__name__}: {exc}", flush=True)
+            if "频率超限" in str(exc):
+                time.sleep(3.0)
+            continue
+        if result is None or result.empty:
+            failures.append(stock_code)
+            continue
+        result = result.copy()
+        result["stock_code"] = stock_code
+        downloaded.append(result[TOP10_RAW_COLUMNS])
+
+        if index % checkpoint_every == 0:
+            combined = _normalise_top10_raw(pd.concat([cached, *downloaded], ignore_index=True))
+            _atomic_parquet(combined, cache_path)
+            cached = combined
+            downloaded.clear()
+            print(
+                f"Top-10 checkpoint {index}/{len(pending)}: {len(cached):,} rows, "
+                f"{cached.stock_code.nunique():,} stocks, failures={len(failures)}",
+                flush=True,
+            )
+
+    combined = _normalise_top10_raw(pd.concat([cached, *downloaded], ignore_index=True))
+    _atomic_parquet(combined, cache_path)
+    coverage = combined["stock_code"].nunique() / max(len(codes), 1)
+    if coverage < 0.90:
+        raise RuntimeError(
+            f"top-10 raw coverage is only {coverage:.1%}: "
+            f"{combined.stock_code.nunique()}/{len(codes)} stocks"
+        )
+    print(
+        f"Top-10 download complete: {len(combined):,} rows, "
+        f"{combined.stock_code.nunique():,} stocks, failures={len(failures)}",
+        flush=True,
+    )
+    return combined
+
+
+def _build_pit_events(raw: pd.DataFrame) -> pd.DataFrame:
+    """Convert raw announcements into one as-of snapshot event per stock/date."""
+    raw = _normalise_raw(raw)
+    rows: list[dict[str, object]] = []
+    for stock_code, stock_rows in raw.groupby("stock_code", sort=False):
+        known_periods: dict[pd.Timestamp, float] = {}
+        for ann_date, announcements in stock_rows.groupby("ann_date", sort=True):
+            for record in announcements.sort_values("end_date").itertuples(index=False):
+                known_periods[pd.Timestamp(record.end_date)] = float(record.holder_num)
+            current_period = max(known_periods)
+            prior_periods = [period for period in known_periods if period < current_period]
+            prior_value = known_periods[max(prior_periods)] if prior_periods else np.nan
+            current_value = known_periods[current_period]
+            change_pct = (
+                (current_value / prior_value - 1.0) * 100.0
+                if pd.notna(prior_value) and prior_value > 0
+                else np.nan
+            )
+            rows.append({
+                "stock_code": stock_code,
+                "source_ann_date": pd.Timestamp(ann_date),
+                "source_end_date": current_period,
+                "gdhs_count_current": current_value,
+                "holder_number_1q": prior_value,
+                "gdhs_change_pct": change_pct,
+            })
+    return pd.DataFrame(rows).sort_values(["stock_code", "source_ann_date"]).reset_index(drop=True)
+
+
+def _build_top10_events(raw: pd.DataFrame) -> pd.DataFrame:
+    raw = _normalise_top10_raw(raw)
+    # Corrections can repeat a holder in one announcement/report snapshot.
+    # Keep the largest reported position, then take the ten largest holders.
+    snapshots = (
+        raw.sort_values("hold_amount", ascending=False, na_position="last")
+        .drop_duplicates(["stock_code", "ann_date", "end_date", "holder_name"])
+        .groupby(["stock_code", "ann_date", "end_date"], sort=True, group_keys=False)
+        .head(10)
+    )
+    rows: list[dict[str, object]] = []
+    for (stock_code, ann_date, end_date), group in snapshots.groupby(
+        ["stock_code", "ann_date", "end_date"], sort=True
+    ):
+        ratios = group["hold_ratio"].dropna().clip(lower=0)
+        total = float(ratios.sum())
+        weights = ratios / total if total > 0 else ratios * np.nan
+        rows.append({
+            "stock_code": stock_code,
+            "top10_source_ann_date": pd.Timestamp(ann_date),
+            "top10_source_end_date": pd.Timestamp(end_date),
+            "top10_total_ratio": total,
+            "top10_herfindahl": float((weights ** 2).sum()) if total > 0 else np.nan,
+            "top10_top1_ratio": float(ratios.max()) if not ratios.empty else np.nan,
+        })
+    events = pd.DataFrame(rows)
+    if events.empty:
+        return events
+    # At an announcement date, use the newest report period then known.
+    return (
+        events.sort_values(["stock_code", "top10_source_ann_date", "top10_source_end_date"])
+        .drop_duplicates(["stock_code", "top10_source_ann_date"], keep="last")
+        .reset_index(drop=True)
+    )
+
+
+def _forward_fill_daily(
+    events: pd.DataFrame,
+    trade_dates: pd.DataFrame,
+    top10_events: pd.DataFrame | None = None,
+    *,
+    chunk_dir: Path | None = None,
+) -> pd.DataFrame:
+    """Expose each event only on/after its public announcement date.
+
+    Uses chunked parquet writes to keep peak memory low.
+    When chunk_dir is given, writes per-batch parquet files and merges at the end.
+    """
+    dates = trade_dates[["trade_date"]].copy()
+    dates["trade_date"] = pd.to_datetime(dates["trade_date"], errors="coerce")
+    dates = dates.dropna().drop_duplicates().sort_values("trade_date")
+
+    CHUNK_SIZE = 200
+    piece_buffer: list[pd.DataFrame] = []
+    chunk_index = 0
+
+    top10_by_stock = {}
+    if top10_events is not None and not top10_events.empty:
+        top10_by_stock = {
+            code: group.sort_values("top10_source_ann_date")
+            for code, group in top10_events.groupby("stock_code", sort=False)
+        }
+
+    n_stocks = events.stock_code.nunique()
+
+    for index, (stock_code, stock_events) in enumerate(
+        events.groupby("stock_code", sort=False), 1
+    ):
+        first_ann = stock_events["source_ann_date"].min()
+        stock_dates = dates[dates["trade_date"].ge(first_ann)]
+        if stock_dates.empty:
+            continue
+        piece = pd.merge_asof(
+            stock_dates,
+            stock_events.sort_values("source_ann_date"),
+            left_on="trade_date",
+            right_on="source_ann_date",
+            direction="backward",
+            allow_exact_matches=True,
+        )
+        piece["stock_code"] = stock_code
+        if stock_code in top10_by_stock:
+            piece = pd.merge_asof(
+                piece.sort_values("trade_date"),
+                top10_by_stock[stock_code].drop(columns=["stock_code"]),
+                left_on="trade_date",
+                right_on="top10_source_ann_date",
+                direction="backward",
+                allow_exact_matches=True,
+            )
+        piece_buffer.append(piece)
+
+        if chunk_dir is not None and (len(piece_buffer) >= CHUNK_SIZE or index == n_stocks):
+            _flush_chunk(piece_buffer, chunk_dir, chunk_index)
+            chunk_index += 1
+            piece_buffer = []
+
+        if index % 1000 == 0:
+            print(f"PIT expansion: {index}/{n_stocks} stocks", flush=True)
+
+    if chunk_dir is not None and chunk_dir.exists():
+        # Merge all chunk parquets into a single result
+        import pyarrow.parquet as pq
+
+        chunk_files = sorted(chunk_dir.glob("chunk_*.parquet"))
+        if not chunk_files:
+            return pd.DataFrame(columns=DAILY_COLUMNS)
+        daily = pd.concat(
+            [pq.read_table(f).to_pandas() for f in chunk_files],
+            ignore_index=True,
+        )
+        shutil.rmtree(chunk_dir, ignore_errors=True)
+    else:
+        if not piece_buffer:
+            return pd.DataFrame(columns=DAILY_COLUMNS)
+        daily = pd.concat(piece_buffer, ignore_index=True)
+        piece_buffer.clear()
+
+    daily = daily.dropna(subset=["gdhs_count_current"])
+    daily["gdhs_age_days"] = (
+        daily["trade_date"] - daily["source_ann_date"]
+    ).dt.days.astype("int32")
+    for column in (
+        "top10_source_ann_date", "top10_source_end_date", "top10_total_ratio",
+        "top10_herfindahl", "top10_top1_ratio",
+    ):
+        if column not in daily.columns:
+            daily[column] = pd.NaT if column.endswith("_date") else np.nan
+    return daily[DAILY_COLUMNS].sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
+
+
+def _flush_chunk(
+    buffer: list[pd.DataFrame],
+    chunk_dir: Path | None,
+    chunk_index: int,
+) -> None:
+    """Write one chunk of stock pieces to a parquet file."""
+    if not buffer:
+        return
+    chunk = pd.concat(buffer, ignore_index=True)
+    buffer.clear()
+    if chunk_dir is None:
+        return
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    out = chunk_dir / f"chunk_{chunk_index:04d}.parquet"
+    chunk.to_parquet(out, index=False)
+
+
+
+def _validate_daily(daily: pd.DataFrame, raw: pd.DataFrame) -> None:
+    if daily.empty:
+        raise ValueError("rebuilt GDHS daily panel is empty")
+    if daily.duplicated(["stock_code", "trade_date"]).any():
+        raise ValueError("rebuilt GDHS panel has duplicate stock/date rows")
+    if daily["source_ann_date"].gt(daily["trade_date"]).any():
+        raise ValueError("PIT violation: source_ann_date is after trade_date")
+    if daily["source_end_date"].gt(daily["source_ann_date"]).any():
+        raise ValueError("invalid disclosure: source_end_date is after source_ann_date")
+    known_top10 = daily["top10_source_ann_date"].notna()
+    if daily.loc[known_top10, "top10_source_ann_date"].gt(daily.loc[known_top10, "trade_date"]).any():
+        raise ValueError("PIT violation: top10_source_ann_date is after trade_date")
+    if daily.loc[known_top10, "top10_source_end_date"].gt(daily.loc[known_top10, "top10_source_ann_date"]).any():
+        raise ValueError("invalid top-10 disclosure: end date is after announcement date")
+    if daily["gdhs_count_current"].le(0).any():
+        raise ValueError("GDHS count must be positive")
+    expected = raw["stock_code"].nunique()
+    actual = daily["stock_code"].nunique()
+    if actual / max(expected, 1) < 0.95:
+        raise ValueError(f"daily PIT stock coverage too low: {actual}/{expected}")
+
+
+def rebuild(
+    raw: pd.DataFrame,
+    trade_dates: pd.DataFrame,
+    top10_raw: pd.DataFrame | None = None,
+    *,
+    chunk_dir: Path | None = None,
+) -> pd.DataFrame:
+    events = _build_pit_events(raw)
+    top10_events = _build_top10_events(top10_raw) if top10_raw is not None and not top10_raw.empty else None
+    daily = _forward_fill_daily(events, trade_dates, top10_events, chunk_dir=chunk_dir)
+    _validate_daily(daily, _normalise_raw(raw))
     return daily
 
 
+def _parse_args() -> argparse.Namespace:
+    project = Path(__file__).resolve().parent
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", type=Path, default=project.parent / "data")
+    parser.add_argument("--refresh", action="store_true", help="refresh every stock from Tushare")
+    parser.add_argument("--skip-download", action="store_true", help="rebuild only from the raw PIT cache")
+    parser.add_argument("--without-top10", action="store_true", help="do not download or attach top-10 holders")
+    parser.add_argument("--max-stocks", type=int, default=None, help="debug-only stock limit")
+    parser.add_argument("--sleep", type=float, default=RATE_LIMIT_SLEEP)
+    return parser.parse_args()
+
+
 def main() -> int:
-    root = Path(__file__).resolve().parent  # project root (short_alpha_admission_system/)
-    output_path = root.parent / "data" / "tushare" / "gdhs_daily_rebuilt.parquet"
+    args = _parse_args()
+    data_root = args.data_root.resolve()
+    raw_path = data_root / "tushare" / "gdhs_raw_pit.parquet"
+    top10_raw_path = data_root / "tushare" / "gdhs_top10_raw_pit.parquet"
+    output_path = data_root / "tushare" / "gdhs_daily_rebuilt.parquet"
+    codes = sorted(_load_stock_basic(data_root)["stock_code"].unique())
+    if args.max_stocks:
+        codes = codes[: args.max_stocks]
 
-    import tushare
+    if args.skip_download:
+        if not raw_path.exists():
+            raise FileNotFoundError(f"raw PIT cache does not exist: {raw_path}")
+        raw = _normalise_raw(pd.read_parquet(raw_path))
+        raw = raw[raw["stock_code"].isin(codes)]
+        top10_raw = (
+            _normalise_top10_raw(pd.read_parquet(top10_raw_path))
+            if top10_raw_path.exists() and not args.without_top10
+            else None
+        )
+    else:
+        import tushare
 
+        raw = _download_raw(
+            tushare.pro_api(timeout=60),
+            codes,
+            raw_path,
+            refresh=args.refresh,
+            sleep_seconds=args.sleep,
+        )
+        top10_raw = None if args.without_top10 else _download_top10_raw(
+            tushare.pro_api(timeout=60),
+            codes,
+            top10_raw_path,
+            refresh=args.refresh,
+            sleep_seconds=args.sleep,
+        )
+
+    import tempfile
+    chunk_dir = Path(tempfile.mkdtemp(prefix="gdhs_pit_chunks_"))
+    print("Building announcement-date PIT daily panel (chunked)...", flush=True)
     try:
-        pro = tushare.pro_api()
-    except Exception as exc:
-        print(f"ERROR: failed to init tushare API: {exc}")
-        print("Set TUSHARE_TOKEN environment variable or configure tushare.")
-        return 1
-
-    # Check existing data first
-    existing = _load_existing_data(root.parent)  # data is at ../data (qsearch/data)
-    if not existing.empty:
-        print(f"Preserving top10 columns from existing data: {len(existing):,} rows")
-    else:
-        print("No existing top10 data found. Top10 columns will be NaN.")
-
-    stocks = _load_stock_basic(root.parent)  # stock_basic is at ../data/tushare/stock_basic/
-    codes = sorted(stocks["stock_code"].unique())
-    print(f"Downloading GDHS data for {len(codes)} stocks to {output_path}")
-
-    raw = _download_all_stocks(pro, codes, output_path)
-
-    # Load trading calendar
-    all_dates = _load_trade_calendar(root.parent)
-    if all_dates.empty:
-        min_date = raw["end_date"].min()
-        max_date = raw["end_date"].max()
-        all_dates = pd.date_range(min_date, max_date, freq="D")
-        all_dates = pd.DataFrame({"trade_date": all_dates})
-    else:
-        min_date = min(all_dates["trade_date"].min(), raw["end_date"].min())
-        all_dates = all_dates[all_dates["trade_date"] >= min_date]
-
-    print(f"Forward-filling to daily...")
-    daily = _forward_fill_daily(raw, all_dates, existing)
-
-    # Ensure output directory exists
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    daily.to_parquet(output_path, index=False)
-
-    print(f"\nDone.")
-    print(f"Final daily panel: {len(daily):,} rows, "
-          f"{daily['stock_code'].nunique()} stocks, "
-          f"{daily['trade_date'].nunique()} trading days")
-    print(f"Date range: {daily['trade_date'].min()} -> {daily['trade_date'].max()}")
-    print(f"Columns: {list(daily.columns)}")
-    print(f"Output: {output_path}")
+        daily = rebuild(raw, _load_trade_dates(data_root), top10_raw, chunk_dir=chunk_dir)
+    except BaseException:
+        import shutil
+        shutil.rmtree(chunk_dir, ignore_errors=True)
+        raise
+    _atomic_parquet(daily, output_path)
+    print(
+        f"Done: {len(daily):,} rows, {daily.stock_code.nunique():,} stocks, "
+        f"{daily.trade_date.min().date()} -> {daily.trade_date.max().date()}\n"
+        f"Latest source announcement: {daily.source_ann_date.max().date()}\n"
+        f"Output: {output_path}",
+        flush=True,
+    )
     return 0
 
 

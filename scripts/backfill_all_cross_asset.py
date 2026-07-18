@@ -25,7 +25,7 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 logger = print
 
 # ── Tushare Pro setup ──────────────────────────────────────────────
-TUSHARE_TOKEN = "4b33969578cd316eb788f60605711745360834aded78ac672f2a0537"
+TUSHARE_TOKEN = os.environ.get("TUSHARE_TOKEN", "")
 
 
 def fetch_futures_continuous(ts_code, start, end):

@@ -360,8 +360,8 @@ def generate_paper_session_report(session_dir: Path, run_id: str = "paper") -> P
             continue
         sections.append(_strategy_detail_section(sid, pnl, signals, fills, holdings, health))
     # Per-strategy PnL summary
-    if "pnl" in data and not data["pnl"].empty and "strategy_id" in data["pnl"].columns:
-        strat_pnl = data["pnl"].groupby("strategy_id").agg(net_return=("net_return", "sum")).reset_index()
+    if not pnl.empty and "strategy_id" in pnl.columns:
+        strat_pnl = pnl.groupby("strategy_id").agg(net_return=("net_return", "sum")).reset_index()
         strat_pnl = strat_pnl.sort_values("net_return", ascending=False)
         strat_cards = ""
         for _, r in strat_pnl.iterrows():

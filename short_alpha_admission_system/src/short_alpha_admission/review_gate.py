@@ -99,6 +99,7 @@ def gate_board(
                     "false_positive_rate": fpr,
                     "false_negative_rate": fnr,
                     "yearly_on_minus_off": on_minus_off,
+                    "counterfactual_status": "observational_on_off",
                     "evidence_status": "ok",
                 }
             )
@@ -128,6 +129,7 @@ def _skeleton_board(
                 "on_return": None, "off_return": None, "on_minus_off": None,
                 "hit_rate": None, "false_positive_rate": None, "false_negative_rate": None,
                 "yearly_on_minus_off": None, "evidence_status": "not_applicable",
+                "counterfactual_status": "not_evaluated",
             })
     return pd.DataFrame(rows)
 
@@ -135,6 +137,11 @@ def _skeleton_board(
 def _normalize_periods(periods: list[dict] | None) -> list[dict]:
     if not periods:
         return [{"label": "total", "start": pd.Timestamp.min, "end": pd.Timestamp.max}]
+    if hasattr(periods, "research"):
+        periods = [
+            {"label": name, "start": getattr(periods, name)[0], "end": getattr(periods, name)[1]}
+            for name in ("research", "validation", "lockbox")
+        ]
     out = []
     for p in periods:
         out.append({
@@ -143,3 +150,70 @@ def _normalize_periods(periods: list[dict] | None) -> list[dict]:
             "end": pd.to_datetime(p.get("end", pd.Timestamp.max)),
         })
     return out
+
+
+def activation_gate_board(strategy_daily: pd.DataFrame, activation_daily: pd.DataFrame, periods=None) -> pd.DataFrame:
+    """Audit the actual enable/weight plan by regime and OOS period.
+
+    This is intentionally separate from ``gate_board`` because activation is a
+    multiplier plan rather than a single research gate signal. It answers the
+    minimum question: did the strategy do better on days the policy allowed it
+    to run, and does that remain true outside the research period?
+    """
+    if strategy_daily.empty:
+        return pd.DataFrame()
+    if activation_daily.empty:
+        # Keep the artifact present for legacy runs that predate activation
+        # plans. An explicit not_applicable board is safer than an empty CSV.
+        return _skeleton_board(strategy_daily, periods)
+    daily = strategy_daily.copy()
+    daily["trade_date"] = pd.to_datetime(daily["trade_date"])
+    plan = activation_daily.copy()
+    plan["trade_date"] = pd.to_datetime(plan["trade_date"])
+    columns = [c for c in ["trade_date", "strategy_id", "weight_multiplier", "regime_status", "enabled"] if c in plan]
+    merged = daily.merge(plan[columns], on=["trade_date", "strategy_id"], how="inner")
+    if merged.empty:
+        return pd.DataFrame()
+    merged["gate_on"] = pd.to_numeric(merged["weight_multiplier"], errors="coerce").fillna(0).gt(0) & merged["enabled"].fillna(False).astype(bool)
+    if periods is None:
+        merged["period_label"] = "total"
+    else:
+        merged["period_label"] = merged["trade_date"].map(periods.label) if hasattr(periods, "label") else "total"
+    rows = []
+    for (sid, regime, period), group in merged.groupby(["strategy_id", "regime_status", "period_label"], dropna=False):
+        on = group.loc[group["gate_on"], "net_return"]
+        off = group.loc[~group["gate_on"], "net_return"]
+        # The standalone strategy PnL is the neutral counterfactual.  Applying
+        # the recorded allocation multiplier to the exact same daily returns
+        # gives the policy path, so this comparison is not confused with an
+        # observational comparison of different market days.
+        neutral = pd.to_numeric(group["net_return"], errors="coerce").fillna(0.0)
+        multiplier = pd.to_numeric(group["weight_multiplier"], errors="coerce").fillna(0.0)
+        policy = neutral * multiplier
+        on_mean = float(on.mean() * 252) if not on.empty else None
+        off_mean = float(off.mean() * 252) if not off.empty else None
+        neutral_metrics = metrics(neutral)
+        policy_metrics = metrics(policy)
+        rows.append({
+            "gate_id": "activation_policy",
+            "target_strategy_id": sid,
+            "regime_status": regime,
+            "period_label": period,
+            "gate_on_days": int(len(on)),
+            "gate_off_days": int(len(off)),
+            "on_return": on_mean,
+            "off_return": off_mean,
+            "on_minus_off": on_mean - off_mean if on_mean is not None and off_mean is not None else None,
+            "mean_weight_multiplier": float(group["weight_multiplier"].mean()),
+            "gate_on_rate": float(group["gate_on"].mean()),
+            "neutral_ann_return": neutral_metrics["ann_return"],
+            "policy_ann_return": policy_metrics["ann_return"],
+            "policy_minus_neutral_ann": policy_metrics["ann_return"] - neutral_metrics["ann_return"],
+            "neutral_total_return": neutral_metrics["total_return"],
+            "policy_total_return": policy_metrics["total_return"],
+            "neutral_max_drawdown": neutral_metrics["max_drawdown"],
+            "policy_max_drawdown": policy_metrics["max_drawdown"],
+            "counterfactual_status": "same_days_neutral_vs_policy",
+            "evidence_status": "ok" if len(group) >= 20 else "small_sample",
+        })
+    return pd.DataFrame(rows)

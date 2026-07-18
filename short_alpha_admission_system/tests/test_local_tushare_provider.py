@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from short_alpha_admission.market_data import DataContractError, DataRequest, LocalTushareProvider
+from short_alpha_admission.market_data.local_tushare import normalize_stock_code
 
 
 def _write_fixture(root: Path, *, duplicate_price: bool = False) -> None:
@@ -81,6 +82,42 @@ def test_provider_rejects_duplicate_canonical_primary_keys(tmp_path: Path) -> No
         provider.read("stock_daily", DataRequest.build("2025-01-02", "2025-01-03", ["sh.600000"]))
 
 
+def test_industry_point_request_carries_last_known_membership_forward(tmp_path: Path) -> None:
+    directory = tmp_path / "data" / "industry_pit"
+    directory.mkdir(parents=True)
+    pd.DataFrame({
+        "trade_date": [pd.Timestamp("2026-07-13")], "stock_code": ["600000.SH"],
+        "ts_code": ["600000.SH"], "industry": ["银行"], "l2_name": ["银行"],
+    }).to_parquet(directory / "sw2021_membership_daily.parquet", index=False)
+    provider = LocalTushareProvider(tmp_path)
+    result = provider.read("industry_pit", DataRequest.build(
+        "2026-07-17", "2026-07-17", ["sh.600000"],
+    ))
+    assert result.iloc[0].trade_date == pd.Timestamp("2026-07-17")
+    assert result.iloc[0].industry_source_trade_date == pd.Timestamp("2026-07-13")
+
+
+def test_industry_point_request_prefers_a_published_daily_overlay(tmp_path: Path) -> None:
+    directory = tmp_path / "data" / "industry_pit"
+    directory.mkdir(parents=True)
+    pd.DataFrame({
+        "trade_date": [pd.Timestamp("2026-07-13")], "stock_code": ["600000.SH"],
+        "ts_code": ["600000.SH"], "industry": ["银行"], "l2_name": ["银行"],
+    }).to_parquet(directory / "sw2021_membership_daily.parquet", index=False)
+    overlay = tmp_path / "data" / "daily_refresh" / "industry_pit"
+    overlay.mkdir(parents=True)
+    pd.DataFrame({
+        "trade_date": [pd.Timestamp("2026-07-17")], "stock_code": ["sh.600000"],
+        "industry_l2": ["股份制银行"],
+    }).to_parquet(overlay / "trade_date=2026-07-17.parquet", index=False)
+    provider = LocalTushareProvider(tmp_path)
+    result = provider.read("industry_pit", DataRequest.build(
+        "2026-07-17", "2026-07-17", ["sh.600000"],
+    ))
+    assert result.iloc[0].industry_l2 == "股份制银行"
+    assert result.iloc[0].industry_source_trade_date == pd.Timestamp("2026-07-17")
+
+
 def test_provider_records_missing_requested_symbol_file(tmp_path: Path) -> None:
     _write_fixture(tmp_path)
     provider = LocalTushareProvider(tmp_path, strict=True)
@@ -88,3 +125,8 @@ def test_provider_records_missing_requested_symbol_file(tmp_path: Path) -> None:
     assert len(frame) == 2
     issues = provider.snapshot()["reads"][-1]["issues"]
     assert "missing_symbol_files:1/2" in issues
+
+
+def test_normalize_stock_code_repairs_legacy_beijing_prefix() -> None:
+    assert normalize_stock_code("sz.920000") == "bj.920000"
+    assert normalize_stock_code("920000.BJ") == "bj.920000"

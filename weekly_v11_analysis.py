@@ -81,7 +81,7 @@ else:
     # Fetch from Tushare
     try:
         import tushare as ts
-        pro = ts.pro_api('4b33969578cd316eb788f60605711745360834aded78ac672f2a0537')
+        pro = ts.pro_api(os.environ["TUSHARE_TOKEN"])
         codes = factors['stock_code'].unique()
         codes_ts = [c.replace('.', '').upper() for c in codes]
         all_stocks = pro.stock_basic()
@@ -288,7 +288,7 @@ if len(jun18_factors) > 0:
     # Try to get latest prices via Tushare
     try:
         import tushare as ts
-        pro = ts.pro_api('4b33969578cd316eb788f60605711745360834aded78ac672f2a0537')
+        pro = ts.pro_api(os.environ["TUSHARE_TOKEN"])
         
         prices = []
         for _, row in jun18_top15.iterrows():

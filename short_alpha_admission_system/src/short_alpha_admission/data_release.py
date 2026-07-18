@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+"""Immutable, profile-aware data-release manifests for paper trading."""
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from .artifacts import write_json
+from .cards import load_card
+from .config import load_config
+from .market_data import local_provider_from_config
+from .paths import data_release_root
+from .registry import resolve_registry
+from .paper import _source_health
+
+
+_MANDATORY_DAILY_DATASETS = (
+    "trade_calendar", "stock_daily", "stk_limit", "daily_basic", "moneyflow",
+    "benchmark_csi1000", "option_pcr", "e5c_factor_cache",
+)
+
+
+def _mandatory_daily_health(provider, date: str) -> pd.DataFrame:
+    """Verify the pipeline inputs independently of individual strategy cards."""
+    from .market_data import DataRequest
+
+    universe = provider.universe("csi1000", date)
+    rows: list[dict[str, object]] = []
+    for dataset_id in _MANDATORY_DAILY_DATASETS:
+        request = DataRequest.build(
+            start=date, end=date,
+            stock_codes=universe if dataset_id in {"stock_daily", "stk_limit", "daily_basic", "moneyflow"} else None,
+        )
+        try:
+            frame = provider.read(dataset_id, request)
+            if frame.empty:
+                status, reason = "BLOCK", "mandatory_source_empty"
+            else:
+                max_date = pd.to_datetime(frame.get("trade_date"), errors="coerce").max()
+                status = "PASS" if pd.notna(max_date) and max_date >= pd.Timestamp(date) else "BLOCK"
+                reason = "current_trade_date_present" if status == "PASS" else "mandatory_source_stale"
+            rows.append({
+                "strategy_id": "__daily_release__", "dataset_id": dataset_id,
+                "logical_name": dataset_id, "trade_date": date, "status": status,
+                "reason": reason, "row_count": int(len(frame)),
+            })
+        except Exception as exc:
+            rows.append({
+                "strategy_id": "__daily_release__", "dataset_id": dataset_id,
+                "logical_name": dataset_id, "trade_date": date, "status": "BLOCK",
+                "reason": f"mandatory_read_error:{type(exc).__name__}", "row_count": 0,
+            })
+    return pd.DataFrame(rows)
+
+
+def profile_requirements(project_root: Path, profile_path: Path) -> tuple[object, list, list]:
+    config = load_config(profile_path)
+    ids = [item.strategy_id for item in config.allocations if item.is_runnable]
+    specs = resolve_registry(project_root, ids)
+    cards = [load_card(spec.card_path) for spec in specs]
+    return config, specs, cards
+
+
+def verify_release(root: Path, project_root: Path, profile_path: Path, trade_date: str) -> tuple[pd.DataFrame, dict]:
+    config, specs, cards = profile_requirements(project_root, profile_path)
+    provider = local_provider_from_config(root, project_root, config.data)
+    date = pd.Timestamp(trade_date).strftime("%Y-%m-%d")
+    health = pd.concat([_mandatory_daily_health(provider, date), _source_health(provider, cards, date)], ignore_index=True)
+    snapshot = provider.snapshot()
+    return health, snapshot
+
+
+def publish_existing_release(root: Path, project_root: Path, profile_path: Path, trade_date: str) -> Path:
+    """Publish a release manifest from already refreshed local sources.
+
+    Data files are never modified here.  This command is the final gate after
+    fetch/normalise work has completed in source staging.
+    """
+    date = pd.Timestamp(trade_date).strftime("%Y-%m-%d")
+    health, snapshot = verify_release(root, project_root, profile_path, date)
+    status = "DATA_READY" if not health.empty and not health.status.eq("BLOCK").any() else "DATA_BLOCKED"
+    release_root = data_release_root(project_root)
+    final = release_root / f"trade_date={date}"
+    staging = release_root / ".staging" / f"trade_date={date}"
+    if final.exists():
+        manifest = json.loads((final / "manifest.json").read_text(encoding="utf-8")) if (final / "manifest.json").exists() else {}
+        if manifest.get("schema_version") == "data_release/1.1" and manifest.get("status") == status:
+            return final
+        replace_blocked = (
+            manifest.get("schema_version") == "data_release/1.1"
+            and manifest.get("status") == "DATA_BLOCKED"
+            and status == "DATA_READY"
+        )
+        if manifest.get("schema_version") != "data_release/1.1" or replace_blocked:
+            # Older daily-refresh runners wrote their mutable receipt into the
+            # immutable release namespace.  A blocked release is also
+            # superseded when a later retry genuinely becomes ready.  Preserve
+            # the evidence instead of silently replacing it.
+            suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            recovery = release_root / ".superseded_release_artifacts" / f"trade_date={date}.{suffix}"
+            recovery.parent.mkdir(parents=True, exist_ok=True)
+            if recovery.exists():
+                raise FileExistsError(f"superseded release artifact already preserved: {recovery}")
+            final.rename(recovery)
+        else:
+            raise FileExistsError(f"release already exists with another status: {final}")
+    if staging.exists():
+        raise FileExistsError(f"release staging already exists: {staging}")
+    staging.mkdir(parents=True)
+    health.to_csv(staging / "source_status.csv", index=False)
+    coverage = pd.DataFrame(snapshot.get("coverage", []))
+    coverage.to_csv(staging / "coverage.csv", index=False)
+    manifest = {
+        "schema_version": "data_release/1.1",
+        "status": status,
+        "trade_date": date,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "profile_path": str(profile_path.resolve()),
+        "provider_snapshot": snapshot,
+        "source_count": int(len(health)),
+        "blocked_count": int(health.status.eq("BLOCK").sum()) if not health.empty else 0,
+    }
+    write_json(staging / "manifest.json", manifest)
+    os.replace(staging, final)
+    return final

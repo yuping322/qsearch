@@ -31,7 +31,11 @@ class TestFreshnessRules:
     """FRESHNESS_RULES — configuration integrity."""
 
     def test_required_sources_present(self):
-        required = {"stock_daily", "stk_limit", "daily_basic", "moneyflow", "benchmark_csi1000"}
+        required = {
+            "stock_daily", "stk_limit", "daily_basic", "moneyflow", "benchmark_csi1000",
+            "e5c_factor_cache", "option_pcr", "st_flags_pit", "universe_csi1000_pit",
+            "lhb_detail_summary",
+        }
         for src in required:
             assert src in FRESHNESS_RULES, f"Missing freshness rule for {src}"
 
@@ -122,6 +126,18 @@ class TestCheckFreshness:
         assert "status" in result.columns
         assert "last_available_date" in result.columns
         assert "days_gap" in result.columns
+
+    def test_event_source_is_warn_not_block_when_empty_or_stale(self):
+        today = "2025-06-30"
+        empty = check_freshness(MockProvider({}), {
+            "lhb_detail_summary": FRESHNESS_RULES["lhb_detail_summary"],
+        }, trade_date=today)
+        assert empty.iloc[0]["status"] == "WARN"
+
+        stale = check_freshness(MockProvider({"lhb_detail_summary": "2025-05-01"}), {
+            "lhb_detail_summary": FRESHNESS_RULES["lhb_detail_summary"],
+        }, trade_date=today)
+        assert stale.iloc[0]["status"] == "WARN"
 
 
 # ── Tests: map_freshness_to_hard_blocks ──────────────────────────────────

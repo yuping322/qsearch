@@ -329,6 +329,31 @@ def summarize_index_daily() -> SourceSummary:
     )
 
 
+def summarize_pit_industry_history() -> SourceSummary:
+    p = ROOT / "data" / "industry_pit" / "sw2021_membership_daily.parquet"
+    if not p.exists():
+        return SourceSummary(
+            source="PIT SW2021 industry history",
+            status="missing",
+            files=0,
+            rows=None,
+            min_date=None,
+            max_date=None,
+            notes="Key missing source for time-aware industry gating; use download_pit_industry_history.py.",
+        )
+    df = pd.read_parquet(p)
+    d0, d1 = _date_bounds(df, "trade_date")
+    return SourceSummary(
+        source="PIT SW2021 industry history",
+        status="good",
+        files=1,
+        rows=len(df),
+        min_date=d0,
+        max_date=d1,
+        notes="Preferred industry panel for diffusion and intra-industry alpha; replaces static month snapshot.",
+    )
+
+
 def summarize_index_weight() -> SourceSummary:
     p = ROOT / "data" / "tushare" / "index_weight" / "all.parquet"
     if not p.exists():
@@ -508,6 +533,7 @@ def summarize_fund_basic() -> SourceSummary:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     summaries = [
+        summarize_pit_industry_history(),
         summarize_etf_basic(),
         summarize_fund_basic(),
         summarize_index_classify(),

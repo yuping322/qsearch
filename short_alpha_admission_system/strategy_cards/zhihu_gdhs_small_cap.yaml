@@ -43,11 +43,12 @@ data:
     known_at: T_after_close
   - logical_name: gdhs.daily
     known_at: T_after_close
+  - logical_name: universe.csi1000_pit
+    known_at: T_after_close
   point_in_time_risks:
   - gdhs_quarterly_forward_filled
   - gdhs_data_stale_3mo
   - historical_st_flag_coverage
-  - universe_snapshot_approximate
 evidence:
   external_project: qsearch_gdhs_research
   external_evidence_id: gdhs_zhihu_001
