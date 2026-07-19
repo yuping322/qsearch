@@ -6,6 +6,21 @@ import numpy as np
 import pandas as pd
 
 
+_MARKET_PHASES = {
+    "RISK_ON_DIFFUSION": ("EMOTION_DIFFUSION", "情绪扩散"),
+    "RISK_ON_CONCENTRATED": ("EMOTION_CONCENTRATION", "情绪集中"),
+    "NEUTRAL_ROTATION": ("CHOPPY_ROTATION", "震荡轮动"),
+    "REPAIR_WINDOW": ("RETREAT_REPAIR", "退潮修复"),
+    "STRESS": ("RISK_CONTRACTION", "风险收缩"),
+    "UNKNOWN": ("UNKNOWN", "未知"),
+}
+
+
+def market_phase(status: str) -> tuple[str, str]:
+    """Return a human-facing phase while keeping policy status stable."""
+    return _MARKET_PHASES.get(str(status), _MARKET_PHASES["UNKNOWN"])
+
+
 def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict:
     """Create an observable, non-fitted market snapshot from T data only."""
     if prices.empty:
@@ -57,9 +72,11 @@ def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict
         status = "REPAIR_WINDOW"
     else:
         status = "NEUTRAL_ROTATION"
+    phase, phase_label = market_phase(status)
     return {
         "schema_version": "market_regime/1.0", "model_version": "short_alpha_regime_v1",
         "status": status, "trade_date": str(latest.trade_date.max().date()),
+        "market_phase": phase, "market_phase_label": phase_label,
         "known_at": f"{latest.trade_date.max().date()}T18:00:00+08:00", "universe_names": int(latest.stock_code.nunique()),
         "median_ret_5d": ret5, "median_ret_20d": ret20, "limit_up_rate": limit_up_rate,
         "limit_down_rate": limit_down_rate, "total_amount_cny": amount,
@@ -223,9 +240,12 @@ def regime_history(
         if snapshot.get("status") == "UNKNOWN":
             feature_health = "WARN" if snapshot.get("reason") != "no_price_data" else "BLOCK"
 
+        phase, phase_label = market_phase(snapshot.get("status", "UNKNOWN"))
         rows.append({
             "trade_date": date_str,
             "status": snapshot.get("status", "UNKNOWN"),
+            "market_phase": phase,
+            "market_phase_label": phase_label,
             "confidence": confidence,
             "median_ret_5d": snapshot.get("median_ret_5d"),
             "limit_up_rate": snapshot.get("limit_up_rate"),

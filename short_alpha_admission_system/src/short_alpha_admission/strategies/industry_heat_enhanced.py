@@ -190,9 +190,9 @@ def build_industry_heat_enhanced(
     candidates = panel[
         panel["tradable_diffusion"].fillna(False)
         & panel["in_top_industry"].fillna(False)
-        & ~panel["is_limit_up"]
-        & ~panel["is_limit_down"]
-        & ~panel["is_st_static"]
+        & panel["is_limit_up"].eq(False)
+        & panel["is_limit_down"].eq(False)
+        & panel["is_st_static"].eq(False)
         & panel["turnover_reverse"].ge(turnover_threshold)
         & panel["turnover_reverse"].notna()
         & panel["amount_cny"].ge(SIGNAL_MIN_AMOUNT_CNY)
@@ -440,9 +440,9 @@ def build_industry_heat_v4(
 
         # Standard filters
         mask = (
-            ~sub["is_limit_up"]
-            & ~sub["is_limit_down"]
-            & ~sub["is_st_static"]
+            sub["is_limit_up"].eq(False)
+            & sub["is_limit_down"].eq(False)
+            & sub["is_st_static"].eq(False)
             & sub["turnover_reverse"].notna()
             & sub["amount_cny"].ge(SIGNAL_MIN_AMOUNT_CNY)
         )

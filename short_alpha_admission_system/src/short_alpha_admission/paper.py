@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -17,7 +18,8 @@ from .market_data import DataRequest, local_provider_from_config
 from .market_data.contracts import canonical_dataset_id
 from .registry import resolve_registry
 from .paths import data_release_root
-from .paper_book import release_manifest, require_book
+from .paper_book import release_manifest, require_book, file_sha256
+from .artifacts import source_tree_hash
 from .schema import validate_signals
 from .paper_report import generate_paper_session_report, generate_paper_book_report
 
@@ -405,7 +407,13 @@ def run_paper_session(
         "created_at": datetime.now().isoformat(),
         "start": start,
         "end": end,
-        "strategies": [{"strategy_id": s.strategy_id} for s in specs],
+        "strategies": [{"strategy_id": s.strategy_id, "strategy_version": s.version,
+                        "card_sha256": card.sha256}
+                       for s, card in zip(specs, cards)],
+        "profile_path": str(Path(profile_path or _default_profile(project_root)).resolve()),
+        "profile_sha256": file_sha256(Path(profile_path or _default_profile(project_root)).resolve()),
+        "runtime_source_sha256": source_tree_hash(project_root / "src"),
+        "data_snapshot_sha256": provider.snapshot().get("snapshot_sha256"),
         "weights": weights,
         "execution": {"one_way_cost": cost, "paper_slippage_bps": paper_slippage_bps,
                        "participation_rate": participation_rate, "capital_base_cny": capital_base_cny},
@@ -437,6 +445,8 @@ def run_paper_daily(
     participation_rate: float = 0.02,
     profile_path: Path | None = None,
     book_kind: str = "REHEARSAL",
+    regime_check_dir: Path | None = None,
+    activation_policy_path: Path | None = None,
 ) -> Path:
     """Append one deterministic paper session.
 
@@ -452,7 +462,7 @@ def run_paper_daily(
     root_out = output_root / run_id
     book_contract = require_book(
         root_out, project_root=project_root, profile_path=resolved_profile, strategy_ids=[spec.strategy_id for spec in specs],
-        require_forward=book_kind.upper() == "FORWARD",
+        require_forward=book_kind.upper() == "FORWARD", activation_policy_path=activation_policy_path,
     )
     session = root_out / "sessions" / f"trade_date={date}"
     root_out.mkdir(parents=True, exist_ok=True)
@@ -462,7 +472,20 @@ def run_paper_daily(
         if previous_date > pd.Timestamp(date):
             raise ValueError(f"paper trade_date moves backwards: {date} < {previous_date.date()}")
     release_hash, release = release_manifest(data_release_root(project_root), date)
+    regime_check_dir = regime_check_dir.expanduser().resolve() if regime_check_dir else None
+    regime_manifest = regime_check_dir / "manifest.json" if regime_check_dir else None
+    regime_payload = {}
+    if regime_check_dir and not regime_manifest.exists():
+        raise RuntimeError(f"regime check manifest is missing: {regime_manifest}")
+    if regime_manifest:
+        try:
+            regime_payload = json.loads(regime_manifest.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"regime check manifest is invalid: {regime_manifest}") from exc
+    regime_manifest_hash = _hash(regime_manifest) if regime_manifest else None
     if book_kind.upper() == "FORWARD":
+        if regime_payload.get("status") == "BLOCK":
+            raise RuntimeError("forward paper refuses a BLOCK regime data-health result")
         if not release_hash or not release or release.get("status") != "DATA_READY":
             raise RuntimeError("forward paper requires a DATA_READY release for the signal date")
         first_eligible = book_contract.get("first_eligible_trade_date")
@@ -477,6 +500,10 @@ def run_paper_daily(
         "card_sha256": {s.strategy_id: c.sha256 for s, c in zip(specs, cards)},
         "profile_sha256": book_contract.get("profile_sha256"), "book_kind": book_kind.upper(),
         "data_release_id": release_hash,
+        "regime_check_manifest_sha256": regime_manifest_hash,
+        "regime_health_status": regime_payload.get("status"),
+        "activation_application": "OBSERVE_ONLY",
+        "activation_policy_sha256": file_sha256(activation_policy_path.resolve()) if activation_policy_path else None,
     }
     config_hash = hashlib.sha256(json.dumps(config_payload, sort_keys=True).encode()).hexdigest()
     existing_manifest = session / "manifest.json"
@@ -487,6 +514,17 @@ def run_paper_daily(
             return session
         raise FileExistsError(f"paper session already exists with another config: {session}")
     session.mkdir(parents=True, exist_ok=False)
+    if regime_check_dir:
+        # Keep the observation beside the session. Candidate multipliers are
+        # recorded for review but do not alter neutral paper PnL.
+        for source_name, target_name in (
+            ("regime_snapshot.json", "regime_snapshot.json"),
+            ("activation_candidate_plan.csv", "activation_candidate_plan.csv"),
+            ("manifest.json", "regime_check_manifest.json"),
+        ):
+            source = regime_check_dir / source_name
+            if source.exists():
+                shutil.copy2(source, session / target_name)
     signal_frames: list[pd.DataFrame] = []
     order_frames: list[pd.DataFrame] = []
     fill_frames: list[pd.DataFrame] = []
@@ -598,6 +636,12 @@ def run_paper_daily(
         "book_kind": book_kind.upper(), "data_release_id": release_hash,
         "previous_session": json.loads(state.read_text(encoding="utf-8")).get("last_session") if state.exists() else None,
         "live_order_routing": False, "created_at": datetime.now().isoformat(),
+        "regime_check": {
+            "manifest_sha256": regime_manifest_hash,
+            "health_status": regime_payload.get("status"),
+            "application": "OBSERVE_ONLY",
+            "path": str(regime_check_dir) if regime_check_dir else None,
+        },
         "strategy_status": strategy_status,
         "status": session_status,
         "data_health": {"block_count": int(health.status.eq("BLOCK").sum()) if not health.empty else 0,

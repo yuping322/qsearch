@@ -23,7 +23,7 @@ def trial_census(cards, signal_frames: dict[str, pd.DataFrame] | None = None) ->
         per-signal census detail.
     """
     rows = []
-    signal_rows = []
+    detail_frames = []
     for card in cards:
         evidence = card.raw.get("evidence", {})
         rows.append({
@@ -50,28 +50,31 @@ def trial_census(cards, signal_frames: dict[str, pd.DataFrame] | None = None) ->
                 rows[-1]["selection_count"] = int(n_stocks)
                 rows[-1]["tested_variants"] = 1
                 rows[-1]["reason"] = f"trial census captured {n_signals} signals across {n_dates} dates, {n_stocks} unique stocks"
-            for _, row in sig.iterrows():
-                signal_row = {
-                    "strategy_id": card.strategy_id,
-                    "strategy_version": card.version,
-                }
-                # Dynamically capture all signal columns for max enrichment
-                for col, default_val in [
-                    ("signal_date", pd.NA), ("stock_code", pd.NA),
-                    ("target_weight", 0.0), ("score", 0.0), ("rank_pct", 0.0),
-                    ("alpha_tag", ""), ("beta_tag", ""), ("capacity_tag", ""),
-                    ("defect_tags", ""), ("boost_factor", 1.0),
-                    ("grade", ""), ("gap_risk", False), ("signal_limit_up", False),
-                    ("tradeability", "A"), ("net_buy_cny", 0.0), ("float_mv_cny", 0.0),
-                    ("inst_hint", False), ("reason_text", ""),
-                ]:
-                    signal_row[col] = row.get(col, default_val)
-                signal_rows.append(signal_row)
+            # Keep the same compact detail contract, but build it column-wise.
+            # Iterating every signal row made multi-scenario runs spend minutes
+            # materializing Python dictionaries, especially for long event text.
+            detail_columns = [
+                ("signal_date", pd.NA), ("stock_code", pd.NA),
+                ("target_weight", 0.0), ("score", 0.0), ("rank_pct", 0.0),
+                ("alpha_tag", ""), ("beta_tag", ""), ("capacity_tag", ""),
+                ("defect_tags", ""), ("boost_factor", 1.0),
+                ("grade", ""), ("gap_risk", False), ("signal_limit_up", False),
+                ("tradeability", "A"), ("net_buy_cny", 0.0), ("float_mv_cny", 0.0),
+                ("inst_hint", False), ("reason_text", ""),
+            ]
+            detail = sig.reindex(columns=[column for column, _ in detail_columns]).copy()
+            for column, default_val in detail_columns:
+                if column not in sig.columns:
+                    detail[column] = default_val
+                else:
+                    detail[column] = detail[column].fillna(default_val)
+            detail.insert(0, "strategy_version", card.version)
+            detail.insert(0, "strategy_id", card.strategy_id)
+            detail_frames.append(detail)
 
     census = pd.DataFrame(rows)
-    if signal_rows:
-        detail = pd.DataFrame(signal_rows)
-        return census, detail
+    if detail_frames:
+        return census, pd.concat(detail_frames, ignore_index=True)
     return census
 
 def census_signal_outcomes(

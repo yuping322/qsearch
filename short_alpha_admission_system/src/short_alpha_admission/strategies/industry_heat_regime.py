@@ -158,9 +158,9 @@ def build_industry_heat_regime(
     candidates = panel[
         panel["tradable_diffusion"].fillna(False)
         & panel["in_top_industry"].fillna(False)
-        & ~panel["is_limit_up"]
-        & ~panel["is_limit_down"]
-        & ~panel["is_st_static"]
+        & panel["is_limit_up"].eq(False)
+        & panel["is_limit_down"].eq(False)
+        & panel["is_st_static"].eq(False)
         & panel["turnover_reverse"].ge(turnover_threshold)
         & panel["turnover_reverse"].notna()
         & panel["amount_cny"].ge(SIGNAL_MIN_AMOUNT_CNY)

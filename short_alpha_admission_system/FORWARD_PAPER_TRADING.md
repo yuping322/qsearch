@@ -2,8 +2,11 @@
 
 ## Purpose
 
-This book records forward observations for the frozen paper profile
-`config/strategy_profiles/forward_paper_v2.yaml`.
+The formal book records forward observations for the frozen profile
+`config/strategy_profiles/forward_paper_daily_v6.yaml` and book
+`forward_paper_daily_v6`. A separate `forward_paper_candidates_v1` book runs
+17 registered paper-roster strategies for broad evidence collection. Neither
+book routes live orders.
 It is not broker routing, not a live account, and not a place to optimize a
 strategy after each bad day.  A session is created only after T-day data has
 arrived; the resulting signal is a T+1 planned order.
@@ -12,16 +15,18 @@ The fixed baseline is defined by the frozen paper profile:
 
 | Strategy | Allocation | Entry | Holding period |
 |---|---:|---|---:|
-| E5c Top 30 | 35% | T+1 VWAP | D10 |
-| Industry Heat | 25% | T+1 VWAP | D3 |
-| LHB overlay | 5% | T+1 VWAP | D3 |
-| Moneyflow repair (legacy control) | 0% / Shadow | T+1 VWAP | D5 |
-| Cash | 35% | - | - |
+| E5c Top 30 | 0% / Shadow | T+1 VWAP | D10 |
+| Industry Heat | 5% | T+1 VWAP | D3 |
+| Moneyflow repair (legacy control) | 20% | T+1 VWAP | D5 |
+| LHB overlay | 0% / Shadow | T+1 VWAP | D3 |
+| Cash | 75% | - | - |
 
-No regime rule changes these weights in the first forward book. Moneyflow
-repair remains in the daily run only as a standalone legacy comparison and
-cannot change portfolio NAV. Regime and activation remain observational
-outputs so their value can be judged without rewriting history.
+No regime rule changes these weights in the first forward book. Moneyflow's
+20% is paper-NAV evidence only; its card remains `legacy_baseline`, its
+admission status is `NOT_APPROVED`, and it cannot route live orders. Regime
+and activation remain observational outputs. The candidate book preserves the
+existing 8 ACTIVE research allocations and 9 SHADOW standalone sleeves; its
+NAV must not be combined with formal v6 NAV.
 
 ## Start Conditions
 
@@ -46,6 +51,8 @@ After the market closes and data updates complete, run the freshness gate:
 .venv/bin/python ops/daily_refresh.py verify --trade-date YYYY-MM-DD
 
 .venv/bin/python run_paper.py --trade-date YYYY-MM-DD \
+  --profile config/strategy_profiles/forward_paper_daily_v6.yaml \
+  --output-root output/short_alpha_review/paper \
   --run-id forward_paper_daily_v6 --book-kind FORWARD --check-only
 ```
 
@@ -57,6 +64,8 @@ When the preflight passes, create the session:
 
 ```bash
 .venv/bin/python run_paper.py --trade-date YYYY-MM-DD \
+  --profile config/strategy_profiles/forward_paper_daily_v6.yaml \
+  --output-root output/short_alpha_review/paper \
   --history-start 2021-01-01 --run-id forward_paper_daily_v6 --book-kind FORWARD
 ```
 
@@ -95,7 +104,18 @@ files are rebuilt only by concatenating those sessions.  `manifest.json`
 contains hashes so the book can be used as the paper input to `run_review.py`.
 The frozen contract includes the runtime source hash. Any code or profile change
 requires a new book ID; an existing forward book is never silently continued
-with altered logic.
+with altered logic. When an activation policy is attached, its SHA-256 is also
+part of the contract: `ops/forward_paper_check.py` reports `INVALID_POLICY` if
+the file is missing or has changed after the book was frozen.
+
+## Broad Candidate Evidence
+
+The scheduler shares one data release and regime observation with the formal
+book, then appends the same trade date to
+`output/short_alpha_review/paper/forward_paper_candidates_v1/`. This book is
+deliberately isolated: its 17-strategy results are reviewed by sleeve and
+family, while its NAV never changes the formal v6 readout. A candidate failure
+is retried and alerted without invalidating a completed v6 session.
 
 ## What To Review
 
@@ -111,11 +131,17 @@ For the first settlement on `2026-07-21`:
 ```
 
 Weekly: per-strategy returns, drawdown, turnover, signal count, empty-signal
-days, fill ratio, capacity rejects, and overlap across the four sleeves.
+days, fill ratio, capacity rejects, and overlap across the four formal sleeves
+and 17 candidate sleeves. Candidate results remain a separate table.
 
-Monthly: compare forward results with the frozen review expectation.  Do not
-change parameters from a short run of losses.  Record a hypothesis first, test
-it outside this project, then import an approved new strategy version.
+Monthly: compare forward results with the frozen review expectation. Do not
+change parameters from a short run of losses. Record a hypothesis first, test
+it outside this project, then import an approved new strategy version. The
+60-session research threshold counts only sessions with manifest status
+`COMPLETE` whose core artifacts and artifact hashes pass
+`ops/forward_paper_check.py`; `PARTIAL` or failed sessions do not count. For a
+FORWARD book the regime snapshot and activation candidate plan must also be
+present.
 
 ## Boundaries
 
@@ -127,6 +153,8 @@ it outside this project, then import an approved new strategy version.
 - The first session on 2026-07-20 is signal generation only; it has no prior
   orders to settle. On 2026-07-21, inspect fills, `LOT_TOO_SMALL`, capital use
   and first PnL with `ops/forward_paper_check.py`.
+- The scheduler retries each stage three times, persists an `OPEN` alert after
+  final failure, and marks it `RECOVERED` after a later successful run.
 - The first reliable evaluation window begins only after continuous forward
   sessions. Treat the first 20 trading days as operational validation; use at
   least 60 trading days, and enough sparse LHB events, before discussing a

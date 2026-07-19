@@ -70,7 +70,14 @@ def main() -> int:
     longitudinal.add_argument("--run-dir", action="append", required=True, dest="run_dirs")
     longitudinal.add_argument("--output-dir", required=True)
     longitudinal.add_argument("--paper-dir")
-    longitudinal.set_defaults(func=lambda args: (print(build_longitudinal_review([Path(item) for item in args.run_dirs], Path(args.output_dir), Path(args.paper_dir) if args.paper_dir else None)) or 0))
+    longitudinal.add_argument("--activation-policy")
+    longitudinal.add_argument("--overwrite", action="store_true")
+    longitudinal.set_defaults(func=lambda args: (print(build_longitudinal_review(
+        [Path(item) for item in args.run_dirs], Path(args.output_dir),
+        Path(args.paper_dir) if args.paper_dir else None,
+        Path(args.activation_policy) if args.activation_policy else None,
+        overwrite=args.overwrite,
+    )) or 0))
     args = parser.parse_args()
     result = args.func(args)
     return int(result or 0)
