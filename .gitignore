@@ -86,6 +86,10 @@ quantgpt/*.dylib
 
 results/
 
+# Published factor datasets (large generated artifacts; keep manifests/code only)
+factor/releases/*/daily_data/
+factor/publish/*/daily_data/
+
 # Backups (runtime artifacts)
 backups/
 
