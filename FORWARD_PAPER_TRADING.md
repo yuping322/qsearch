@@ -104,11 +104,11 @@ from the preceding session's stored `planned_orders.parquet`, never from a
 rebuilt historical signal. The root-level parquet
 files are rebuilt only by concatenating those sessions.  `manifest.json`
 contains hashes so the book can be used as the paper input to `run_review.py`.
-The frozen contract includes the runtime source hash. Any code or profile change
-requires a new book ID; an existing forward book is never silently continued
-with altered logic. When an activation policy is attached, its SHA-256 is also
-part of the contract: `ops/forward_paper_check.py` reports `INVALID_POLICY` if
-the file is missing or has changed after the book was frozen.
+The frozen contract includes profile, runtime source, every Strategy Card and
+activation-policy hashes. Any change requires a new book ID; an existing
+forward book is never silently continued with altered logic.
+`ops/forward_paper_check.py` reports `INVALID_RUNTIME`, `INVALID_CARDS` or
+`INVALID_POLICY` when the corresponding contract drifts.
 
 ## Broad Candidate Evidence
 

@@ -118,7 +118,7 @@ holdout 后，才允许另行开启 policy PnL 对照。
 - `tools/migrate_output_roots.py`：已将 project-local 输出迁入 canonical output；旧 staging 进入 quarantine。
 - `.gitignore`：output、nested output、`.staging` 和 paper sessions 不再进入版本管理。
 - `ops/daily_refresh.py`：核心 Tushare 数据刷新、profile-aware verify、不可变 release manifest。
-- `paper_book.py`：冻结 profile、策略 roster 与运行源码哈希；forward book 只接受同一套运行代码和 data release。
+- `paper_book.py`：冻结 profile、策略 roster、每张 Strategy Card 与运行源码哈希；forward book 只接受同一套运行代码和 data release。
 - `forward_paper_check.py`：readiness 检查同时校验运行源码 hash、activation policy hash 和每日 session 完整性；policy 漂移会报告 `INVALID_POLICY`，缺少核心产物的 session 不计入 60 天样本。
 - 明文 Tushare token 已从 forward 入口及已定位的旧脚本删除。已泄露的 token 必须在 Tushare 控制台轮换后再配置环境变量。
 - `baseline.py`：基线登记包含 manifest、源码、配置、Card 和本地数据快照 hash；当前四策略研究 run 已登记为 `unified_four_strategy_long_v1_20260718c`。

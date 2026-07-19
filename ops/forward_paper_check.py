@@ -15,7 +15,7 @@ import pandas as pd
 
 PROJECT = Path(__file__).resolve().parents[1]
 from short_alpha_admission.artifacts import source_tree_hash
-from short_alpha_admission.paper_book import file_sha256
+from short_alpha_admission.paper_book import file_sha256, strategy_card_hashes
 
 
 def _frame(path: Path) -> pd.DataFrame:
@@ -147,6 +147,12 @@ def build_book_status(book: Path, project_root: Path = PROJECT) -> dict[str, obj
     expected_runtime = str(config.get("runtime_source_sha256", ""))
     actual_runtime = source_tree_hash(project_root / "src")
     runtime_match = bool(expected_runtime) and expected_runtime == actual_runtime
+    expected_cards = config.get("strategy_card_sha256")
+    try:
+        actual_cards = strategy_card_hashes(project_root, list(config.get("strategies") or [])) if expected_cards else None
+    except Exception:
+        actual_cards = None
+    cards_match = expected_cards == actual_cards if expected_cards else None
     policy_path_value = config.get("activation_policy_path")
     expected_policy = str(config.get("activation_policy_sha256", ""))
     policy_path = Path(policy_path_value).expanduser() if policy_path_value else None
@@ -155,10 +161,11 @@ def build_book_status(book: Path, project_root: Path = PROJECT) -> dict[str, obj
         policy_match = policy_path.exists() and bool(expected_policy) and file_sha256(policy_path) == expected_policy
     integrity = _session_integrity(book, sessions, str(config.get("book_kind", "")))
     status = "INVALID_RUNTIME" if not runtime_match else (
+        "INVALID_CARDS" if cards_match is False else (
         "INVALID_POLICY" if policy_match is False else (
             "INCOMPLETE_SESSIONS" if integrity["status"] == "NOT_READY" else
             ("READY_NO_SESSIONS" if not sessions else "READY")
-        )
+        ))
     )
     return {
         "book": str(book),
@@ -171,6 +178,9 @@ def build_book_status(book: Path, project_root: Path = PROJECT) -> dict[str, obj
         "expected_runtime_source_sha256": expected_runtime,
         "actual_runtime_source_sha256": actual_runtime,
         "runtime_match": runtime_match,
+        "expected_strategy_card_sha256": expected_cards,
+        "actual_strategy_card_sha256": actual_cards,
+        "strategy_cards_match": cards_match,
         "activation_policy_path": str(policy_path) if policy_path else None,
         "expected_activation_policy_sha256": expected_policy or None,
         "actual_activation_policy_sha256": file_sha256(policy_path) if policy_path and policy_path.exists() else None,
