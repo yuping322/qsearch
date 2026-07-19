@@ -37,7 +37,7 @@ There are two different receipts on purpose:
 | Operational refresh receipt | `output/short_alpha_review/daily_refresh_runs/trade_date=T/` | retryable | per-source staging, validation, publish progress |
 | Formal data release | `output/short_alpha_review/data_refresh/trade_date=T/` | immutable | profile, source snapshot and `DATA_READY` decision used by forward paper |
 | Formal paper session | `output/short_alpha_review/paper/forward_paper_daily_v6/sessions/trade_date=T/` | immutable | four-strategy status, signals, orders, fills and PnL |
-| Candidate paper session | `output/short_alpha_review/paper/forward_paper_candidates_v1/sessions/trade_date=T/` | immutable | 17-strategy broad evidence |
+| Candidate paper session | `output/short_alpha_review/paper/forward_paper_candidates_v1/sessions/trade_date=T/` | immutable | 11 runnable strategies; 6 definitions archived pending feeds |
 | Rolling review | `output/short_alpha_review/longitudinal/rolling/<book_id>/trade_date=T/` | versioned | fixed baseline, paper sessions and forward gate evidence |
 
 Keeping the first two paths separate prevents an interrupted download receipt
@@ -105,8 +105,9 @@ overwrites the fixed baseline directory.
 `forward_paper_daily_v6` is the frozen formal forward-paper book. Its first
 eligible signal date is `2026-07-20` and it contains the four current
 strategies (`e5c`, `industry_heat`, `lhb_overlay`, `moneyflow_repair`). The
-separate `forward_paper_candidates_v1` book contains the 17 registered paper
-roster entries. Neither is a production book or can place real orders. Earlier
+separate `forward_paper_candidates_v1` profile records 17 paper-roster entries,
+of which 11 are runnable and 6 are archived pending current-date data feeds.
+Neither is a production book or can place real orders. Earlier
 v5/v18 books remain read-only and cannot be appended to.
 
 ## Failure Rules

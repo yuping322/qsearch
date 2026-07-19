@@ -5,8 +5,9 @@
 The formal book records forward observations for the frozen profile
 `config/strategy_profiles/forward_paper_daily_v6.yaml` and book
 `forward_paper_daily_v6`. A separate `forward_paper_candidates_v1` book runs
-17 registered paper-roster strategies for broad evidence collection. Neither
-book routes live orders.
+17 registered paper-roster definitions for broad evidence collection. Eleven
+currently have a daily-data contract; six remain `ARCHIVED` until their feeds
+are automated. Neither book routes live orders.
 It is not broker routing, not a live account, and not a place to optimize a
 strategy after each bad day.  A session is created only after T-day data has
 arrived; the resulting signal is a T+1 planned order.
@@ -24,9 +25,10 @@ The fixed baseline is defined by the frozen paper profile:
 No regime rule changes these weights in the first forward book. Moneyflow's
 20% is paper-NAV evidence only; its card remains `legacy_baseline`, its
 admission status is `NOT_APPROVED`, and it cannot route live orders. Regime
-and activation remain observational outputs. The candidate book preserves the
-existing 8 ACTIVE research allocations and 9 SHADOW standalone sleeves; its
-NAV must not be combined with formal v6 NAV.
+and activation remain observational outputs. The candidate book runs 5 ACTIVE
+research allocations and 6 SHADOW standalone sleeves. Six additional
+definitions remain visible as `ARCHIVED`; its NAV must not be combined with
+formal v6 NAV.
 
 ## Start Conditions
 
@@ -113,8 +115,9 @@ the file is missing or has changed after the book was frozen.
 The scheduler shares one data release and regime observation with the formal
 book, then appends the same trade date to
 `output/short_alpha_review/paper/forward_paper_candidates_v1/`. This book is
-deliberately isolated: its 17-strategy results are reviewed by sleeve and
-family, while its NAV never changes the formal v6 readout. A candidate failure
+deliberately isolated: its 11 runnable strategies are reviewed by sleeve and
+family, while 6 blocked definitions remain archived. Candidate NAV never
+changes the formal v6 readout. A candidate failure
 is retried and alerted without invalidating a completed v6 session.
 
 ## What To Review
@@ -132,7 +135,7 @@ For the first settlement on `2026-07-21`:
 
 Weekly: per-strategy returns, drawdown, turnover, signal count, empty-signal
 days, fill ratio, capacity rejects, and overlap across the four formal sleeves
-and 17 candidate sleeves. Candidate results remain a separate table.
+and 11 runnable candidate sleeves. Candidate results remain a separate table.
 
 Monthly: compare forward results with the frozen review expectation. Do not
 change parameters from a short run of losses. Record a hypothesis first, test

@@ -22,7 +22,7 @@
 
 ## 当前策略与证据状态
 
-Registry 中存在大量策略和变体，它们是研究候选，不等于正式策略货架。正式四策略 forward roster 固定在 `config/strategy_profiles/forward_paper_daily_v6.yaml`，扩展 paper roster 固定在 `config/strategy_profiles/forward_paper_candidates_v1.yaml`，两本账本不能混合解释。
+Registry 中存在大量策略和变体，它们是研究候选，不等于正式策略货架。正式四策略 forward roster 固定在 `config/strategy_profiles/forward_paper_daily_v6.yaml`。扩展 profile 保留 17 条定义，其中 11 条当前例行、6 条因 GDHS/财务/PIT 数据未自动化而 `ARCHIVED`；两本账本不能混合解释。
 
 | 策略 | 代码接入 | 当前结论 | 启用状态 |
 |---|---|---|---|
