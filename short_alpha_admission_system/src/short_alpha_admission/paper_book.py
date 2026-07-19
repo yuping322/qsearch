@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .artifacts import source_tree_hash, write_json
+from .registry import resolve_registry
 
 
 def file_sha256(path: Path) -> str:
@@ -20,6 +21,12 @@ def file_sha256(path: Path) -> str:
 
 def book_metadata_path(book: Path) -> Path:
     return book / "book_config.json"
+
+
+def strategy_card_hashes(project_root: Path, strategy_ids: list[str]) -> dict[str, str]:
+    """Return the immutable card contract for a frozen strategy roster."""
+    specs = resolve_registry(project_root, strategy_ids)
+    return {spec.strategy_id: file_sha256(spec.card_path) for spec in specs}
 
 
 def init_book(
@@ -44,20 +51,21 @@ def init_book(
     book.mkdir(parents=True, exist_ok=True)
     path = book_metadata_path(book)
     payload = {
-        "schema_version": "paper_book_config/1.0",
+        "schema_version": "paper_book_config/1.1",
         "book_kind": kind,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "profile_path": str(profile_path),
         "profile_sha256": file_sha256(profile_path),
         "runtime_source_sha256": source_tree_hash(project_root / "src"),
         "strategies": sorted(strategy_ids),
+        "strategy_card_sha256": strategy_card_hashes(project_root, strategy_ids),
         "first_eligible_trade_date": first_eligible_trade_date,
         "activation_policy_path": str(activation_policy_path) if activation_policy_path else None,
         "activation_policy_sha256": file_sha256(activation_policy_path) if activation_policy_path else None,
     }
     if path.exists():
         existing = json.loads(path.read_text(encoding="utf-8"))
-        comparable = ("book_kind", "profile_sha256", "runtime_source_sha256", "strategies", "first_eligible_trade_date",
+        comparable = ("book_kind", "profile_sha256", "runtime_source_sha256", "strategies", "strategy_card_sha256", "first_eligible_trade_date",
                       "activation_policy_sha256")
         if any(existing.get(key) != payload.get(key) for key in comparable):
             raise FileExistsError(f"paper book is already frozen with another contract: {book}")
@@ -85,6 +93,11 @@ def require_book(
         raise RuntimeError("paper profile changed after book freeze; start a new book")
     if sorted(payload.get("strategies", [])) != sorted(strategy_ids):
         raise RuntimeError("paper strategy roster changed after book freeze; start a new book")
+    expected_cards = payload.get("strategy_card_sha256")
+    if require_forward and not expected_cards:
+        raise RuntimeError("forward paper book does not freeze strategy cards; start a new book")
+    if expected_cards and expected_cards != strategy_card_hashes(project_root, strategy_ids):
+        raise RuntimeError("strategy card changed after book freeze; start a new book")
     if require_forward and activation_policy_path:
         if payload.get("activation_policy_sha256") != file_sha256(activation_policy_path.resolve()):
             raise RuntimeError("activation policy changed after book freeze; start a new book")
