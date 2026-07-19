@@ -3,17 +3,27 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import yaml
 
 from .config import PeriodSpec
-from .review import strategy_board
+from .review import add_evidence_status, strategy_board, strategy_board_extended
+from .review_disposition import strategy_disposition_board
 from .review_health import health_check_board
-from .review_lhb import lhb_diagnosis_board
-from .review_gate import activation_gate_board
+from .review_lhb import lhb_diagnosis_board, lhb_horizon_diagnosis_board
+from .review_gate import (
+    activation_gate_board,
+    forward_gate_board,
+    forward_gate_evidence_status_board,
+    gate_evidence_status_board,
+    research_activation_plan,
+)
+from .review_periods import period_board, yearly_board
 
 
 def _manifest(path: Path) -> dict[str, Any]:
@@ -99,10 +109,38 @@ def _deduplicate(frame: pd.DataFrame, keys: list[str], value_columns: list[str])
     return frame.drop_duplicates(keys, keep="last"), pd.DataFrame(conflicts)
 
 
-def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir: Path | None = None) -> Path:
+def _complete_forward_session_days(book_dir: Path) -> int:
+    """Count complete forward sessions, including days with zero PnL."""
+    sessions_dir = book_dir / "sessions"
+    count = 0
+    for session in sessions_dir.glob("trade_date=*") if sessions_dir.exists() else []:
+        manifest = session / "manifest.json"
+        if not manifest.exists():
+            continue
+        try:
+            payload = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if payload.get("book_kind", "").upper() == "FORWARD" and payload.get("status") == "COMPLETE":
+            count += 1
+    return count
+
+
+def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir: Path | None = None,
+                              activation_policy_path: Path | None = None,
+                              overwrite: bool = False) -> Path:
     if not run_dirs:
         raise ValueError("at least one run directory is required")
     runs = [path.expanduser().resolve() for path in run_dirs]
+    output_dir = output_dir.expanduser().resolve()
+    if output_dir.exists() and any(output_dir.iterdir()) and not overwrite:
+        raise FileExistsError(f"longitudinal review exists; use overwrite=True or a new versioned output directory: {output_dir}")
+    if output_dir.exists() and overwrite:
+        for child in output_dir.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
     daily_parts, execution_parts, holding_parts, manifests = [], [], [], []
     for path in runs:
         daily, executions, holdings, manifest = _read_run(path)
@@ -141,7 +179,6 @@ def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir:
             activation_parts.append(activation)
     regime = pd.concat(regime_parts, ignore_index=True).drop_duplicates("trade_date", keep="last") if regime_parts else pd.DataFrame()
     primary = daily[daily["scenario_id"].eq(manifests[0].get("primary_scenario", daily["scenario_id"].iloc[0]))].copy()
-    output_dir = output_dir.expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     daily.to_parquet(output_dir / "longitudinal_daily.parquet", index=False)
     if not executions.empty:
@@ -152,10 +189,69 @@ def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir:
     health.to_csv(output_dir / "review_health_check_board.csv", index=False)
     lhb = lhb_diagnosis_board(executions, primary)
     lhb.to_csv(output_dir / "review_lhb_diagnosis.csv", index=False)
+    lhb_horizon = lhb_horizon_diagnosis_board(holdings)
+    lhb_horizon.to_csv(output_dir / "review_lhb_horizon_diagnosis.csv", index=False)
     activation = pd.concat(activation_parts, ignore_index=True) if activation_parts else pd.DataFrame()
+    policy_frozen_before = None
+    if activation.empty and not regime.empty:
+        strategy_versions = {
+            str(sid): str(group["strategy_version"].dropna().iloc[0])
+            for sid, group in primary.groupby("strategy_id")
+            if "strategy_version" in group and group["strategy_version"].notna().any()
+        }
+        default_policy = Path(__file__).resolve().parents[2] / "config" / "regime" / "activation_policy.research_four_strategy_v1.yaml"
+        policy_path = (activation_policy_path or default_policy).expanduser().resolve()
+        try:
+            policy_payload = yaml.safe_load(policy_path.read_text(encoding="utf-8")) or {}
+            policy_frozen_before = policy_payload.get("policy_frozen_before")
+        except (OSError, yaml.YAMLError):
+            policy_frozen_before = None
+        activation = research_activation_plan(regime, strategy_versions, policy_path)
+        if not activation.empty:
+            activation.to_csv(output_dir / "activation_plan_daily.csv", index=False)
     gate = activation_gate_board(primary, activation, periods=periods)
     gate.to_csv(output_dir / "review_activation_gate_board.csv", index=False)
+    forward_paper_days = 0
+    if paper_dir:
+        book_config_path = paper_dir / "book_config.json"
+        paper_path = paper_dir / "paper_daily_pnl.parquet"
+        if book_config_path.exists() and paper_path.exists():
+            try:
+                book_config = json.loads(book_config_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                book_config = {}
+            if str(book_config.get("book_kind", "")).upper() == "FORWARD":
+                forward_paper_days = _complete_forward_session_days(paper_dir)
+    gate_evidence = gate_evidence_status_board(
+        activation,
+        periods=periods,
+        policy_frozen_before=policy_frozen_before,
+        forward_paper_days=forward_paper_days,
+    )
+    gate_evidence.to_csv(output_dir / "review_gate_evidence_status.csv", index=False)
     strategy_board(primary).to_csv(output_dir / "review_longitudinal_strategy_board.csv", index=False)
+    # Rebuild the core period/year boards from the deduplicated longitudinal
+    # primary stream. This keeps the HTML useful when several runs are merged,
+    # instead of silently showing only the first run's precomputed tables.
+    longitudinal_period = period_board(primary, periods)
+    longitudinal_yearly = yearly_board(primary)
+    single_holdings = holdings if {"strategy_id", "trade_date", "weight"}.issubset(holdings.columns) else None
+    single_regime = regime if "status" in regime.columns else None
+    longitudinal_single = strategy_board_extended(primary, holdings=single_holdings, regime_history=single_regime)
+    longitudinal_period = add_evidence_status(longitudinal_period)
+    longitudinal_yearly = add_evidence_status(longitudinal_yearly)
+    longitudinal_period.to_csv(output_dir / "review_period_board.csv", index=False)
+    longitudinal_yearly.to_csv(output_dir / "review_yearly_board.csv", index=False)
+    longitudinal_single.to_csv(output_dir / "review_single_strategy_board.csv", index=False)
+    combo_path = runs[0] / "review_combo_marginal.csv"
+    single_path = output_dir / "review_single_strategy_board.csv"
+    if single_path.exists():
+        dispositions = strategy_disposition_board(
+            pd.read_csv(single_path), pd.read_csv(combo_path) if combo_path.exists() else pd.DataFrame()
+        )
+    else:
+        dispositions = pd.DataFrame()
+    dispositions.to_csv(output_dir / "review_strategy_disposition.csv", index=False)
     coverage = []
     for (sid, ver), group in primary.groupby(["strategy_id", "strategy_version"], dropna=False):
         labels = {str(periods.label(value)) for value in group["trade_date"]}
@@ -176,6 +272,12 @@ def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir:
                             "source_quality": manifest.get("source_quality", "current_run")})
     pd.DataFrame(source_rows).to_csv(output_dir / "longitudinal_sources.csv", index=False)
     paper_summary = None
+    paper_comparison = pd.DataFrame()
+    forward_gate = pd.DataFrame()
+    forward_gate_evidence = forward_gate_evidence_status_board(
+        None, policy_frozen_before=None, forward_paper_days=0,
+    )
+    forward_policy_frozen_before = policy_frozen_before
     if paper_dir:
         paper_path = paper_dir / "paper_daily_pnl.parquet"
         if paper_path.exists():
@@ -183,11 +285,48 @@ def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir:
             paper["trade_date"] = pd.to_datetime(paper["trade_date"])
             paper_summary = {"path": str(paper_dir.resolve()), "rows": int(len(paper)),
                              "date_min": str(paper["trade_date"].min().date()) if "trade_date" in paper else None,
-                             "date_max": str(paper["trade_date"].max().date()) if "trade_date" in paper else None}
+                             "date_max": str(paper["trade_date"].max().date()) if "trade_date" in paper else None,
+                             "strategy_versions": (paper[["strategy_id", "strategy_version"]]
+                                                   .drop_duplicates().to_dict("records")
+                                                   if {"strategy_id", "strategy_version"}.issubset(paper.columns) else [])}
             paper.to_parquet(output_dir / "paper_daily_pnl.parquet", index=False)
+            book_config_path = paper_dir / "book_config.json"
+            if book_config_path.exists():
+                try:
+                    book_config = json.loads(book_config_path.read_text(encoding="utf-8"))
+                    book_kind = str(book_config.get("book_kind", ""))
+                except (OSError, json.JSONDecodeError):
+                    book_config = {}
+                    book_kind = ""
+                if book_kind.upper() == "FORWARD":
+                    forward_gate = forward_gate_board(paper, paper_dir)
+                    forward_policy_path = Path(book_config.get("activation_policy_path", ""))
+                    if forward_policy_path.exists():
+                        try:
+                            forward_policy = yaml.safe_load(forward_policy_path.read_text(encoding="utf-8")) or {}
+                            forward_policy_frozen_before = forward_policy.get("policy_frozen_before")
+                        except (OSError, yaml.YAMLError):
+                            pass
+                    forward_gate_evidence = forward_gate_evidence_status_board(
+                        paper_dir,
+                        policy_frozen_before=forward_policy_frozen_before,
+                        forward_paper_days=forward_paper_days,
+                    )
+            forward_gate.to_csv(output_dir / "review_forward_gate_board.csv", index=False)
             if {"strategy_id", "trade_date", "net_return"}.issubset(paper.columns):
-                backtest = primary[["strategy_id", "trade_date", "net_return"]].rename(columns={"net_return": "backtest_net_return"})
-                comparison = paper.merge(backtest, on=["strategy_id", "trade_date"], how="inner")
+                backtest_columns = ["strategy_id", "trade_date", "net_return"]
+                if "strategy_version" in primary.columns:
+                    backtest_columns.append("strategy_version")
+                backtest = primary[backtest_columns].rename(columns={
+                    "net_return": "backtest_net_return",
+                    "strategy_version": "backtest_strategy_version",
+                })
+                paper_keyed = paper.rename(columns={"strategy_version": "paper_strategy_version"})
+                comparison = paper_keyed.merge(backtest, on=["strategy_id", "trade_date"], how="inner")
+                if "paper_strategy_version" in comparison and "backtest_strategy_version" in comparison:
+                    comparison["version_match"] = comparison["paper_strategy_version"].eq(comparison["backtest_strategy_version"])
+                else:
+                    comparison["version_match"] = False
                 if comparison.empty:
                     pd.DataFrame([{"status": "no_overlapping_dates", "paper_date_min": paper["trade_date"].min().date(),
                                     "paper_date_max": paper["trade_date"].max().date(), "backtest_date_max": primary["trade_date"].max().date()}]).to_csv(
@@ -195,7 +334,13 @@ def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir:
                     )
                 else:
                     comparison["return_difference"] = comparison["net_return"] - comparison["backtest_net_return"]
+                    paper_comparison = comparison
                     comparison.to_csv(output_dir / "paper_vs_backtest_comparison.csv", index=False)
+    if paper_dir:
+        # Always write the artifact so a reused output directory cannot retain
+        # a stale forward gate board from an earlier paper book.
+        forward_gate.to_csv(output_dir / "review_forward_gate_board.csv", index=False)
+    forward_gate_evidence.to_csv(output_dir / "review_forward_gate_evidence_status.csv", index=False)
     payload = {
         "schema_version": "longitudinal_review/1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -213,7 +358,22 @@ def build_longitudinal_review(run_dirs: list[Path], output_dir: Path, paper_dir:
         if file.is_file() and file.name != "manifest.json":
             payload["artifacts"][file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
     (output_dir / "manifest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
-    _write_html(output_dir, payload, pd.DataFrame(coverage), health, lhb, gate)
+    _write_html(
+        output_dir, payload, pd.DataFrame(coverage), health, lhb, gate,
+        paper_comparison, lhb_horizon, gate_evidence, dispositions, forward_gate,
+        longitudinal_period, longitudinal_yearly, longitudinal_single, forward_gate_evidence,
+    )
+    # HTML is generated after the first manifest pass because it needs the
+    # report payload. Rewrite only the artifact index afterwards so the fixed
+    # manifest records the actual final HTML bytes instead of a stale hash.
+    payload["artifacts"] = {
+        file.name: hashlib.sha256(file.read_bytes()).hexdigest()
+        for file in output_dir.iterdir()
+        if file.is_file() and file.name != "manifest.json"
+    }
+    (output_dir / "manifest.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+    )
     return output_dir
 
 
@@ -227,7 +387,16 @@ def _html_table(frame: pd.DataFrame, limit: int = 120) -> str:
 
 
 def _write_html(output_dir: Path, payload: dict[str, Any], coverage: pd.DataFrame,
-                health: pd.DataFrame, lhb: pd.DataFrame, gate: pd.DataFrame) -> None:
+                health: pd.DataFrame, lhb: pd.DataFrame, gate: pd.DataFrame,
+                paper_comparison: pd.DataFrame | None = None,
+                lhb_horizon: pd.DataFrame | None = None,
+                gate_evidence: pd.DataFrame | None = None,
+                dispositions: pd.DataFrame | None = None,
+                forward_gate: pd.DataFrame | None = None,
+                period: pd.DataFrame | None = None,
+                yearly: pd.DataFrame | None = None,
+                single: pd.DataFrame | None = None,
+                forward_gate_evidence: pd.DataFrame | None = None) -> None:
     title = f"长期评估：{payload['source_run_ids'][0]}"
     summary = (
         f"<div class=\"summary\"><b>日期</b> {payload.get('date_min')} 至 {payload.get('date_max')} "
@@ -236,10 +405,25 @@ def _write_html(output_dir: Path, payload: dict[str, Any], coverage: pd.DataFram
     )
     sections = [
         ("覆盖与证据状态", coverage),
+        ("分段 OOS / Lockbox 表现", period if period is not None else pd.DataFrame()),
+        ("分年表现", yearly if yearly is not None else pd.DataFrame()),
+        ("单策略总览", single if single is not None else pd.DataFrame()),
         ("策略健康检查", health),
         ("启停策略的样本外审查", gate),
+        ("Gate 独立证据状态", gate_evidence if gate_evidence is not None else pd.DataFrame()),
+        ("策略研究处置建议", dispositions if dispositions is not None else pd.DataFrame()),
+        ("Forward Gate OOS", forward_gate if forward_gate is not None else pd.DataFrame()),
+        ("Forward Gate 独立证据状态", forward_gate_evidence if forward_gate_evidence is not None else pd.DataFrame()),
         ("LHB 亏损诊断", lhb),
     ]
+    if paper_comparison is not None and not paper_comparison.empty:
+        view_columns = [c for c in ["strategy_id", "trade_date", "paper_strategy_version",
+                                    "backtest_strategy_version", "version_match",
+                                    "net_return", "backtest_net_return", "return_difference"]
+                        if c in paper_comparison.columns]
+        sections.append(("Paper 与回测版本对齐", paper_comparison[view_columns]))
+    if lhb_horizon is not None and not lhb_horizon.empty:
+        sections.append(("LHB 持有期诊断", lhb_horizon))
     content = "".join(f"<section><h2>{name}</h2>{_html_table(frame)}</section>" for name, frame in sections)
     document = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
 <style>body{{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17242b;background:#f6f8f8;margin:0}}main{{max-width:1440px;margin:auto;padding:24px}}h1{{margin:0 0 8px}}h2{{font-size:18px;margin:28px 0 8px}}.summary{{background:#fff;border:1px solid #d9e2e5;padding:12px;word-spacing:6px}}.table{{overflow:auto;max-height:520px;background:#fff;border:1px solid #d9e2e5}}table{{border-collapse:collapse;width:100%;font-size:12px}}th{{position:sticky;top:0;background:#eef4f5;color:#52656c;text-align:left}}th,td{{padding:7px 9px;border-bottom:1px solid #e8eeee;white-space:nowrap}}tbody tr:hover{{background:#f5fbfb}}.note{{color:#65747b;font-size:12px}}</style><main><h1>{html.escape(title)}</h1><div class="note">只读汇总，不修改任何源 run；小样本状态必须结合 n_days 解读。</div>{summary}{content}</main></html>'''

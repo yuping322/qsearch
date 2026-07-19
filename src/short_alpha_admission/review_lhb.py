@@ -49,3 +49,46 @@ def lhb_diagnosis_board(
                 "context_outcome_mean": float(part["outcome_context"].mean()),
             })
     return pd.DataFrame(rows)
+
+
+def lhb_horizon_diagnosis_board(holdings: pd.DataFrame) -> pd.DataFrame:
+    """Compare the first one to three held days for the LHB sleeve.
+
+    Contributions are normalized by portfolio weight when available, so this
+    reports sleeve-level behavior rather than the current allocation size.
+    Only tranches with a positive filled entry notional are included.
+    """
+    if holdings.empty or "strategy_id" not in holdings or "day_index" not in holdings:
+        return pd.DataFrame()
+    frame = holdings[holdings["strategy_id"].eq("lhb_overlay")].copy()
+    required = {"tranche_id", "net_contribution", "day_index", "entry_filled_notional"}
+    if frame.empty or not required.issubset(frame.columns):
+        return pd.DataFrame()
+    frame["entry_filled_notional"] = pd.to_numeric(frame["entry_filled_notional"], errors="coerce").fillna(0.0)
+    filled_ids = frame.groupby("tranche_id")["entry_filled_notional"].max()
+    frame = frame[frame["tranche_id"].isin(filled_ids[filled_ids.gt(0)].index)].copy()
+    if frame.empty:
+        return pd.DataFrame()
+    frame["net_contribution"] = pd.to_numeric(frame["net_contribution"], errors="coerce").fillna(0.0)
+    if "portfolio_weight" in frame:
+        allocation = pd.to_numeric(frame["portfolio_weight"], errors="coerce")
+        frame["sleeve_contribution"] = frame["net_contribution"].div(allocation.where(allocation.gt(0), 1.0))
+    else:
+        frame["sleeve_contribution"] = frame["net_contribution"]
+    frame["day_index"] = pd.to_numeric(frame["day_index"], errors="coerce")
+    rows = []
+    for horizon in (1, 2, 3):
+        grouped = frame[frame["day_index"].lt(horizon)].groupby("tranche_id")["sleeve_contribution"].sum()
+        if grouped.empty:
+            continue
+        rows.append({
+            "strategy_id": "lhb_overlay",
+            "horizon_days": horizon,
+            "filled_tranches": int(grouped.size),
+            "mean_sleeve_contribution": float(grouped.mean()),
+            "median_sleeve_contribution": float(grouped.median()),
+            "win_rate": float(grouped.gt(0).mean()),
+            "total_sleeve_contribution": float(grouped.sum()),
+            "evidence_status": "ok" if len(grouped) >= 100 else "small_sample",
+        })
+    return pd.DataFrame(rows)

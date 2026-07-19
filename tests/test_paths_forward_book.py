@@ -46,3 +46,19 @@ def test_forward_book_rejects_runtime_source_change(tmp_path: Path) -> None:
     (source / "runtime.py").write_text("VERSION = 2\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="runtime changed"):
         require_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"], require_forward=True)
+
+
+def test_forward_book_rejects_activation_policy_change(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    (project / "src").mkdir(parents=True)
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("strategies: []\n", encoding="utf-8")
+    policy = tmp_path / "policy.yaml"
+    policy.write_text("policy_version: p1\n", encoding="utf-8")
+    book = tmp_path / "book"
+    init_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"],
+              book_kind="FORWARD", first_eligible_trade_date="2026-07-20", activation_policy_path=policy)
+    policy.write_text("policy_version: p2\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="activation policy changed"):
+        require_book(book, project_root=project, profile_path=profile, strategy_ids=["alpha"],
+                     require_forward=True, activation_policy_path=policy)

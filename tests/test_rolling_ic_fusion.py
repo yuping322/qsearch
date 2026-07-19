@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -28,6 +29,7 @@ from short_alpha_admission.strategies.rolling_ic_fusion import (
     _compute_f2_mom20,
     _compute_f3_lowvol_20,
     _cross_sectional_zscore,
+    _compute_daily_rank_ic,
     _pct_to_decimal,
 )
 
@@ -162,6 +164,18 @@ class TestFactorFunctions:
         assert not result.isna().any()
         assert abs(result.iloc[:3].mean()) < 1e-10  # group a should be centered
         assert abs(result.iloc[3:].mean()) < 1e-10  # group b should be centered
+
+    def test_rank_ic_constant_cross_section_is_neutral_without_warning(self):
+        dates = pd.date_range("2024-01-01", periods=2, freq="D")
+        frame = pd.DataFrame({
+            "trade_date": [d for d in dates for _ in range(30)],
+            "factor": 1.0,
+            "fwd_ret": np.tile(np.arange(30, dtype=float), 2),
+        })
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            result = _compute_daily_rank_ic(frame, ["factor"], min_stocks=30)
+        assert result["factor"].eq(0.0).all()
 
 
 class TestBuildRollingICFusion:

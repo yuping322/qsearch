@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 
 from .review import metrics
 
@@ -170,7 +172,8 @@ def activation_gate_board(strategy_daily: pd.DataFrame, activation_daily: pd.Dat
     daily["trade_date"] = pd.to_datetime(daily["trade_date"])
     plan = activation_daily.copy()
     plan["trade_date"] = pd.to_datetime(plan["trade_date"])
-    columns = [c for c in ["trade_date", "strategy_id", "weight_multiplier", "regime_status", "enabled"] if c in plan]
+    columns = [c for c in ["trade_date", "strategy_id", "weight_multiplier", "regime_status", "enabled",
+                           "gate_mode", "policy_version"] if c in plan]
     merged = daily.merge(plan[columns], on=["trade_date", "strategy_id"], how="inner")
     if merged.empty:
         return pd.DataFrame()
@@ -213,7 +216,207 @@ def activation_gate_board(strategy_daily: pd.DataFrame, activation_daily: pd.Dat
             "policy_total_return": policy_metrics["total_return"],
             "neutral_max_drawdown": neutral_metrics["max_drawdown"],
             "policy_max_drawdown": policy_metrics["max_drawdown"],
+            "gate_mode": str(group["gate_mode"].dropna().iloc[0]) if "gate_mode" in group and group["gate_mode"].notna().any() else "recorded_activation",
+            "policy_version": str(group["policy_version"].dropna().iloc[0]) if "policy_version" in group and group["policy_version"].notna().any() else "",
             "counterfactual_status": "same_days_neutral_vs_policy",
             "evidence_status": "ok" if len(group) >= 20 else "small_sample",
         })
     return pd.DataFrame(rows)
+
+
+def research_activation_plan(
+    regime_history: pd.DataFrame,
+    strategy_versions: dict[str, str],
+    policy_path: Path,
+) -> pd.DataFrame:
+    """Build a historical, research-only activation plan from regime history.
+
+    This deliberately ignores admission and production eligibility. Those
+    controls are required for live activation, but would make every historical
+    row disabled while the strategies are still under review. The output is a
+    counterfactual policy path for gate audit only and is never fed back into
+    the source strategy PnL.
+    """
+    if regime_history.empty:
+        return pd.DataFrame()
+    policy = yaml.safe_load(policy_path.read_text(encoding="utf-8")) if policy_path.exists() else {}
+    policy = policy or {}
+    strategies = policy.get("strategies", {}) or {}
+    evidence_class = str(policy.get("evidence_class", "research_counterfactual"))
+    gate_mode = "forward_holdout_candidate" if evidence_class == "forward_holdout_candidate" else "research_counterfactual"
+    regime = regime_history.copy()
+    regime["trade_date"] = pd.to_datetime(regime["trade_date"], errors="coerce")
+    regime = regime.dropna(subset=["trade_date"]).sort_values("trade_date")
+    rows = []
+    for date, status in regime[["trade_date", "status"]].itertuples(index=False):
+        for sid, version in strategy_versions.items():
+            strategy_rule = strategies.get(sid, {}) or {}
+            rule = (strategy_rule.get("rules", {}) or {}).get(str(status), {}) or {}
+            enabled = bool(rule.get("enabled", False))
+            rows.append({
+                "trade_date": date,
+                "strategy_id": sid,
+                "strategy_version": version,
+                "weight_multiplier": float(rule.get("weight_multiplier", 0.0)) if enabled else 0.0,
+                "regime_status": str(status),
+                "enabled": enabled,
+                "gate_mode": gate_mode,
+                "policy_version": policy.get("policy_version", "unknown"),
+            })
+    return pd.DataFrame(rows)
+
+
+def gate_evidence_status_board(
+    activation_daily: pd.DataFrame,
+    periods=None,
+    *,
+    policy_frozen_before: str | None = None,
+    forward_paper_days: int = 0,
+) -> pd.DataFrame:
+    """Declare whether an activation policy has independent evidence.
+
+    ``activation_gate_board`` measures the counterfactual performance of a
+    policy.  This companion board answers the governance question that
+    performance numbers cannot answer: was the policy frozen before the
+    claimed holdout, and has there been forward paper evidence?  A research
+    counterfactual is deliberately marked ``NOT_INDEPENDENT`` until both
+    conditions are explicit.
+    """
+    columns = [
+        "strategy_id", "policy_version", "gate_mode", "research_days",
+        "validation_days", "lockbox_days", "forward_paper_days",
+        "policy_frozen_before", "independent_holdout_status", "reason",
+    ]
+    if activation_daily is None or activation_daily.empty:
+        return pd.DataFrame(columns=columns)
+    plan = activation_daily.copy()
+    plan["trade_date"] = pd.to_datetime(plan["trade_date"], errors="coerce")
+    plan = plan.dropna(subset=["trade_date"])
+    if periods is None:
+        labels = pd.Series("total", index=plan.index)
+    else:
+        labels = plan["trade_date"].map(periods.label)
+    plan["period_label"] = labels
+    rows = []
+    for sid, group in plan.groupby("strategy_id", dropna=False):
+        counts = group["period_label"].value_counts()
+        version = str(group["policy_version"].dropna().iloc[0]) if "policy_version" in group and group["policy_version"].notna().any() else ""
+        mode = str(group["gate_mode"].dropna().iloc[0]) if "gate_mode" in group and group["gate_mode"].notna().any() else "unknown"
+        frozen = str(policy_frozen_before or "")
+        frozen_ok = bool(frozen) and frozen < str(group["trade_date"].max().date())
+        has_lockbox = int(counts.get("lockbox", 0)) > 0
+        has_forward = int(forward_paper_days) > 0
+        independent = frozen_ok and has_lockbox and has_forward and mode not in {"research_counterfactual", "unknown"}
+        if mode == "research_counterfactual":
+            reason = "research_counterfactual policy; no independent frozen holdout"
+        elif not frozen_ok:
+            reason = "policy_frozen_before is missing or not before evaluation data"
+        elif not has_lockbox:
+            reason = "lockbox period has no observations"
+        elif not has_forward:
+            reason = "forward paper has no recorded days"
+        else:
+            reason = "independent holdout and forward paper evidence declared"
+        rows.append({
+            "strategy_id": sid,
+            "policy_version": version,
+            "gate_mode": mode,
+            "research_days": int(counts.get("research", 0)),
+            "validation_days": int(counts.get("validation", 0)),
+            "lockbox_days": int(counts.get("lockbox", 0)),
+            "forward_paper_days": int(forward_paper_days),
+            "policy_frozen_before": frozen,
+            "independent_holdout_status": "PASS" if independent else "NOT_INDEPENDENT",
+            "reason": reason,
+        })
+    return pd.DataFrame(rows, columns=columns)
+
+
+def forward_gate_board(paper_daily: pd.DataFrame, book_dir) -> pd.DataFrame:
+    """Evaluate a frozen candidate policy against same-day forward paper PnL."""
+    if paper_daily is None or paper_daily.empty or book_dir is None:
+        return pd.DataFrame()
+    sessions_dir = book_dir / "sessions"
+    if not sessions_dir.exists():
+        return pd.DataFrame()
+    parts = []
+    for session in sorted(sessions_dir.glob("trade_date=*")):
+        plan_path = session / "activation_candidate_plan.csv"
+        if plan_path.exists():
+            parts.append(pd.read_csv(plan_path))
+    if not parts:
+        return pd.DataFrame()
+    activation = pd.concat(parts, ignore_index=True)
+    board = activation_gate_board(paper_daily, activation, periods=None)
+    if not board.empty:
+        board["period_label"] = "forward_paper"
+        board["counterfactual_status"] = "same_days_neutral_vs_forward_policy"
+    return board
+
+
+def forward_gate_evidence_status_board(
+    book_dir,
+    *,
+    policy_frozen_before: str | None,
+    forward_paper_days: int,
+    min_forward_days: int = 60,
+) -> pd.DataFrame:
+    """Governance status for the frozen candidate policy's forward evidence.
+
+    Historical research counterfactuals are intentionally never promoted by
+    this function. Only activation plans persisted beside real forward
+    sessions can enter this board, and they must be dated after the policy
+    freeze and reach the configured observation threshold.
+    """
+    columns = [
+        "strategy_id", "policy_version", "gate_mode", "forward_paper_days",
+        "policy_frozen_before", "first_forward_plan_date", "last_forward_plan_date",
+        "independent_holdout_status", "reason", "evidence_scope",
+    ]
+    if book_dir is None:
+        return pd.DataFrame(columns=columns)
+    sessions_dir = Path(book_dir) / "sessions"
+    plans = []
+    for session in sorted(sessions_dir.glob("trade_date=*") if sessions_dir.exists() else []):
+        path = session / "activation_candidate_plan.csv"
+        if path.exists():
+            frame = pd.read_csv(path)
+            if not frame.empty:
+                plans.append(frame)
+    if not plans:
+        return pd.DataFrame(columns=columns)
+    plan = pd.concat(plans, ignore_index=True)
+    plan["trade_date"] = pd.to_datetime(plan.get("trade_date"), errors="coerce")
+    plan = plan.dropna(subset=["trade_date"])
+    rows = []
+    frozen = pd.to_datetime(policy_frozen_before, errors="coerce") if policy_frozen_before else pd.NaT
+    for sid, group in plan.groupby("strategy_id", dropna=False):
+        first_date = group["trade_date"].min()
+        last_date = group["trade_date"].max()
+        modes = set(group.get("gate_mode", pd.Series(dtype="object")).dropna().astype(str))
+        versions = group.get("policy_version", pd.Series(dtype="object")).dropna().astype(str)
+        frozen_ok = pd.notna(frozen) and first_date > frozen
+        candidate_ok = modes == {"forward_holdout_candidate"}
+        enough_days = int(forward_paper_days) >= int(min_forward_days)
+        independent = bool(frozen_ok and candidate_ok and enough_days)
+        if not frozen_ok:
+            reason = "policy_frozen_before is missing or not before forward plans"
+        elif not candidate_ok:
+            reason = "forward plans are not marked forward_holdout_candidate"
+        elif not enough_days:
+            reason = f"forward paper has {forward_paper_days} days; {min_forward_days} required"
+        else:
+            reason = "frozen policy has sufficient independent forward evidence"
+        rows.append({
+            "strategy_id": sid,
+            "policy_version": ",".join(sorted(versions.unique())),
+            "gate_mode": ",".join(sorted(modes)),
+            "forward_paper_days": int(forward_paper_days),
+            "policy_frozen_before": str(policy_frozen_before or ""),
+            "first_forward_plan_date": str(first_date.date()),
+            "last_forward_plan_date": str(last_date.date()),
+            "independent_holdout_status": "PASS" if independent else "NOT_INDEPENDENT",
+            "reason": reason,
+            "evidence_scope": "forward_holdout",
+        })
+    return pd.DataFrame(rows, columns=columns)

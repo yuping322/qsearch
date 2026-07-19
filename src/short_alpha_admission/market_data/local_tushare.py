@@ -73,6 +73,8 @@ class LocalTushareProvider:
         self._source_file_mtimes: dict[str, list[dict[str, object]]] = {}
         self._source_file_hash_cache: dict[str, str] = {}
         self._source_file_hash_signature: tuple[tuple[str, int, int], ...] | None = None
+        self._coverage_cache_signature: tuple[tuple[str, int, int], ...] | None = None
+        self._coverage_cache: list[dict[str, object]] = []
 
     def fetched_at(self, dataset_id: str) -> float | None:
         canonical = canonical_dataset_id(dataset_id)
@@ -207,6 +209,12 @@ class LocalTushareProvider:
         return {"schema_version": "market_data_snapshot/1.0", "snapshot_sha256": hashlib.sha256(encoded).hexdigest(), **payload}
 
     def _coverage_rows(self) -> list[dict[str, object]]:
+        signature = tuple(
+            (repr(key), id(frame), len(frame))
+            for key, frame in self._cache.items()
+        )
+        if signature == self._coverage_cache_signature:
+            return list(self._coverage_cache)
         rows = []
         for key, frame in self._cache.items():
             dataset_id, start, end, codes, _ = key
@@ -224,6 +232,8 @@ class LocalTushareProvider:
                          "status": "PASS" if coverage >= 0.98 else "WARN", "reference_rows": len(reference_keys),
                          "covered_rows": len(covered_keys), "request_start": start, "request_end": end,
                          "requested_symbols": len(codes)})
+        self._coverage_cache_signature = signature
+        self._coverage_cache = list(rows)
         return rows
 
     def _stock_daily(self, request: DataRequest) -> tuple[pd.DataFrame, list[Path], list[str]]:

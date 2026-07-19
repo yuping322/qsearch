@@ -39,5 +39,7 @@ def test_regime_history_batches_stock_inputs_once():
     result = regime_history(provider, "2025-01-01", "2025-01-25")
     assert len(result) == 25
     assert result["status"].notna().all()
+    assert result["market_phase"].notna().all()
+    assert result["market_phase_label"].notna().all()
     assert provider.calls.count("stock_daily") == 1
     assert provider.calls.count("stk_limit") == 1

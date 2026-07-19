@@ -36,7 +36,9 @@ There are two different receipts on purpose:
 |---|---|---|---|
 | Operational refresh receipt | `output/short_alpha_review/daily_refresh_runs/trade_date=T/` | retryable | per-source staging, validation, publish progress |
 | Formal data release | `output/short_alpha_review/data_refresh/trade_date=T/` | immutable | profile, source snapshot and `DATA_READY` decision used by forward paper |
-| Paper session | `output/short_alpha_review/paper/forward_paper_daily_v6/sessions/trade_date=T/` | immutable | strategy status, signals, planned orders, fills and PnL |
+| Formal paper session | `output/short_alpha_review/paper/forward_paper_daily_v6/sessions/trade_date=T/` | immutable | four-strategy status, signals, orders, fills and PnL |
+| Candidate paper session | `output/short_alpha_review/paper/forward_paper_candidates_v1/sessions/trade_date=T/` | immutable | 17-strategy broad evidence |
+| Rolling review | `output/short_alpha_review/longitudinal/rolling/<book_id>/trade_date=T/` | versioned | fixed baseline, paper sessions and forward gate evidence |
 
 Keeping the first two paths separate prevents an interrupted download receipt
 from masquerading as a release.
@@ -80,24 +82,32 @@ The single operator command is:
 env PYTHONPATH=short_alpha_admission_system/src .venv/bin/python \
   short_alpha_admission_system/ops/daily_refresh.py refresh \
   --trade-date YYYY-MM-DD \
-  --profile short_alpha_admission_system/config/strategy_profiles/forward_paper_v2.yaml
+  --profile short_alpha_admission_system/config/strategy_profiles/forward_paper_daily_v6.yaml
 ```
 
 It invokes the unified staged refresh with PCR and E5c, then publishes the
 profile-aware release.  A non-`DATA_READY` refresh exits before paper can run.
 
 `daily_paper_pipeline.sh [YYYY-MM-DD]` is the stable wrapper for a scheduler:
-it takes the lock, runs the command above, and then appends a forward session
-to `forward_paper_daily_v6`. It retries refresh and paper once before emitting
-an operating-system log alert. It reads `TUSHARE_TOKEN` from the environment or
+it takes the lock, runs the command above once, performs the read-only
+`regime_check`, and appends sessions to both `forward_paper_daily_v6` and
+`forward_paper_candidates_v1`. It retries each stage three times before
+emitting a persistent alert and macOS notification. Candidate failures do not
+invalidate the formal book. It reads `TUSHARE_TOKEN` from the environment or
 the workspace `.env`; credentials are never written to artifacts or logs.
 
-`forward_paper_daily_v6` is the frozen production paper book. Its first
-eligible signal date is `2026-07-20` and it contains three active strategies
-(`e5c`, `industry_heat`, `lhb_overlay`) plus the zero-weight shadow legacy
-control (`moneyflow_repair`). The earlier
-`2026-07-17` session is a completed rehearsal of the same workflow; it did
-not place any real orders.
+After the paper session, the wrapper creates a dated rolling review directory.
+This is separate from the fixed baseline directory and contains the current
+paper book plus the forward gate evidence board. A retry for the same trade date
+may rebuild this derived directory with explicit `--overwrite`; it never
+overwrites the fixed baseline directory.
+
+`forward_paper_daily_v6` is the frozen formal forward-paper book. Its first
+eligible signal date is `2026-07-20` and it contains the four current
+strategies (`e5c`, `industry_heat`, `lhb_overlay`, `moneyflow_repair`). The
+separate `forward_paper_candidates_v1` book contains the 17 registered paper
+roster entries. Neither is a production book or can place real orders. Earlier
+v5/v18 books remain read-only and cannot be appended to.
 
 ## Failure Rules
 
@@ -118,7 +128,9 @@ not place any real orders.
 
 For `2026-07-17`, the unified release passed all eight daily datasets, PCR and
 the 5,522-row E5c cache.  The profile-aware formal release was `DATA_READY`,
-the forward preflight had zero blocking rows, and the four-strategy session
-was written successfully.  Unit coverage verifies complete publish, blocked
-publish, calendar fallback, project-owned E5c output, overlay precedence,
-legacy date normalization and industry PIT carry-forward.
+the forward preflight had zero blocking rows, and the four-strategy rehearsal
+workflow was written successfully.  The current frozen forward book starts on
+`2026-07-20`; it has no forward session as of this design date.  Unit coverage
+verifies complete publish, blocked publish, calendar fallback, project-owned
+E5c output, overlay precedence, legacy date normalization and industry PIT
+carry-forward.

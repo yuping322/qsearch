@@ -111,7 +111,7 @@ def build_industry_heat(
         & panel["turnover_reverse"].ge(turnover_threshold)
         & panel["turnover_reverse"].notna()
         & panel["amount_cny"].gt(0)
-        & ~panel["is_st_static"]
+        & panel["is_st_static"].eq(False)
     ].copy()
     if candidates.empty:
         return pd.DataFrame(), pd.DataFrame()

@@ -30,6 +30,7 @@ def init_book(
     strategy_ids: list[str],
     book_kind: str,
     first_eligible_trade_date: str | None = None,
+    activation_policy_path: Path | None = None,
 ) -> dict:
     kind = book_kind.upper()
     if kind not in {"REHEARSAL", "FORWARD"}:
@@ -37,6 +38,9 @@ def init_book(
     profile_path = profile_path.resolve()
     if not profile_path.exists():
         raise FileNotFoundError(profile_path)
+    activation_policy_path = activation_policy_path.resolve() if activation_policy_path else None
+    if activation_policy_path and not activation_policy_path.exists():
+        raise FileNotFoundError(activation_policy_path)
     book.mkdir(parents=True, exist_ok=True)
     path = book_metadata_path(book)
     payload = {
@@ -48,10 +52,13 @@ def init_book(
         "runtime_source_sha256": source_tree_hash(project_root / "src"),
         "strategies": sorted(strategy_ids),
         "first_eligible_trade_date": first_eligible_trade_date,
+        "activation_policy_path": str(activation_policy_path) if activation_policy_path else None,
+        "activation_policy_sha256": file_sha256(activation_policy_path) if activation_policy_path else None,
     }
     if path.exists():
         existing = json.loads(path.read_text(encoding="utf-8"))
-        comparable = ("book_kind", "profile_sha256", "runtime_source_sha256", "strategies", "first_eligible_trade_date")
+        comparable = ("book_kind", "profile_sha256", "runtime_source_sha256", "strategies", "first_eligible_trade_date",
+                      "activation_policy_sha256")
         if any(existing.get(key) != payload.get(key) for key in comparable):
             raise FileExistsError(f"paper book is already frozen with another contract: {book}")
         return existing
@@ -66,6 +73,7 @@ def require_book(
     profile_path: Path,
     strategy_ids: list[str],
     require_forward: bool,
+    activation_policy_path: Path | None = None,
 ) -> dict:
     path = book_metadata_path(book)
     if not path.exists():
@@ -77,6 +85,9 @@ def require_book(
         raise RuntimeError("paper profile changed after book freeze; start a new book")
     if sorted(payload.get("strategies", [])) != sorted(strategy_ids):
         raise RuntimeError("paper strategy roster changed after book freeze; start a new book")
+    if require_forward and activation_policy_path:
+        if payload.get("activation_policy_sha256") != file_sha256(activation_policy_path.resolve()):
+            raise RuntimeError("activation policy changed after book freeze; start a new book")
     if require_forward and payload.get("book_kind") != "FORWARD":
         raise RuntimeError("forward session requires a FORWARD book")
     if require_forward and payload.get("runtime_source_sha256") != source_tree_hash(project_root / "src"):

@@ -28,8 +28,8 @@ def period_board(daily: pd.DataFrame, periods) -> pd.DataFrame:
             "max_capital_usage": float(group["capital_usage"].max()),
             "avg_active_positions": float(group["active_positions"].mean()),
             "total_turnover": float(group.get("turnover", pd.Series(0, index=group.index)).sum()),
-            "full_excess_total": float(group.get("full_benchmark_excess", group["net_excess"]).sum()),
-            "capital_matched_excess_total": float(group.get("capital_matched_excess", group["net_excess"]).sum()),
+            "full_excess_total": float(group.get("full_benchmark_excess", group.get("net_excess", group["net_return"])).sum()),
+            "capital_matched_excess_total": float(group.get("capital_matched_excess", group.get("net_excess", group["net_return"])).sum()),
         })
         rows.append(row)
     return pd.DataFrame(rows)

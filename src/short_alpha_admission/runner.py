@@ -519,8 +519,12 @@ def run_registered(
                     raise ValueError("builder returned unexpected strategy version")
                 source_items = [snapshot_by_name.get(str(item.get("logical_name"))) for item in card.data_sources]
                 source_items = [item for item in source_items if item is not None]
+                # The data-catalog fingerprints already identify every source
+                # file used by this strategy.  Do not build a full provider
+                # snapshot (including large coverage sets) once per strategy;
+                # the complete snapshot is recorded once in the final
+                # manifest below.
                 source_fingerprint = (
-                    provider.snapshot()["snapshot_sha256"] if spec.uses_market_data_provider else
                     __import__("hashlib").sha256(
                         "|".join(sorted(item.fingerprint for item in source_items)).encode()
                     ).hexdigest() if source_items else "unknown"
@@ -763,7 +767,9 @@ def run_registered(
             source_items = [snapshot_by_name.get(str(item.get("logical_name"))) for item in card.data_sources]
             source_items = [item for item in source_items if item is not None]
             source_fingerprint = (
-                provider.snapshot()["snapshot_sha256"] if spec.uses_market_data_provider else "unknown"
+                __import__("hashlib").sha256(
+                    "|".join(sorted(item.fingerprint for item in source_items)).encode()
+                ).hexdigest() if source_items else "unknown"
             )
             trial_status = str(card.raw.get("evidence", {}).get("trial_census_status", "missing"))
             data_status = ("BLOCK" if any(item.status == "BLOCK" for item in source_items)

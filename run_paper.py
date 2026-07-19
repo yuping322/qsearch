@@ -36,10 +36,12 @@ def main() -> int:
     parser.add_argument("--check-only", action="store_true", help="validate current-day source freshness without writing a paper session")
     parser.add_argument("--history-start", default="2021-01-01")
     parser.add_argument("--output-root", default=str(paper_root(PROJECT)))
-    parser.add_argument("--profile", default=str(PROJECT / "config" / "strategy_profiles" / "forward_paper_v2.yaml"))
+    parser.add_argument("--profile", default=str(PROJECT / "config" / "strategy_profiles" / "forward_paper_daily_v6.yaml"))
     parser.add_argument("--book-kind", choices=["REHEARSAL", "FORWARD"], default="REHEARSAL")
     parser.add_argument("--paper-init", action="store_true", help="freeze a book before its first forward signal")
     parser.add_argument("--first-eligible-trade-date")
+    parser.add_argument("--regime-check-dir", help="immutable T-day regime observation to attach to a daily paper session")
+    parser.add_argument("--activation-policy", default=str(PROJECT / "config" / "regime" / "activation_policy.forward_holdout_v1.yaml"))
     parser.add_argument("--refresh-release", action="store_true", help="refresh core data and publish a release")
     parser.add_argument("--gen-html", default=True, action=argparse.BooleanOptionalAction, help="generate HTML report after paper session")
     parser.add_argument("--strategies-from-config", action="store_true", help="use all ACTIVE and SHADOW strategies from paper_roster_v1.yaml")
@@ -101,6 +103,7 @@ def main() -> int:
             output_root / args.run_id, project_root=PROJECT, profile_path=Path(args.profile),
             strategy_ids=ids, book_kind=args.book_kind,
             first_eligible_trade_date=args.first_eligible_trade_date,
+            activation_policy_path=Path(args.activation_policy),
         )
         print(output_root / args.run_id / "book_config.json")
         return 0
@@ -122,6 +125,8 @@ def main() -> int:
             capital_base_cny=args.capital_base_cny, min_amount_cny=args.min_amount_cny,
             max_open_gap=args.max_open_gap, participation_rate=args.participation_rate,
             profile_path=Path(args.profile), book_kind=args.book_kind,
+            regime_check_dir=Path(args.regime_check_dir) if args.regime_check_dir else None,
+            activation_policy_path=Path(args.activation_policy),
         )
         # -- HTML report for daily mode --
         if args.gen_html:

@@ -134,8 +134,16 @@ def _compute_daily_rank_ic(
             fwd = sub[fwd_ret_col].values
             mask = np.isfinite(vals) & np.isfinite(fwd)
             if mask.sum() >= min_stocks:
-                ic_val, _ = spearmanr(vals[mask], fwd[mask])
-                row[col] = ic_val if not np.isnan(ic_val) else 0.0
+                factor_values = vals[mask]
+                forward_values = fwd[mask]
+                # A constant cross-section has no rank information. Avoid
+                # scipy's ConstantInputWarning and keep the existing neutral
+                # contribution convention.
+                if np.ptp(factor_values) == 0 or np.ptp(forward_values) == 0:
+                    row[col] = 0.0
+                else:
+                    ic_val, _ = spearmanr(factor_values, forward_values)
+                    row[col] = ic_val if not np.isnan(ic_val) else 0.0
             else:
                 row[col] = 0.0
         ic_records.append(row)
