@@ -1,9 +1,0 @@
-gate_id,gate_version,target_strategy_id,period_label,gate_on_days,gate_off_days,on_return,off_return,on_minus_off,hit_rate,false_positive_rate,false_negative_rate,yearly_on_minus_off,evidence_status
-not_evaluated,,strat_0,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_1,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_2,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_3,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_4,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_5,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_6,total,0,0,,,,,,,,not_applicable
-not_evaluated,,strat_7,total,0,0,,,,,,,,not_applicable
