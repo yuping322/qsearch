@@ -1,69 +1,93 @@
 from __future__ import annotations
 
-import math
-
 import pandas as pd
 
 from .review import metrics
 
 
+def _active_weights(weights: dict[str, float]) -> dict[str, float]:
+    """Only positive allocations participate in the base portfolio."""
+    return {strategy_id: float(weight) for strategy_id, weight in weights.items() if float(weight) > 0}
+
+
 def _portfolio(daily: pd.DataFrame, weights: dict[str, float]) -> pd.DataFrame:
     frame = daily.copy()
-    frame["weighted_return"] = frame["net_return"] * frame["strategy_id"].map(weights).fillna(0.0)
-    return frame.groupby("trade_date", as_index=False).agg(net_return=("weighted_return", "sum"))
-
-
-def _portfolio_with_capital(daily: pd.DataFrame, weights: dict[str, float]) -> pd.DataFrame:
-    """Return portfolio returns plus capital_usage for capacity tracking."""
-    frame = daily.copy()
-    frame["weighted_return"] = frame["net_return"] * frame["strategy_id"].map(weights).fillna(0.0)
-    grouped = frame.groupby("trade_date", as_index=False).agg(
-        net_return=("weighted_return", "sum"),
-        total_capital_usage=("capital_usage", "sum"),
+    frame["weight"] = frame["strategy_id"].map(weights).fillna(0.0)
+    frame["weighted_return"] = frame["net_return"] * frame["weight"]
+    frame["weighted_usage"] = frame.get("capital_usage", 0.0) * frame["weight"]
+    return frame.groupby("trade_date", as_index=False).agg(
+        net_return=("weighted_return", "sum"), capital_usage=("weighted_usage", "sum"),
     )
-    return grouped
 
 
-def combination_board(daily: pd.DataFrame, weights: dict[str, float]) -> pd.DataFrame:
+def _row_with_deltas(
+    portfolio: pd.DataFrame,
+    base: pd.DataFrame,
+    base_metrics: dict,
+    base_max_dd: float,
+) -> dict[str, float]:
+    current = metrics(portfolio["net_return"])
+    worst_dates = set(base.nsmallest(min(5, len(base)), "net_return")["trade_date"])
+    base_worst = float(base.loc[base["trade_date"].isin(worst_dates), "net_return"].sum())
+    current_worst = float(portfolio.loc[portfolio["trade_date"].isin(worst_dates), "net_return"].sum())
+    return {
+        **current,
+        "delta_sharpe_vs_base": current.get("sharpe", 0.0) - base_metrics.get("sharpe", 0.0),
+        "delta_total_return_vs_base": current.get("total_return", 0.0) - base_metrics.get("total_return", 0.0),
+        "delta_max_drawdown": current.get("max_drawdown", 0.0) - base_max_dd,
+        "delta_crash_overlap_vs_base": 0.0,
+        "delta_worst_5_dates_return": current_worst - base_worst,
+        "delta_capacity_usage_vs_base": float(portfolio["capital_usage"].mean() - base["capital_usage"].mean()),
+    }
+
+
+def combination_board(
+    daily: pd.DataFrame,
+    weights: dict[str, float],
+    candidate_weights: dict[str, list[float]] | None = None,
+) -> pd.DataFrame:
+    """Evaluate leave-one-out and predeclared cash-funded add-one candidates.
+
+    No candidate is inferred from performance.  Add-one experiments retain the
+    existing active allocations and consume only explicitly available cash.
+    """
     if daily.empty:
         return pd.DataFrame()
-    selected = set(weights)
-    rows = []
-    base = _portfolio(daily[daily.strategy_id.isin(selected)], weights)
+    base_weights = _active_weights(weights)
+    if sum(base_weights.values()) > 1.000001:
+        raise ValueError("base portfolio weights exceed 100%")
+    base = _portfolio(daily[daily.strategy_id.isin(base_weights)], base_weights)
     base_metrics = metrics(base["net_return"])
     base_max_dd = base_metrics.get("max_drawdown", 0.0)
-    rows.append({"comparison": "base", "removed_strategy_id": "", **base_metrics,
-                 "delta_sharpe_vs_base": 0.0, "delta_total_return_vs_base": 0.0,
-                 "delta_max_drawdown": 0.0, "delta_crash_overlap_vs_base": 0.0,
-                 "delta_capacity_usage_vs_base": 0.0})
-    for removed in sorted(selected):
-        remaining = {key: value for key, value in weights.items() if key != removed}
-        portfolio = _portfolio(daily[daily.strategy_id.isin(remaining)], remaining)
-        p_metrics = metrics(portfolio["net_return"])
-        row = {"comparison": "leave_one_out", "removed_strategy_id": removed, **p_metrics}
-        row["delta_sharpe_vs_base"] = p_metrics.get("sharpe", 0.0) - base_metrics.get("sharpe", 0.0)
-        row["delta_total_return_vs_base"] = p_metrics.get("total_return", 0.0) - base_metrics.get("total_return", 0.0)
-        row["delta_max_drawdown"] = p_metrics.get("max_drawdown", 0.0) - base_max_dd
-        row["delta_crash_overlap_vs_base"] = 0.0  # placeholder; requires crash joint distribution
-        row["delta_capacity_usage_vs_base"] = 0.0  # placeholder; requires per-strategy capacity
+    rows: list[dict[str, object]] = [{
+        "comparison": "base", "removed_strategy_id": "", "candidate_strategy_id": "",
+        "candidate_weight": 0.0, "cash_weight": 1.0 - sum(base_weights.values()),
+        **base_metrics, "delta_sharpe_vs_base": 0.0, "delta_total_return_vs_base": 0.0,
+        "delta_max_drawdown": 0.0, "delta_worst_5_dates_return": 0.0,
+        "delta_crash_overlap_vs_base": 0.0,
+        "delta_capacity_usage_vs_base": 0.0,
+    }]
+    for removed in sorted(base_weights):
+        remaining = {key: value for key, value in base_weights.items() if key != removed}
+        row = {"comparison": "leave_one_out", "removed_strategy_id": removed,
+               "candidate_strategy_id": "", "candidate_weight": 0.0,
+               "cash_weight": 1.0 - sum(remaining.values())}
+        row.update(_row_with_deltas(_portfolio(daily[daily.strategy_id.isin(remaining)], remaining), base, base_metrics, base_max_dd))
         rows.append(row)
-    # Add-one direction: for each candidate not in base weights
-    existing = set(weights)
-    all_strategies = daily["strategy_id"].unique() if not daily.empty else []
-    for candidate in all_strategies:
-        if candidate in existing:
+    grids = candidate_weights or {}
+    for candidate, grid in sorted(grids.items()):
+        if candidate in base_weights or candidate not in set(daily["strategy_id"]):
             continue
-        augmented = {key: value for key, value in weights.items()}
-        augmented[candidate] = 0.0  # weight=0 to avoid allocation shift in this version
-        portfolio = _portfolio(daily[daily.strategy_id.isin(augmented)], augmented)
-        delta = metrics(portfolio["net_return"])
-        row = {"comparison": "add_one", "removed_strategy_id": candidate, **delta}
-        row["delta_sharpe_vs_base"] = delta.get("sharpe", 0.0) - base_metrics.get("sharpe", 0.0)
-        row["delta_total_return_vs_base"] = delta.get("total_return", 0.0) - base_metrics.get("total_return", 0.0)
-        row["delta_max_drawdown"] = delta.get("max_drawdown", 0.0) - base_max_dd
-        row["delta_crash_overlap_vs_base"] = 0.0
-        row["delta_capacity_usage_vs_base"] = 0.0
-        rows.append(row)
+        for weight in grid:
+            weight = float(weight)
+            augmented = {**base_weights, candidate: weight}
+            if weight <= 0 or sum(augmented.values()) > 1.000001:
+                continue
+            row = {"comparison": "add_one", "removed_strategy_id": "",
+                   "candidate_strategy_id": candidate, "candidate_weight": weight,
+                   "cash_weight": 1.0 - sum(augmented.values())}
+            row.update(_row_with_deltas(_portfolio(daily[daily.strategy_id.isin(augmented)], augmented), base, base_metrics, base_max_dd))
+            rows.append(row)
     return pd.DataFrame(rows)
 
 
@@ -72,31 +96,11 @@ def add_one_board(
     base_weights: dict[str, float],
     candidate_id: str,
     candidate_daily: pd.DataFrame,
+    candidate_weights: list[float] | None = None,
 ) -> pd.DataFrame:
-    """Return metrics for base + candidate vs base alone."""
-    if base_daily.empty or candidate_daily.empty:
-        return pd.DataFrame()
     combined = pd.concat([base_daily, candidate_daily], ignore_index=True)
-    selected = set(base_weights)
-    all_ids = combined["strategy_id"].unique()
-    if candidate_id not in all_ids:
-        return pd.DataFrame()
-    rows = []
-    # Base only
-    base_portfolio = _portfolio(combined[combined.strategy_id.isin(selected)], base_weights)
-    base_m = metrics(base_portfolio["net_return"])
-    base_max_dd = base_m.get("max_drawdown", 0.0)
-    rows.append({"comparison": "base", "removed_strategy_id": "", **base_m})
-    # With candidate (neutral weight for capacity/corr evaluation)
-    augmented_weights = dict(base_weights)
-    augmented_weights[candidate_id] = 0.0
-    augmented_set = set(augmented_weights)
-    aug_portfolio = _portfolio(combined[combined.strategy_id.isin(augmented_set)], augmented_weights)
-    aug_m = metrics(aug_portfolio["net_return"])
-    row = {"comparison": "add_one", "removed_strategy_id": candidate_id, **aug_m}
-    row["delta_sharpe_vs_base"] = aug_m.get("sharpe", 0.0) - base_m.get("sharpe", 0.0)
-    row["delta_max_drawdown"] = aug_m.get("max_drawdown", 0.0) - base_max_dd
-    row["delta_crash_overlap_vs_base"] = 0.0
-    row["delta_capacity_usage_vs_base"] = 0.0
-    rows.append(row)
-    return pd.DataFrame(rows)
+    return combination_board(
+        combined,
+        base_weights,
+        {candidate_id: candidate_weights or [0.05, 0.10, 0.15, 0.20]},
+    )

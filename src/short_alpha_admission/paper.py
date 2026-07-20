@@ -209,6 +209,7 @@ def _settle_pending_orders(
             min_amount_cny=min_amount_cny, max_open_gap=max_open_gap,
             participation_rate=participation_rate, entry_model=entry_model,
             scenario_id=f"paper_{entry_model}_{int(cost * 10000)}bp",
+            slippage_mode="fixed", fixed_slippage_bps=paper_slippage_bps,
         ))
         executions = executions[executions["entry_date"].eq(pd.Timestamp(date))].copy()
         if executions.empty:
@@ -216,7 +217,8 @@ def _settle_pending_orders(
         executions["paper_status"] = executions["can_enter"].map({True: "SIMULATED", False: "REJECTED"})
         executions["paper_slippage_bps"] = paper_slippage_bps
         executions["model_entry_price"] = executions["entry_price"]
-        executions.loc[executions["can_enter"], "entry_price"] *= 1.0 + paper_slippage_bps / 10000.0
+        # Slippage is charged once by ExecutionConfig.  Preserve model price
+        # for audit instead of changing it and charging a second synthetic cost.
         executions["paper_fill_price"] = executions["entry_price"]
         fills.append(executions)
     return pd.concat(fills, ignore_index=True) if fills else pd.DataFrame()
@@ -355,6 +357,7 @@ def run_paper_session(
             one_way_cost=cost, capital_base_cny=capital_base_cny * effective_weight,
             min_amount_cny=min_amount_cny, max_open_gap=max_open_gap,
             participation_rate=participation_rate, entry_model=entry_model,
+            slippage_mode="fixed", fixed_slippage_bps=paper_slippage_bps,
         ))
         orders = executions.copy()
         orders["paper_status"] = orders["can_enter"].map({True: "SIMULATED", False: "REJECTED"})
@@ -362,16 +365,11 @@ def run_paper_session(
         orders["reference_vwap"] = orders["entry_vwap"]
         orders["model_vs_open_bps"] = (orders["entry_price"] / orders["reference_open"] - 1.0) * 10000.0
         orders["model_vs_vwap_bps"] = (orders["entry_price"] / orders["reference_vwap"] - 1.0) * 10000.0
-        orders["paper_fill_price"] = orders["entry_price"] * (1.0 + paper_slippage_bps / 10000.0)
+        orders["paper_fill_price"] = orders["entry_price"]
         orders["paper_fill_weight"] = orders["filled_weight"]
         fills = orders[orders["can_enter"]].copy()
         fills["paper_slippage_bps"] = paper_slippage_bps
-        paper_executions = executions.copy()
-        paper_executions.loc[paper_executions["can_enter"], "entry_price"] = (
-            paper_executions.loc[paper_executions["can_enter"], "entry_price"]
-            * (1.0 + paper_slippage_bps / 10000.0)
-        )
-        daily, _ = daily_pnl(paper_executions, prices, cost=cost, max_exit_delay=5)
+        daily, _ = daily_pnl(executions, prices, cost=None, max_exit_delay=5)
         daily["paper_run_id"] = run_id
         daily["run_state"] = state
         daily["measurement_scope"] = "portfolio" if state == "ACTIVE" else "standalone_shadow"
@@ -494,6 +492,7 @@ def run_paper_daily(
     config_payload = {
         "trade_date": date, "history_start": history_start, "strategies": [{"strategy_id": s.strategy_id} for s in specs],
         "weights": weights, "one_way_cost": cost, "paper_slippage_bps": paper_slippage_bps,
+        "slippage_mode": "fixed", "accounting_schema_version": "chronological_capital_v2",
         "participation_rate": participation_rate, "capital_base_cny": capital_base_cny,
         "min_amount_cny": min_amount_cny, "max_open_gap": max_open_gap,
         "entry_model": configured_entry_model, "strategy_versions": {s.strategy_id: s.version for s in specs},
@@ -577,7 +576,7 @@ def run_paper_daily(
     all_fills = pd.concat(fill_history, ignore_index=True) if fill_history else pd.DataFrame()
     if not all_fills.empty:
         prices = _prices(provider, all_fills, str(pd.to_datetime(all_fills["signal_date"]).min().date()), date)
-        daily, holdings = daily_pnl(all_fills[all_fills["can_enter"]].copy(), prices, cost=cost, max_exit_delay=5)
+        daily, holdings = daily_pnl(all_fills[all_fills["can_enter"]].copy(), prices, cost=None, max_exit_delay=5)
         daily = daily[daily["trade_date"].eq(pd.Timestamp(date))].copy()
         holdings = holdings[holdings["trade_date"].eq(pd.Timestamp(date))].copy()
         for spec in specs:
@@ -631,11 +630,13 @@ def run_paper_daily(
     if not active_ready:
         session_status = "FAILED"
     write_json(session / "manifest.json", {
-        "schema_version": "paper_session/1.0", "run_id": run_id, "mode": "paper_daily",
+        "schema_version": "paper_session/1.1", "run_id": run_id, "mode": "paper_daily",
         "trade_date": date, "history_start": history_start, "config_sha256": config_hash,
         "book_kind": book_kind.upper(), "data_release_id": release_hash,
         "previous_session": json.loads(state.read_text(encoding="utf-8")).get("last_session") if state.exists() else None,
         "live_order_routing": False, "created_at": datetime.now().isoformat(),
+        "accounting_schema_version": "chronological_capital_v2",
+        "execution_contract": {"slippage_mode": "fixed", "fixed_one_way_slippage_bps": paper_slippage_bps},
         "regime_check": {
             "manifest_sha256": regime_manifest_hash,
             "health_status": regime_payload.get("status"),

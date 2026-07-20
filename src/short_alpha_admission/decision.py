@@ -3,25 +3,45 @@ from __future__ import annotations
 import pandas as pd
 
 
-def decision_table(strategy_board: pd.DataFrame, period_board: pd.DataFrame,
-                   engineering: pd.DataFrame, primary_scenario: str | None = None) -> pd.DataFrame:
+def _rows(frame: pd.DataFrame | None, strategy_id: str) -> pd.DataFrame:
+    if frame is None or frame.empty or "strategy_id" not in frame:
+        return pd.DataFrame()
+    return frame[frame["strategy_id"].eq(strategy_id)]
+
+
+def decision_table(
+    strategy_board: pd.DataFrame,
+    period_board: pd.DataFrame,
+    engineering: pd.DataFrame,
+    primary_scenario: str | None = None,
+    *,
+    combo_marginal: pd.DataFrame | None = None,
+    capacity: pd.DataFrame | None = None,
+    style_attribution: pd.DataFrame | None = None,
+    forward_evidence: pd.DataFrame | None = None,
+    risk_violations: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Create a fail-closed admission view from already-generated evidence.
+
+    This function intentionally never recomputes prices or edits allocation /
+    production eligibility. Missing evidence is a Watch, not an implicit pass.
+    """
     rows = []
     ids = set(strategy_board.get("strategy_id", pd.Series(dtype=object))) | set(engineering.get("strategy_id", pd.Series(dtype=object)))
     for sid in sorted(ids):
-        board_rows = strategy_board[strategy_board["strategy_id"].eq(sid)] if not strategy_board.empty else pd.DataFrame()
+        board_rows = _rows(strategy_board, sid)
         row = board_rows.iloc[0] if not board_rows.empty else pd.Series({"strategy_id": sid, "strategy_version": None})
-        eng = engineering[engineering["strategy_id"].eq(sid)] if not engineering.empty else pd.DataFrame()
+        eng = _rows(engineering, sid)
         eng_status = str(eng["engineering_status"].iloc[0]) if not eng.empty else "UNKNOWN"
         data_status = str(eng["data_status"].iloc[0]) if "data_status" in eng and not eng.empty else "PASS"
         data_issues = str(eng["data_issues"].iloc[0]) if "data_issues" in eng and not eng.empty else ""
         trial_status = str(eng["trial_census_status"].iloc[0]) if "trial_census_status" in eng and not eng.empty else "missing"
-        periods = period_board[period_board["strategy_id"].eq(sid)] if not period_board.empty else pd.DataFrame()
+        periods = _rows(period_board, sid)
         if primary_scenario and "scenario_id" in periods:
             periods = periods[periods["scenario_id"].eq(primary_scenario)]
         lockbox = periods[periods["period_label"].eq("lockbox")] if not periods.empty else pd.DataFrame()
         validation = periods[periods["period_label"].eq("validation")] if not periods.empty else pd.DataFrame()
         reasons: list[str] = []
-        decision = "NotEvaluated"
         if eng_status in {"FAILED", "DATA_BLOCKED"} or data_status == "BLOCK":
             decision = "DataBlocked"
             reasons.append("engineering_failed" if eng_status in {"FAILED", "DATA_BLOCKED"} else "data_blocked")
@@ -38,13 +58,54 @@ def decision_table(strategy_board: pd.DataFrame, period_board: pd.DataFrame,
             reasons.append("lockbox_risk_gate_failed")
         else:
             decision = "Promote"
-            reasons.append("fixed_first_pass_direction_gate")
-        if trial_status in {"missing", "partial"}:
+            reasons.append("historical_gates_passed")
+
+        if trial_status not in {"populated", "complete"}:
             reasons.append("trial_census_incomplete")
-            if decision == "Promote":
-                decision = "Watch"
+            decision = "Watch" if decision == "Promote" else decision
+
+        combo = combo_marginal if combo_marginal is not None else pd.DataFrame()
+        combo_rows = combo[combo.get("candidate_strategy_id", pd.Series(dtype=object)).eq(sid)] if not combo.empty else pd.DataFrame()
+        if combo_rows.empty:
+            reasons.append("combo_marginal_missing")
+            decision = "Watch" if decision == "Promote" else decision
+        else:
+            passing_combo = combo_rows[
+                combo_rows.get("delta_total_return_vs_base", pd.Series(index=combo_rows.index, dtype=float)).gt(0)
+                & combo_rows.get("delta_sharpe_vs_base", pd.Series(index=combo_rows.index, dtype=float)).gt(0)
+                & combo_rows.get("delta_max_drawdown", pd.Series(index=combo_rows.index, dtype=float)).ge(-0.02)
+            ]
+            if passing_combo.empty:
+                reasons.append("combo_marginal_gate_failed")
+                decision = "Watch" if decision == "Promote" else decision
+
+        capacity_rows = _rows(capacity, sid)
+        if capacity_rows.empty or "fill_ratio" not in capacity_rows:
+            reasons.append("capacity_missing")
+            decision = "Watch" if decision == "Promote" else decision
+        elif float(capacity_rows["fill_ratio"].min()) < 0.30:
+            reasons.append("capacity_fill_ratio_failed")
+            decision = "Watch" if decision == "Promote" else decision
+
+        style_rows = _rows(style_attribution, sid)
+        if style_rows.empty or style_rows.get("exposure_status", pd.Series(dtype=object)).eq("UNAVAILABLE").any():
+            reasons.append("style_attribution_missing")
+            decision = "Watch" if decision == "Promote" else decision
+
+        forward_rows = _rows(forward_evidence, sid)
+        if forward_rows.empty or "complete_sessions" not in forward_rows:
+            reasons.append("forward_evidence_missing")
+            decision = "Watch" if decision == "Promote" else decision
+        elif int(forward_rows["complete_sessions"].max()) < 60:
+            reasons.append("forward_sessions_lt_60")
+            decision = "Watch" if decision == "Promote" else decision
+
+        violations = _rows(risk_violations, sid)
+        if not violations.empty:
+            reasons.append("risk_budget_violation")
+            decision = "Watch" if decision == "Promote" else decision
         rows.append({"strategy_id": sid, "strategy_version": row.get("strategy_version"),
                      "engineering_status": eng_status, "data_status": data_status,
                      "trial_census_status": trial_status, "admission_decision": decision,
-                     "decision_reason": ";".join(reasons)})
+                     "decision_reason": ";".join(dict.fromkeys(reasons))})
     return pd.DataFrame(rows)

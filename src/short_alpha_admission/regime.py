@@ -21,6 +21,29 @@ def market_phase(status: str) -> tuple[str, str]:
     return _MARKET_PHASES.get(str(status), _MARKET_PHASES["UNKNOWN"])
 
 
+def _classify_regime(ret5: float, limit_up_rate: float, limit_down_rate: float, limit_data_available: bool) -> str:
+    """Frozen v1 regime classifier shared by snapshot and history paths."""
+    if pd.isna(ret5):
+        return "UNKNOWN"
+    if not limit_data_available:
+        if ret5 <= -0.05:
+            return "STRESS"
+        if ret5 >= 0.03:
+            return "RISK_ON_DIFFUSION"
+        if ret5 >= 0.01:
+            return "RISK_ON_CONCENTRATED"
+        return "REPAIR_WINDOW" if ret5 <= -0.01 else "NEUTRAL_ROTATION"
+    if limit_down_rate >= 0.02 and ret5 <= -0.02:
+        return "STRESS"
+    if ret5 >= 0.03 and limit_up_rate >= 0.01:
+        return "RISK_ON_DIFFUSION"
+    if ret5 >= 0.01 and limit_up_rate > 0:
+        return "RISK_ON_CONCENTRATED"
+    if ret5 <= -0.01 and limit_up_rate > limit_down_rate:
+        return "REPAIR_WINDOW"
+    return "NEUTRAL_ROTATION"
+
+
 def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict:
     """Create an observable, non-fitted market snapshot from T data only."""
     if prices.empty:
@@ -45,33 +68,7 @@ def market_snapshot(prices: pd.DataFrame, trade_date: str | None = None) -> dict
     limit_up_rate = float(latest.get("is_limit_up", pd.Series(False, index=latest.index)).mean())
     limit_down_rate = float(latest.get("is_limit_down", pd.Series(False, index=latest.index)).mean())
     amount = float(pd.to_numeric(latest.get("amount_cny", pd.Series(dtype=float)), errors="coerce").sum()) if "amount_cny" in latest else np.nan
-    if pd.isna(ret5):
-        status = "UNKNOWN"
-    elif not limit_data_available:
-        # Fallback: tighten STRESS to require larger drawdown when limit data is unavailable.
-        # Lockbox 2026 showed 41% STRESS over-trigger with the loose threshold.
-        if ret5 <= -0.05:
-            status = "STRESS"
-        elif ret5 >= 0.03:
-            status = "RISK_ON_DIFFUSION"
-        elif ret5 >= 0.01:
-            status = "RISK_ON_CONCENTRATED"
-        elif ret5 <= -0.01:
-            status = "REPAIR_WINDOW"
-        else:
-            status = "NEUTRAL_ROTATION"
-    # Tightened: require BOTH limit_down_rate >= 0.02 AND ret5 <= -0.02 for STRESS.
-    # Previous "|" caused 2026 to over-trigger at 41% STRESS days.
-    elif limit_down_rate >= 0.02 and ret5 <= -0.02:
-        status = "STRESS"
-    elif ret5 >= 0.03 and limit_up_rate >= 0.01:
-        status = "RISK_ON_DIFFUSION"
-    elif ret5 >= 0.01 and limit_up_rate > 0:
-        status = "RISK_ON_CONCENTRATED"
-    elif ret5 <= -0.01 and limit_up_rate > limit_down_rate:
-        status = "REPAIR_WINDOW"
-    else:
-        status = "NEUTRAL_ROTATION"
+    status = _classify_regime(ret5, limit_up_rate, limit_down_rate, limit_data_available)
     phase, phase_label = market_phase(status)
     return {
         "schema_version": "market_regime/1.0", "model_version": "short_alpha_regime_v1",
@@ -196,29 +193,7 @@ def regime_history(
             limit_up_rate = np.nan
             limit_down_rate = np.nan
         amount = float(pd.to_numeric(latest.get("amount_cny"), errors="coerce").sum()) if "amount_cny" in latest else np.nan
-        if pd.isna(ret5):
-            status = "UNKNOWN"
-        elif not limit_data_available:
-            if ret5 <= -0.05:
-                status = "STRESS"
-            elif ret5 >= 0.03:
-                status = "RISK_ON_DIFFUSION"
-            elif ret5 >= 0.01:
-                status = "RISK_ON_CONCENTRATED"
-            elif ret5 <= -0.01:
-                status = "REPAIR_WINDOW"
-            else:
-                status = "NEUTRAL_ROTATION"
-        elif limit_down_rate >= 0.02 and ret5 <= -0.02:
-            status = "STRESS"
-        elif ret5 >= 0.03 and limit_up_rate >= 0.01:
-            status = "RISK_ON_DIFFUSION"
-        elif ret5 >= 0.01 and limit_up_rate > 0:
-            status = "RISK_ON_CONCENTRATED"
-        elif ret5 <= -0.01 and limit_up_rate > limit_down_rate:
-            status = "REPAIR_WINDOW"
-        else:
-            status = "NEUTRAL_ROTATION"
+        status = _classify_regime(ret5, limit_up_rate, limit_down_rate, limit_data_available)
         return {
             "status": status, "median_ret_5d": ret5, "median_ret_20d": ret20,
             "limit_up_rate": limit_up_rate, "limit_down_rate": limit_down_rate,
@@ -302,12 +277,14 @@ def activation_plan(snapshot: dict, decisions: pd.DataFrame, policy: dict | None
         if not bool(strategy_rule.get("current_production_eligible", False)):
             hard_blocks.append("production_not_eligible")
         enabled = bool(rule.get("enabled", False)) and not hard_blocks
-        if status == "STRESS" and sid in {"industry_heat", "lhb_overlay", "lhb_net_buy_pos", "lhb_inst_hint"}:
-            recommended_action = "PAUSE"
-        elif status == "RISK_ON_DIFFUSION":
-            recommended_action = "CANDIDATE"
-        else:
+        # Recommendation is policy-derived; never encode a stale strategy
+        # roster in the regime engine.
+        if not bool(rule.get("enabled", False)) or float(rule.get("weight_multiplier", 0.0)) <= 0:
+            recommended_action = "PAUSE" if status == "STRESS" else "WATCH"
+        elif hard_blocks:
             recommended_action = "WATCH"
+        else:
+            recommended_action = "CANDIDATE"
         rows.append({
             "trade_date": snapshot.get("trade_date"),
             "strategy_id": sid, "strategy_version": row.get("strategy_version"),
@@ -371,8 +348,10 @@ def daily_regime_weights(
             pass
 
     # Load stock_daily + limit data in batch for the full period
-    # Include 10 prior days for rolling return calculation
-    prior_start = (pd.Timestamp(start) - timedelta(days=10)).strftime("%Y-%m-%d") if start else start
+    # 20-session returns need a trading-session buffer. Forty calendar days
+    # safely covers ordinary holiday stretches without relying on a 10-day
+    # calendar approximation.
+    prior_start = (pd.Timestamp(start) - timedelta(days=40)).strftime("%Y-%m-%d") if start else start
     request = DataRequest.build(
         start=prior_start or start, end=end,
         stock_codes=universe_codes if universe_codes else None,

@@ -3,18 +3,19 @@
 # orders: a failed refresh exits before a paper session can be created.
 set -euo pipefail
 
-ROOT="/Users/yuping/Downloads/git/qsearch"
-PROJECT="$ROOT/short_alpha_admission_system"
-PYTHON="$ROOT/.venv/bin/python"
-PROFILE="${QSEARCH_PAPER_PROFILE:-$PROJECT/config/strategy_profiles/forward_paper_daily_v6.yaml}"
-BOOK_ID="${QSEARCH_PAPER_BOOK_ID:-forward_paper_daily_v6}"
-CANDIDATE_PROFILE="${QSEARCH_CANDIDATE_PROFILE:-$PROJECT/config/strategy_profiles/forward_paper_candidates_v1.yaml}"
-CANDIDATE_BOOK_ID="${QSEARCH_CANDIDATE_BOOK_ID:-forward_paper_candidates_v1}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT="$SCRIPT_DIR"
+ROOT="$(cd -- "$PROJECT/.." && pwd)"
+PYTHON="${QSEARCH_PYTHON:-$ROOT/.venv/bin/python}"
+PROFILE="${QSEARCH_PAPER_PROFILE:-$PROJECT/config/strategy_profiles/forward_paper_daily_v6r1.yaml}"
+BOOK_ID="${QSEARCH_PAPER_BOOK_ID:-forward_paper_daily_v6r1}"
+CANDIDATE_PROFILE="${QSEARCH_CANDIDATE_PROFILE:-$PROJECT/config/strategy_profiles/forward_paper_candidates_v1r1.yaml}"
+CANDIDATE_BOOK_ID="${QSEARCH_CANDIDATE_BOOK_ID:-forward_paper_candidates_v1r1}"
 BASELINE_RUN_ID="${QSEARCH_BASELINE_RUN_ID:-unified_four_strategy_long_v1_20260718c}"
 REGIME_POLICY="${QSEARCH_REGIME_POLICY:-$PROJECT/config/regime/activation_policy.forward_holdout_v1.yaml}"
 OUTPUT_ROOT="${QSEARCH_PAPER_OUTPUT_ROOT:-$ROOT/output/short_alpha_review/paper}"
 CANDIDATE_OUTPUT_ROOT="${QSEARCH_CANDIDATE_OUTPUT_ROOT:-$ROOT/output/short_alpha_review/paper}"
-REGIME_OUTPUT_ROOT="${QSEARCH_REGIME_OUTPUT_ROOT:-$PROJECT/output/short_alpha_review/regime_checks}"
+REGIME_OUTPUT_ROOT="${QSEARCH_REGIME_OUTPUT_ROOT:-$ROOT/output/short_alpha_review/regime_checks}"
 ROLLING_REVIEW_ROOT="${QSEARCH_ROLLING_REVIEW_ROOT:-$ROOT/output/short_alpha_review/longitudinal/rolling/$BOOK_ID}"
 CANDIDATE_ROLLING_REVIEW_ROOT="${QSEARCH_CANDIDATE_ROLLING_REVIEW_ROOT:-$ROOT/output/short_alpha_review/longitudinal/rolling/$CANDIDATE_BOOK_ID}"
 TRADE_DATE="${1:-$(date +%F)}"
@@ -25,6 +26,17 @@ MAX_ATTEMPTS="${QSEARCH_PIPELINE_MAX_ATTEMPTS:-3}"
 RETRY_DELAY_SECONDS="${QSEARCH_PIPELINE_RETRY_DELAY_SECONDS:-300}"
 ALERT_DIR="${QSEARCH_ALERT_DIR:-$ROOT/output/short_alpha_review/alerts}"
 PIPELINE_DEGRADED=0
+
+for required_path in "$PYTHON" "$PROFILE" "$CANDIDATE_PROFILE" "$REGIME_POLICY"; do
+    if [ ! -e "$required_path" ]; then
+        echo "required pipeline input is missing: $required_path" >&2
+        exit 2
+    fi
+done
+if [ ! -x "$PYTHON" ]; then
+    echo "QSEARCH_PYTHON is not executable: $PYTHON" >&2
+    exit 2
+fi
 
 mkdir -p "$LOG_DIR"
 mkdir -p "$ALERT_DIR"

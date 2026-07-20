@@ -297,7 +297,7 @@ def verify_publish_time_assumption(
         detail (str): Human-readable explanation.
     """
     from datetime import datetime, timedelta, timezone
-    import pytz
+    from zoneinfo import ZoneInfo
 
     result = {
         "verified": False,
@@ -317,12 +317,12 @@ def verify_publish_time_assumption(
         result["detail"] = "Fetch timestamp is not valid ISO-8601."
         return result
 
-    tz = pytz.timezone(market_close_tz)
+    tz = ZoneInfo(market_close_tz)
     fetch_local = fetch_dt.astimezone(tz)
 
     # Estimate market close: the same day at market_close_hour local time
-    close_dt = tz.localize(
-        datetime(fetch_local.year, fetch_local.month, fetch_local.day, market_close_hour, 0, 0)
+    close_dt = datetime(
+        fetch_local.year, fetch_local.month, fetch_local.day, market_close_hour, 0, 0, tzinfo=tz,
     )
     result["market_close_ts"] = close_dt.isoformat()
 

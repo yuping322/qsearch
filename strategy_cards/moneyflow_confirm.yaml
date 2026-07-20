@@ -15,6 +15,9 @@ signal_definition:
   hold_days: 5
   rebalance: daily
   overlay_semantics: multiplicative
+  overlay_targets:
+  - structure_repair
+  notional_policy: preserve_original_gross
 parameters:
   pool: csi1000
   top_n: 20
