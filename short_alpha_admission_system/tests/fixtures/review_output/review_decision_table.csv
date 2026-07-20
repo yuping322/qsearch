@@ -1,9 +1,0 @@
-strategy_id,strategy_version,engineering_status,data_status,trial_census_status,admission_decision,decision_reason
-strat_0,v1,FAILED,WARN,partial,DataBlocked,engineering_failed;trial_census_incomplete
-strat_1,v1,COMPLETE,BLOCK,partial,DataBlocked,data_blocked;trial_census_incomplete
-strat_2,v1,WARN,PASS,partial,Watch,validation_or_lockbox_missing;trial_census_incomplete
-strat_3,v1,COMPLETE,WARN,missing,Watch,validation_or_lockbox_missing;trial_census_incomplete
-strat_4,v1,WARN,PASS,missing,Watch,validation_or_lockbox_missing;trial_census_incomplete
-strat_5,v1,WARN,PASS,complete,Watch,validation_or_lockbox_missing
-strat_6,v1,FAILED,PASS,partial,DataBlocked,engineering_failed;trial_census_incomplete
-strat_7,v1,FAILED,PASS,complete,DataBlocked,engineering_failed

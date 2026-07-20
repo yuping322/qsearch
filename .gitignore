@@ -15,7 +15,6 @@ build/
 /data/
 reports/
 /output/
-/short_alpha_admission_system/output/
 **/.staging/
 
 # Deploy (removed — local project only)
