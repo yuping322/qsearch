@@ -26,6 +26,12 @@ class ExecutionConfig:
     block_exit_suspended: bool = True
     scenario_id: str = "default"
     lot_size: int = 100
+    # ``adv`` estimates a round-trip cost from the signal-date liquidity
+    # percentile. ``fixed`` uses ``fixed_slippage_bps`` as a *one-way* cost.
+    # Keeping the two modes mutually exclusive prevents paper runs from
+    # charging the same synthetic slippage once in price and again in costs.
+    slippage_mode: str = "adv"
+    fixed_slippage_bps: float = 0.0
     apply_slippage: bool = True
     stop_loss_pct: float = 0.0
     trailing_stop_pct: float = 0.0
@@ -82,14 +88,11 @@ def _next_bar(prices: pd.DataFrame, config: ExecutionConfig | None = None) -> pd
     )
     p["capacity_amount_cny"] = p["signal_adv20_cny"].fillna(p["signal_amount_cny"])
 
-    all_adv = p["signal_adv20_cny"].dropna().values
-    if len(all_adv) > 0:
-        sorted_adv = np.sort(all_adv)
-        p["adv_percentile"] = p["signal_adv20_cny"].map(
-            lambda v: np.searchsorted(sorted_adv, v) / len(sorted_adv) if pd.notna(v) else 0.5
-        )
-    else:
-        p["adv_percentile"] = 0.5
+    # A full-sample percentile leaks future liquidity into historical fills.
+    # ADV20 itself is lagged above, and this cross-sectional rank only uses
+    # securities observable on the signal date.
+    p["adv_percentile"] = p.groupby("trade_date")["signal_adv20_cny"].rank(pct=True)
+    p["adv_percentile"] = p["adv_percentile"].fillna(0.5)
 
     # ── Slippage estimate from ADV percentile ──
     p["slippage_bps"] = p["adv_percentile"].map(_estimate_slippage_bps)
@@ -222,7 +225,15 @@ def apply_execution(signals: pd.DataFrame, prices: pd.DataFrame, config: Executi
     reject(out["requested_shares"].le(0), "LOT_TOO_SMALL")
     out["entry_cost"] = out["filled_weight"] * config.one_way_cost
     out["exit_cost"] = out["filled_weight"] * config.one_way_cost
-    if config.apply_slippage:
+    if config.slippage_mode not in {"adv", "fixed", "none"}:
+        raise ValueError(f"unsupported slippage mode: {config.slippage_mode}")
+    if config.slippage_mode == "fixed":
+        if config.fixed_slippage_bps < 0:
+            raise ValueError("fixed_slippage_bps must be non-negative")
+        # Keep the public column round-trip for compatibility with the ADV
+        # estimator, while fixed_slippage_bps remains explicitly one-way.
+        out["slippage_bps"] = float(config.fixed_slippage_bps) * 2.0
+    if config.apply_slippage and config.slippage_mode != "none":
         out["entry_cost"] += out["filled_weight"] * (out["slippage_bps"].fillna(35).values / 20000.0)
         out["exit_cost"] += out["filled_weight"] * (out["slippage_bps"].fillna(35).values / 20000.0)
 
@@ -231,7 +242,7 @@ def apply_execution(signals: pd.DataFrame, prices: pd.DataFrame, config: Executi
     out["trailing_stop_pct"] = config.trailing_stop_pct
 
     out["execution_config"] = (
-        f"{config.entry_model}|cost={config.one_way_cost:.6f}|part={config.participation_rate:.4f}"
+        f"{config.entry_model}|cost={config.one_way_cost:.6f}|part={config.participation_rate:.4f}|slippage={config.slippage_mode}"
     )
     out["scenario_id"] = config.scenario_id
     out["capital_base_cny"] = config.capital_base_cny
@@ -243,4 +254,3 @@ def apply_execution(signals: pd.DataFrame, prices: pd.DataFrame, config: Executi
         out["can_enter"], np.where(out["fill_ratio"].ge(0.999), "FILLED", "PARTIAL"), "REJECTED"
     )
     return out
-

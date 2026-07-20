@@ -169,7 +169,7 @@ def _scenario_run(root: Path, spec: StrategySpec, signals: pd.DataFrame, prices:
         trailing_stop_pct=effective_trailing_stop,
     ))
     daily, holdings = daily_pnl(
-        executions, prices, cost=scenario.one_way_cost, max_exit_delay=config.max_exit_delay,
+        executions, prices, cost=None, max_exit_delay=config.max_exit_delay,
         block_exit_limit_down=config.block_limit_locked,
         block_exit_suspended=config.block_suspended,
     )
@@ -220,26 +220,36 @@ def _default_config(root: Path, project_root: Path, output_root: Path, run_id: s
 def _apply_multiplicative_overlays(
     core_signals: dict[str, pd.DataFrame],
     overlay_signals: dict[str, pd.DataFrame],
-) -> None:
-    """Apply multiplicative overlay boost_factors to core strategy signals in-place.
+    overlay_targets: dict[str, tuple[str, ...]],
+) -> dict[str, pd.DataFrame]:
+    """Return a transactionally updated core-signal mapping.
 
-    For each overlay signal, for each core strategy, merge on (signal_date, stock_code)
-    and multiply the core's target_weight by the overlay's boost_factor.
+    An overlay must explicitly name its targets.  Its boost redistributes only
+    within each target's original daily gross weight, so it cannot silently
+    apply to unrelated sleeves or consume cash.
     """
+    result = {strategy_id: frame.copy() for strategy_id, frame in core_signals.items()}
     for overlay_id, overlay_sig in overlay_signals.items():
+        targets = overlay_targets.get(overlay_id, ())
+        if not targets:
+            raise ValueError(f"multiplicative overlay {overlay_id} has no explicit overlay_targets")
+        unknown = sorted(set(targets) - set(result))
+        if unknown:
+            raise ValueError(f"multiplicative overlay {overlay_id} targets missing core strategies: {unknown}")
         boost_col = overlay_sig[["signal_date", "stock_code", "boost_factor"]].dropna()
         if boost_col.empty:
             continue
-        for core_id in list(core_signals):
-            core = core_signals[core_id].copy()
+        for core_id in targets:
+            core = result[core_id].copy()
+            original_total = core.groupby("signal_date")["target_weight"].transform("sum")
             merged = core.merge(boost_col, on=["signal_date", "stock_code"], how="left", suffixes=("", "_overlay"))
             boost = merged["boost_factor"].fillna(1.0)
             merged["target_weight"] = merged["target_weight"] * boost
             merged.drop(columns=["boost_factor"], inplace=True, errors="ignore")
-            # Renormalize per date: keep per-strategy sum = 1.0 (redistribution, not leverage)
             date_totals = merged.groupby("signal_date")["target_weight"].transform("sum").replace(0, 1.0)
-            merged["target_weight"] = merged["target_weight"] / date_totals
-            core_signals[core_id] = merged
+            merged["target_weight"] = merged["target_weight"] / date_totals * original_total
+            result[core_id] = merged
+    return result
 
 
 def _is_multiplicative(card) -> bool:
@@ -605,6 +615,7 @@ def run_registered(
         # Phase 1.5: Cross-strategy coordination (方向四)
         # ═══════════════════════════════════════════════════════════════
         coordination_enabled = bool(config.extra.get("evaluation", {}).get("enable_cross_strategy_coordination", False))
+        coordination_warnings: list[dict[str, str]] = []
         if coordination_enabled and "e5c" in core_signals:
             from .strategies.e5c import (
                 merge_strategy_signals,
@@ -612,58 +623,66 @@ def run_registered(
                 compute_cross_strategy_weights,
             )
 
-            # Step A: Moneyflow × E5c double-gate (方向四: 双层 gate)
-            # Boost e5c stocks confirmed by moneyflow signals (1.5×)
-            for mf_id in ("structure_repair", "moneyflow_confirm"):
-                if mf_id not in core_signals:
-                    continue
-                try:
-                    mf_signals = core_signals[mf_id]
+            # Compute on a temporary signal and write only after every phase
+            # succeeds. A failed coordination pass must never partly mutate E5c.
+            original_e5c = core_signals["e5c"]
+            candidate_e5c = original_e5c.copy()
+            pending_artifacts: list[tuple[str, pd.DataFrame]] = []
+            try:
+                for mf_id in ("structure_repair", "moneyflow_confirm"):
+                    if mf_id not in core_signals:
+                        continue
                     double_gated = compute_cross_strategy_weights(
-                        core_signals["e5c"], mf_signals,
-                        double_gate_mode="e5c_filter",
+                        candidate_e5c, core_signals[mf_id], double_gate_mode="e5c_filter",
                     )
                     if not double_gated.empty:
-                        core_signals["e5c"] = double_gated
-                        synergy = compute_cross_strategy_synergy(
-                            double_gated, mf_signals,
-                        )
-                        synergy_record = {"target_id": mf_id, "mode": "double_gate_boost", **synergy}
-                        pd.DataFrame([synergy_record]).to_parquet(
-                            staging / "strategies" / "e5c" / f"synergy_double_gate_{mf_id}.parquet",
-                            index=False,
-                        )
-                except Exception:
-                    pass
-
-            # Step B: Industry_heat override — remove overlapping stocks
-            if "industry_heat" in core_signals:
-                try:
-                    merged, merge_report = merge_strategy_signals(
-                        core_signals["e5c"], core_signals["industry_heat"],
-                    )
+                        candidate_e5c = double_gated
+                    synergy = compute_cross_strategy_synergy(candidate_e5c, core_signals[mf_id])
+                    pending_artifacts.append((f"synergy_double_gate_{mf_id}.parquet", pd.DataFrame([{
+                        "target_id": mf_id, "mode": "double_gate_boost", **synergy,
+                    }])))
+                if "industry_heat" in core_signals:
+                    merged, merge_report = merge_strategy_signals(candidate_e5c, core_signals["industry_heat"])
                     if not merged.empty:
-                        core_signals["e5c"] = merged
-                        merge_report.to_parquet(
-                            staging / "strategies" / "e5c" / f"merge_report_industry_heat.parquet",
-                            index=False,
-                        )
-                    synergy = compute_cross_strategy_synergy(
-                        core_signals["e5c"], core_signals["industry_heat"],
-                    )
-                    synergy_record = {"target_id": "industry_heat", "mode": "overlap_removal", **synergy}
-                    pd.DataFrame([synergy_record]).to_parquet(
-                        staging / "strategies" / "e5c" / f"synergy_industry_heat.parquet",
-                        index=False,
-                    )
-                except Exception:
-                    pass
+                        candidate_e5c = merged
+                    pending_artifacts.append(("merge_report_industry_heat.parquet", merge_report))
+                    synergy = compute_cross_strategy_synergy(candidate_e5c, core_signals["industry_heat"])
+                    pending_artifacts.append(("synergy_industry_heat.parquet", pd.DataFrame([{
+                        "target_id": "industry_heat", "mode": "overlap_removal", **synergy,
+                    }])))
+                for name, frame in pending_artifacts:
+                    frame.to_parquet(staging / "strategies" / "e5c" / name, index=False)
+                core_signals["e5c"] = candidate_e5c
+            except (KeyError, ValueError, TypeError, OSError) as exc:
+                core_signals["e5c"] = original_e5c
+                coordination_warnings.append({
+                    "phase": "cross_strategy_coordination", "target": "e5c",
+                    "exception_type": type(exc).__name__, "message": str(exc),
+                    "fallback_action": "preserve_original_signal",
+                })
+                for row in strategy_rows:
+                    if row.get("strategy_id") == "e5c" and row.get("engineering_status") == "PASS":
+                        row["engineering_status"] = "WARN"
+                errors.append(f"coordination_warning:{type(exc).__name__}:{exc}")
+            except Exception:
+                # Programming errors remain fail-closed rather than becoming a
+                # hidden degraded research result.
+                core_signals["e5c"] = original_e5c
+                raise
+        if coordination_warnings:
+            warnings_frame = pd.DataFrame(coordination_warnings)
+            warnings_frame.to_csv(staging / "coordination_warnings.csv", index=False)
+            write_json(staging / "coordination_warnings.json", {"warnings": coordination_warnings})
 
         # ═══════════════════════════════════════════════════════════════
         # Phase 2: Apply multiplicative overlay boosts to core signals
         # ═══════════════════════════════════════════════════════════════
         if overlay_signals and core_signals:
-            _apply_multiplicative_overlays(core_signals, overlay_signals)
+            targets = {
+                card.strategy_id: tuple(card.raw.get("signal_definition", {}).get("overlay_targets", ()))
+                for card in cards if _is_multiplicative(card)
+            }
+            core_signals = _apply_multiplicative_overlays(core_signals, overlay_signals, targets)
 
         # ═══════════════════════════════════════════════════════════════
         # Phase 3: Run scenarios for core strategies (now boosted)
@@ -846,7 +865,8 @@ def run_registered(
         add_evidence_status(yearly_board(standalone_primary_daily)).to_csv(staging / "review_yearly_board.csv", index=False)
         standalone_executions = pd.concat(standalone_execution_frames, ignore_index=True)
         add_evidence_status(execution_board(standalone_executions, standalone_all_daily, config.periods)).to_csv(staging / "review_execution_board.csv", index=False)
-        add_evidence_status(capacity_board(standalone_executions, standalone_all_daily, config.periods)).to_csv(staging / "review_capacity_board.csv", index=False)
+        capacity = add_evidence_status(capacity_board(standalone_executions, standalone_all_daily, config.periods))
+        capacity.to_csv(staging / "review_capacity_board.csv", index=False)
         standalone_holdings = pd.concat(standalone_holdings_frames, ignore_index=True) if standalone_holdings_frames else pd.DataFrame()
         add_evidence_status(overlap_risk_board(standalone_primary_daily, holdings=standalone_holdings, cards=cards)).to_csv(staging / "review_overlap_risk_board.csv", index=False)
         contribution_daily = primary_daily.copy()
@@ -859,6 +879,7 @@ def run_registered(
             contribution["run_state"] = "ACTIVE"
             contribution["measurement_scope"] = "portfolio_contribution"
         contribution.to_csv(staging / "review_portfolio_contribution_board.csv", index=False)
+        style = pd.DataFrame()
         if primary_holdings_frames:
             all_holdings = pd.concat(primary_holdings_frames, ignore_index=True)
             held_keys = all_holdings[["stock_code", "trade_date"]].drop_duplicates()
@@ -884,12 +905,11 @@ def run_registered(
                 pd.concat(style_prices, ignore_index=True).drop_duplicates(["stock_code", "trade_date"])
                 if style_prices else pd.DataFrame()
             )
-            add_evidence_status(style_attribution(
-                all_holdings,
-                style_panel,
-            )).to_csv(staging / "review_style_attribution.csv", index=False)
+            style = add_evidence_status(style_attribution(all_holdings, style_panel))
+            style.to_csv(staging / "review_style_attribution.csv", index=False)
         weights = allocations
-        combo = combination_board(primary_daily, weights)
+        candidate_grid = config.extra.get("evaluation", {}).get("combo_candidate_weights", {})
+        combo = combination_board(primary_daily, weights, candidate_weights=candidate_grid)
         add_evidence_status(combo).to_csv(staging / "review_combo_marginal.csv", index=False)
         runtime_records = provider.snapshot()["reads"]
         for row in strategy_rows:
@@ -911,6 +931,7 @@ def run_registered(
         engineering.to_csv(staging / "engineering_status.csv", index=False)
 
         # ── Risk budget validation ──
+        risk_violation_frame = pd.DataFrame()
         if not all_holdings.empty and runtime_specs:
             spec_objects = []
             for spec in specs:
@@ -928,6 +949,10 @@ def run_registered(
                 pd.Timestamp(config.end) if config.end else pd.Timestamp.now(),
             )
             if violations:
+                risk_violation_frame = pd.DataFrame([
+                    {"strategy_id": sid, "violation": violation}
+                    for sid, values in violations.items() for violation in values
+                ])
                 write_risk_budget_violations(
                     violations,
                     str(staging / "risk_budget_violations.json"),
@@ -974,7 +999,11 @@ def run_registered(
             engineering = pd.DataFrame(strategy_rows)
             engineering.to_csv(staging / "engineering_status.csv", index=False)
 
-        decisions = decision_table(strategy_frame, periods, engineering, primary_scenario=config.primary_scenario)
+        decisions = decision_table(
+            strategy_frame, periods, engineering, primary_scenario=config.primary_scenario,
+            combo_marginal=combo, capacity=capacity, style_attribution=style,
+            forward_evidence=pd.DataFrame(), risk_violations=risk_violation_frame,
+        )
         decisions.to_csv(staging / "decision_table.csv", index=False)
         allocation_ledger(base_allocation).to_csv(staging / "allocation_ledger.csv", index=False)
         regime_prices = provider.read("benchmark_csi1000", DataRequest.build(start=config.start, end=config.end)).copy()
@@ -1061,6 +1090,8 @@ def run_registered(
                                 "config_sha256": __import__("hashlib").sha256(
                                     json.dumps(config.extra, sort_keys=True, default=str).encode()).hexdigest()},
             "runtime_source_sha256": source_tree_hash(project_root / "src"),
+            "accounting_schema_version": "chronological_capital_v2",
+            "coordination_warnings": coordination_warnings,
             "git": git_state(root), "errors": errors,
         }
         write_json(staging / "manifest.json", manifest)
