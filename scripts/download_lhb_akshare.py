@@ -26,10 +26,25 @@ sys.path.insert(0, str(PROJECT_ROOT))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("dl_lhb")
 
-# Date range: 2016-01 to 2026-06
+# Historical data is fetched once; current and previous months are refreshed
+# on every run so a partially cached month is never treated as complete.
 START_YEAR = 2016
-END_YM = "2026-07"
 DELAY = 0.5  # seconds between requests (be respectful to free API)
+REPAIR_MONTHS = 2
+
+
+def _event_dedupe_keys(frame: pd.DataFrame) -> list[str]:
+    """Identify one vendor event without collapsing distinct listing reasons."""
+    # Eastmoney publishes one summary row per stock/date/listing reason.  The
+    # monetary fields are payload, not identity: including them would retain a
+    # stale row whenever the vendor corrects an amount on a later download.
+    candidates = ["代码", "上榜日", "上榜原因"]
+    return [column for column in candidates if column in frame.columns]
+
+
+def _dedupe_events(frame: pd.DataFrame) -> pd.DataFrame:
+    keys = _event_dedupe_keys(frame)
+    return frame.drop_duplicates(subset=keys, keep="last").copy() if keys else frame.drop_duplicates().copy()
 
 
 def download_lhb_monthly():
@@ -40,30 +55,34 @@ def download_lhb_monthly():
     all_dfs = []
     total_rows = 0
 
-    for y in range(START_YEAR, 2027):
+    today = pd.Timestamp(datetime.now().date())
+    repair_start = (today.replace(day=1) - pd.DateOffset(months=REPAIR_MONTHS - 1)).normalize()
+    for y in range(START_YEAR, today.year + 1):
         for m in range(1, 13):
-            ym = f"{y}{m:02d}"
-            if ym > END_YM.replace("-", ""):
+            month_start = pd.Timestamp(year=y, month=m, day=1)
+            if month_start > today:
                 break
+            ym = f"{y}{m:02d}"
 
             # Month start/end
             start = f"{y}{m:02d}01"
             if m == 12:
-                end = f"{y+1}0101"
+                end_d = datetime(y + 1, 1, 1) - timedelta(days=1)
             else:
                 end_d = datetime(y, m + 1, 1) - timedelta(days=1)
-                end = end_d.strftime("%Y%m%d")
+            end = min(end_d, today.to_pydatetime()).strftime("%Y%m%d")
 
             # Check yearly cache first
             year_path = cache_dir / f"lhb_detail_{y}.parquet"
             if year_path.exists():
                 existing = pd.read_parquet(year_path)
-                # Check if this month is already covered
+                # Only reuse months outside the repair window.  Having one
+                # July row must not skip the rest of July after a daily run.
                 if not existing.empty:
                     existing_dates = pd.to_datetime(existing["上榜日"])
                     month_str = f"{y}-{m:02d}"
                     month_exists = (existing_dates.dt.strftime("%Y-%m") == month_str).any()
-                    if month_exists:
+                    if month_exists and month_start < repair_start:
                         logger.info(f"LHB {ym}: already cached ({len(existing[existing_dates.dt.strftime('%Y-%m') == month_str])} rows)")
                         continue
 
@@ -97,9 +116,7 @@ def download_lhb_monthly():
 
         if year_path.exists():
             existing = pd.read_parquet(year_path)
-            merged = pd.concat([existing, year_df], ignore_index=True).drop_duplicates(
-                subset=["代码", "上榜日"], keep="last"
-            ).sort_values("上榜日")
+            merged = _dedupe_events(pd.concat([existing, year_df], ignore_index=True)).sort_values("上榜日")
             merged.to_parquet(year_path, index=False)
             logger.info(f"Appended to {year_path.name}: {len(merged)} rows")
         else:
@@ -110,14 +127,12 @@ def download_lhb_monthly():
     # Update full dump
     logger.info("Rebuilding full dump...")
     full_dfs = []
-    for y in range(START_YEAR, 2027):
+    for y in range(START_YEAR, today.year + 1):
         year_path = cache_dir / f"lhb_detail_{y}.parquet"
         if year_path.exists():
             full_dfs.append(pd.read_parquet(year_path))
     if full_dfs:
-        full = pd.concat(full_dfs, ignore_index=True).drop_duplicates(
-            subset=["代码", "上榜日"], keep="last"
-        ).sort_values("上榜日")
+        full = _dedupe_events(pd.concat(full_dfs, ignore_index=True)).sort_values("上榜日")
         full_path = cache_dir / "lhb_detail_full.parquet"
         full.to_parquet(full_path, index=False)
         logger.info(f"Full dump: {len(full)} rows -> {full_path}")
