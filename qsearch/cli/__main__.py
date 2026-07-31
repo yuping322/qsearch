@@ -14,11 +14,16 @@ import sys
 
 SUBCOMMANDS = {
     "backtest": ("qsearch.cli.backtest", "main"),
+    "eval-batch": ("qsearch.cli.eval_batch", "main"),
+    "export-eval-batch": ("qsearch.cli.eval_batch", "export_eval_batch_main"),
+    "import-certificates": ("qsearch.cli.eval_batch", "import_certificates_main"),
     "factors": ("qsearch.cli.factors", "main"),
     "fundamentals": ("qsearch.cli.fundamentals", "main"),
+    "tier": ("qsearch.cli.tier", "main"),
     "market": ("qsearch.cli.market", "main"),
     "prewarm": ("qsearch.cli.prewarm", "main"),
     "universes": ("qsearch.cli.universes", "main"),
+    "prod": ("qsearch.cli.production", "main"),
 }
 
 

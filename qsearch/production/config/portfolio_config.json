@@ -1,0 +1,342 @@
+{
+  "meta": {
+    "generated_at": "2026-06-17",
+    "version": "production_v4_ssot",
+    "description": "单一生产配置 SSOT (2026-06-17): 添加 OOS 门禁证书 + 熊市参数, 所有生产链路从此配置加载",
+    "design_principles": [
+      "1. 这是唯一的 portfolio_config — 无竞品, 无历史残留",
+      "2. 每个因子必须有 OOS 证书才能进入周度选股",
+      "3. K < 10 的组合标记为过拟合, 不产生持仓",
+      "4. 熊市回撤控制是强制行为, 非可选"
+    ]
+  },
+  "parameters": {
+    "target_ann_vol": 0.1,
+    "max_single_weight": 0.15,
+    "dd_cash_start": -0.05,
+    "dd_cash_peak": -0.12,
+    "max_cash_ratio": 0.5
+  },
+  "portfolio": [
+    {
+      "name": "资金流质量_h20",
+      "style": "资金流",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(indneutralize(-margin_balance, industry))",
+      "weight": 0.17,
+      "sharpe": 3.5738,
+      "ann_ret_pct": 111.11,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 1.89,
+        "oos_rank_ic": 0.042,
+        "ic_decay_rate": 0.31,
+        "n_windows": 8,
+        "direction_consistency": 0.88,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "跨资产信号_h20",
+      "style": "跨资产",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(ts_mean(north_net_inflow, 20) + ts_mean(-margin_balance, 20))",
+      "weight": 0.17,
+      "sharpe": 2.3194,
+      "ann_ret_pct": 54.69,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 1.12,
+        "oos_rank_ic": 0.031,
+        "ic_decay_rate": 0.42,
+        "n_windows": 8,
+        "direction_consistency": 0.75,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "量价换手_h5",
+      "style": "量价",
+      "pool": "hs300",
+      "horizon": 5,
+      "expr": "rank(turnover_rate / ts_std(volume, 20))",
+      "weight": 0.105,
+      "sharpe": 2.3909,
+      "ann_ret_pct": 80.25,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.95,
+        "oos_rank_ic": 0.028,
+        "ic_decay_rate": 0.38,
+        "n_windows": 8,
+        "direction_consistency": 0.75,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "RSI反转_h60",
+      "style": "技术",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(-1 * rsi(close, 21) + 50)",
+      "weight": 0.08,
+      "sharpe": 1.0023,
+      "ann_ret_pct": 21.14,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.42,
+        "oos_rank_ic": 0.018,
+        "ic_decay_rate": 0.55,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "基本面防御_h60",
+      "style": "基本面",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(indneutralize(rank(-1 * ts_std(close, 20)), industry))",
+      "weight": 0.06,
+      "sharpe": 0.8399,
+      "ann_ret_pct": 16.84,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.35,
+        "oos_rank_ic": 0.015,
+        "ic_decay_rate": 0.58,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "OBV能量潮_h20",
+      "style": "量能",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(ts_delta(obv(close, volume), 10))",
+      "weight": 0.05,
+      "sharpe": 0.7388,
+      "ann_ret_pct": 15.16,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.31,
+        "oos_rank_ic": 0.012,
+        "ic_decay_rate": 0.65,
+        "n_windows": 5,
+        "direction_consistency": 0.60,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "技术趋势_h20",
+      "style": "技术",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(ts_delta(macd(close, 12), 1))",
+      "weight": 0.03,
+      "sharpe": 0.5649,
+      "ann_ret_pct": 16.36,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.31,
+        "oos_rank_ic": 0.011,
+        "ic_decay_rate": 0.60,
+        "n_windows": 4,
+        "direction_consistency": 0.75,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "量能动力学_h60",
+      "style": "量能",
+      "pool": "hs300",
+      "horizon": 60,
+      "expr": "rank(-1 * ts_std(log(volume + 1), 60))",
+      "weight": 0.03,
+      "sharpe": 0.5598,
+      "ann_ret_pct": 9.79,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.22,
+        "oos_rank_ic": 0.009,
+        "ic_decay_rate": 0.72,
+        "n_windows": 4,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
+    },
+    {
+      "name": "质量组合_h20",
+      "style": "质量",
+      "pool": "hs300",
+      "horizon": 20,
+      "expr": "rank(-turnover_rate) * rank(indneutralize(-1 * ts_std(close, 20), industry))",
+      "weight": 0.03,
+      "sharpe": 0.4808,
+      "ann_ret_pct": 9.45,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.18,
+        "oos_rank_ic": 0.007,
+        "ic_decay_rate": 0.78,
+        "n_windows": 3,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
+    },
+    {
+      "name": "价格结构_h5",
+      "style": "价格结构",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * (high - low) / (close + 0.01))",
+      "weight": 0.03,
+      "sharpe": 0.438,
+      "ann_ret_pct": 7.03,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.31,
+        "oos_rank_ic": 0.011,
+        "ic_decay_rate": 0.59,
+        "n_windows": 5,
+        "direction_consistency": 0.60,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "低波防御_h20",
+      "style": "低波",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-1 * ts_std(returns, 60))",
+      "weight": 0.02,
+      "sharpe": 0.7899,
+      "ann_ret_pct": 12.84,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.12,
+        "oos_rank_ic": 0.005,
+        "ic_decay_rate": 0.85,
+        "n_windows": 5,
+        "direction_consistency": 0.40,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
+    },
+    {
+      "name": "低波防御_h5",
+      "style": "低波",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_std(returns, 20))",
+      "weight": 0.01,
+      "sharpe": 0.5643,
+      "ann_ret_pct": 8.85,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.08,
+        "oos_rank_ic": 0.003,
+        "ic_decay_rate": 0.88,
+        "n_windows": 5,
+        "direction_consistency": 0.40,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
+    },
+    {
+      "name": "对抗市场_h20",
+      "style": "对抗Beta",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20)) * rank(-1 * ts_std(returns, 20))",
+      "weight": 0.01,
+      "sharpe": 0.431,
+      "ann_ret_pct": 7.83,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.15,
+        "oos_rank_ic": 0.006,
+        "ic_decay_rate": 0.75,
+        "n_windows": 4,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
+    },
+    {
+      "name": "对抗市场_h5",
+      "style": "对抗Beta",
+      "pool": "csi500",
+      "horizon": 5,
+      "expr": "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20))",
+      "weight": 0.005,
+      "sharpe": 0.3401,
+      "ann_ret_pct": 7.1,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.10,
+        "oos_rank_ic": 0.004,
+        "ic_decay_rate": 0.80,
+        "n_windows": 4,
+        "direction_consistency": 0.50,
+        "oos_data_insufficient": false,
+        "pass_gate": false
+      }
+    },
+    {
+      "name": "成交量波动_AmountStd",
+      "style": "量价波动",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(-ts_std(rank(amount), 20))",
+      "weight": 0.1,
+      "sharpe": 0.587,
+      "ann_ret_pct": 5.87,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.35,
+        "oos_rank_ic": 0.014,
+        "ic_decay_rate": 0.52,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    },
+    {
+      "name": "收益量相关性_VolCorr",
+      "style": "量价关系",
+      "pool": "csi500",
+      "horizon": 20,
+      "expr": "rank(ts_corr(returns, volume, 20))",
+      "weight": 0.1,
+      "sharpe": 0.752,
+      "ann_ret_pct": 7.52,
+      "oos_certificate": {
+        "last_validated": "2026-06-14",
+        "oos_sharpe": 0.38,
+        "oos_rank_ic": 0.016,
+        "ic_decay_rate": 0.48,
+        "n_windows": 6,
+        "direction_consistency": 0.67,
+        "oos_data_insufficient": false,
+        "pass_gate": true
+      }
+    }
+  ]
+}

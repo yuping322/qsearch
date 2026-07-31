@@ -1,0 +1,25 @@
+{
+  "2018_bear": {
+    "error": "insufficient data",
+    "n_days": 0
+  },
+  "2022_stagflation": {
+    "error": "insufficient data",
+    "n_days": 0
+  },
+  "2020_covid": {
+    "sharpe": 9.722,
+    "ann_ret_pct": 107.19,
+    "ann_vol_pct": 10.8,
+    "mdd_pct": -3.67,
+    "calmar": 29.168,
+    "sortino": 18.549,
+    "win_rate": 0.628,
+    "n_days": 43,
+    "label": "2020 COVID 冲击"
+  },
+  "2024_microcap": {
+    "error": "insufficient data",
+    "n_days": 0
+  }
+}

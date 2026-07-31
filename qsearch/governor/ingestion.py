@@ -142,6 +142,29 @@ class ActiveFactorsManager:
                 UNIQUE(factor_id, trade_date)
             );
 
+            CREATE TABLE IF NOT EXISTS stock_selections (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pool TEXT NOT NULL,
+                trade_date TEXT NOT NULL,
+                selected_stocks TEXT NOT NULL,
+                n_selected INTEGER NOT NULL,
+                n_total INTEGER NOT NULL,
+                scores_json TEXT,
+                method TEXT NOT NULL DEFAULT 'ic_weighted_rank',
+                created_at TEXT NOT NULL,
+                UNIQUE(pool, trade_date)
+            );
+
+            CREATE TABLE IF NOT EXISTS pool_universe (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pool TEXT NOT NULL,
+                trade_date TEXT NOT NULL,
+                stock_codes TEXT NOT NULL,
+                n_stocks INTEGER NOT NULL,
+                computed_at TEXT NOT NULL,
+                UNIQUE(pool, trade_date)
+            );
+
             CREATE INDEX IF NOT EXISTS idx_active_status ON active_factors(status);
             CREATE INDEX IF NOT EXISTS idx_active_family ON active_factors(family);
             CREATE INDEX IF NOT EXISTS idx_active_pool ON active_factors(pool);
@@ -254,10 +277,11 @@ class ActiveFactorsManager:
         """添加一个新因子到 active_factors。
 
         流程:
-          1. 去重检查（归一化表达式）
-          2. 家族硬上限检查
-          3. 相关性检查（和现有 active 因子）
-          4. 写入 DB
+          1. OOS 证书检查 (Fix P1.2): 无证书或证书未通过 → status='unvalidated'
+          2. 去重检查（归一化表达式）
+          3. 家族硬上限检查
+          4. 相关性检查（和现有 active 因子）
+          5. 写入 DB
 
         返回写入的因子 dict，如果已存在则返回 None。
         """
@@ -265,6 +289,20 @@ class ActiveFactorsManager:
         normalized = factor.get("normalized_expr") or self._normalize_expr(expr)
         if not expr or not normalized:
             return None
+
+        # 0. OOS 证书检查 (Fix P1.2)
+        oos_cert = factor.get("oos_certificate", {})
+        has_valid_oos = (
+            bool(oos_cert)
+            and not oos_cert.get("oos_data_insufficient", False)
+            and oos_cert.get("pass_gate", False)
+        )
+        initial_status = "active" if has_valid_oos else "unvalidated"
+        if not has_valid_oos:
+            logger.info(
+                "[P1.2] 因子 %s 无有效 OOS 证书, 添加为 status='unvalidated'",
+                expr[:60],
+            )
 
         # 1. 去重 (按 expression + pool + horizon)
         existing = self._find_by_normalized(normalized, factor.get("pool", "hs300"), factor.get("horizon", 5))
@@ -295,7 +333,7 @@ class ActiveFactorsManager:
                     pool, horizon, source_file, source_theme, source_group, added_at, status, tier,
                     offline_rank_ic, offline_ic_ir, offline_sharpe, offline_turnover,
                     correlation_warning, family_full_warning)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?,
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                            ?, ?, ?, ?, ?, ?)""",
                 (
                     expr, normalized, family,
@@ -307,6 +345,7 @@ class ActiveFactorsManager:
                     factor.get("source_theme", ""),
                     factor.get("source_group", ""),
                     now,
+                    initial_status,
                     factor.get("tier", "L3"),
                     factor.get("offline_rank_ic", 0),
                     factor.get("offline_ic_ir", 0),
@@ -433,6 +472,7 @@ class ActiveFactorsManager:
     def list_factors(
         self,
         status: str | None = None,
+        tier: str | None = None,
         family: str | list[str] | None = None,
         pool: str | None = None,
         source_theme: str | None = None,
@@ -450,6 +490,9 @@ class ActiveFactorsManager:
         if status:
             where_clauses.append("af.status = ?")
             params.append(status)
+        if tier:
+            where_clauses.append("af.tier = ?")
+            params.append(tier)
         if isinstance(family, list):
             placeholders = ",".join("?" for _ in family)
             where_clauses.append(f"af.family IN ({placeholders})")

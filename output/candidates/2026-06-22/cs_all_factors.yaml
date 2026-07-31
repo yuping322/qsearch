@@ -1,0 +1,560 @@
+- expression: zscore(mul(log(margin_balance), ts_std(close, 5)))
+  family: cross_sectional
+  fields:
+  - close
+  - margin_balance
+  horizon: 5
+  ic_ir: -0.3501
+  ic_mean: -0.063426
+  normalized_expr: zscore(mul(log(margin_balance),ts_std(close,5)))
+  operators:
+  - log
+  - mul
+  - ts_std
+  - zscore
+  pool: csi1000
+  rank_ic: -0.121882
+  sharpe: -0.547
+  source_theme: continuous_search
+  turnover: 0.1607
+- expression: rank(mul(scale(adv20), atr(10)))
+  family: cross_sectional
+  fields:
+  - adv20
+  horizon: 5
+  ic_ir: -0.506
+  ic_mean: -0.066873
+  normalized_expr: rank(mul(scale(adv20),atr(10)))
+  operators:
+  - atr
+  - mul
+  - rank
+  - scale
+  pool: csi1000
+  rank_ic: -0.119231
+  sharpe: -0.615
+  source_theme: continuous_search
+  turnover: 0.0163
+- expression: rank(mul(ts_std(close, 10), normalize(div(margin_balance, adv20))))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  - margin_balance
+  horizon: 5
+  ic_ir: -0.4849
+  ic_mean: -0.066115
+  normalized_expr: rank(mul(ts_std(close,10),normalize(div(margin_balance,adv20))))
+  operators:
+  - div
+  - mul
+  - normalize
+  - rank
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.118098
+  sharpe: -0.5488
+  source_theme: continuous_search
+  turnover: 0.0635
+- expression: rank(mul(normalize(ts_std(high, 5)), normalize(div(margin_balance, adv20))))
+  family: cross_sectional
+  fields:
+  - adv20
+  - high
+  - margin_balance
+  horizon: 5
+  ic_ir: -0.4685
+  ic_mean: -0.064844
+  normalized_expr: rank(mul(normalize(ts_std(high,5)),normalize(div(margin_balance,adv20))))
+  operators:
+  - div
+  - mul
+  - normalize
+  - rank
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.117664
+  sharpe: -0.6245
+  source_theme: continuous_search
+  turnover: 0.0972
+- expression: rank(zscore(ts_std(mul(ts_std(close, 10), adv20), 20)))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  horizon: 5
+  ic_ir: -0.4352
+  ic_mean: -0.052467
+  normalized_expr: rank(zscore(ts_std(mul(ts_std(close,10),adv20),20)))
+  operators:
+  - mul
+  - rank
+  - ts_std
+  - zscore
+  pool: csi1000
+  rank_ic: -0.093991
+  sharpe: -0.4427
+  source_theme: continuous_search
+  turnover: 0.0166
+- expression: rank(sub(indneutralize(mul(ts_std(close, 100), rank(ts_delta(adv20,
+    100))), industry), indneutralize(mul(ts_std(high, 100), rank(ts_delta(adv20, 100))),
+    industry)))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  - high
+  - industry
+  horizon: 5
+  ic_ir: 0.6873
+  ic_mean: 0.071016
+  normalized_expr: rank(sub(indneutralize(mul(ts_std(close,100),rank(ts_delta(adv20,100))),industry),indneutralize(mul(ts_std(high,100),rank(ts_delta(adv20,100))),industry)))
+  operators:
+  - indneutralize
+  - mul
+  - rank
+  - sub
+  - ts_delta
+  - ts_std
+  pool: csi1000
+  rank_ic: 0.090481
+  sharpe: 1.0513
+  source_theme: continuous_search
+  turnover: 0.0208
+- expression: zscore(indneutralize(mul(ts_std(close, 5), adv20), industry))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  - industry
+  horizon: 5
+  ic_ir: -0.3135
+  ic_mean: -0.037466
+  normalized_expr: zscore(indneutralize(mul(ts_std(close,5),adv20),industry))
+  operators:
+  - indneutralize
+  - mul
+  - ts_std
+  - zscore
+  pool: csi1000
+  rank_ic: -0.07316
+  sharpe: -0.5757
+  source_theme: continuous_search
+  turnover: 0.0469
+- expression: sub(rank(ts_std(close, 10)), rank(ts_mean(adv20, 5)))
+  family: arithmetic
+  fields:
+  - adv20
+  - close
+  horizon: 5
+  ic_ir: -0.422
+  ic_mean: -0.043398
+  normalized_expr: sub(rank(ts_std(close,10)),rank(ts_mean(adv20,5)))
+  operators:
+  - rank
+  - sub
+  - ts_mean
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.051346
+  sharpe: -0.6966
+  source_theme: continuous_search
+  turnover: 0.0325
+- expression: rank(decay_linear(indneutralize(close, industry), 10))
+  family: cross_sectional
+  fields:
+  - close
+  - industry
+  horizon: 5
+  ic_ir: -0.4372
+  ic_mean: -0.048216
+  normalized_expr: rank(decay_linear(indneutralize(close,industry),10))
+  operators:
+  - decay_linear
+  - indneutralize
+  - rank
+  pool: csi1000
+  rank_ic: -0.04946
+  sharpe: -0.9702
+  source_theme: continuous_search
+  turnover: 0.0036
+- expression: rank(indneutralize(mul(ts_std(close, 20), rank(ts_delta(adv20, 25))),
+    industry))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  - industry
+  horizon: 5
+  ic_ir: -0.3507
+  ic_mean: -0.035086
+  normalized_expr: rank(indneutralize(mul(ts_std(close,20),rank(ts_delta(adv20,25))),industry))
+  operators:
+  - indneutralize
+  - mul
+  - rank
+  - ts_delta
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.04849
+  sharpe: -0.603
+  source_theme: continuous_search
+  turnover: 0.0265
+- expression: scale(high)
+  family: cross_sectional
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0286
+  ic_mean: -0.046936
+  normalized_expr: scale(high)
+  operators:
+  - scale
+  pool: csi1000
+  rank_ic: -0.046936
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: sqrt(high)
+  family: field
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0286
+  ic_mean: -0.046936
+  normalized_expr: sqrt(high)
+  operators:
+  - sqrt
+  pool: csi1000
+  rank_ic: -0.046936
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(high)
+  family: cross_sectional
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0286
+  ic_mean: -0.046936
+  normalized_expr: rank(high)
+  operators:
+  - rank
+  pool: csi1000
+  rank_ic: -0.046936
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: abs(high)
+  family: field
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0286
+  ic_mean: -0.046936
+  normalized_expr: abs(high)
+  operators:
+  - abs
+  pool: csi1000
+  rank_ic: -0.046936
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: tanh(high)
+  family: field
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0286
+  ic_mean: -0.046935
+  normalized_expr: tanh(high)
+  operators:
+  - tanh
+  pool: csi1000
+  rank_ic: -0.046935
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: scale(tanh(high))
+  family: cross_sectional
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0286
+  ic_mean: -0.046935
+  normalized_expr: scale(tanh(high))
+  operators:
+  - scale
+  - tanh
+  pool: csi1000
+  rank_ic: -0.046935
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: scale(sub(rank(ts_std(close, 15)), rank(adv20)))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  horizon: 5
+  ic_ir: -0.3978
+  ic_mean: -0.041078
+  normalized_expr: scale(sub(rank(ts_std(close,15)),rank(adv20)))
+  operators:
+  - rank
+  - scale
+  - sub
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.046771
+  sharpe: -0.6401
+  source_theme: continuous_search
+  turnover: 0.0235
+- expression: rank(negate(ts_mean(ps, 20)))
+  family: cross_sectional
+  fields:
+  - ps
+  horizon: 5
+  ic_ir: 0.1348
+  ic_mean: 0.014648
+  normalized_expr: rank(negate(ts_mean(ps,20)))
+  operators:
+  - negate
+  - rank
+  - ts_mean
+  pool: csi1000
+  rank_ic: 0.041666
+  sharpe: 0.4608
+  source_theme: continuous_search
+  turnover: 0.0016
+- expression: rank(mul(atr(10), ts_corr(margin_balance, adv20, 5)))
+  family: cross_sectional
+  fields:
+  - adv20
+  - margin_balance
+  horizon: 5
+  ic_ir: 0.718
+  ic_mean: 0.059721
+  normalized_expr: rank(mul(atr(10),ts_corr(margin_balance,adv20,5)))
+  operators:
+  - atr
+  - mul
+  - rank
+  - ts_corr
+  pool: csi1000
+  rank_ic: 0.038398
+  sharpe: 1.7474
+  source_theme: continuous_search
+  turnover: 0.1835
+- expression: rank(sub(atr(10), ts_max(ts_corr(adv20, high, 5), 3)))
+  family: cross_sectional
+  fields:
+  - adv20
+  - high
+  horizon: 5
+  ic_ir: -0.2741
+  ic_mean: -0.029328
+  normalized_expr: rank(sub(atr(10),ts_max(ts_corr(adv20,high,5),3)))
+  operators:
+  - atr
+  - rank
+  - sub
+  - ts_corr
+  - ts_max
+  pool: csi1000
+  rank_ic: -0.037735
+  sharpe: -0.4588
+  source_theme: continuous_search
+  turnover: 0.1142
+- expression: rank(mul(atr(10), ts_delta(margin_balance, 5)))
+  family: cross_sectional
+  fields:
+  - margin_balance
+  horizon: 5
+  ic_ir: -0.1372
+  ic_mean: -0.016162
+  normalized_expr: rank(mul(atr(10),ts_delta(margin_balance,5)))
+  operators:
+  - atr
+  - mul
+  - rank
+  - ts_delta
+  pool: csi1000
+  rank_ic: -0.026009
+  sharpe: -0.3384
+  source_theme: continuous_search
+  turnover: 0.2977
+- expression: tanh(ps)
+  family: field
+  fields:
+  - ps
+  horizon: 5
+  ic_ir: -0.0169
+  ic_mean: -0.021561
+  normalized_expr: tanh(ps)
+  operators:
+  - tanh
+  pool: csi1000
+  rank_ic: -0.021561
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(ps)
+  family: cross_sectional
+  fields:
+  - ps
+  horizon: 5
+  ic_ir: -0.0169
+  ic_mean: -0.021508
+  normalized_expr: rank(ps)
+  operators:
+  - rank
+  pool: csi1000
+  rank_ic: -0.021508
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: log(ps)
+  family: field
+  fields:
+  - ps
+  horizon: 5
+  ic_ir: -0.0169
+  ic_mean: -0.021508
+  normalized_expr: log(ps)
+  operators:
+  - log
+  pool: csi1000
+  rank_ic: -0.021508
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(ts_corr(ts_std(mul(volume,adv20),5), normalize(sub(high,low)),
+    10))
+  family: cross_sectional
+  fields:
+  - adv20
+  - high
+  - low
+  - volume
+  horizon: 5
+  ic_ir: -0.1234
+  ic_mean: -0.012645
+  normalized_expr: rank(ts_corr(ts_std(mul(volume,adv20),5),normalize(sub(high,low)),10))
+  operators:
+  - mul
+  - normalize
+  - rank
+  - sub
+  - ts_corr
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.021082
+  sharpe: -0.2699
+  source_theme: continuous_search
+  turnover: 0.1154
+- expression: rank(ts_corr(returns, margin_balance, 20))
+  family: cross_sectional
+  fields:
+  - margin_balance
+  - returns
+  horizon: 5
+  ic_ir: -0.0578
+  ic_mean: -0.006247
+  normalized_expr: rank(ts_corr(returns,margin_balance,20))
+  operators:
+  - rank
+  - ts_corr
+  pool: csi1000
+  rank_ic: -0.019207
+  sharpe: -0.0548
+  source_theme: continuous_search
+  turnover: 0.0516
+- expression: Skew(pe, 120)
+  family: volatility
+  fields:
+  - pe
+  horizon: 5
+  ic_ir: -0.0136
+  ic_mean: -0.015476
+  normalized_expr: skew(pe,120)
+  operators:
+  - Skew
+  pool: csi1000
+  rank_ic: -0.015476
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: scale(margin_buy_amount)
+  family: cross_sectional
+  fields:
+  - margin_buy_amount
+  horizon: 5
+  ic_ir: -0.0034
+  ic_mean: -0.011994
+  normalized_expr: scale(margin_buy_amount)
+  operators:
+  - scale
+  pool: csi1000
+  rank_ic: -0.011994
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(ts_corr(ts_std(mul(adv20, margin_balance), 5), normalize(ts_delta(close,
+    3)), 10))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  - margin_balance
+  horizon: 5
+  ic_ir: -0.0611
+  ic_mean: -0.003613
+  normalized_expr: rank(ts_corr(ts_std(mul(adv20,margin_balance),5),normalize(ts_delta(close,3)),10))
+  operators:
+  - mul
+  - normalize
+  - rank
+  - ts_corr
+  - ts_delta
+  - ts_std
+  pool: csi1000
+  rank_ic: -0.010334
+  sharpe: -0.6367
+  source_theme: continuous_search
+  turnover: 0.0239
+- expression: rank(min(zscore(ts_delta(close, 1)), zscore(ts_sum(adv20, 5))))
+  family: cross_sectional
+  fields:
+  - adv20
+  - close
+  horizon: 5
+  ic_ir: 0.0849
+  ic_mean: 0.009136
+  normalized_expr: rank(min(zscore(ts_delta(close,1)),zscore(ts_sum(adv20,5))))
+  operators:
+  - min
+  - rank
+  - ts_delta
+  - ts_sum
+  - zscore
+  pool: csi1000
+  rank_ic: 0.007317
+  sharpe: 0.3359
+  source_theme: continuous_search
+  turnover: 0.18
+- expression: rank(netprofit_margin)
+  family: cross_sectional
+  fields:
+  - netprofit_margin
+  horizon: 5
+  ic_ir: 0.0107
+  ic_mean: 0.006129
+  normalized_expr: rank(netprofit_margin)
+  operators:
+  - rank
+  pool: csi1000
+  rank_ic: 0.006129
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3

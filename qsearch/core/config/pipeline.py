@@ -269,6 +269,11 @@ class PipelineConfig:
     # 13 池跨池验证, 写回 cross_pool_4 列. 默认 off (拖慢 P6 约 4-8 min).
     smart_run_wq_v3_cross_pool: bool = False
 
+    # ── Methodology overrides (0/empty = auto from taxonomy) ──
+    methodology_evidence_level: int = 0   # 0=auto, 1-5=override
+    methodology_category: str = ""        # ""=auto, else override factor category
+    methodology_pool_allocation: str = "" # ""=auto, else override allocation method
+
     # Multi-round loop: number of P0→P6 cycles (default 1 = single pass)
     smart_max_rounds: int = 1
 

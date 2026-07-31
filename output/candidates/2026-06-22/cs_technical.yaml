@@ -1,0 +1,19 @@
+groups:
+- name: continuous_search_technical
+  factors:
+  - expression: vpd(close, volume, 15)
+    normalized_expr: vpd(close,volume,15)
+    family: technical
+    operators:
+    - vpd
+    fields:
+    - close
+    - volume
+    pool: csi1000
+    horizon: 5
+    rank_ic: 0.034193
+    ic_mean: 0.030773
+    ic_ir: 0.3707
+    sharpe: 1.376
+    turnover: 0.3752
+    source_theme: continuous_search

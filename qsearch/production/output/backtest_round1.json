@@ -1,0 +1,494 @@
+{
+  "calibration": {
+    "original_est": 1.9505664587079514,
+    "actual_markowitz": 1.268,
+    "scale_factor": 0.6500675710582653
+  },
+  "candidates": {
+    "Original": [
+      {
+        "name": "hs300_turnover_quality_h20",
+        "sharpe": 1.4638298603550353,
+        "mono": 0.5030303030303029,
+        "turnover": 0.02575091575091575
+      },
+      {
+        "name": "hs300_quality_defense_h5",
+        "sharpe": 1.250365965913056,
+        "mono": 0.309090909090909,
+        "turnover": 0.16774641222736303
+      },
+      {
+        "name": "hs300_volume_dynamics_h60",
+        "sharpe": 1.2497231893155694,
+        "mono": 0.1515151515151515,
+        "turnover": 0.026292996391593017
+      },
+      {
+        "name": "csi500_vwap_signals_h60",
+        "sharpe": 1.2166348999818428,
+        "mono": 0.6484848484848483,
+        "turnover": 0.020909932756501663
+      },
+      {
+        "name": "hs300_momentum_h20",
+        "sharpe": 1.1853337828043815,
+        "mono": 0.06666666666666665,
+        "turnover": 0.062255797436274816
+      },
+      {
+        "name": "hs300_volprice_h5",
+        "sharpe": 1.1429535853254247,
+        "mono": 0.5636363636363636,
+        "turnover": 0.07316816225347757
+      },
+      {
+        "name": "hs300_volprice_h20",
+        "sharpe": 1.12802964941781,
+        "mono": 0.6727272727272726,
+        "turnover": 0.0824918484532681
+      },
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      },
+      {
+        "name": "hs300_turnover_quality_h60",
+        "sharpe": 0.996608674418546,
+        "mono": 0.10303030303030303,
+        "turnover": 0.025680792972459638
+      },
+      {
+        "name": "hs300_momentum_h5",
+        "sharpe": 0.971272722770673,
+        "mono": 0.6242424242424242,
+        "turnover": 0.16924563123732403
+      },
+      {
+        "name": "hs300_cross_asset_h5",
+        "sharpe": 0.9376854512584055,
+        "mono": 0.9272727272727272,
+        "turnover": 0.34279490685799097
+      },
+      {
+        "name": "hs300_cross_asset_h20",
+        "sharpe": 0.8950620573831757,
+        "mono": 0.8181818181818182,
+        "turnover": 0.020989953458890907
+      },
+      {
+        "name": "hs300_rsi_reversal_h60",
+        "sharpe": 0.8759111306100265,
+        "mono": 0.49090909090909085,
+        "turnover": 0.028803207637855138
+      },
+      {
+        "name": "hs300_autocorr_h60",
+        "sharpe": 0.8739515460195096,
+        "mono": 0.2606060606060606,
+        "turnover": 0.029882513938999586
+      },
+      {
+        "name": "hs300_bollinger_h60",
+        "sharpe": 0.8520407064380621,
+        "mono": 0.19999999999999998,
+        "turnover": 0.030088498809855035
+      }
+    ],
+    "Conservative": [
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      },
+      {
+        "name": "csi1000_quality_combo_h20",
+        "sharpe": 0.9471452250605039,
+        "mono": 0.9393939393939393,
+        "turnover": 0.02529836752199303
+      },
+      {
+        "name": "csi1000_volprice_h20",
+        "sharpe": 0.9635247531181267,
+        "mono": 0.9636363636363635,
+        "turnover": 0.08319333603742429
+      },
+      {
+        "name": "csi1000_bollinger_h60",
+        "sharpe": 0.889835156239104,
+        "mono": 0.9515151515151514,
+        "turnover": 0.029632337941287373
+      },
+      {
+        "name": "csi1000_quality_defense_h20",
+        "sharpe": 0.9120973690119576,
+        "mono": 0.9151515151515152,
+        "turnover": 0.054859477489658824
+      },
+      {
+        "name": "csi500_vwap_signals_h60",
+        "sharpe": 1.2166348999818428,
+        "mono": 0.6484848484848483,
+        "turnover": 0.020909932756501663
+      },
+      {
+        "name": "hs300_turnover_quality_h20",
+        "sharpe": 1.4638298603550353,
+        "mono": 0.5030303030303029,
+        "turnover": 0.02575091575091575
+      },
+      {
+        "name": "csi2000_quality_combo_h20",
+        "sharpe": 0.9418921895549817,
+        "mono": 0.9515151515151514,
+        "turnover": 0.030675183350603374
+      }
+    ],
+    "Aggressive": [
+      {
+        "name": "csi2000_margin_flow_h20",
+        "sharpe": 2.1996736274357302,
+        "mono": 0.22424242424242422,
+        "turnover": 0.02446596550760124
+      },
+      {
+        "name": "csi1000_margin_flow_h20",
+        "sharpe": 1.3197089801915514,
+        "mono": 0.6242424242424242,
+        "turnover": 0.027272687425485654
+      },
+      {
+        "name": "hs300_turnover_quality_h20",
+        "sharpe": 1.4638298603550353,
+        "mono": 0.5030303030303029,
+        "turnover": 0.02575091575091575
+      },
+      {
+        "name": "csi500_vwap_signals_h60",
+        "sharpe": 1.2166348999818428,
+        "mono": 0.6484848484848483,
+        "turnover": 0.020909932756501663
+      },
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      },
+      {
+        "name": "csi1000_quality_combo_h20",
+        "sharpe": 0.9471452250605039,
+        "mono": 0.9393939393939393,
+        "turnover": 0.02529836752199303
+      },
+      {
+        "name": "csi1000_volprice_h20",
+        "sharpe": 0.9635247531181267,
+        "mono": 0.9636363636363635,
+        "turnover": 0.08319333603742429
+      },
+      {
+        "name": "csi1000_bollinger_h60",
+        "sharpe": 0.889835156239104,
+        "mono": 0.9515151515151514,
+        "turnover": 0.029632337941287373
+      }
+    ],
+    "CrossPool": [
+      {
+        "name": "csi2000_quality_combo_h20",
+        "sharpe": 0.9418921895549817,
+        "mono": 0.9515151515151514,
+        "turnover": 0.030675183350603374
+      },
+      {
+        "name": "csi1000_bollinger_h60",
+        "sharpe": 0.889835156239104,
+        "mono": 0.9515151515151514,
+        "turnover": 0.029632337941287373
+      },
+      {
+        "name": "hs300_lowvol_h60",
+        "sharpe": 0.8665778900421682,
+        "mono": 0.9272727272727272,
+        "turnover": 0.008134862420177854
+      },
+      {
+        "name": "hs300_quality_defense_h60",
+        "sharpe": 0.8665778900421682,
+        "mono": 0.9272727272727272,
+        "turnover": 0.008134862420177854
+      },
+      {
+        "name": "csi1000_volprice_h20",
+        "sharpe": 0.9635247531181267,
+        "mono": 0.9636363636363635,
+        "turnover": 0.08319333603742429
+      },
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      },
+      {
+        "name": "csi2000_cross_asset_h20",
+        "sharpe": 0.8885548792035861,
+        "mono": 0.8424242424242423,
+        "turnover": 0.030737298780704102
+      },
+      {
+        "name": "hs300_momentum_h60",
+        "sharpe": 0.7976302061003127,
+        "mono": 0.8181818181818182,
+        "turnover": 0.025615798560820684
+      },
+      {
+        "name": "csi1000_rsi_reversal_h60",
+        "sharpe": 0.2603857320506731,
+        "mono": 0.9878787878787878,
+        "turnover": 0.029989986085869814
+      },
+      {
+        "name": "csi500_vwap_signals_h60",
+        "sharpe": 1.2166348999818428,
+        "mono": 0.6484848484848483,
+        "turnover": 0.020909932756501663
+      }
+    ],
+    "H20Only": [
+      {
+        "name": "csi2000_margin_flow_h20",
+        "sharpe": 2.1996736274357302,
+        "mono": 0.22424242424242422,
+        "turnover": 0.02446596550760124
+      },
+      {
+        "name": "hs300_turnover_quality_h20",
+        "sharpe": 1.4638298603550353,
+        "mono": 0.5030303030303029,
+        "turnover": 0.02575091575091575
+      },
+      {
+        "name": "csi1000_margin_flow_h20",
+        "sharpe": 1.3197089801915514,
+        "mono": 0.6242424242424242,
+        "turnover": 0.027272687425485654
+      },
+      {
+        "name": "csi500_margin_flow_h20",
+        "sharpe": 1.2734621232103533,
+        "mono": 0.23636363636363633,
+        "turnover": 0.018273757857913152
+      },
+      {
+        "name": "hs300_momentum_h20",
+        "sharpe": 1.1853337828043815,
+        "mono": 0.06666666666666665,
+        "turnover": 0.062255797436274816
+      },
+      {
+        "name": "hs300_volprice_h20",
+        "sharpe": 1.12802964941781,
+        "mono": 0.6727272727272726,
+        "turnover": 0.0824918484532681
+      },
+      {
+        "name": "hs300_quality_defense_h20",
+        "sharpe": 0.9879605990403287,
+        "mono": 0.6,
+        "turnover": 0.04770373967551768
+      },
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      }
+    ],
+    "MonoTop": [
+      {
+        "name": "csi2000_quality_defense_h5",
+        "sharpe": 0.9667850879762455,
+        "mono": 0.9757575757575757,
+        "turnover": 0.1790459202391684
+      },
+      {
+        "name": "csi1000_volprice_h20",
+        "sharpe": 0.9635247531181267,
+        "mono": 0.9636363636363635,
+        "turnover": 0.08319333603742429
+      },
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      },
+      {
+        "name": "csi1000_bollinger_h60",
+        "sharpe": 0.889835156239104,
+        "mono": 0.9515151515151514,
+        "turnover": 0.029632337941287373
+      },
+      {
+        "name": "csi2000_quality_combo_h5",
+        "sharpe": 0.6941868552257634,
+        "mono": 0.9515151515151514,
+        "turnover": 0.1332799820492939
+      },
+      {
+        "name": "csi2000_quality_combo_h20",
+        "sharpe": 0.9418921895549817,
+        "mono": 0.9515151515151514,
+        "turnover": 0.030675183350603374
+      },
+      {
+        "name": "csi500_amount_flow_h60",
+        "sharpe": 0.5757071490281861,
+        "mono": 0.9393939393939393,
+        "turnover": 0.026731927575828134
+      },
+      {
+        "name": "csi500_autocorr_h20",
+        "sharpe": 0.3036902700212335,
+        "mono": 0.9393939393939393,
+        "turnover": 0.08962708121201722
+      }
+    ],
+    "ScoreTop": [
+      {
+        "name": "csi2000_quality_combo_h20",
+        "sharpe": 0.9418921895549817,
+        "mono": 0.9515151515151514,
+        "turnover": 0.030675183350603374
+      },
+      {
+        "name": "csi1000_bollinger_h60",
+        "sharpe": 0.889835156239104,
+        "mono": 0.9515151515151514,
+        "turnover": 0.029632337941287373
+      },
+      {
+        "name": "hs300_lowvol_h60",
+        "sharpe": 0.8665778900421682,
+        "mono": 0.9272727272727272,
+        "turnover": 0.008134862420177854
+      },
+      {
+        "name": "hs300_quality_defense_h60",
+        "sharpe": 0.8665778900421682,
+        "mono": 0.9272727272727272,
+        "turnover": 0.008134862420177854
+      },
+      {
+        "name": "csi1000_volprice_h20",
+        "sharpe": 0.9635247531181267,
+        "mono": 0.9636363636363635,
+        "turnover": 0.08319333603742429
+      },
+      {
+        "name": "csi1000_amount_flow_h20",
+        "sharpe": 0.986135518198194,
+        "mono": 0.9515151515151514,
+        "turnover": 0.08370116731753402
+      },
+      {
+        "name": "csi2000_cross_asset_h20",
+        "sharpe": 0.8885548792035861,
+        "mono": 0.8424242424242423,
+        "turnover": 0.030737298780704102
+      },
+      {
+        "name": "hs300_momentum_h60",
+        "sharpe": 0.7976302061003127,
+        "mono": 0.8181818181818182,
+        "turnover": 0.025615798560820684
+      }
+    ]
+  },
+  "top_mc_results": [
+    {
+      "factors": [
+        "csi1000_margin_flow_h20",
+        "csi2000_quality_defense_h5",
+        "csi1000_volprice_h20",
+        "csi500_vwap_signals_h60",
+        "csi1000_amount_flow_h20",
+        "csi2000_quality_combo_h20"
+      ],
+      "calibrated_sharpe": 1.1313852981020638,
+      "composite": 1.3826479243646899,
+      "avg_mono": 0.8525252525252524,
+      "n_factors": 6,
+      "n_pools": 3
+    },
+    {
+      "factors": [
+        "csi2000_quality_defense_h5",
+        "csi1000_margin_flow_h20",
+        "csi1000_volprice_h20",
+        "csi1000_amount_flow_h20",
+        "csi500_vwap_signals_h60",
+        "csi2000_lowvol_h20",
+        "csi2000_quality_combo_h20"
+      ],
+      "calibrated_sharpe": 1.1317848555390628,
+      "composite": 1.3823259810801882,
+      "avg_mono": 0.851082251082251,
+      "n_factors": 7,
+      "n_pools": 3
+    },
+    {
+      "factors": [
+        "csi500_vwap_signals_h60",
+        "hs300_quality_defense_h60",
+        "csi1000_lowvol_h20",
+        "csi1000_margin_flow_h20",
+        "csi1000_bollinger_h60",
+        "hs300_cross_asset_h20",
+        "csi2000_quality_combo_h20",
+        "csi1000_amount_flow_h20"
+      ],
+      "calibrated_sharpe": 1.1141513904864733,
+      "composite": 1.3762726026076855,
+      "avg_mono": 0.8242424242424242,
+      "n_factors": 8,
+      "n_pools": 4
+    },
+    {
+      "factors": [
+        "csi1000_volprice_h20",
+        "csi2000_quality_combo_h20",
+        "hs300_quality_defense_h60",
+        "csi1000_bollinger_h60",
+        "csi1000_margin_flow_h20",
+        "csi500_vwap_signals_h60"
+      ],
+      "calibrated_sharpe": 1.096618004891794,
+      "composite": 1.3688402271140163,
+      "avg_mono": 0.8444444444444444,
+      "n_factors": 6,
+      "n_pools": 4
+    },
+    {
+      "factors": [
+        "hs300_quality_defense_h60",
+        "csi2000_lowvol_h20",
+        "csi2000_quality_combo_h20",
+        "csi1000_amount_flow_h20",
+        "csi1000_margin_flow_h20",
+        "csi1000_cross_asset_h20",
+        "csi500_vwap_signals_h60"
+      ],
+      "calibrated_sharpe": 1.109925180919488,
+      "composite": 1.3646870856813929,
+      "avg_mono": 0.8095238095238093,
+      "n_factors": 7,
+      "n_pools": 4
+    }
+  ]
+}

@@ -1,6 +1,8 @@
-"""FactorRegistry — 增量运行的 JSON 注册表。
+"""FactorRegistry — 增量运行的 JSON 注册表。（已废弃 — 使用 qsearch.engine.zoo）
 
-跟踪每个因子在各 (pool, horizon) 配置下的历次评估结果。
+WARNING: 此模块已废弃, 与 qsearch/engine/zoo (AlphaZoo) 重复。
+新代码应该使用 qsearch.engine.zoo 中的对应功能。
+此 shim 将在未来版本中删除。（AGENTS.md 2026-06-14 审计确认）
 """
 from __future__ import annotations
 

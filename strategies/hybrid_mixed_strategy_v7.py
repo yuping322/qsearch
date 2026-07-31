@@ -301,8 +301,9 @@ def run_factor_backtests(dp):
         try:
             pdf = dp.load_price_data(universe=pool, start_date=PERIOD, end_date=END)
             if pdf is not None and len(pdf) > 0:
+                pdf = dp.load_fundamental_data(pdf)
                 pool_data_cache[pool] = pdf
-                print(f"  [池] {pool}  {len(pdf)} 行", flush=True)
+                print(f"  [池] {pool}  {len(pdf)} 行, {len(pdf.columns)} 列", flush=True)
             else:
                 print(f"  [WARN] {pool} 无数据, 跳过", flush=True)
         except Exception as e:
@@ -406,6 +407,74 @@ def neutralize_and_backtest(dp, factor_key, expressions, pool="hs300", horizon=2
         except Exception as e:
             results[fname] = {"error": str(e)}
     return results
+
+def scan_pairwise_interactions(returns_by_factor, top_n=20):
+    """Scan pairwise conditional interactions between factors."""
+    factors = list(returns_by_factor.columns)
+    n = len(factors)
+    interactions = []
+    for i in range(n):
+        for j in range(i+1, n):
+            f_a = factors[i]
+            f_b = factors[j]
+            ra = returns_by_factor[f_a].values
+            rb = returns_by_factor[f_b].values
+            valid = ~(np.isnan(ra) | np.isnan(rb))
+            if valid.sum() < 60:
+                continue
+            ra_v = ra[valid]
+            rb_v = rb[valid]
+            b_thresh_high = np.percentile(rb_v, 70)
+            b_thresh_low = np.percentile(rb_v, 30)
+            high_idx = rb_v > b_thresh_high
+            low_idx = rb_v < b_thresh_low
+            if high_idx.sum() < 10 or low_idx.sum() < 10:
+                continue
+            ra_high = ra_v[high_idx]
+            ra_low = ra_v[low_idx]
+            t_stat, p_val = sp_stats.ttest_ind(ra_high, ra_low, equal_var=False)
+            diff = float(np.mean(ra_high)) - float(np.mean(ra_low))
+            sr_high = float(np.mean(ra_high) / np.std(ra_high) * math.sqrt(252)) if np.std(ra_high) > 1e-8 else 0.0
+            sr_low = float(np.mean(ra_low) / np.std(ra_low) * math.sqrt(252)) if np.std(ra_low) > 1e-8 else 0.0
+            interactions.append({
+                "factor_a": f_a, "factor_b": f_b,
+                "a_high_b": round(sr_high, 3), "a_low_b": round(sr_low, 3),
+                "sr_diff": round(sr_high - sr_low, 3),
+                "mean_diff": round(diff * 252 * 100, 4),
+                "t_stat": round(float(t_stat), 3), "p_value": round(float(p_val), 4),
+                "n_high": int(high_idx.sum()), "n_low": int(low_idx.sum()),
+            })
+    interactions.sort(key=lambda x: abs(x["sr_diff"]), reverse=True)
+    return interactions[:top_n]
+
+def compute_regime_conditional_tilts(regime_history, factor_sharpes_by_regime):
+    """Compute regime-conditional style tilts."""
+    all_factors = set()
+    for regime_sharpes in factor_sharpes_by_regime.values():
+        all_factors.update(regime_sharpes.keys())
+    all_factors = sorted(all_factors)
+    n = len(all_factors)
+    baseline = {f: 1.0/n for f in all_factors}
+    if len(factor_sharpes_by_regime) <= 1:
+        return baseline
+    tilt_scores = {}
+    for f in all_factors:
+        regime_sharpes = []
+        for regime, sharpes in factor_sharpes_by_regime.items():
+            regime_sharpes.append(sharpes.get(f, 0.0))
+        if len(regime_sharpes) >= 2:
+            var_across = float(np.std(regime_sharpes))
+            mean_across = float(np.mean(regime_sharpes))
+            tilt_scores[f] = mean_across + var_across * 0.5
+        else:
+            tilt_scores[f] = 0.0
+    total = sum(max(v, 0) for v in tilt_scores.values())
+    if total > 0:
+        tilted = {f: max(v, 0) / total for f, v in tilt_scores.items()}
+    else:
+        tilted = dict(baseline)
+    return tilted
+
 
 def main():
     t_start = time.time()
@@ -515,6 +584,9 @@ def main():
         {s: FACTOR_DEFS[s][20] for s in list(FACTOR_DEFS.keys())[:5] if 20 in FACTOR_DEFS[s]},
         pool="hs300", horizon=20, n_groups=N_GROUPS, cost=COST,
     )
+    neut_path = os.path.join(OUT_DIR, "neutralization_comparison.json")
+    with open(neut_path, "w") as f:
+        json.dump(neutralization_results, f, ensure_ascii=False, indent=2, default=str)
     print(f"  [SAVED] {neut_path}")
     # --- Analysis B: DSR + 随机策略分布 ---
     print(f"\n[分析 B] Deflated Sharpe Ratio & 随机策略分布...", flush=True)
@@ -598,7 +670,7 @@ def main():
         pool_df = dp.load_price_data(universe="hs300", start_date=PERIOD, end_date=END)
         pool_df = pool_df.sort_values("trade_date")
         pool_df["date"] = pd.to_datetime(pool_df["trade_date"])
-        daily_rets = pool_df.groupby("date")["pct_change"].mean().sort_index()
+        daily_rets = pool_df.groupby("date")["pct_change"].mean().sort_index() / 100.0
         
         # Generate calendar signals
         all_dates = daily_rets.index

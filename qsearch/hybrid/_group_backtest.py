@@ -1,12 +1,10 @@
 """
-_group_backtest.py — 分组回测引擎
+_group_backtest.py — 分组回测引擎 (优化版)
 
-替代 QuantGPT 的 run_factor_backtest，基于 qsearch 生态:
-  - qsearch.lib.expression.parse_expression — 因子值计算
-  - qsearch.lib._neutralize_core — 中性化
-  - qsearch.data.provider.DataProvider — 数据加载
+替代 QuantGPT 的 run_factor_backtest，基于 qsearch 生态。
 
-按因子值将股票分为 N 组 (分位数分组), 计算 top group 的等权日收益率。
+核心优化: 计算因子值仅在完整数据上做一次 (full-panel),
+然后按截面日期查表获取当日因子值, 避免逐日重复计算。
 """
 
 from __future__ import annotations
@@ -18,7 +16,6 @@ import numpy as np
 import pandas as pd
 
 from qsearch.lib.expression import parse_expression
-from qsearch.lib._neutralize_core import industry_neutralize, cap_neutralize
 
 logger = logging.getLogger(__name__)
 
@@ -32,154 +29,182 @@ def group_backtest(
     neutralize_industry: bool = False,
     neutralize_cap: bool = False,
     industry_col: Optional[str] = None,
-    cap_col: str = "market_cap",
 ) -> dict:
     """
     分组回测: 按因子值分组, 计算 top group 日收益率。
 
+    优化: 在完整数据上计算因子值一次, 然后按截面查表。
+
     Parameters
     ----------
     market_df : pd.DataFrame
-        日线数据, 必须包含 trade_date, stock_code, returns 列。
-        可以通过 DataProvider.load_price_data() 获得。
+        日线数据, 含 trade_date, stock_code, close 等。
     expression : str
-        因子表达式, 如 "rank(-1 * ts_corr(returns, ts_mean(returns, 20), 20))"
+        因子表达式。
     n_groups : int
-        分组数, 默认 10。
+        分组数。
     holding_period : int
-        持有期 (交易日), 默认 5。
+        持有期 (交易日)。
     cost_rate : float
-        单边交易成本, 默认 0.0015 (0.15%)。
+        单边交易成本 (默认 0.003 = 0.3%, 与 _long_only_backtest 一致).
     neutralize_industry : bool
-        是否做行业中性化。
+        是否行业中性化。
     neutralize_cap : bool
-        是否做市值中性化。
-    industry_col : str, optional
-        行业分类列名 (用于中性化)。如果为 None 尝试从 df 中找 "industry"。
-    cap_col : str
-        市值列名, 默认 "market_cap"。
+        是否市值中性化。
 
     Returns
     -------
     dict
-        {
-            "strategy_returns": pd.Series 日收益率,
-            "group_returns": dict[int, pd.Series] 各组日收益率,
-            "top_group_sharpe": float,
-            "monotonicity_score": float,
-            "spread": float,
-            "turnover": float,
-            "n_groups": int,
-        }
     """
     df = market_df.copy()
-    if "returns" not in df.columns:
-        df = df.sort_values(["stock_code", "trade_date"])
-        df["returns"] = df.groupby("stock_code")["close"].transform(lambda x: x.pct_change())
+    df = df.sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
 
-    # 行业列准备
-    ind_col = industry_col if industry_col is not None else ("industry" if "industry" in df.columns else None)
+    ind_col = industry_col if industry_col is not None else (
+        "industry" if "industry" in df.columns else None
+    )
 
-    # 按日期分组计算因子值并分组
-    date_groups = df.groupby("trade_date", group_keys=False)
-    all_dates = sorted(df["trade_date"].unique())
-
-    top_group_rets: list[pd.Series] = []
-    all_group_rets: dict[int, list] = {g: [] for g in range(1, n_groups + 1)}
-    group_turnovers: list[float] = []
-    prev_members: Optional[set] = None
-
-    # Parse expression once
+    # Compute factor values ONCE on the full panel
     try:
         factor_fn = parse_expression(expression)
+        fv_all = factor_fn(df)
     except Exception as e:
         logger.error(f"表达式解析失败: {expression} — {e}")
         return _empty_result()
 
-    for date in all_dates:
-        day_df = df[df["trade_date"] == date].copy()
+    if fv_all is None or len(fv_all) == 0:
+        return _empty_result()
+
+    # Attach factor values back to df
+    df = df.copy()
+    df["_factor"] = fv_all.values if hasattr(fv_all, "values") else fv_all
+
+    # Optional neutralization (per date cross-section)
+    if neutralize_industry or neutralize_cap:
+        df["_factor_neut"] = np.nan
+        for date, grp in df.groupby("trade_date"):
+            idx = grp.index
+            vals = df.loc[idx, "_factor"].copy()
+            if neutralize_industry and ind_col is not None:
+                from qsearch.lib._neutralize_core import industry_neutralize
+                vals = industry_neutralize(vals, df.loc[idx, ind_col])
+            if neutralize_cap and "market_cap" in df.columns:
+                from qsearch.lib._neutralize_core import cap_neutralize
+                vals = cap_neutralize(vals, df.loc[idx, "market_cap"])
+            df.loc[idx, "_factor_neut"] = vals.values
+        factor_col = "_factor_neut"
+    else:
+        factor_col = "_factor"
+
+    all_dates = sorted(df["trade_date"].unique())
+    min_valid_dates = max(10, holding_period * 2)
+
+    if len(all_dates) < min_valid_dates:
+        return _empty_result()
+
+    top_group_rets = []
+    group_turnovers = []
+    prev_members: Optional[set] = None
+    group_rets_all: dict[int, list] = {g: [] for g in range(1, n_groups + 1)}
+
+    for idx, current_date in enumerate(all_dates):
+        day_df = df[df["trade_date"] == current_date].copy()
+
         if len(day_df) < n_groups * 2:
+            for g in range(1, n_groups + 1):
+                group_rets_all[g].append(np.nan)
+            continue
+
+        fv = day_df[factor_col]
+
+        # qcut grouping
+        valid_fv = fv.dropna()
+        if len(valid_fv) < n_groups * 2:
+            for g in range(1, n_groups + 1):
+                group_rets_all[g].append(np.nan)
             continue
 
         try:
-            fv = factor_fn(day_df)
-        except Exception as e:
-            logger.debug(f"因子计算失败 {date}: {e}")
+            bin_labels = pd.qcut(
+                valid_fv.rank(method="dense"),
+                q=n_groups, labels=False, duplicates="drop"
+            )
+            labels = pd.Series(bin_labels + 1, index=valid_fv.index)
+        except Exception:
+            for g in range(1, n_groups + 1):
+                group_rets_all[g].append(np.nan)
             continue
 
-        if neutralize_industry and ind_col is not None:
-            fv = industry_neutralize(fv, day_df[ind_col].values)
-        if neutralize_cap and cap_col in day_df.columns:
-            fv = cap_neutralize(fv, day_df[cap_col].values)
-
-        # 分位数分组 (1..n_groups)
-        ranks = fv.rank(method="dense")
-        labels = pd.qcut(ranks, q=n_groups, labels=range(1, n_groups + 1), duplicates="drop")
-
-        # 获取次日的 returns (forward return)
-        date_idx = all_dates.index(date)
-        if date_idx + holding_period >= len(all_dates):
+        # Get forward returns
+        future_idx = idx + holding_period
+        if future_idx >= len(all_dates):
+            for g in range(1, n_groups + 1):
+                group_rets_all[g].append(np.nan)
             continue
-        future_date = all_dates[date_idx + holding_period]
+
+        future_date = all_dates[future_idx]
         future_df = df[df["trade_date"] == future_date].set_index("stock_code")
 
         for g in range(1, n_groups + 1):
-            members = day_df[labels == g]
-            stock_codes = members["stock_code"].values
-            valid = [c for c in stock_codes if c in future_df.index]
-            if len(valid) == 0:
-                all_group_rets[g].append(np.nan)
+            members = labels[labels == g]
+            if len(members) == 0:
+                group_rets_all[g].append(np.nan)
                 continue
-            ret = future_df.loc[valid, "returns"].mean()
-            all_group_rets[g].append(ret)
+            member_stocks = day_df.loc[members.index, "stock_code"].values
+            valid_codes = [c for c in member_stocks if c in future_df.index]
+            if len(valid_codes) == 0:
+                group_rets_all[g].append(np.nan)
+                continue
+            group_rets_all[g].append(future_df.loc[valid_codes, "returns"].mean())
 
-        # Top group return (group 1 = highest factor value)
-        top_ret = all_group_rets[1][-1]
+        top_ret = group_rets_all[1][-1]
         top_group_rets.append(top_ret)
 
-        # 换手率
-        curr_members = set(day_df[labels == 1]["stock_code"].values)
+        # Turnover
+        top_members = day_df.loc[labels[labels == 1].index, "stock_code"].values
+        top_codes = set(top_members)
         if prev_members is not None:
-            overlap = len(curr_members & prev_members)
-            total = len(curr_members | prev_members)
+            overlap = len(top_codes & prev_members)
+            total = len(top_codes | prev_members)
             turnover = 1.0 - (overlap / total) if total > 0 else 0.0
             group_turnovers.append(turnover)
-        prev_members = curr_members
+        prev_members = top_codes
 
     if len(top_group_rets) < 10:
         return _empty_result()
 
-    strategy_returns = pd.Series(
-        top_group_rets,
-        index=[all_dates[i + 1] for i in range(len(top_group_rets))],
-        name="strategy",
-    )
+    result_dates = [all_dates[i + 1] for i in range(len(top_group_rets))]
+    strategy_returns = pd.Series(top_group_rets, index=result_dates, name="strategy")
 
     group_returns = {}
     for g in range(1, n_groups + 1):
-        vals = all_group_rets[g]
+        vals = group_rets_all[g]
         if len(vals) > 0:
-            gr = pd.Series(
-                vals,
-                index=[all_dates[i + 1] for i in range(len(vals))],
-                name=f"group_{g}",
-            )
-            group_returns[g] = gr
+            # Trim to match top_group_rets length
+            vals = vals[-len(top_group_rets):] if len(vals) > len(top_group_rets) else vals
+            group_returns[g] = pd.Series(vals, index=result_dates, name=f"group_{g}")
 
-    # 计算指标
     top_sharpe = _calc_sharpe(strategy_returns)
     mono_score = _calc_monotonicity(group_returns)
     spread = _calc_spread(group_returns)
     avg_turnover = float(np.nanmean(group_turnovers)) if group_turnovers else 0.0
 
+    # Fix P0.5: 计算净收益序列 (真实成本, 非近似公式)
+    cost_series = pd.Series(0.0, index=strategy_returns.index)
+    if avg_turnover > 0 and len(group_turnovers) == len(strategy_returns):
+        for i, to in enumerate(group_turnovers):
+            cost_series.iloc[i] = -cost_rate * to
+    net_returns = strategy_returns + cost_series
+    net_sharpe = _calc_sharpe(net_returns)
+
     return {
         "strategy_returns": strategy_returns,
         "group_returns": group_returns,
         "top_group_sharpe": top_sharpe,
+        "net_sharpe": round(net_sharpe, 3),
         "monotonicity_score": round(mono_score, 4),
         "spread": round(spread, 6),
         "turnover": round(avg_turnover, 4),
-        "cost_adjusted": round(top_sharpe * (1 - avg_turnover * cost_rate * 252), 3),
+        "cost_adjusted": round(net_sharpe, 3),
         "n_groups": n_groups,
     }
 
@@ -198,16 +223,15 @@ def _empty_result() -> dict:
 
 
 def _calc_sharpe(sr: pd.Series, rf: float = 0.02) -> float:
-    sr_daily = sr.dropna()
-    if len(sr_daily) < 10 or sr_daily.std() < 1e-8:
+    sr = sr.dropna()
+    if len(sr) < 10 or sr.std() < 1e-8:
         return 0.0
-    ann_ret = (1 + sr_daily.mean()) ** 252 - 1
-    ann_vol = sr_daily.std() * np.sqrt(252)
+    ann_ret = (1 + sr.mean()) ** 252 - 1
+    ann_vol = sr.std() * np.sqrt(252)
     return round((ann_ret - rf) / ann_vol, 3)
 
 
 def _calc_monotonicity(group_returns: dict[int, pd.Series]) -> float:
-    """计算分组的单调性得分: group_1 > group_2 > ... > group_N"""
     if len(group_returns) < 3:
         return 0.0
     means = []
@@ -216,14 +240,12 @@ def _calc_monotonicity(group_returns: dict[int, pd.Series]) -> float:
         means.append(sr.mean() if len(sr) > 0 else 0.0)
     if len(means) < 3:
         return 0.0
-    # Spearman between group rank and mean return
     from scipy.stats import spearmanr
     corr, _ = spearmanr(range(len(means)), means)
     return float(corr)
 
 
 def _calc_spread(group_returns: dict[int, pd.Series]) -> float:
-    """计算多头-空头 spread (top - bottom group 收益差)"""
     if 1 not in group_returns or len(group_returns) < 2:
         return 0.0
     top = group_returns[1].dropna()

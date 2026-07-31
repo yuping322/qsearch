@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-06-13T22:09:15.868725",
+  "pool": "hs300",
+  "horizon": 5,
+  "n_factors": 19,
+  "results": [
+    {
+      "name": "msci_env_gov_gdhs",
+      "rank_ic": 0.049176,
+      "ic_ir": 0.1213,
+      "sharpe": 0.2782,
+      "turnover": 0.0749,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_social_gov_gdhs",
+      "rank_ic": 0.014699,
+      "ic_ir": -0.0747,
+      "sharpe": 0.6288,
+      "turnover": 0.0744,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_all_three_gdhs",
+      "rank_ic": 0.013302,
+      "ic_ir": -0.0664,
+      "sharpe": -0.6041,
+      "turnover": 0.0658,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_env_social_gdhs",
+      "rank_ic": 0.030821,
+      "ic_ir": -0.0094,
+      "sharpe": -1.902,
+      "turnover": 0.075,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_env_hz_gdhs",
+      "rank_ic": 0.124578,
+      "ic_ir": 0.4557,
+      "sharpe": 0.4911,
+      "turnover": 0.0774,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_social_hz_gdhs",
+      "rank_ic": 0.049965,
+      "ic_ir": 0.0874,
+      "sharpe": -0.4651,
+      "turnover": 0.0775,
+      "metric_path": "full"
+    },
+    {
+      "name": "repurchase_msci_gdhs",
+      "rank_ic": 0.113916,
+      "ic_ir": 0.5259,
+      "sharpe": 5.9855,
+      "turnover": 0.0982,
+      "metric_path": "full"
+    },
+    {
+      "name": "repurchase_esg_gdhs",
+      "rank_ic": 0.136161,
+      "ic_ir": 0.7724,
+      "sharpe": 3.7461,
+      "turnover": 0.091,
+      "metric_path": "full"
+    },
+    {
+      "name": "fc_msci_env_gdhs",
+      "rank_ic": 0.048965,
+      "ic_ir": 0.1171,
+      "sharpe": -0.4188,
+      "turnover": 0.0829,
+      "metric_path": "full"
+    },
+    {
+      "name": "fc_msci_social_gdhs",
+      "rank_ic": -0.016276,
+      "ic_ir": -0.2115,
+      "sharpe": -1.3997,
+      "turnover": 0.085,
+      "metric_path": "full"
+    },
+    {
+      "name": "fc_msci_all_gdhs",
+      "rank_ic": 0.051228,
+      "ic_ir": 0.1961,
+      "sharpe": 1.4649,
+      "turnover": 0.0831,
+      "metric_path": "full"
+    },
+    {
+      "name": "cov_msci_fc_gdhs",
+      "rank_ic": 0.019692,
+      "ic_ir": -0.0417,
+      "sharpe": 2.1792,
+      "turnover": 0.1108,
+      "metric_path": "full"
+    },
+    {
+      "name": "vol_msci_fc_gdhs",
+      "rank_ic": 0.005614,
+      "ic_ir": -0.1158,
+      "sharpe": 1.8372,
+      "turnover": 0.162,
+      "metric_path": "full"
+    },
+    {
+      "name": "profit_rev_cfps_gdhs",
+      "rank_ic": 0.072872,
+      "ic_ir": 0.2352,
+      "sharpe": 1.308,
+      "turnover": 0.0863,
+      "metric_path": "full"
+    },
+    {
+      "name": "roe_cfps_eps_gdhs",
+      "rank_ic": 0.084976,
+      "ic_ir": 0.2639,
+      "sharpe": 2.2983,
+      "turnover": 0.0812,
+      "metric_path": "full"
+    },
+    {
+      "name": "hsgt_esg_gdhs",
+      "rank_ic": 0.105125,
+      "ic_ir": 0.402,
+      "sharpe": 2.5967,
+      "turnover": 0.0814,
+      "metric_path": "full"
+    },
+    {
+      "name": "esg_msci_gdhs",
+      "rank_ic": 0.103672,
+      "ic_ir": 0.3825,
+      "sharpe": 1.9847,
+      "turnover": 0.0782,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_cfps_gdhs",
+      "rank_ic": 0.090668,
+      "ic_ir": 0.3014,
+      "sharpe": 3.8745,
+      "turnover": 0.0754,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_env_cfps_gdhs",
+      "rank_ic": 0.120175,
+      "ic_ir": 0.4534,
+      "sharpe": 3.151,
+      "turnover": 0.0789,
+      "metric_path": "full"
+    }
+  ]
+}

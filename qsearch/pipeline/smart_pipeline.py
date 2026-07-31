@@ -890,6 +890,27 @@ class SmartPipeline:
                 logger.info("[SearchBias] Re-ranked %d themes: preferred_ops=%s, avoid_ops=%s",
                             len(self.themes), list(preferred_ops)[:5], list(avoid_ops)[:5])
 
+        # ── Methodology annotation: tag each theme with optimal search strategy ──
+        if self.cfg.methodology_evidence_level > 0 or self.cfg.methodology_category:
+            try:
+                from qsearch.methodology.integration import MethodologyRouter
+                router = MethodologyRouter()
+                evidence_level = self.cfg.methodology_evidence_level if self.cfg.methodology_evidence_level > 0 else 3
+                for t in self.themes:
+                    strategy = router.select_strategy(
+                        hypothesis=t.hypothesis,
+                        evidence_level=evidence_level,
+                        category=self.cfg.methodology_category or "",
+                        pool=self.cfg.stock_pools[0] if self.cfg.stock_pools else "csi500",
+                        horizon=self.cfg.horizon,
+                    )
+                    logger.info(
+                        "  [Methodology] theme='%s' → engine=%s budget=%d",
+                        t.name, strategy.engine_type.value, strategy.budget,
+                    )
+            except Exception as e:
+                logger.warning("[Methodology] P1 annotation failed: %s", e)
+
         logger.info(f"Generated {len(self.themes)} themes:")
         for i, t in enumerate(self.themes):
             logger.info(f"{i+1}. {t.name}")
@@ -2194,6 +2215,32 @@ class SmartPipeline:
         logger.info(f"LLM Gate: {n_adopt} adopt, {n_review} review, {n_reject} reject "
                      f"(of {len(top_factors)} reviewed)")
 
+        # ── Methodology ranking: re-rank candidates by composite score ──
+        if self.cfg.methodology_category:
+            try:
+                from qsearch.methodology.integration import MethodologyGate
+                gate = MethodologyGate()
+                candidate_dicts = []
+                for e in top_factors:
+                    m = getattr(e, "metrics", {}) or {}
+                    candidate_dicts.append({
+                        "expression": getattr(e, "expression", ""),
+                        "rank_ic": m.get("rank_ic", 0),
+                        "ic_ir": m.get("ic_ir", 0),
+                        "sharpe": m.get("sharpe", 0),
+                        "turnover": m.get("turnover", 0),
+                    })
+                ranked = gate.rank_candidates(candidate_dicts)
+                if ranked:
+                    logger.info(
+                        "  [Methodology] Ranked %d candidates by composite score. Top: IC=%.4f IR=%.4f",
+                        len(ranked),
+                        ranked[0].get("rank_ic", 0),
+                        ranked[0].get("ic_ir", 0),
+                    )
+            except Exception as e:
+                logger.warning("[Methodology] P6 ranking failed: %s", e)
+
         # P6b: Validation gate (hard filter — statistical significance)
         t_valid = time.time()
         validated_factors = self._run_validation_gate(top_factors)
@@ -2449,6 +2496,36 @@ class SmartPipeline:
                 logger.warning(
                     "P7: failed to write hypothesis for '%s': %s", safe_name, e
                 )
+
+        # ── Methodology portfolio recommendation ──
+        if self.cfg.methodology_pool_allocation or self.cfg.methodology_evidence_level > 0:
+            try:
+                from qsearch.methodology.integration import PortfolioAdvisor
+                advisor = PortfolioAdvisor()
+                evidence_level = self.cfg.methodology_evidence_level if self.cfg.methodology_evidence_level > 0 else 3
+                methodology = advisor.for_evidence_level(evidence_level)
+                logger.info(
+                    "  [Methodology] Evidence=%d → allocation=%s max_factors=%d rebalance=%s",
+                    evidence_level,
+                    methodology.allocation_method.value,
+                    methodology.max_factors_per_pool,
+                    methodology.rebalance_frequency,
+                )
+                if self.cfg.methodology_pool_allocation:
+                    try:
+                        from qsearch.methodology.portfolio_methodology import AllocationMethod
+                        method = AllocationMethod(self.cfg.methodology_pool_allocation)
+                        pools = self.cfg.stock_pools
+                        alloc = advisor.suggest_allocation(pools, method)
+                        logger.info(
+                            "  [Methodology] Pool allocation override: %s",
+                            {k: f"{v:.1%}" for k, v in alloc.items()},
+                        )
+                    except (ValueError, KeyError) as e:
+                        logger.warning("[Methodology] Invalid allocation method '%s': %s",
+                                       self.cfg.methodology_pool_allocation, e)
+            except Exception as e:
+                logger.warning("[Methodology] P7 portfolio recommendation failed: %s", e)
 
         logger.info(
             "[%s] Phase 7 done: %d hypotheses written (%.1fs)",

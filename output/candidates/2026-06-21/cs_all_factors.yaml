@@ -1,0 +1,248 @@
+- expression: -1 * rank(ts_delta(close, 5)) / ts_std(close, 5)
+  family: cross_sectional
+  fields:
+  - close
+  horizon: 5
+  ic_ir: 0.7324
+  ic_mean: 0.044433
+  normalized_expr: -1*rank(ts_delta(close,5))/ts_std(close,5)
+  operators:
+  - rank
+  - ts_delta
+  - ts_std
+  pool: hs300
+  rank_ic: 0.04937
+  sharpe: 1.9751
+  source_theme: continuous_search
+  turnover: 0.495
+- expression: vpd(close, volume, 20)
+  family: technical
+  fields:
+  - close
+  - volume
+  horizon: 5
+  ic_ir: 0.7252
+  ic_mean: 0.0442
+  normalized_expr: vpd(close,volume,20)
+  operators:
+  - vpd
+  pool: hs300
+  rank_ic: 0.049112
+  sharpe: 1.9649
+  source_theme: continuous_search
+  turnover: 0.493
+- expression: rank(high - low) * rank(ts_std(close, 40))
+  family: cross_sectional
+  fields:
+  - close
+  - high
+  - low
+  horizon: 5
+  ic_ir: 0.6441
+  ic_mean: 0.041487
+  normalized_expr: rank(high-low)*rank(ts_std(close,40))
+  operators:
+  - rank
+  - ts_std
+  pool: hs300
+  rank_ic: 0.046097
+  sharpe: 1.8459
+  source_theme: continuous_search
+  turnover: 0.4692
+- expression: pe
+  family: field
+  fields:
+  - pe
+  horizon: 5
+  ic_ir: -0.0173
+  ic_mean: -0.043242
+  normalized_expr: pe
+  operators: []
+  pool: hs300
+  rank_ic: -0.043242
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: ts_zscore(ts_mean(close - vwap, 8), 98)
+  family: cross_sectional
+  fields:
+  - close
+  - vwap
+  horizon: 5
+  ic_ir: 0.3769
+  ic_mean: 0.031057
+  normalized_expr: ts_zscore(ts_mean(close-vwap,8),98)
+  operators:
+  - ts_mean
+  - ts_zscore
+  pool: hs300
+  rank_ic: 0.034507
+  sharpe: 1.3884
+  source_theme: continuous_search
+  turnover: 0.3777
+- expression: sqrt(high)
+  family: field
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0154
+  ic_mean: -0.031982
+  normalized_expr: sqrt(high)
+  operators:
+  - sqrt
+  pool: hs300
+  rank_ic: -0.031982
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(high)
+  family: cross_sectional
+  fields:
+  - high
+  horizon: 5
+  ic_ir: -0.0154
+  ic_mean: -0.031982
+  normalized_expr: rank(high)
+  operators:
+  - rank
+  pool: hs300
+  rank_ic: -0.031982
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(low)
+  family: cross_sectional
+  fields:
+  - low
+  horizon: 5
+  ic_ir: -0.0153
+  ic_mean: -0.031563
+  normalized_expr: rank(low)
+  operators:
+  - rank
+  pool: hs300
+  rank_ic: -0.031563
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: rank(ts_std(volume, 5)) * rank(abs(close / ts_mean(close, 5) - 1))
+  family: cross_sectional
+  fields:
+  - close
+  - volume
+  horizon: 5
+  ic_ir: 0.3099
+  ic_mean: 0.027894
+  normalized_expr: rank(ts_std(volume,5))*rank(abs(close/ts_mean(close,5)-1))
+  operators:
+  - abs
+  - rank
+  - ts_mean
+  - ts_std
+  pool: hs300
+  rank_ic: 0.030994
+  sharpe: 1.2498
+  source_theme: continuous_search
+  turnover: 0.35
+- expression: rank(ts_corr(returns, margin_balance, 20))
+  family: cross_sectional
+  fields:
+  - margin_balance
+  - returns
+  horizon: 5
+  ic_ir: 0.2702
+  ic_mean: 0.02586
+  normalized_expr: rank(ts_corr(returns,margin_balance,20))
+  operators:
+  - rank
+  - ts_corr
+  pool: hs300
+  rank_ic: 0.028734
+  sharpe: 1.1605
+  source_theme: continuous_search
+  turnover: 0.3321
+- expression: rank(decay_linear(indneutralize(close, industry), 10))
+  family: cross_sectional
+  fields:
+  - close
+  - industry
+  horizon: 5
+  ic_ir: 0.2532
+  ic_mean: 0.024943
+  normalized_expr: rank(decay_linear(indneutralize(close,industry),10))
+  operators:
+  - decay_linear
+  - indneutralize
+  - rank
+  pool: hs300
+  rank_ic: 0.027715
+  sharpe: 1.1203
+  source_theme: continuous_search
+  turnover: 0.3241
+- expression: rank(close / ts_mean(close, 5)) * zscore(volume)
+  family: cross_sectional
+  fields:
+  - close
+  - volume
+  horizon: 5
+  ic_ir: 0.2066
+  ic_mean: 0.022262
+  normalized_expr: rank(close/ts_mean(close,5))*zscore(volume)
+  operators:
+  - rank
+  - ts_mean
+  - zscore
+  pool: hs300
+  rank_ic: 0.024735
+  sharpe: 1.0027
+  source_theme: continuous_search
+  turnover: 0.3005
+- expression: sqrt(ps)
+  family: field
+  fields:
+  - ps
+  horizon: 5
+  ic_ir: -0.0124
+  ic_mean: -0.020666
+  normalized_expr: sqrt(ps)
+  operators:
+  - sqrt
+  pool: hs300
+  rank_ic: -0.020666
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3
+- expression: ts_mean(volume, 5) / decay_linear(volume, 5) * rank(ts_delta(close,
+    1))
+  family: smoothing
+  fields:
+  - close
+  - volume
+  horizon: 5
+  ic_ir: 0.0876
+  ic_mean: 0.013568
+  normalized_expr: ts_mean(volume,5)/decay_linear(volume,5)*rank(ts_delta(close,1))
+  operators:
+  - decay_linear
+  - rank
+  - ts_delta
+  - ts_mean
+  pool: hs300
+  rank_ic: 0.015075
+  sharpe: 0.6214
+  source_theme: continuous_search
+  turnover: 0.2243
+- expression: (eps)
+  family: field
+  fields:
+  - eps
+  horizon: 5
+  ic_ir: 0.0123
+  ic_mean: 0.006235
+  normalized_expr: (eps)
+  operators: []
+  pool: hs300
+  rank_ic: 0.006235
+  sharpe: 0.0
+  source_theme: continuous_search
+  turnover: 0.3

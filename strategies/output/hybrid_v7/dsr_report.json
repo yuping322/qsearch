@@ -1,0 +1,127 @@
+{
+  "equal_weight_selected": {
+    "dsr": 1.126,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.1301,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 6.326
+  },
+  "对抗市场": {
+    "dsr": -0.75,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.7734,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.524
+  },
+  "自相关反转": {
+    "dsr": -1.067,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.8569,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.052
+  },
+  "布林带": {
+    "dsr": -1.101,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.8646,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.0
+  },
+  "低波防御": {
+    "dsr": -1.083,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.8605,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.028
+  },
+  "资金流质量": {
+    "dsr": -2.367,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.991,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 1.109
+  },
+  "质量组合": {
+    "dsr": -0.265,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.6044,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 4.249
+  },
+  "质量防御": {
+    "dsr": -0.839,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.7993,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.391
+  },
+  "偏度峰度": {
+    "dsr": -0.717,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.7633,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.574
+  },
+  "换手质量": {
+    "dsr": -2.005,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.9775,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 1.651
+  },
+  "量价换手": {
+    "dsr": -2.543,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.9945,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 0.847
+  },
+  "量能动力学": {
+    "dsr": -1.239,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.8924,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 2.793
+  },
+  "均价信号": {
+    "dsr": -0.516,
+    "e_max_sr": 4.6444,
+    "std_max_sr": 1.4933,
+    "p_value": 0.6969,
+    "num_trials": 126,
+    "num_observations": 113,
+    "observed_sr": 3.874
+  },
+  "random_distribution": {
+    "mean_random_sr": 5.769318217091278,
+    "std_random_sr": 0.6075933403379065,
+    "max_random_sr": 8.645092817741823,
+    "percentile_95": 6.746956161609126,
+    "percentile_99": 7.3183832479568425,
+    "n_random": 1000
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "generated_at": "2026-06-13T22:43:49.094484",
+  "pool": "csi500",
+  "horizon": 5,
+  "n_factors": 37,
+  "results": [
+    {
+      "name": "mul_esg_repurchase",
+      "expression": "rank(mul(rank(esg_hz_score), rank(repurchase_amount)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.086324,
+      "ic_ir": 0.5153,
+      "sharpe": 2.44,
+      "turnover": 0.1121,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_msci_env_repurchase",
+      "expression": "rank(mul(rank(esg_msci_environment), rank(repurchase_amount)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.155003,
+      "ic_ir": 0.6279,
+      "sharpe": 2.6468,
+      "turnover": 0.1101,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_msci_gov_repurchase",
+      "expression": "rank(mul(rank(esg_msci_governance), rank(repurchase_amount)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.176936,
+      "ic_ir": 0.6748,
+      "sharpe": 3.5129,
+      "turnover": 0.1147,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_hsgt_esg",
+      "expression": "rank(mul(rank(hsgt_hold_pct), rank(esg_hz_score)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.135778,
+      "ic_ir": 1.032,
+      "sharpe": 4.696,
+      "turnover": 0.1109,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_esg_msci",
+      "expression": "rank(mul(rank(esg_hz_score), rank(esg_msci_score)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.18367,
+      "ic_ir": 0.8514,
+      "sharpe": 4.7939,
+      "turnover": 0.1129,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_env_gov",
+      "expression": "rank(mul(rank(esg_msci_environment), rank(esg_msci_governance)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.19389,
+      "ic_ir": 0.8907,
+      "sharpe": 4.7461,
+      "turnover": 0.1099,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_esg_cfps",
+      "expression": "rank(mul(rank(esg_hz_score), rank(yjbb_cfps)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.146586,
+      "ic_ir": 1.068,
+      "sharpe": 5.3132,
+      "turnover": 0.1059,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_msci_cfps",
+      "expression": "rank(mul(rank(esg_msci_governance), rank(yjbb_cfps)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.185685,
+      "ic_ir": 0.876,
+      "sharpe": 5.3958,
+      "turnover": 0.1097,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_repurchase_cfps",
+      "expression": "rank(mul(rank(repurchase_amount), rank(yjbb_cfps)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.086306,
+      "ic_ir": 0.4676,
+      "sharpe": 2.7065,
+      "turnover": 0.1066,
+      "metric_path": "full"
+    },
+    {
+      "name": "w2_esg_repurchase",
+      "expression": "rank(2*zscore(esg_hz_score) + zscore(repurchase_amount) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.078511,
+      "ic_ir": 0.5191,
+      "sharpe": 2.609,
+      "turnover": 0.076,
+      "metric_path": "full"
+    },
+    {
+      "name": "w2_msci_env_cfps",
+      "expression": "rank(2*zscore(esg_msci_environment) + zscore(yjbb_cfps) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.119852,
+      "ic_ir": 0.8164,
+      "sharpe": 4.8839,
+      "turnover": 0.0626,
+      "metric_path": "full"
+    },
+    {
+      "name": "w2_cfps_esg",
+      "expression": "rank(2*zscore(yjbb_cfps) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.101598,
+      "ic_ir": 0.6754,
+      "sharpe": 3.7329,
+      "turnover": 0.0741,
+      "metric_path": "full"
+    },
+    {
+      "name": "w2_repurchase_esg",
+      "expression": "rank(2*zscore(repurchase_amount) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.101884,
+      "ic_ir": 0.6846,
+      "sharpe": 3.9167,
+      "turnover": 0.0819,
+      "metric_path": "full"
+    },
+    {
+      "name": "w2_hsgt_esg",
+      "expression": "rank(2*zscore(hsgt_hold_pct) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.026124,
+      "ic_ir": 0.2367,
+      "sharpe": 1.8468,
+      "turnover": 0.0631,
+      "metric_path": "full"
+    },
+    {
+      "name": "ratio_esg_repurchase",
+      "expression": "rank(zscore(div(esg_hz_score, negate(repurchase_amount))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.077395,
+      "ic_ir": 0.4581,
+      "sharpe": 2.055,
+      "turnover": 0.1026,
+      "metric_path": "full"
+    },
+    {
+      "name": "ratio_env_cfps",
+      "expression": "rank(zscore(div(esg_msci_environment, negate(yjbb_cfps))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.170309,
+      "ic_ir": 0.8396,
+      "sharpe": 5.3987,
+      "turnover": 0.1016,
+      "metric_path": "full"
+    },
+    {
+      "name": "ratio_gov_cfps",
+      "expression": "rank(zscore(div(esg_msci_governance, negate(yjbb_cfps))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.161101,
+      "ic_ir": 0.8108,
+      "sharpe": 4.8465,
+      "turnover": 0.0993,
+      "metric_path": "full"
+    },
+    {
+      "name": "ratio_hsgt_close",
+      "expression": "rank(zscore(div(hsgt_hold_pct, close)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.077147,
+      "ic_ir": 0.8212,
+      "sharpe": 5.4101,
+      "turnover": 0.1031,
+      "metric_path": "full"
+    },
+    {
+      "name": "ratio_roe_volume",
+      "expression": "rank(zscore(div(yjbb_roe, sqrt(volume))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.137651,
+      "ic_ir": 1.0491,
+      "sharpe": 5.0884,
+      "turnover": 0.1048,
+      "metric_path": "full"
+    },
+    {
+      "name": "esg_repurchase_nosc",
+      "expression": "rank(zscore(esg_hz_score) + zscore(repurchase_amount) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": -0.000985,
+      "ic_ir": -0.1332,
+      "sharpe": -1.5108,
+      "turnover": 0.0001,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_env_cfps_nosc",
+      "expression": "rank(zscore(esg_msci_environment) + zscore(yjbb_cfps) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": 0.002335,
+      "ic_ir": -0.0193,
+      "sharpe": -0.1774,
+      "turnover": 0.0001,
+      "metric_path": "full"
+    },
+    {
+      "name": "msci_gov_cfps_nosc",
+      "expression": "rank(zscore(esg_msci_governance) + zscore(yjbb_cfps) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": 0.008062,
+      "ic_ir": 0.0977,
+      "sharpe": 0.876,
+      "turnover": 0.0001,
+      "metric_path": "full"
+    },
+    {
+      "name": "hsgt_esg_nosc",
+      "expression": "rank(zscore(hsgt_hold_pct) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": 0.008463,
+      "ic_ir": -0.0031,
+      "sharpe": -0.6912,
+      "turnover": 0.0001,
+      "metric_path": "full"
+    },
+    {
+      "name": "esg_msci_nosc",
+      "expression": "rank(zscore(esg_hz_score) + zscore(esg_msci_score) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": 0.00575,
+      "ic_ir": 0.0309,
+      "sharpe": -0.4189,
+      "turnover": 0.0001,
+      "metric_path": "full"
+    },
+    {
+      "name": "repurchase_esg_nosc",
+      "expression": "rank(zscore(repurchase_amount) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)))",
+      "rank_ic": -0.000985,
+      "ic_ir": -0.1332,
+      "sharpe": -1.5108,
+      "turnover": 0.0001,
+      "metric_path": "full"
+    },
+    {
+      "name": "q4_esg_repurchase_env",
+      "expression": "rank(zscore(esg_hz_score) + zscore(repurchase_amount) + zscore(esg_msci_environment) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.177097,
+      "ic_ir": 0.8338,
+      "sharpe": 4.4997,
+      "turnover": 0.0843,
+      "metric_path": "full"
+    },
+    {
+      "name": "q4_cfps_esg_repurchase",
+      "expression": "rank(zscore(yjbb_cfps) + zscore(esg_hz_score) + zscore(repurchase_amount) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.091394,
+      "ic_ir": 0.387,
+      "sharpe": 1.929,
+      "turnover": 0.0883,
+      "metric_path": "full"
+    },
+    {
+      "name": "q4_hsgt_esg_cfps",
+      "expression": "rank(zscore(hsgt_hold_pct) + zscore(esg_hz_score) + zscore(yjbb_cfps) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.063229,
+      "ic_ir": 0.4093,
+      "sharpe": 2.9687,
+      "turnover": 0.0727,
+      "metric_path": "full"
+    },
+    {
+      "name": "q4_msci_env_cfps_gov",
+      "expression": "rank(zscore(esg_msci_environment) + zscore(yjbb_cfps) + zscore(esg_msci_governance) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.189167,
+      "ic_ir": 0.8597,
+      "sharpe": 4.9572,
+      "turnover": 0.0743,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_esg_roe",
+      "expression": "rank(mul(rank(esg_hz_score), rank(yjbb_roe)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.145984,
+      "ic_ir": 1.0511,
+      "sharpe": 5.7389,
+      "turnover": 0.1073,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_env_roe",
+      "expression": "rank(mul(rank(esg_msci_environment), rank(yjbb_roe)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.171191,
+      "ic_ir": 0.9027,
+      "sharpe": 4.5721,
+      "turnover": 0.1073,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_gov_roe",
+      "expression": "rank(mul(rank(esg_msci_governance), rank(yjbb_roe)) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.189112,
+      "ic_ir": 0.9359,
+      "sharpe": 5.7979,
+      "turnover": 0.1102,
+      "metric_path": "full"
+    },
+    {
+      "name": "mul_hsgt_esg_msci",
+      "expression": "rank(mul(rank(hsgt_hold_pct), mul(rank(esg_hz_score), rank(esg_msci_governance))) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.182303,
+      "ic_ir": 0.8592,
+      "sharpe": 5.3534,
+      "turnover": 0.1118,
+      "metric_path": "full"
+    },
+    {
+      "name": "ref_repurchase_esg",
+      "expression": "rank(zscore(repurchase_amount) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.097681,
+      "ic_ir": 0.6467,
+      "sharpe": 5.1266,
+      "turnover": 0.094,
+      "metric_path": "full"
+    },
+    {
+      "name": "ref_msci_env_cfps",
+      "expression": "rank(zscore(esg_msci_environment) + zscore(yjbb_cfps) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.136481,
+      "ic_ir": 0.7248,
+      "sharpe": 3.3845,
+      "turnover": 0.0774,
+      "metric_path": "full"
+    },
+    {
+      "name": "ref_hsgt_esg",
+      "expression": "rank(zscore(hsgt_hold_pct) + zscore(esg_hz_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.05563,
+      "ic_ir": 0.4161,
+      "sharpe": 2.7888,
+      "turnover": 0.0751,
+      "metric_path": "full"
+    },
+    {
+      "name": "ref_esg_msci",
+      "expression": "rank(zscore(esg_hz_score) + zscore(esg_msci_score) + zscore(negate(gdhs_change_pct)) + zscore(negate(trade_count)) + zscore(negate(market_cap)))",
+      "rank_ic": 0.156454,
+      "ic_ir": 0.6604,
+      "sharpe": 4.2,
+      "turnover": 0.0807,
+      "metric_path": "full"
+    }
+  ]
+}
