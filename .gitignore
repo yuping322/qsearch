@@ -12,9 +12,11 @@ build/
 !.env.example
 
 # Data & reports (generated)
-data/
+/data/
 reports/
 feedback/
+/output/
+**/.staging/
 
 # Deploy (removed — local project only)
 deploy/
@@ -80,9 +82,10 @@ quantgpt/*.dylib
 *.orig
 *.rej
 
-docs/
-
 results/
+
+# Published factor datasets (large generated artifacts; keep manifests/code only)
+factor/**/daily_data/
 
 # Backups (runtime artifacts)
 backups/
