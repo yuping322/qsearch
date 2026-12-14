@@ -299,6 +299,41 @@ FUNDAMENTAL_FIELDS: frozenset[str] = frozenset({
 })
 
 
+
+# ── Tier 2b: Forensics v2.3 + Real FCF/ROIC + Shareholder Yield + Valuation Margin (PIT) ──
+# Strictly Point-in-Time (ann_date < asof_date) fields produced by
+# ``qsearch.core.forensics_v23`` and Lixinger Fundamental Forensics v2.3.
+FORENSICS_QUALITY_FIELDS: frozenset[str] = frozenset({
+    # Forensics v2.3 peer-normalized risk & gate schema
+    "fragility_score",
+    "peer_adjusted_score",
+    "peer_risk_index",
+    "peer_delta",
+    "forensics_gate_code",
+    "forensics_veto_flag",
+    "forensics_reduce_flag",
+    "forensics_fq_score",
+    "forensics_bs_score",
+    "forensics_combo_count",
+    # Real FCF / ROIC quality & earnings integrity
+    "real_roic_ttm",
+    "roic_stability_8q",
+    "fcf_yield_ttm",
+    "fcf_to_ni_ttm",
+    "fcf_margin_ttm",
+    "sloan_accruals_ttm",
+    "roe_stability_8q",
+    # Shareholder Yield (cash dividend + 1Y buyback + 5Y streak)
+    "shareholder_yield_ttm",
+    "buyback_yield_1y",
+    "div_streak_5y",
+    # Valuation Margin Percentiles (3Y rolling PIT)
+    "pe_margin_pct_3y",
+    "pb_margin_pct_3y",
+    "fcf_margin_pct_3y",
+    "val_margin_composite",
+})
+
 # ── Tier 3: alias map (legacy / 10jqka / parquet-renamed → canonical) ──────
 # The expression parser applies this map before column lookup. Adding a new
 # alias here is the only supported way to keep an old formula working when
@@ -332,6 +367,13 @@ FIELD_ALIAS_MAP: dict[str, str] = {
     "equity_yoy":        "yoy_equity",   # parquet 同名 (但 user-facing 是 equity_yoy)
     "assets_yoy":        "yoy_asset",
     "grossprofit_margin": "gp_margin",  # 旧 user-facing 名 → parquet 名
+    # Forensics v2.3 & 4-Pillar aliases
+    "forensics_score":     "peer_adjusted_score",
+    "evt_total_sh_yield":  "shareholder_yield_ttm",
+    "val_fcf_yield":       "fcf_yield_ttm",
+    "evt_div_streak_5y":   "div_streak_5y",
+    "qual_roe_stability":  "roe_stability_8q",
+    "qual_accruals":       "sloan_accruals_ttm",
 }
 
 
@@ -342,6 +384,7 @@ ALL_FIELDS: frozenset[str] = (
     | MONEY_FLOW_FIELDS
     | LIMIT_FIELDS
     | FUNDAMENTAL_FIELDS
+    | FORENSICS_QUALITY_FIELDS
     | TUSHARE_FIELDS
     | DERIVED_FIELDS
 )
@@ -358,6 +401,7 @@ ALL_COLUMNS: frozenset[str] = ALL_FIELDS
 # were removed 2026-06-08 after being identified as a silent-failure source.
 LLM_AGENT_ALLOW_FIELDS: frozenset[str] = (
     FUNDAMENTAL_FIELDS
+    | FORENSICS_QUALITY_FIELDS
     | TUSHARE_FIELDS
     | {
         # Price action — the LLM needs the OHLCV + derived for ts_corr etc.
