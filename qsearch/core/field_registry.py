@@ -334,6 +334,37 @@ FORENSICS_QUALITY_FIELDS: frozenset[str] = frozenset({
     "val_margin_composite",
 })
 
+# ── Tier 2c: Strict PIT Event-Driven Fields (ann_date gated, Direction 2) ──
+# Strictly aligned to verified public announcement date (`ann_date` / 实际披露),
+# NEVER report period `end_date` or EastMoney's overwritten `最新公告日期`.
+# All execution flags enforce T+1 OPEN entry and exclude one-word limit-ups.
+PIT_EVENT_FIELDS: frozenset[str] = frozenset({
+    # Disclosure causality & timing
+    "pit_ann_date_lag_days",
+    "pit_days_since_ann",
+    "pit_seasonal_window_flag",
+    "pit_csi300_ma60_regime",
+    # Earnings forecast surprise & upward revision (yjyg)
+    "pit_forecast_chg_pct",
+    "pit_forecast_pred_val",
+    "pit_forecast_revision_delta",
+    "pit_forecast_positive_flag",
+    # Formal earnings / express PEAD & SUE (yjbb + yjkb + stock_report_disclosure)
+    "pit_pead_np_yoy",
+    "pit_pead_rev_yoy",
+    "pit_pead_sue_eps",
+    "pit_pead_mild_gap_flag",
+    "pit_pead_vol_confirm_flag",
+    # GDHS shareholder concentration drop (gdhs, optimal H=10d)
+    "pit_gdhs_chg_pct",
+    "pit_gdhs_consec_drop_flag",
+    # Execution & composite scoring
+    "pit_t1_unbuyable_limit_flag",
+    "pit_event_ab_score",
+    "pit_event_gdhs_score",
+})
+
+
 # ── Tier 3: alias map (legacy / 10jqka / parquet-renamed → canonical) ──────
 # The expression parser applies this map before column lookup. Adding a new
 # alias here is the only supported way to keep an old formula working when
@@ -374,6 +405,11 @@ FIELD_ALIAS_MAP: dict[str, str] = {
     "evt_div_streak_5y":   "div_streak_5y",
     "qual_roe_stability":  "roe_stability_8q",
     "qual_accruals":       "sloan_accruals_ttm",
+    # Direction 2 PIT event aliases
+    "pead_sue":           "pit_pead_sue_eps",
+    "pead_gap_flag":      "pit_pead_mild_gap_flag",
+    "forecast_surprise":  "pit_forecast_chg_pct",
+    "gdhs_drop_pct":      "pit_gdhs_chg_pct",
 }
 
 
@@ -385,6 +421,7 @@ ALL_FIELDS: frozenset[str] = (
     | LIMIT_FIELDS
     | FUNDAMENTAL_FIELDS
     | FORENSICS_QUALITY_FIELDS
+    | PIT_EVENT_FIELDS
     | TUSHARE_FIELDS
     | DERIVED_FIELDS
 )
@@ -402,6 +439,7 @@ ALL_COLUMNS: frozenset[str] = ALL_FIELDS
 LLM_AGENT_ALLOW_FIELDS: frozenset[str] = (
     FUNDAMENTAL_FIELDS
     | FORENSICS_QUALITY_FIELDS
+    | PIT_EVENT_FIELDS
     | TUSHARE_FIELDS
     | {
         # Price action — the LLM needs the OHLCV + derived for ts_corr etc.
