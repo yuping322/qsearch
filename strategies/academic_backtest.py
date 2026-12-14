@@ -26,16 +26,24 @@ def load_csi500(start="2005-01-01", end="2026-06-08"):
     return df
 
 
+from quant_core.evaluation import (
+    annualized_volatility as _qc_ann_vol,
+    sharpe_ratio as _qc_sharpe,
+)
+
+
 def compute_sharpe(series, annual_factor=252):
     if len(series) < 5 or series.std() == 0:
         return 0.0
-    return (series.mean() / series.std()) * math.sqrt(annual_factor)
+    val = _qc_sharpe(series, periods_per_year=annual_factor)
+    return 0.0 if np.isnan(val) else float(val)
 
 
 def compute_volatility(series, annual_factor=252):
     if len(series) < 5:
         return 0.0
-    return series.std() * math.sqrt(annual_factor)
+    val = _qc_ann_vol(series, periods_per_year=annual_factor)
+    return 0.0 if np.isnan(val) else float(val)
 
 
 def print_results(name, daily_ret, freq="daily"):

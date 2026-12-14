@@ -22,6 +22,7 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
+from quant_core.factors import group_neutralize as _qc_group_neutralize
 
 logger = logging.getLogger(__name__)
 
@@ -212,8 +213,7 @@ def _industry_neutralize_group(
     ind = group["industry"]
 
     if method == "demean":
-        ind_mean = fv.groupby(ind, group_keys=False).transform("mean")
-        return fv - ind_mean
+        return _qc_group_neutralize(fv, group=ind)
 
     if method == "zscore":
         out = pd.Series(np.nan, index=fv.index)

@@ -132,12 +132,24 @@ YAML_TO_REF = {
     "fund_momentum_proxy": "共同基金收益动量",
 }
 
+from quant_core.evaluation import (
+    annualized_volatility as _qc_ann_vol,
+    sharpe_ratio as _qc_sharpe,
+)
+
+
 def compute_sharpe(dr, af=252):
-    if len(dr) < 5 or dr.std() == 0: return 0.0
-    return dr.mean() / dr.std() * (af ** 0.5)
+    if len(dr) < 5 or dr.std() == 0:
+        return 0.0
+    val = _qc_sharpe(dr, periods_per_year=af)
+    return 0.0 if np.isnan(val) else float(val)
+
 
 def compute_vol(dr, af=252):
-    return dr.std() * (af ** 0.5) if len(dr) >= 5 else 0.0
+    if len(dr) < 5:
+        return 0.0
+    val = _qc_ann_vol(dr, periods_per_year=af)
+    return 0.0 if np.isnan(val) else float(val)
 
 def fmt_result(name, dr):
     return {"name": name,

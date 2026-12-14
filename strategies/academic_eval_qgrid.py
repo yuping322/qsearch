@@ -112,11 +112,24 @@ def _cat_of(n):
     return REFERENCE.get(n, {}).get("cat", "特殊情境类")
 
 # ── helpers ──
+from quant_core.evaluation import (
+    annualized_volatility as _qc_ann_vol,
+    sharpe_ratio as _qc_sharpe,
+)
+
+
 def compute_sharpe(s, af=252):
-    return (s.mean()/s.std())*math.sqrt(af) if len(s)>=5 and s.std()>0 else 0.0
+    if len(s) < 5 or s.std() == 0:
+        return 0.0
+    val = _qc_sharpe(s, periods_per_year=af)
+    return 0.0 if np.isnan(val) else float(val)
+
 
 def compute_vol(s, af=252):
-    return s.std()*math.sqrt(af) if len(s)>=5 else 0.0
+    if len(s) < 5:
+        return 0.0
+    val = _qc_ann_vol(s, periods_per_year=af)
+    return 0.0 if np.isnan(val) else float(val)
 
 def fmt_custom(name, dr):
     return {"name":name,"sharpe":round(compute_sharpe(dr),3),"volatility":round(compute_vol(dr)*100,1),"annual_return":round(dr.mean()*252*100,2),"n_obs":len(dr)}
