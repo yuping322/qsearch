@@ -25,7 +25,10 @@ from qsearch.engine._expression_tools import ExpressionTools
 from qsearch.engine._formula_mcts import FormulaMCTS, MCTSConfig
 from qsearch.engine.evaluator import Evaluator
 from qsearch.engine.llm.client import MockLLM
-from qsearch.data.provider import DataProvider
+try:
+    from qsearch.data.provider import DataProvider
+except ImportError:  # pragma: no cover - optional legacy provider module
+    from typing import Any as DataProvider  # type: ignore[assignment,misc]
 from qsearch.engine._time_tracker import report as _time_report
 from qsearch.core.defaults import DEFAULT_SEEDS
 

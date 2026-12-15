@@ -8,7 +8,10 @@ import numpy as np
 import pandas as pd
 
 from qsearch.core.thresholds import IC_FULL_SCORE, L0_IC_MIN
-from qsearch.data.provider import DataProvider
+try:
+    from qsearch.data.provider import DataProvider
+except ImportError:  # pragma: no cover - optional legacy provider module
+    from typing import Any as DataProvider  # type: ignore[assignment,misc]
 from qsearch.engine._oos_validator import InsufficientDataError
 from qsearch.engine.evaluator import Evaluator
 

@@ -30,7 +30,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import ConstantInputWarning, spearmanr
 
-from qsearch.data.provider import DataProvider
+try:
+    from qsearch.data.provider import DataProvider
+except ImportError:  # pragma: no cover - optional legacy provider module
+    from typing import Any as DataProvider  # type: ignore[assignment,misc]
 from qsearch.engine.zoo import AlphaEntry, AlphaZoo, SourceType, _infer_pool_size
 from qsearch.engine._time_tracker import get_tracker as _tt
 from qsearch.core.thresholds import L0_IC_MIN, L0_IR_MIN, OOS_HL_MAX, adjusted_hl_max, adjusted_ir_threshold

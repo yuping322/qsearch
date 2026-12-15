@@ -9,7 +9,10 @@ import numpy as np
 import pandas as pd
 
 from qsearch.engine.evaluator import Evaluator
-from qsearch.data.provider import DataProvider
+try:
+    from qsearch.data.provider import DataProvider
+except ImportError:  # pragma: no cover - optional legacy provider module
+    from typing import Any as DataProvider  # type: ignore[assignment,misc]
 
 logger = logging.getLogger(__name__)
 

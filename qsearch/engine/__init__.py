@@ -129,6 +129,9 @@ def __getattr__(name: str):
         globals()[name] = value
         return value
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-from qsearch.data.provider import DataProvider
+try:
+    from qsearch.data.provider import DataProvider
+except ImportError:  # pragma: no cover - optional legacy provider module
+    from typing import Any as DataProvider  # type: ignore[assignment,misc]
 from qsearch.engine.ga.search import GAResult, GASearch
 from qsearch.engine.llm.client import AlphaPortrait, DeepSeekClient, MockLLM

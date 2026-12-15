@@ -16,6 +16,7 @@ from qsearch.core.field_registry import (
     ALL_FIELDS,
     FIELD_ALIAS_MAP,
     FORENSICS_QUALITY_FIELDS,
+    PIT_EVENT_FIELDS,
     FUNDAMENTAL_FIELDS,
     LLM_AGENT_ALLOW_FIELDS,
     LIMIT_FIELDS,
@@ -145,6 +146,7 @@ def test_no_duplicate_field_across_registries():
         "LIMIT_FIELDS":      LIMIT_FIELDS,
         "FUNDAMENTAL_FIELDS": FUNDAMENTAL_FIELDS,
         "FORENSICS_QUALITY_FIELDS": FORENSICS_QUALITY_FIELDS,
+        "PIT_EVENT_FIELDS":  PIT_EVENT_FIELDS,
         "DERIVED_FIELDS":    fr.DERIVED_FIELDS,
         "TUSHARE_FIELDS":    TUSHARE_FIELDS,
     }

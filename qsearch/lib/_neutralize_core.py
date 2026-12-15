@@ -28,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 def industry_neutralize(
-    factor_values: pd.Series,
-    industry: pd.Series,
+    factor_values: pd.Series | pd.DataFrame,
+    industry: Optional[pd.Series] = None,
     *,
     method: str = "demean",
     min_group_size: int = 3,
@@ -64,16 +64,30 @@ def industry_neutralize(
         >>> ind = pd.Series(["Tech", "Tech", "Fin", "Fin"], index=fv.index)
         >>> industry_neutralize(fv, ind, method="zscore")
     """
-    if len(factor_values) != len(industry):
-        raise ValueError("factor_values and industry must have the same length")
+    if isinstance(factor_values, pd.DataFrame):
+        df_in = factor_values
+        if "factor_value" not in df_in.columns or "industry" not in df_in.columns:
+            raise ValueError("DataFrame input must contain 'factor_value' and 'industry' columns")
+        work = df_in[["factor_value", "industry"]].copy()
+        date_series = df_in["trade_date"] if "trade_date" in df_in.columns else None
+        out_index = df_in.index
+    else:
+        if industry is None:
+            raise TypeError("industry_neutralize() missing required argument: 'industry'")
+        if len(factor_values) != len(industry):
+            raise ValueError("factor_values and industry must have the same length")
+        work = pd.DataFrame({"factor_value": factor_values.values, "industry": industry.values})
+        work.index = factor_values.index
+        date_series = None
+        out_index = factor_values.index
 
-    # Build a working DataFrame so we can group by date automatically
-    work = pd.DataFrame({"factor_value": factor_values.values, "industry": industry.values})
-    work.index = factor_values.index
-
-    # Detect date grouping
+    # Detect date grouping (column or MultiIndex level)
     date_col = _detect_date_column(work.index)
-    if date_col is not None:
+    if date_series is not None:
+        result = work.groupby(date_series, group_keys=False).apply(
+            lambda g: _industry_neutralize_group(g, method=method, min_group_size=min_group_size, fallback=fallback)
+        )
+    elif date_col is not None:
         result = work.groupby(date_col, group_keys=False).apply(
             lambda g: _industry_neutralize_group(g, method=method, min_group_size=min_group_size, fallback=fallback)
         )
@@ -82,12 +96,12 @@ def industry_neutralize(
 
     # groupby.apply may return DataFrame when only one group; flatten
     result = _flatten_groupby_result(result)
-    return pd.Series(result.values, index=factor_values.index)
+    return pd.Series(result.values, index=out_index)
 
 
 def cap_neutralize(
-    factor_values: pd.Series,
-    market_cap: pd.Series,
+    factor_values: pd.Series | pd.DataFrame,
+    market_cap: Optional[pd.Series] = None,
     *,
     min_obs: int = 5,
 ) -> pd.Series:
@@ -104,14 +118,29 @@ def cap_neutralize(
     Returns:
         Residual Series (same index as input).
     """
-    if len(factor_values) != len(market_cap):
-        raise ValueError("factor_values and market_cap must have the same length")
-
-    work = pd.DataFrame({"factor_value": factor_values.values, "market_cap": market_cap.values})
-    work.index = factor_values.index
+    if isinstance(factor_values, pd.DataFrame):
+        df_in = factor_values
+        if "factor_value" not in df_in.columns or "market_cap" not in df_in.columns:
+            raise ValueError("DataFrame input must contain 'factor_value' and 'market_cap' columns")
+        work = df_in[["factor_value", "market_cap"]].copy()
+        date_series = df_in["trade_date"] if "trade_date" in df_in.columns else None
+        out_index = df_in.index
+    else:
+        if market_cap is None:
+            raise TypeError("cap_neutralize() missing required argument: 'market_cap'")
+        if len(factor_values) != len(market_cap):
+            raise ValueError("factor_values and market_cap must have the same length")
+        work = pd.DataFrame({"factor_value": factor_values.values, "market_cap": market_cap.values})
+        work.index = factor_values.index
+        date_series = None
+        out_index = factor_values.index
 
     date_col = _detect_date_column(work.index)
-    if date_col is not None:
+    if date_series is not None:
+        result = work.groupby(date_series, group_keys=False).apply(
+            lambda g: _cap_neutralize_group(g, min_obs=min_obs)
+        )
+    elif date_col is not None:
         result = work.groupby(date_col, group_keys=False).apply(
             lambda g: _cap_neutralize_group(g, min_obs=min_obs)
         )
@@ -119,7 +148,7 @@ def cap_neutralize(
         result = _cap_neutralize_group(work, min_obs=min_obs)
 
     result = _flatten_groupby_result(result)
-    return pd.Series(result.values, index=factor_values.index)
+    return pd.Series(result.values, index=out_index)
 
 
 def neutralize(

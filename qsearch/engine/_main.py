@@ -29,7 +29,10 @@ from qsearch.engine._formula_mcts import FormulaMCTS, MCTSConfig
 from qsearch.engine.evaluator import Evaluator
 from qsearch.engine.llm.client import MockLLM
 from qsearch.engine.diff.searcher import DiffAlphaSearcher, DiffSearchConfig
-from qsearch.data.provider import DataProvider
+try:
+    from qsearch.data.provider import DataProvider
+except ImportError:  # pragma: no cover - optional legacy provider module
+    from typing import Any as DataProvider  # type: ignore[assignment,misc]
 import logging
 from datetime import date
 

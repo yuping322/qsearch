@@ -53,10 +53,15 @@ from qsearch.engine._time_tracker import get_tracker as _tt
 from qsearch.core.config.search import MCTSConfig
 
 from qsearch.engine.evaluator import _eval_cache_key, _eval_cache_get, _eval_cache_put, _persistent_eval_cache
-import skopt
-from skopt import gp_minimize
-from skopt.space import Real, Integer
-from skopt.utils import use_named_args
+try:
+    import skopt
+    from skopt import gp_minimize
+    from skopt.space import Real, Integer
+    from skopt.utils import use_named_args
+except ImportError:  # pragma: no cover - optional scikit-optimize
+    skopt = None
+    gp_minimize = None
+    Real = Integer = use_named_args = None  # type: ignore[assignment,misc]
 
 logger = logging.getLogger(__name__)
 
