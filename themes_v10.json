@@ -1,0 +1,578 @@
+[
+  {
+    "name": "[B1][h=30] 应计质量与现金含金量(Sloan Accruals & OCF)",
+    "hypothesis": "利润中真实现金流占比(ocf_to_profit, fcf_to_ni_ttm)高、应计项目(sloan_accruals_ttm)低的公司盈利含金量更高，在震荡与熊市中抗跌性强，与L3a动量因子低相关。需在中低频(h=20~40d)结合行业中性使用，避免对金融行业硬性惩罚。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_delta",
+      "ts_std",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "indneutralize(rank(negate(sloan_accruals_ttm)), industry)",
+      "indneutralize(rank(ocf_to_profit), industry)",
+      "indneutralize(rank(fcf_to_ni_ttm), industry)",
+      "rank(zscore(negate(sloan_accruals_ttm)) + zscore(ocf_to_profit))",
+      "rank(mul(indneutralize(rank(ocf_to_profit), industry), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(rank(fcf_to_ni_ttm), rank(roe_stability_8q)))",
+      "indneutralize(rank(fcf_margin_ttm), industry)",
+      "rank(zscore(fcf_to_ni_ttm) + zscore(inv_turn) + zscore(assets_turn))",
+      "rank(mul(rank(negate(sloan_accruals_ttm)), rank(negate(goodwill_asset_ratio))))",
+      "rank(mul(indneutralize(rank(ocf_to_profit), industry), rank(ts_mean(adv20, 20))))",
+      "rank(ts_delta(ocf_to_profit, 20))",
+      "rank(mul(rank(negate(sloan_accruals_ttm)), rank(grossprofit_margin)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "纯财报现金含金量Alpha，正交于价量与短期反转；通过行业中性(indneutralize)规避通用排雷误伤金融/公用事业的坑。"
+  },
+  {
+    "name": "[B1][h=30] 股东户数连续收敛与低波吸筹(Slow GDHS & Low-Vol)",
+    "hypothesis": "筹码集中(gdhs_change_pct<0, pit_gdhs_consec_drop_flag)是慢变量，在h=5易买在公告日追高，拉长至h=20~40d并叠加区间低波动与未放量暴涨过滤，可捕捉机构/大户建仓后的主升段。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "ts_delta",
+      "decay_linear",
+      "ts_rank"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(negate(pit_gdhs_chg_pct))",
+      "rank(mul(rank(negate(pit_gdhs_chg_pct)), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(rank(pit_gdhs_consec_drop_flag), rank(negate(ts_std(returns, 20)))))",
+      "rank(negate(gdhs_change_pct))",
+      "rank(mul(rank(negate(gdhs_change_pct)), rank(negate(turnover_20d))))",
+      "indneutralize(rank(negate(gdhs_change_pct)), industry)",
+      "rank(mul(rank(negate(pit_gdhs_chg_pct)), rank(negate(mom_1m))))",
+      "rank(zscore(negate(gdhs_change_pct)) + zscore(gdhs_avg_market_val))",
+      "rank(mul(rank(negate(gdhs_change_pct)), rank(roe)))",
+      "rank(mul(rank(negate(pit_gdhs_chg_pct)), rank(negate(ts_rank(close, 60)))))",
+      "rank(decay_linear(negate(gdhs_change_pct), 20))",
+      "rank(mul(rank(pit_gdhs_consec_drop_flag), rank(ts_mean(adv20, 20))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "将themes_v9已有GDHS字段从h=5升维到h=30并结合严格PIT字段与低波过滤，避免公告日短期均值回归磨损。"
+  },
+  {
+    "name": "[B1][h=20] 分析师预期上修广度与分歧收敛(Revision Breadth)",
+    "hypothesis": "A股分析师盈利预测上修(forecast_positive_ratio, pit_forecast_revision_delta)与评级买入占比存在1~2个月慢漂移效应；叠加覆盖深度(forecast_report_count)与SCRD机构关注度过滤孤立研报噪声。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_delta",
+      "ts_std",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(forecast_positive_ratio)",
+      "rank(mul(rank(forecast_positive_ratio), rank(forecast_report_count)))",
+      "rank(pit_forecast_revision_delta)",
+      "indneutralize(rank(forecast_positive_ratio), industry)",
+      "rank(div(forecast_rating_buy, add(forecast_report_count, 1)))",
+      "rank(mul(rank(forecast_positive_ratio), rank(negate(forecast_rating_sell))))",
+      "rank(zscore(forecast_positive_ratio) + zscore(scrd_score))",
+      "rank(ts_delta(scrd_score, 20))",
+      "rank(mul(rank(pit_forecast_revision_delta), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(rank(forecast_positive_ratio), rank(scrd_inst_pct)))",
+      "rank(decay_linear(scrd_desire, 20))",
+      "rank(mul(rank(ts_delta(forecast_rating_buy, 20)), rank(negate(turnover_20d))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "分析师预期变化属于慢信息扩散，在h=20~30d换手率远低于h=5且实盘100w/10M流动性友好。"
+  },
+  {
+    "name": "[B1][h=30] 特质反转与低特质波动率(Residual Reversal & Low IVOL)",
+    "hypothesis": "实证初筛显示A股中证500的60d行业残差动量呈显著负IC(7Y=-0.0371, 14M=-0.0404)，即行业中性特质收益在20~60d呈均值回归；改做行业内特质反转(negate(indneutralize(mom)))叠加低特质波动率(Low IVOL)与低Beta，兼顾正向IC与低回撤。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "ts_sum",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(div(negate(indneutralize(ts_sum(returns, 60), industry)), add(ts_std(returns, 60), 0.001)))",
+      "rank(mul(indneutralize(rank(negate(mom_3m)), industry), rank(negate(ts_std(returns, 60)))))",
+      "rank(mul(indneutralize(rank(negate(mom_1m)), industry), rank(negate(beta_daily))))",
+      "rank(div(negate(indneutralize(mom_3m, industry)), add(ts_std(returns, 20), 0.001)))",
+      "indneutralize(rank(negate(ts_std(returns, 60))), industry)",
+      "rank(mul(rank(div(negate(ts_mean(returns, 60)), add(ts_std(returns, 60), 0.001))), rank(negate(turnover_60d))))",
+      "rank(sub(indneutralize(rank(negate(mom_1m)), industry), rank(ts_std(returns, 60))))",
+      "rank(mul(rank(negate(std_adj_close_60d)), indneutralize(rank(negate(mom_3m)), industry)))",
+      "rank(mul(rank(negate(beta_daily)), rank(negate(ts_std(returns, 20)))))",
+      "rank(div(negate(decay_linear(returns, 60)), add(ts_std(returns, 60), 0.001)))",
+      "rank(mul(indneutralize(rank(negate(tr_60d)), industry), rank(negate(ts_std(returns, 60)))))",
+      "rank(zscore(negate(indneutralize(mom_3m, industry))) - zscore(ts_std(returns, 60)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "根据7Y/14M真实PIT初筛修正符号方向(从正动量改为特质反转+低IVOL)，避免在A股中盘池踩动量崩塌坑。"
+  },
+  {
+    "name": "[B1][h=60] 自由现金流收益率与资本开支收敛(FCF Yield & ROIC)",
+    "hypothesis": "高自由现金流收益率(fcf_yield_ttm)、高真实ROIC(real_roic_ttm)且资产扩张收敛(低assets_yoy)的公司，代表行业供给侧出清与资本纪律改善，在h=40~60d低换手周期下具备强绝对收益防御力。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(fcf_yield_ttm)",
+      "indneutralize(rank(fcf_yield_ttm), industry)",
+      "rank(mul(rank(fcf_yield_ttm), rank(negate(assets_yoy))))",
+      "rank(mul(rank(real_roic_ttm), rank(roic_stability_8q)))",
+      "rank(zscore(fcf_yield_ttm) + zscore(real_roic_ttm) - zscore(assets_yoy))",
+      "rank(mul(rank(fcf_yield_ttm), rank(fcf_margin_pct_3y)))",
+      "rank(mul(indneutralize(rank(real_roic_ttm), industry), rank(negate(ts_std(returns, 60)))))",
+      "rank(mul(rank(fcf_margin_ttm), rank(negate(equity_yoy))))",
+      "rank(zscore(fcf_yield_ttm) + zscore(val_margin_composite))",
+      "rank(mul(rank(fcf_yield_ttm), rank(negate(pe_margin_pct_3y))))",
+      "rank(mul(rank(real_roic_ttm), rank(negate(turnover_60d))))",
+      "rank(mul(indneutralize(rank(fcf_yield_ttm), industry), rank(adv20)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "利用已注册的FORENSICS_QUALITY_FIELDS真实PIT现金流与ROIC字段，在h=60d下极低换手，天然契合100w/10M实盘执行。 [实证初筛: 7Y CSI500 PIT RankIC=+0.0642(IR=0.35), 14M OOS RankIC=+0.1278(IR=0.59)]"
+  },
+  {
+    "name": "[B1][h=60] 股东真实回报率(Dividend + Buyback - Dilution)",
+    "hypothesis": "综合现金分红(dividend_yield)、真金白银回购(buyback_yield_1y/repurchase_amount)与股本稀释控制(低assets_yoy/低restricted_circ_pct)的股东总回报率(shareholder_yield_ttm)，比单一静态股息率更能捕获A股分红回购红利。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(shareholder_yield_ttm)",
+      "rank(zscore(dividend_yield) + zscore(buyback_yield_1y))",
+      "rank(mul(rank(shareholder_yield_ttm), rank(div_streak_5y)))",
+      "rank(mul(rank(shareholder_yield_ttm), rank(negate(restricted_circ_pct))))",
+      "rank(div(repurchase_amount, add(total_mv, 1)))",
+      "rank(mul(rank(dividend_yield), rank(fcf_to_ni_ttm)))",
+      "indneutralize(rank(shareholder_yield_ttm), industry)",
+      "rank(mul(rank(shareholder_yield_ttm), rank(negate(ts_std(returns, 60)))))",
+      "rank(zscore(shareholder_yield_ttm) + zscore(val_margin_composite) - zscore(equity_yoy))",
+      "rank(mul(rank(continuous_dividend), rank(fcf_yield_ttm)))",
+      "rank(mul(rank(buyback_yield_1y), rank(negate(pb_margin_pct_3y))))",
+      "rank(mul(rank(shareholder_yield_ttm), rank(roe_stability_8q)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "全量使用现有shareholder_yield_ttm/buyback_yield_1y/repurchase_amount/restricted_circ_pct字段，低换手高胜率防御核心。 [实证初筛: 7Y CSI500 PIT Top20 CAGR=+9.25%/MDD=-12.29%, 14M OOS CAGR=+8.35%/Sharpe=0.88/MDD=-6.91%]"
+  },
+  {
+    "name": "[B2][h=15] 隔夜动量与日内反转拆解(Overnight vs Intraday)",
+    "hypothesis": "A股T+1制度下，隔夜收益(open/ts_shift(close,1)-1)主要由机构与公告信息驱动呈动量效应，日内收益(close/open-1)主要由散户情绪驱动呈反转效应；在h=10~20d维度做隔夜动量+日内反转并加流动性约束。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_sum",
+      "ts_std",
+      "ts_shift",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(sub(ts_sum(sub(div(open, add(ts_shift(close, 1), 0.001)), 1), 20), ts_sum(sub(div(close, add(open, 0.001)), 1), 20)))",
+      "rank(negate(ts_sum(sub(div(close, add(open, 0.001)), 1), 20)))",
+      "rank(ts_sum(sub(div(open, add(ts_shift(close, 1), 0.001)), 1), 20))",
+      "indneutralize(rank(negate(ts_mean(sub(div(close, add(open, 0.001)), 1), 20))), industry)",
+      "rank(mul(rank(negate(ts_sum(sub(div(close, add(open, 0.001)), 1), 15))), rank(adv20)))",
+      "rank(mul(rank(ts_mean(sub(div(open, add(ts_shift(close, 1), 0.001)), 1), 20)), rank(negate(ts_std(returns, 20)))))",
+      "rank(negate(decay_linear(sub(div(close, add(open, 0.001)), 1), 15)))",
+      "rank(sub(decay_linear(sub(div(open, add(ts_shift(close, 1), 0.001)), 1), 20), decay_linear(sub(div(close, add(open, 0.001)), 1), 20)))",
+      "rank(mul(rank(negate(ts_mean(sub(div(close, add(vwap, 0.001)), 1), 20))), rank(negate(turnover_20d))))",
+      "indneutralize(rank(sub(ts_mean(sub(div(open, add(ts_shift(close, 1), 0.001)), 1), 20), ts_mean(sub(div(close, add(open, 0.001)), 1), 20))), industry)",
+      "rank(mul(rank(negate(ts_mean(sub(div(close, add(open, 0.001)), 1), 10))), rank(negate(ts_std(returns, 20)))))",
+      "rank(div(ts_mean(sub(div(open, add(ts_shift(close, 1), 0.001)), 1), 20), add(ts_std(returns, 20), 0.001)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "纯价量制度结构Alpha，零财务依赖，在h=15d搭配adv20过滤可避免100w/10M滑点与换手过载。 [实证初筛: 7Y RankIC=+0.0429(IR=0.45), 14M RankIC=+0.0774(IR=1.02), 需叠加低波/流动性约束降回撤]"
+  },
+  {
+    "name": "[B2][h=20] 行业景气宽度与非拥挤轮动(Industry Breadth & Crowding)",
+    "hypothesis": "利用行业内横截面位置(group_rank/group_zscore/indneutralize)结合创新高宽度(cxg_six_month_flag)、成交额拥挤度(turnover_20d)与盈利预期上修，识别高景气非拥挤主线并在行业内优选低波质量股。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "group_rank",
+      "group_zscore",
+      "indneutralize",
+      "mul",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "ts_rank"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(mul(group_rank(negate(ts_std(returns, 20)), industry), rank(ts_mean(cxg_six_month_flag, 20))))",
+      "rank(mul(group_rank(roe, industry), rank(negate(ts_rank(turnover_20d, 60)))))",
+      "rank(mul(group_rank(mom_3m, industry), group_rank(negate(turnover_20d), industry)))",
+      "rank(zscore(group_zscore(fcf_yield_ttm, industry)) + zscore(negate(ts_rank(turnover_20d, 60))))",
+      "rank(mul(group_rank(forecast_positive_ratio, industry), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(group_rank(negate(pe), industry), rank(ts_mean(strong_new_high_flag, 20))))",
+      "rank(mul(group_rank(qfa_roe, industry), group_rank(negate(ts_std(returns, 60)), industry)))",
+      "rank(mul(group_rank(gross_margin_ttm, industry), rank(negate(turnover_60d))))",
+      "rank(mul(group_rank(netprofit_yoy, industry), rank(negate(ts_rank(volume_ratio_20d, 60)))))",
+      "rank(mul(group_rank(div(close, add(ema_60d, 0.001)), industry), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(group_rank(ocf_to_profit, industry), rank(ts_mean(cxg_year_flag, 20))))",
+      "rank(zscore(group_rank(mom_3m, industry)) - zscore(ts_rank(turnover_20d, 60)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "通过group_rank与历史换手拥挤分位(ts_rank(turnover_20d,60))结合，对冲单一风格拥挤瓦解风险。"
+  },
+  {
+    "name": "[B3][h=30] 行业内盈利动量与利润率扩张(Sector-Neutral SUE & Margin)",
+    "hypothesis": "放弃绝对增速过滤，改做行业内单季ROE/净利润同比加速(qfa_roe_yoy, pit_pead_sue_eps)叠加毛利率环比改善，配合T+1可买性过滤，捕获基本面拐点。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "group_rank",
+      "mul",
+      "negate",
+      "ts_delta",
+      "ts_mean",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "indneutralize(rank(pit_pead_sue_eps), industry)",
+      "indneutralize(rank(qfa_roe_yoy), industry)",
+      "rank(mul(group_rank(qfa_net_profit_yoy, industry), rank(ts_delta(gross_margin_ttm, 60))))",
+      "rank(zscore(indneutralize(qfa_roe_yoy, industry)) + zscore(indneutralize(qfa_revenue_yoy, industry)))",
+      "rank(mul(indneutralize(rank(pit_pead_sue_eps), industry), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(group_rank(qfa_oper_profit_yoy, industry), rank(ocf_to_profit)))",
+      "rank(mul(indneutralize(rank(dt_netprofit_yoy), industry), rank(negate(pe_margin_pct_3y))))",
+      "rank(mul(group_rank(qfa_roe, industry), rank(ts_delta(netprofit_margin, 60))))",
+      "rank(mul(indneutralize(rank(yjbb_profit_yoy), industry), rank(negate(turnover_20d))))",
+      "rank(mul(indneutralize(rank(yjkb_profit_yoy), industry), rank(pit_pead_vol_confirm_flag)))",
+      "rank(zscore(group_rank(qfa_roe_yoy, industry)) + zscore(group_rank(gross_margin_ttm, industry)))",
+      "rank(mul(indneutralize(rank(eps_growth), industry), rank(roe_stability_8q)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "以行业内相对SUE和利润率改善替代绝对增速，降低风格暴露并提高熊市存活率。"
+  },
+  {
+    "name": "[B3][h=30] 产业资本净增持与大宗低折价(Insider & Block Quality)",
+    "hypothesis": "将themes_v9的h=5大宗交易与股东增减持拉长到h=20~30d，聚焦重要股东净增持(stock_btd_amount)、低折价大宗(negate(bts_discount))并剔除高解禁压力(restricted_circ_pct)。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "negate",
+      "ts_mean",
+      "ts_sum",
+      "ts_std",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(ts_sum(stock_btd_amount, 20))",
+      "rank(mul(rank(ts_sum(stock_btd_amount, 20)), rank(negate(restricted_circ_pct))))",
+      "rank(mul(rank(ts_mean(bts_amount, 20)), rank(negate(ts_mean(bts_discount, 20)))))",
+      "rank(zscore(ts_sum(stock_btd_amount, 20)) + zscore(negate(ts_mean(bts_discount, 20))))",
+      "rank(mul(rank(ts_mean(bts_mcap_ratio, 20)), rank(negate(ts_std(returns, 20)))))",
+      "indneutralize(rank(ts_sum(stock_btd_amount, 20)), industry)",
+      "rank(mul(rank(ts_sum(stock_btd_flag, 20)), rank(fcf_yield_ttm)))",
+      "rank(mul(rank(negate(ts_mean(bts_discount, 20))), rank(val_margin_composite)))",
+      "rank(decay_linear(stock_btd_amount, 20))",
+      "rank(mul(rank(ts_sum(stock_btd_amount, 30)), rank(negate(turnover_20d))))",
+      "rank(mul(rank(ts_mean(bts_amount, 20)), rank(roe)))",
+      "rank(mul(rank(ts_sum(stock_btd_amount, 20)), rank(adv20)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "通过20~30日累计平滑消除单日大宗/减持过桥噪声，并引入解禁比例负面过滤。"
+  },
+  {
+    "name": "[B3][h=30] 北向与机构慢资金累计配置(Smart Money Slow Flow)",
+    "hypothesis": "剔除北向短线高频噪声，改为20~60日累计外资净流入(hsgt_daily_add_amount)与持仓变化(ts_delta(hsgt_hold_pct,20))，叠加估值分位上限(pe_margin_pct_3y)与机构调研(jgdy_count)防止高位接盘。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "negate",
+      "ts_mean",
+      "ts_sum",
+      "ts_delta",
+      "ts_std",
+      "decay_linear"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(ts_delta(hsgt_hold_pct, 20))",
+      "rank(div(ts_sum(hsgt_daily_add_amount, 20), add(circ_mv, 1)))",
+      "rank(mul(rank(ts_delta(hsgt_hold_pct, 20)), rank(negate(pe_margin_pct_3y))))",
+      "rank(mul(rank(ts_sum(hsgt_daily_add_amount, 30)), rank(negate(ts_std(returns, 20)))))",
+      "indneutralize(rank(ts_delta(hsgt_hold_pct, 20)), industry)",
+      "rank(zscore(ts_delta(hsgt_hold_pct, 20)) + zscore(ts_sum(jgdy_count, 20)))",
+      "rank(mul(rank(hsgt_hold_pct), rank(real_roic_ttm)))",
+      "rank(decay_linear(hsgt_daily_add_amount, 20))",
+      "rank(mul(rank(ts_delta(hsgt_hold_pct, 60)), rank(fcf_yield_ttm)))",
+      "rank(mul(rank(div(ts_sum(hsgt_daily_add_amount, 20), add(circ_mv, 1))), rank(negate(turnover_20d))))",
+      "rank(mul(rank(ts_sum(jgdy_count, 30)), rank(negate(pb_margin_pct_3y))))",
+      "rank(mul(rank(ts_delta(hsgt_hold_value, 20)), rank(roe_stability_8q)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "把themes_v9的HSGT主题从h=5升维为20~60日慢资金配置，并补上估值安全边际与机构调研交叉验证。"
+  },
+  {
+    "name": "[B3][h=15] 融资余额结构背离与拥挤剔除(Margin Divergence)",
+    "hypothesis": "高位融资激增往往是散户拥挤顶部(反向信号)，而股价低位横盘+融资占比温和抬升或低融资拥挤+净资金流入具备正向超额；既可独立成策略，也可作为中证500/1000的拥挤闸门。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "sub",
+      "negate",
+      "ts_mean",
+      "ts_delta",
+      "ts_std",
+      "ts_rank",
+      "ts_corr"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(negate(ts_rank(div(rzye, add(circ_mv, 1)), 60)))",
+      "rank(sub(rank(negate(ts_delta(rzye, 20))), rank(mom_1m)))",
+      "rank(mul(rank(negate(ts_corr(rzye, close, 20))), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(rank(negate(div(rzye, add(circ_mv, 1)))), rank(net_mf_amount)))",
+      "indneutralize(rank(negate(div(margin_total_balance, add(circ_mv, 1)))), industry)",
+      "rank(mul(rank(negate(ts_rank(rzmre, 20))), rank(fcf_yield_ttm)))",
+      "rank(negate(ts_delta(div(rzye, add(circ_mv, 1)), 20)))",
+      "rank(mul(rank(negate(div(short_value, add(circ_mv, 1)))), rank(negate(turnover_20d))))",
+      "rank(zscore(negate(ts_rank(rzye, 60))) + zscore(ocf_to_profit))",
+      "rank(mul(rank(div(margin_repay_amount, add(margin_buy_amount, 1))), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(rank(negate(ts_delta(margin_balance, 20))), rank(adv20)))",
+      "rank(sub(rank(net_mf_vol), rank(ts_delta(rzye, 10))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "全量使用现有rzye/rzmre/margin_total_balance/short_value字段，提供与传统动量反向的拥挤度保护。"
+  },
+  {
+    "name": "[B3][h=20] 财报窗口限定型业绩超预期(Seasonal PIT Forecast & PEAD)",
+    "hypothesis": "严格限定在1/4/7/10月财报披露窗口(pit_seasonal_window_flag)，结合业绩预告超预期(pit_forecast_chg_pct)与温和跳空(pit_pead_mild_gap_flag)，非窗口期自动降权，避免全年硬跑被非财报季噪声拖累。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "negate",
+      "ts_mean",
+      "ts_std",
+      "trade_when"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(mul(pit_seasonal_window_flag, rank(pit_forecast_chg_pct)))",
+      "rank(mul(pit_seasonal_window_flag, mul(rank(pit_pead_np_yoy), rank(pit_pead_mild_gap_flag))))",
+      "rank(mul(pit_seasonal_window_flag, rank(pit_pead_sue_eps)))",
+      "rank(mul(pit_seasonal_window_flag, mul(rank(pit_forecast_positive_flag), rank(pit_pead_vol_confirm_flag))))",
+      "rank(mul(pit_seasonal_window_flag, rank(pit_forecast_revision_delta)))",
+      "indneutralize(rank(mul(pit_seasonal_window_flag, pit_forecast_chg_pct)), industry)",
+      "rank(mul(pit_seasonal_window_flag, mul(rank(pit_pead_rev_yoy), rank(negate(ts_std(returns, 20))))))",
+      "rank(mul(pit_seasonal_window_flag, rank(yjyg_change_pct)))",
+      "rank(mul(pit_seasonal_window_flag, mul(rank(pit_forecast_chg_pct), rank(ocf_to_profit))))",
+      "rank(mul(pit_seasonal_window_flag, mul(rank(pit_pead_np_yoy), rank(negate(pe_margin_pct_3y)))))",
+      "rank(mul(pit_seasonal_window_flag, rank(zscore(pit_pead_sue_eps) + zscore(pit_forecast_chg_pct))))",
+      "rank(mul(pit_seasonal_window_flag, mul(rank(pit_pead_sue_eps), rank(adv20))))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "直接联动新合入SAA的SEASONAL_EVENT_MONTHS严格PIT机制，解决全年事件策略非财报季资金空转问题。"
+  },
+  {
+    "name": "[B3][h=20] 资本运作事件与解禁出清博弈(Corporate Events & Unlock Clearing)",
+    "hypothesis": "围绕公司重组/并购/回购(event_restructuring, event_acquisition, repurchase_amount)与解禁压力出清(低restricted_circ_pct + 解禁前已提前回调restricted_pre_20d_chg)并剔除高质押风险(event_pledge)，挖掘低相关性事件催化Alpha（后续可扩展接入可转债下修/强赎正股映射字段）。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "indneutralize",
+      "mul",
+      "div",
+      "negate",
+      "ts_mean",
+      "ts_sum",
+      "ts_std"
+    ],
+    "target_dimensions": [
+      "enhance_directional",
+      "enhance_effectiveness",
+      "enhance_diversity"
+    ],
+    "seed_hints": [
+      "rank(mul(rank(div(repurchase_amount, add(total_mv, 1))), rank(negate(event_pledge))))",
+      "rank(mul(rank(negate(restricted_circ_pct)), rank(negate(event_pledge))))",
+      "rank(mul(rank(ts_sum(event_restructuring, 20)), rank(negate(ts_std(returns, 20)))))",
+      "rank(mul(rank(ts_sum(event_acquisition, 20)), rank(roe)))",
+      "rank(mul(rank(negate(restricted_pre_20d_chg)), rank(negate(restricted_circ_pct))))",
+      "rank(zscore(div(repurchase_amount, add(total_mv, 1))) - zscore(restricted_circ_pct) - zscore(event_pledge))",
+      "indneutralize(rank(mul(rank(negate(event_pledge)), rank(fcf_yield_ttm))), industry)",
+      "rank(mul(rank(ts_sum(repurchase_shares, 30)), rank(val_margin_composite)))",
+      "rank(mul(rank(negate(restricted_circ_pct)), rank(shareholder_yield_ttm)))",
+      "rank(mul(rank(ts_sum(event_count, 20)), rank(negate(event_pledge))))",
+      "rank(mul(rank(negate(event_pledge)), rank(negate(goodwill_asset_ratio))))",
+      "rank(mul(rank(div(repurchase_amount, add(total_mv, 1))), rank(adv20)))"
+    ],
+    "forbidden_patterns": [
+      "ifelse",
+      "mean",
+      "sum"
+    ],
+    "rationale": "全部基于field_registry已有事件/解禁/回购字段即可直接开跑，零缺列风险，并预留可转债条款正股映射扩展位。"
+  }
+]
