@@ -1,25 +1,45 @@
-"""Unit tests for QSearch High-Attack Evaluation Profile & Theme Pack."""
+"""Unit tests for QSearch High-Attack Evaluation Profile, Theme Packs & PIT ST Mask."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
+import pandas as pd
+
+from qsearch.core.field_registry import ALL_FIELDS, extract_fields
 from qsearch.core.high_attack_profile import (
     FALSIFIED_DEAD_ENDS,
     HighAttackMetrics,
     evaluate_high_attack_gate,
 )
+from qsearch.core.operators import OperatorRegistry
+from qsearch.core.pit_st_mask import build_pit_st_mask, is_st_name
 
 
-def test_themes_high_attack_json_valid() -> None:
-    path = Path(__file__).resolve().parents[1] / "themes_high_attack_v1.json"
+def _assert_theme_pack_canonical(filename: str, expected_count: int) -> None:
+    path = Path(__file__).resolve().parents[1] / filename
     themes = json.loads(path.read_text(encoding="utf-8"))
-    assert len(themes) == 5
+    assert len(themes) == expected_count
     for t in themes:
         assert t["name"].startswith("[HA")
+        assert "forbidden_dead_ends" not in t
+        assert isinstance(t.get("forbidden_patterns"), list) and len(t["forbidden_patterns"]) >= 1
         assert len(t["seed_hints"]) >= 1
         assert len(t["target_operators"]) >= 3
+        for expr in t["seed_hints"]:
+            ops = set(OperatorRegistry.names()) | set(t["target_operators"]) | {"where", "add", "sub", "mul", "div", "negate", "log", "rank", "zscore"}
+            used = extract_fields(expr) - ops
+            unknown = used - ALL_FIELDS
+            assert not unknown, f"{filename} / {t['name']} has non-canonical fields: {unknown}"
+
+
+def test_themes_high_attack_v1_canonical() -> None:
+    _assert_theme_pack_canonical("themes_high_attack_v1.json", expected_count=5)
+
+
+def test_themes_high_attack_v2_four_axis_canonical() -> None:
+    _assert_theme_pack_canonical("themes_high_attack_v2.json", expected_count=4)
 
 
 def test_high_attack_gate_passes_promoted_champion() -> None:
@@ -57,3 +77,22 @@ def test_high_attack_gate_rejects_dead_ends_and_t2_fragile() -> None:
     assert res.passed is False
     assert "falsified_dead_end:dragon_tiger_net_buy_chasing" in res.failed_rules
     assert "dragon_tiger_net_buy_chasing" in FALSIFIED_DEAD_ENDS
+
+
+def test_pit_st_mask_causal_intervals_and_name_patterns() -> None:
+    assert is_st_name("*ST华微") is True
+    assert is_st_name("ST康美") is True
+    assert is_st_name("S*ST前锋") is True
+    assert is_st_name("退市博天") is True
+    assert is_st_name("贵州茅台") is False
+    assert is_st_name("科大讯飞") is False
+
+    history = pd.DataFrame([
+        {"ts_code": "000001.SZ", "name": "平安银行", "start_date": "2024-01-01", "end_date": None, "ann_date": "2024-01-01"},
+        {"ts_code": "000002.SZ", "name": "*ST测试", "start_date": "2024-05-06", "end_date": "2024-05-08", "ann_date": "2024-05-07"},
+    ])
+    dates = ["2024-05-06", "2024-05-07", "2024-05-08", "2024-05-09"]
+    mask = build_pit_st_mask(history, trade_dates=dates, symbols=["000001.SZ", "000002.SZ"])
+    assert list(mask["000001.SZ"]) == [False, False, False, False]
+    # ann_date=2024-05-07 gates start_date=2024-05-06 to prevent lookahead
+    assert list(mask["000002.SZ"]) == [False, True, True, False]

@@ -1,58 +1,141 @@
 [
   {
     "name": "[HA1][h=20] 市销营收加速与右侧动量共振(PS-RevAccel & Right-Tail)",
-    "hypothesis": "高弹性成长股在业绩加速初期静态PE失真，用单季营收同比增速除以log1p(PS_TTM)衡量估值-成长性价比，叠加60日去5日动量(ret_60_s5)与120日新高接近度，仅加尾部5%换手拥挤度熔断，不做强制行业中性化。",
-    "target_operators": ["rank", "zscore", "mul", "div", "add", "sub", "ts_max", "ts_mean", "delay"],
-    "target_dimensions": ["right_tail_cagr", "sortino", "payoff_ratio"],
-    "seed_hints": [
-      "0.45*rank(div(q_sales_yoy, log1p(ps_ttm))) + 0.30*rank(delay(close,5)/delay(close,65)-1) + 0.25*rank(close/ts_max(high,120))",
-      "0.35*zscore(delay(close,10)/delay(close,130)-1) + 0.35*zscore(delay(close,5)/delay(close,65)-1) - 0.30*zscore(close/delay(close,5)-1)"
+    "hypothesis": "高弹性成长股在业绩加速初期静态PE失真，用单季营收同比增速除以log(1+PS)衡量估值-成长性价比，叠加60日去5日动量与120日新高接近度，仅加尾部5%换手拥挤度熔断，不做强制行业中性化。",
+    "target_operators": [
+      "rank",
+      "zscore",
+      "mul",
+      "div",
+      "add",
+      "sub",
+      "log",
+      "ts_max",
+      "ts_mean",
+      "ts_shift"
     ],
-    "forbidden_dead_ends": [
+    "target_dimensions": [
+      "right_tail_cagr",
+      "sortino",
+      "payoff_ratio"
+    ],
+    "seed_hints": [
+      "0.45*rank(div(qfa_revenue_yoy, log(add(ps, 1)))) + 0.30*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1)) + 0.25*rank(div(close, ts_max(high, 120)))",
+      "0.35*zscore(sub(div(ts_shift(close, 10), ts_shift(close, 130)), 1)) + 0.35*zscore(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1)) - 0.30*zscore(sub(div(close, ts_shift(close, 5)), 1))"
+    ],
+    "forbidden_patterns": [
       "naive_limit_up_chasing",
       "hard_top3_industry_filter",
       "pure_10d_price_volume_chasing",
       "trailing_peg_ratio",
       "l1_order_size_money_flow",
       "dragon_tiger_net_buy_chasing"
-    ]
+    ],
+    "rationale": "V1 canonicalized: replaced forbidden_dead_ends/delay/log1p/q_sales_yoy/ps_ttm with canonical qsearch fields and operators."
   },
   {
     "name": "[HA2][h=20] 纯OHLC未回补跳空实体突破(Unclosed Gap-Up Solid-Bar Convexity)",
-    "hypothesis": "向上跳空>=2%且收阳、随后10个交易日最低价未回补缺口(>=0.97*gap_open)的标的，代表强催化或资金共识断层；叠加20日实体K线强度与120日新高接近度，可在纯量价层面捕获高盈亏比右尾牛股（9年多周期+38.3% CAGR, OOS +80.9%）。",
-    "target_operators": ["rank", "ts_min", "ts_max", "ts_mean", "delay", "sub", "div"],
-    "target_dimensions": ["right_tail_cagr", "sortino", "oos_stability"],
+    "hypothesis": "向上跳空>=2%且收阳、随后10个交易日最低价未回补缺口(>=0.97*gap_open)的标的，代表强催化或资金共识断层；叠加20日实体K线强度与120日新高接近度，可在纯量价层面捕获高盈亏比右尾牛股。",
+    "target_operators": [
+      "rank",
+      "ts_min",
+      "ts_max",
+      "ts_mean",
+      "ts_shift",
+      "sub",
+      "div",
+      "add"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "sortino",
+      "oos_stability"
+    ],
     "seed_hints": [
-      "0.45*rank(ts_mean((close-open)/(high-low), 20)) + 0.35*rank(close/ts_max(high,120)) + 0.20*rank(delay(close,5)/delay(close,65)-1)"
-    ]
+      "0.45*rank(ts_mean(div(sub(close, open), add(sub(high, low), 0.0001)), 20)) + 0.35*rank(div(close, ts_max(high, 120))) + 0.20*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1))"
+    ],
+    "forbidden_patterns": [
+      "naive_limit_up_chasing",
+      "pure_10d_price_volume_chasing"
+    ],
+    "rationale": "V1 canonicalized: pure OHLCV solid-bar gap convexity."
   },
   {
     "name": "[HA3][h=20] 领先财务拐点与经营杠杆(ROIC/Margin Inflection & Operating Leverage)",
-    "hypothesis": "毛利率与ROE同步边际向上、或EBIT利润率扩张叠加经营杠杆(op_yoy - rev_yoy > 0)，代表盈利能力进入非线性加速拐点；叠加右侧趋势确认后换手低、熊市回撤可控且盈亏比高(>1.9x)。",
-    "target_operators": ["rank", "ts_delta", "sub", "add", "ts_max"],
-    "target_dimensions": ["right_tail_cagr", "payoff_ratio", "low_turnover"],
+    "hypothesis": "毛利率与ROE同步边际向上、或营业利润增速显著跑赢营收增速(经营杠杆扩张)，代表盈利能力进入非线性加速拐点；叠加右侧趋势确认后换手低、熊市回撤可控且盈亏比高。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "sub",
+      "add",
+      "div",
+      "ts_max",
+      "ts_shift"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "payoff_ratio",
+      "low_turnover"
+    ],
     "seed_hints": [
-      "0.40*rank(ts_delta(ebit_margin, 63)) + 0.35*rank(op_yoy - rev_yoy) + 0.25*rank(delay(close,5)/delay(close,65)-1)",
-      "0.40*rank(ts_delta(gross_profit_margin, 63)) + 0.35*rank(ts_delta(roe, 63)) + 0.25*rank(close/ts_max(high,120))"
-    ]
+      "0.40*rank(ts_delta(grossprofit_margin, 63)) + 0.35*rank(sub(qfa_oper_profit_yoy, qfa_revenue_yoy)) + 0.25*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1))",
+      "0.40*rank(ts_delta(grossprofit_margin, 63)) + 0.35*rank(ts_delta(roe, 63)) + 0.25*rank(div(close, ts_max(high, 120)))"
+    ],
+    "forbidden_patterns": [
+      "trailing_peg_ratio",
+      "naive_industry_breadth_rotation"
+    ],
+    "rationale": "V1 canonicalized: replaced non-registry ebit_margin/op_yoy/rev_yoy with grossprofit_margin/qfa_oper_profit_yoy/qfa_revenue_yoy."
   },
   {
     "name": "[HA4][h=20] 零动量中小盘高ROE低换手正交支柱(Zero-Momentum Quality-Growth Core)",
-    "hypothesis": "完全剔除价格动量，用中小盘单季ROE+营收增速+低20日换手率构建正交进攻底仓，与动量长矛低相关，在风格切换与2026震荡市中显著平滑回撤而不拖累牛市弹性。",
-    "target_operators": ["rank", "negate", "ts_mean", "add"],
-    "target_dimensions": ["orthogonality", "calmar", "low_turnover"],
+    "hypothesis": "完全剔除价格动量，用中小盘单季ROE+营收增速+低20日换手率构建正交进攻底仓，与动量长矛低相关，在风格切换与震荡市中平滑回撤而不拖累牛市弹性。",
+    "target_operators": [
+      "rank",
+      "negate",
+      "ts_mean",
+      "add"
+    ],
+    "target_dimensions": [
+      "orthogonality",
+      "calmar",
+      "low_turnover"
+    ],
     "seed_hints": [
-      "0.35*rank(q_roe) + 0.35*rank(q_sales_yoy) + 0.30*rank(negate(ts_mean(turnover_rate, 20)))"
-    ]
+      "0.35*rank(qfa_roe) + 0.35*rank(qfa_revenue_yoy) + 0.30*rank(negate(ts_mean(turnover_rate, 20)))"
+    ],
+    "forbidden_patterns": [
+      "fulla_smallcap_gdhs_extrapolation",
+      "hard_top3_industry_filter"
+    ],
+    "rationale": "V1 canonicalized: qfa_roe + qfa_revenue_yoy + low turnover orthogonal pillar."
   },
   {
     "name": "[HA5][h=20] 非对称事件催化与杠杆资金共振(Buyback / PEAD / Margin Clean Accel)",
-    "hypothesis": "60日大额回购强度(repurchase_amount/circ_mv)叠加120日新高确认（全A +45.6%, Payoff 2.46x）、业绩预告高增(>=50%)与融资净买入加速度，提供与传统量价低相关的非对称右尾爆发力。严禁龙虎榜追高与全A小盘股东户数盲目外推。",
-    "target_operators": ["rank", "ts_sum", "div", "ts_max", "add"],
-    "target_dimensions": ["right_tail_cagr", "payoff_ratio", "orthogonality"],
+    "hypothesis": "60日大额回购强度(repurchase_amount/circ_mv)叠加120日新高确认、业绩预告高增与融资净买入加速度，提供与传统量价低相关的非对称右尾爆发力。严禁龙虎榜追高与全A小盘股东户数盲目外推。",
+    "target_operators": [
+      "rank",
+      "ts_sum",
+      "div",
+      "sub",
+      "ts_max",
+      "ts_shift",
+      "add"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "payoff_ratio",
+      "orthogonality"
+    ],
     "seed_hints": [
-      "0.45*rank(div(ts_sum(repurchase_amount, 60), circ_mv)) + 0.35*rank(close/ts_max(high,120)) + 0.20*rank(q_sales_yoy)",
-      "0.50*rank(div(ts_sum(margin_buy - margin_repay, 20), circ_mv)) + 0.30*rank(delay(close,5)/delay(close,65)-1) + 0.20*rank(close/ts_max(high,120))"
-    ]
+      "0.45*rank(div(ts_sum(repurchase_amount, 60), circ_mv)) + 0.35*rank(div(close, ts_max(high, 120))) + 0.20*rank(qfa_revenue_yoy)",
+      "0.50*rank(div(ts_sum(sub(margin_buy_amount, margin_repay_amount), 20), circ_mv)) + 0.30*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1)) + 0.20*rank(div(close, ts_max(high, 120)))"
+    ],
+    "forbidden_patterns": [
+      "dragon_tiger_net_buy_chasing",
+      "fulla_smallcap_gdhs_extrapolation",
+      "block_trade_premium_chasing"
+    ],
+    "rationale": "V1 canonicalized: margin_buy_amount/margin_repay_amount + repurchase_amount."
   }
 ]

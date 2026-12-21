@@ -1,0 +1,121 @@
+[
+  {
+    "name": "[HA2-A1][h=20] T+1可成交微结构突破回踩与缩量蓄势(Breakout Pullback & Compression)",
+    "hypothesis": "规避涨停封板不可买与短期放量追高，筛选120日新高附近回调5日内缩量、收盘实体靠上且非一字涨停的标的，捕获T+1开盘可成交的二波加速右尾收益。",
+    "target_operators": [
+      "rank",
+      "ts_mean",
+      "ts_std",
+      "ts_max",
+      "ts_shift",
+      "sub",
+      "div",
+      "add",
+      "negate",
+      "where"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "sortino",
+      "payoff_ratio"
+    ],
+    "seed_hints": [
+      "where(limit_up_flag < 1, 0.40*rank(div(close, ts_max(high, 120))) + 0.35*rank(negate(div(ts_std(returns, 5), ts_std(returns, 40)))) + 0.25*rank(negate(sub(div(close, ts_shift(close, 5)), 1))), 0)",
+      "0.40*rank(ts_mean(div(sub(close, low), add(sub(high, low), 0.0001)), 10)) + 0.35*rank(negate(div(ts_mean(turnover_rate, 5), ts_mean(turnover_rate, 40)))) + 0.25*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1))"
+    ],
+    "forbidden_patterns": [
+      "naive_limit_up_chasing",
+      "pure_10d_price_volume_chasing",
+      "dragon_tiger_net_buy_chasing",
+      "l1_order_size_money_flow"
+    ],
+    "rationale": "Axis 1: T+1 tradable microstructure breakout pullback & volatility compression."
+  },
+  {
+    "name": "[HA2-A2][h=20] 业绩超预期加速度与温和跳空PEAD(Earnings Accel & Mild-Gap PEAD)",
+    "hypothesis": "单季净利润与营收双加速叠加业绩披露后温和跳空不封板(pit_pead_mild_gap_flag)，避免过度透支的高开兑现陷阱，捕获20日PEAD漂移。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_mean",
+      "ts_shift",
+      "add",
+      "sub",
+      "div",
+      "log"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "payoff_ratio",
+      "orthogonality"
+    ],
+    "seed_hints": [
+      "0.40*rank(qfa_net_profit_yoy) + 0.30*rank(ts_delta(qfa_revenue_yoy, 60)) + 0.30*rank(pit_pead_mild_gap_flag)",
+      "0.45*rank(div(qfa_revenue_yoy, log(add(ps, 1)))) + 0.30*rank(pit_pead_sue_eps) + 0.25*rank(sub(div(ts_shift(close, 3), ts_shift(close, 23)), 1))"
+    ],
+    "forbidden_patterns": [
+      "trailing_peg_ratio",
+      "naive_limit_up_chasing",
+      "block_trade_premium_chasing"
+    ],
+    "rationale": "Axis 2: Earnings acceleration & mild-gap PEAD low-correlation pillar."
+  },
+  {
+    "name": "[HA2-A3][h=20] 供给收缩与资本行为锁仓(Buyback Yield & Float Lock)",
+    "hypothesis": "持续回购金额占流通市值比例提升叠加限售解禁远离窗口及股东回报率提升，降低自由流通盘抛压，形成与纯粹量价低相关的供给收缩右尾因子。",
+    "target_operators": [
+      "rank",
+      "ts_sum",
+      "ts_mean",
+      "ts_max",
+      "div",
+      "add",
+      "negate"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "payoff_ratio",
+      "orthogonality"
+    ],
+    "seed_hints": [
+      "0.45*rank(div(ts_sum(repurchase_amount, 60), circ_mv)) + 0.30*rank(negate(ts_sum(restricted_circ_pct, 60))) + 0.25*rank(shareholder_yield_ttm)",
+      "0.50*rank(div(ts_sum(repurchase_amount, 120), total_mv)) + 0.25*rank(negate(ts_mean(turnover_rate, 20))) + 0.25*rank(div(close, ts_max(high, 120)))"
+    ],
+    "forbidden_patterns": [
+      "post_unlock_rebound_9y",
+      "fulla_smallcap_gdhs_extrapolation",
+      "dragon_tiger_net_buy_chasing"
+    ],
+    "rationale": "Axis 3: Supply contraction via repurchase intensity & low restricted release pressure."
+  },
+  {
+    "name": "[HA2-A4][h=20] 合规中小微盘质量动量(Compliant Small/Micro Quality-Momentum)",
+    "hypothesis": "在严格剔除当日PIT ST/*ST及尾部拥挤标的的前提下，于中小微市值区间挖掘高ROE、高营收增速且具60日去5日动量确认的弹性标的。",
+    "target_operators": [
+      "rank",
+      "ts_mean",
+      "ts_shift",
+      "ts_max",
+      "div",
+      "sub",
+      "add",
+      "negate",
+      "log"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "sortino",
+      "low_turnover"
+    ],
+    "seed_hints": [
+      "0.35*rank(qfa_roe) + 0.30*rank(qfa_revenue_yoy) + 0.20*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1)) + 0.15*rank(negate(log(circ_mv)))",
+      "0.40*rank(roe) + 0.30*rank(negate(ts_mean(turnover_rate, 20))) + 0.30*rank(div(close, ts_max(high, 120)))"
+    ],
+    "forbidden_patterns": [
+      "fulla_smallcap_gdhs_extrapolation",
+      "hard_top3_industry_filter",
+      "naive_industry_breadth_rotation"
+    ],
+    "rationale": "Axis 4: Compliant small/micro-cap quality-momentum gated by daily PIT ST mask from meta/name_history."
+  }
+]

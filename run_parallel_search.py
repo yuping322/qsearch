@@ -33,6 +33,12 @@ def main():
     parser.add_argument("--mode", default="smart", help="Pipeline mode")
     parser.add_argument("--theme-file", default="themes_v8.json", help="Theme file")
     parser.add_argument("--budget", type=int, default=30, help="MCTS budget per theme")
+    parser.add_argument(
+        "--profile",
+        default="default",
+        choices=["default", "high_attack"],
+        help="Evaluation profile (default or high_attack right-tail barbell gate)",
+    )
     args = parser.parse_args()
 
     # Build config
@@ -55,6 +61,29 @@ def main():
     logger.info(f"Starting parallel search: pool={args.pool}, h={args.horizon}, db={args.db}")
     logger.info(f"  Theme file: {args.theme_file}")
     logger.info(f"  MCTS budget: {args.budget}")
+    if args.profile == "high_attack":
+        import json
+        from pathlib import Path
+
+        from qsearch.core.high_attack_profile import FALSIFIED_DEAD_ENDS, HighAttackThresholds
+
+        th = HighAttackThresholds()
+        themes = json.loads(Path(args.theme_file).read_text(encoding="utf-8"))
+        for item in themes:
+            if "forbidden_dead_ends" in item:
+                raise ValueError(f"Theme {item.get('name')} uses legacy key forbidden_dead_ends; use forbidden_patterns")
+            if not item.get("seed_hints"):
+                raise ValueError(f"Theme {item.get('name')} missing seed_hints")
+        logger.info(
+            "  High-Attack profile active: min_top10_cagr=%.0f%%, min_sortino=%.2f, "
+            "min_payoff=%.2f, max_corr_def=%.2f, dead_ends=%d, themes=%d",
+            th.min_top10_cagr * 100,
+            th.min_sortino,
+            th.min_payoff_ratio,
+            th.max_corr_vs_defensive,
+            len(FALSIFIED_DEAD_ENDS),
+            len(themes),
+        )
 
     try:
         with PipelineContext(config) as ctx:

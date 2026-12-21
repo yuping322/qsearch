@@ -1,0 +1,109 @@
+"""Point-in-time (PIT) daily ST / *ST / delisting mask builder from name_history.
+
+Consumes `meta/name_history.parquet` (Tushare `namechange` schema: `ts_code`,
+`name`/`stock_name`, `start_date`, `end_date`, optional `ann_date`) and builds a
+strictly causal `(trade_date x ts_code)` boolean DataFrame without lookahead.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Iterable
+
+import numpy as np
+import pandas as pd
+
+_ST_NAME_RE = re.compile(r"(?:^|\*)(?:S\*?ST|ST)|退市", flags=re.IGNORECASE)
+
+
+def is_st_name(name: object) -> bool:
+    """Return True if a stock name indicates ST, *ST, S*ST, SST, or delisting."""
+    if name is None or (isinstance(name, float) and np.isnan(name)):
+        return False
+    text = str(name).strip()
+    if not text:
+        return False
+    return bool(_ST_NAME_RE.search(text))
+
+
+def _resolve_col(df: pd.DataFrame, candidates: tuple[str, ...]) -> str:
+    for col in candidates:
+        if col in df.columns:
+            return col
+    raise KeyError(f"None of {candidates} found in columns: {list(df.columns)}")
+
+
+def build_pit_st_mask(
+    name_history: pd.DataFrame,
+    trade_dates: Iterable[pd.Timestamp | str],
+    symbols: Iterable[str] | None = None,
+) -> pd.DataFrame:
+    """Build a daily PIT boolean mask (True = ST/*ST/delisting on trade_date).
+
+    Causality rule:
+    - A name-change interval is effective on `d` iff `effective_start <= d` and
+      (`end_date` is null or `d <= end_date`), where `effective_start = max(start_date, ann_date)`
+      when `ann_date` is present and valid (never using unannounced future changes).
+    """
+    dates = pd.DatetimeIndex(pd.to_datetime(list(trade_dates))).sort_values().unique()
+    if name_history.empty or len(dates) == 0:
+        cols = pd.Index(sorted(set(symbols)) if symbols is not None else [], name="ts_code")
+        return pd.DataFrame(False, index=dates, columns=cols, dtype=bool)
+
+    code_col = _resolve_col(name_history, ("ts_code", "stock_code", "symbol", "code"))
+    name_col = _resolve_col(name_history, ("name", "stock_name", "sec_name"))
+    start_col = _resolve_col(name_history, ("start_date", "begin_date"))
+    end_col = "end_date" if "end_date" in name_history.columns else None
+    ann_col = "ann_date" if "ann_date" in name_history.columns else None
+
+    df = name_history.copy()
+    df["_is_st"] = df[name_col].map(is_st_name)
+    st_rows = df[df["_is_st"]].copy()
+
+    if symbols is None:
+        all_syms = sorted(df[code_col].dropna().astype(str).unique())
+    else:
+        all_syms = sorted(set(str(s) for s in symbols))
+
+    mask = pd.DataFrame(False, index=dates, columns=pd.Index(all_syms, name="ts_code"), dtype=bool)
+    if st_rows.empty or len(all_syms) == 0:
+        return mask
+
+    sym_to_idx = {s: i for i, s in enumerate(all_syms)}
+    arr = mask.to_numpy(copy=True)
+    date_ns = dates.asi8
+
+    starts = pd.to_datetime(st_rows[start_col], errors="coerce")
+    if ann_col is not None:
+        anns = pd.to_datetime(st_rows[ann_col], errors="coerce")
+        starts = pd.concat([starts, anns], axis=1).max(axis=1)
+    ends = (
+        pd.to_datetime(st_rows[end_col], errors="coerce")
+        if end_col is not None
+        else pd.Series(pd.NaT, index=st_rows.index)
+    )
+
+    for code, s_dt, e_dt in zip(st_rows[code_col].astype(str), starts, ends):
+        col_idx = sym_to_idx.get(code)
+        if col_idx is None or pd.isna(s_dt):
+            continue
+        left = int(np.searchsorted(date_ns, s_dt.value, side="left"))
+        if pd.isna(e_dt):
+            right = len(date_ns)
+        else:
+            right = int(np.searchsorted(date_ns, e_dt.value, side="right"))
+        if left < right:
+            arr[left:right, col_idx] = True
+
+    return pd.DataFrame(arr, index=dates, columns=mask.columns, dtype=bool)
+
+
+def load_pit_st_mask(
+    parquet_path: str | Path,
+    trade_dates: Iterable[pd.Timestamp | str],
+    symbols: Iterable[str] | None = None,
+) -> pd.DataFrame:
+    """Load `meta/name_history.parquet` and return its daily PIT ST boolean mask."""
+    df = pd.read_parquet(parquet_path)
+    return build_pit_st_mask(df, trade_dates=trade_dates, symbols=symbols)
