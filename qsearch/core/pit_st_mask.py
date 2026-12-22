@@ -14,7 +14,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
-_ST_NAME_RE = re.compile(r"(?:^|\*)(?:S\*?ST|ST)|退市", flags=re.IGNORECASE)
+_ST_NAME_RE = re.compile(r"(?:^|\*)(?:S\*?ST|ST|PT)|退市|退$", flags=re.IGNORECASE)
 
 
 def is_st_name(name: object) -> bool:
@@ -46,7 +46,7 @@ def build_pit_st_mask(
       (`end_date` is null or `d <= end_date`), where `effective_start = max(start_date, ann_date)`
       when `ann_date` is present and valid (never using unannounced future changes).
     """
-    dates = pd.DatetimeIndex(pd.to_datetime(list(trade_dates))).sort_values().unique()
+    dates = pd.DatetimeIndex(pd.to_datetime(list(trade_dates))).astype("datetime64[ns]").sort_values().unique()
     if name_history.empty or len(dates) == 0:
         cols = pd.Index(sorted(set(symbols)) if symbols is not None else [], name="ts_code")
         return pd.DataFrame(False, index=dates, columns=cols, dtype=bool)
@@ -74,25 +74,27 @@ def build_pit_st_mask(
     arr = mask.to_numpy(copy=True)
     date_ns = dates.asi8
 
-    starts = pd.to_datetime(st_rows[start_col], errors="coerce")
+    starts = pd.to_datetime(st_rows[start_col], errors="coerce").astype("datetime64[ns]")
     if ann_col is not None:
-        anns = pd.to_datetime(st_rows[ann_col], errors="coerce")
-        starts = pd.concat([starts, anns], axis=1).max(axis=1)
+        anns = pd.to_datetime(st_rows[ann_col], errors="coerce").astype("datetime64[ns]")
+        starts = pd.concat([starts, anns], axis=1).max(axis=1).astype("datetime64[ns]")
     ends = (
-        pd.to_datetime(st_rows[end_col], errors="coerce")
+        pd.to_datetime(st_rows[end_col], errors="coerce").astype("datetime64[ns]")
         if end_col is not None
-        else pd.Series(pd.NaT, index=st_rows.index)
+        else pd.Series(pd.NaT, index=st_rows.index, dtype="datetime64[ns]")
     )
 
     for code, s_dt, e_dt in zip(st_rows[code_col].astype(str), starts, ends):
         col_idx = sym_to_idx.get(code)
         if col_idx is None or pd.isna(s_dt):
             continue
-        left = int(np.searchsorted(date_ns, s_dt.value, side="left"))
+        s_ns = int(pd.Timestamp(s_dt).as_unit("ns").value)
+        left = int(np.searchsorted(date_ns, s_ns, side="left"))
         if pd.isna(e_dt):
             right = len(date_ns)
         else:
-            right = int(np.searchsorted(date_ns, e_dt.value, side="right"))
+            e_ns = int(pd.Timestamp(e_dt).as_unit("ns").value)
+            right = int(np.searchsorted(date_ns, e_ns, side="right"))
         if left < right:
             arr[left:right, col_idx] = True
 

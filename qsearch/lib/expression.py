@@ -289,10 +289,11 @@ class ExpressionParser:
     MAX_DEPTH = 100
     MAX_EXPRESSION_LENGTH = 1000
 
-    def __init__(self, mode: str = "local"):
+    def __init__(self, mode: str = "local", *, strict_causal: bool = False):
         if mode not in ("wq", "local"):
             raise ValueError(f"未知模式：{mode!r}，支持 'wq' 或 'local'")
         self.mode = mode
+        self.strict_causal = bool(strict_causal)
 
     # Pattern: func_name(args)
     _FUNC_PATTERN = re.compile(
@@ -635,7 +636,11 @@ class ExpressionParser:
         return self.parse(expr, self._depth + 1)
 
     def _validate_window(self, window: int, func_name: str) -> int:
-        """Validate rolling window size."""
+        """Validate rolling window size (forbidding negative shift when strict_causal=True)."""
+        if func_name == 'ts_shift' and self.strict_causal and window < 0:
+            raise ValueError(
+                f"{func_name}: negative shift ({window}) is lookahead and forbidden when strict_causal=True"
+            )
         if func_name != 'ts_shift' and window < 1:
             raise ValueError(f"{func_name}: window must be >= 1, got {window}")
         if abs(window) > self.MAX_WINDOW:
@@ -1187,8 +1192,14 @@ class ExpressionParser:
 
         # Column reference — only allow known columns (case-insensitive)
         col_name = expr_lower.strip()
-        from qsearch.data.fundamentals import ALL_FUNDAMENTAL_NAMES
-        from qsearch.data.money_flow import ALL_MONEY_FLOW_NAMES
+        try:
+            from qsearch.data.fundamentals import ALL_FUNDAMENTAL_NAMES
+        except ImportError:
+            ALL_FUNDAMENTAL_NAMES = frozenset()
+        try:
+            from qsearch.data.money_flow import ALL_MONEY_FLOW_NAMES
+        except ImportError:
+            ALL_MONEY_FLOW_NAMES = frozenset()
         # R15 (2026-06-08): _PRICE_COLUMNS / _ALIAS_MAP now come from
         # qsearch.core.field_registry (the SSOT). _ALLOWED_COLUMNS stays
         # the union of price + ALL_FUNDAMENTAL_NAMES (parser-side allowlist,
@@ -1494,17 +1505,23 @@ class ExpressionParser:
         return expression
 
 
-def parse_expression(expression: str, mode: str = "local") -> Callable[[pd.DataFrame], pd.Series]:
+def parse_expression(
+    expression: str,
+    mode: str = "local",
+    *,
+    strict_causal: bool = False,
+) -> Callable[[pd.DataFrame], pd.Series]:
     """Convenience function to parse a factor expression.
 
     Args:
         expression: e.g. "rank(close/open)", "ts_mean(volume, 20)"
         mode: "local" (all operators) or "wq" (WQ BRAIN compatible only)
+        strict_causal: if True, forbid negative ts_shift/delay lookahead at parse time
 
     Returns:
         Callable that takes a DataFrame and returns factor values as a Series.
     """
-    parser = ExpressionParser(mode=mode)
+    parser = ExpressionParser(mode=mode, strict_causal=strict_causal)
     return parser.parse(expression)
 
 

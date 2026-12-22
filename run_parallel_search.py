@@ -53,6 +53,7 @@ def main():
         stock_pools=[args.pool],
         horizon=args.horizon,
         mcts_budget=args.budget,
+        evaluation_profile=args.profile,
         # Reduce memory pressure
         mcts_workers=2,
         llm_concurrent=2,

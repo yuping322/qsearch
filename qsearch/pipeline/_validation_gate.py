@@ -49,10 +49,16 @@ class GateResult:
 
 class ValidationGate:
     
-    def __init__(self, oos_ir_min: float | None = None, n_placebo_shuffles: int = 30):
+    def __init__(
+        self,
+        oos_ir_min: float | None = None,
+        n_placebo_shuffles: int = 30,
+        strict: bool = False,
+    ):
         self._oos_eval_failures = 0
         self._oos_eval_total = 0
         self._n_placebo_shuffles = n_placebo_shuffles
+        self._strict = bool(strict)
         # P5 per-test pass/fail tracking across all validate() calls
         self._test_stats: dict[str, dict[str, int]] = {
             "oos": {"passed": 0, "total": 0},
@@ -214,7 +220,7 @@ class ValidationGate:
             # is used).
             if _n_stocks is None:
                 _n_stocks = 0
-            if _n_stocks <= 0 and hasattr(evaluator, '_price_df') and evaluator._price_df is not None:
+            if _n_stocks <= 0 and isinstance(getattr(evaluator, '_price_df', None), pd.DataFrame) and 'stock_code' in evaluator._price_df.columns:
                 _n_stocks = evaluator._price_df["stock_code"].nunique()
             _effective_oos = adjusted_oos_ir_threshold(_n_stocks, self._oos_ir_min)
             passed = oos_ir >= _effective_oos and direction
@@ -248,6 +254,17 @@ class ValidationGate:
         # Check if OOS was skipped due to insufficient data
         oos_metrics = getattr(oos_entry, 'metrics', None) or {}
         if oos_metrics.get("_oos_data_insufficient", False):
+            if self._strict:
+                logger.warning(
+                    "[Gate] OOS 因数据不足在 strict 模式下拒绝 %s",
+                    getattr(entry, 'expression', '?')[:60],
+                )
+                return TestResult(
+                    passed=False,
+                    name="OOS walk-forward",
+                    score=0.0,
+                    detail="OOS rejected (strict): insufficient data (no valid windows)",
+                )
             logger.info(
                 "[Gate] OOS 因数据不足跳过 %s — 允许通过 (无法拒绝)",
                 getattr(entry, 'expression', '?')[:60],
@@ -293,7 +310,7 @@ class ValidationGate:
         # would otherwise crash ``_n_stocks <= 0`` with a TypeError.
         if _n_stocks is None:
             _n_stocks = 0
-        if _n_stocks <= 0 and hasattr(evaluator, '_price_df') and evaluator._price_df is not None:
+        if _n_stocks <= 0 and isinstance(getattr(evaluator, '_price_df', None), pd.DataFrame) and 'stock_code' in evaluator._price_df.columns:
             _n_stocks = evaluator._price_df["stock_code"].nunique()
         _effective_oos = adjusted_oos_ir_threshold(_n_stocks, self._oos_ir_min)
         passed = oos_ir >= _effective_oos and direction
@@ -318,7 +335,14 @@ class ValidationGate:
         # crash for any entry that came through the failed-decay path.
         hl = entry.metrics.get("ic_half_life", 0) or 0
         if hl <= 0:
-            # hl=0 means not computed — pass silently instead of rejecting.
+            if self._strict:
+                return TestResult(
+                    passed=False,
+                    name="IC half-life",
+                    score=hl,
+                    detail=f"half_life=not computed (hl={hl:.1f}d, rejected in strict mode)",
+                )
+            # hl=0 means not computed — pass silently in legacy mode.
             # R11 BUG-AUDIT: the lower-bound check below uses ``hl >= hl_min``
             # (not ``>``), so a factor whose hl is exactly the minimum is
             # accepted, not silently rejected.
@@ -544,3 +568,55 @@ class ValidationGate:
             seed=int(_seed_str) or None
         )
         return [abs(float(local_rng.standard_normal() * sigma)) for _ in range(n_shuffles)]
+
+
+    def validate_with_fe(
+        self,
+        entry,
+        *,
+        panel,
+        long_df: pd.DataFrame | None = None,
+        factor_wide: pd.DataFrame | None = None,
+        existing_library: dict[str, pd.DataFrame] | None = None,
+        config=None,
+    ) -> GateResult:
+        """Delegate admission gating to canonical ``factor-evaluation`` and attach ``oos_certificate``."""
+        from qsearch.engine.fe_admission_bridge import run_fe_batch_admission
+
+        name = getattr(entry, "name", None) or getattr(entry, "expression", "candidate")
+        expr = getattr(entry, "expression", "")
+        if factor_wide is not None:
+            report = run_fe_batch_admission(
+                panel=panel,
+                candidate_factors={name: factor_wide},
+                existing_library=existing_library,
+                config=config,
+            )
+        else:
+            report = run_fe_batch_admission(
+                panel=panel,
+                candidate_expressions={name: expr},
+                long_df=long_df,
+                existing_library=existing_library,
+                config=config,
+            )
+        cert = report.certificates[name]
+        metrics = getattr(entry, "metrics", None)
+        if isinstance(metrics, dict):
+            metrics["oos_certificate"] = cert
+            metrics["fe_route"] = cert["route"]
+        if hasattr(entry, "oos_certificate"):
+            try:
+                setattr(entry, "oos_certificate", cert)
+            except (AttributeError, TypeError):
+                pass
+        gate_results = [
+            TestResult(
+                passed=bool(g["passed"]),
+                name=str(g["name"]),
+                score=float(g["metric_value"]) if g["metric_value"] is not None else 0.0,
+                detail=str(g["detail"]),
+            )
+            for g in cert.get("gates", [])
+        ]
+        return GateResult(passed=bool(cert["admitted"]), results=gate_results)

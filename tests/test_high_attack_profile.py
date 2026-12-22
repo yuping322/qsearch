@@ -96,3 +96,29 @@ def test_pit_st_mask_causal_intervals_and_name_patterns() -> None:
     assert list(mask["000001.SZ"]) == [False, False, False, False]
     # ann_date=2024-05-07 gates start_date=2024-05-06 to prevent lookahead
     assert list(mask["000002.SZ"]) == [False, True, True, False]
+
+
+def test_pit_st_mask_delisting_suffix_pt_and_non_ns_units() -> None:
+    assert is_st_name("乐视退") is True
+    assert is_st_name("中弘退") is True
+    assert is_st_name("PT水仙") is True
+    assert is_st_name("SST中纺") is True
+    assert is_st_name("中国平安") is False
+
+    history = pd.DataFrame([
+        {"ts_code": "300104.SZ", "name": "乐视退", "start_date": "2020-06-05", "end_date": "2020-07-20", "ann_date": "2020-06-05"},
+    ])
+    # Verify microsecond and second resolution DatetimeIndex (e.g. Parquet date32) produce identical masks
+    dates_us = pd.to_datetime(["2020-06-04", "2020-06-05", "2020-07-20", "2020-07-21"]).astype("datetime64[us]")
+    dates_s = pd.to_datetime(["2020-06-04", "2020-06-05", "2020-07-20", "2020-07-21"]).astype("datetime64[s]")
+    mask_us = build_pit_st_mask(history, trade_dates=dates_us, symbols=["300104.SZ"])
+    mask_s = build_pit_st_mask(history, trade_dates=dates_s, symbols=["300104.SZ"])
+    assert list(mask_us["300104.SZ"]) == [False, True, True, False]
+    assert list(mask_s["300104.SZ"]) == [False, True, True, False]
+
+
+def test_pipeline_config_accepts_high_attack_profile() -> None:
+    from qsearch.core.config.pipeline import PipelineConfig
+
+    cfg = PipelineConfig(evaluation_profile="high_attack")
+    assert cfg.evaluation_profile == "high_attack"

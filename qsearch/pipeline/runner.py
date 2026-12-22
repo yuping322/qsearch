@@ -442,7 +442,11 @@ def run_pipeline(config: PipelineConfig) -> dict:
             logging.getLogger(__name__).warning('[PreFlight] LLM connectivity issue detected — continuing anyway (failure may surface later)')
 
     ctx = PipelineContext(config)
-    stats: dict = {"_mode": config.mode, "_output_json": config.output_json}
+    stats: dict = {
+        "_mode": config.mode,
+        "_output_json": config.output_json,
+        "_evaluation_profile": getattr(config, "evaluation_profile", "default"),
+    }
     zoo_before = len(ctx.zoo)
     zoo_before_expressions = {e.expression for e in ctx.zoo}
     # ── Smart Pipeline ──
@@ -509,6 +513,7 @@ def run_pipeline(config: PipelineConfig) -> dict:
                     "horizon": config.horizon,
                     "llm_type": config.llm_type,
                     "market_df_loaded": market_df_for_export is not None,
+                    "evaluation_profile": getattr(config, "evaluation_profile", "default"),
                 },
             )
             zoo_total = len(ctx.zoo)

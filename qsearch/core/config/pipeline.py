@@ -92,6 +92,7 @@ class GateConfig:
     ir_threshold: float = L0_IR_MIN
     level_2_enable: bool = True
     level_0_ic_half_life: float = 15.0
+    evaluation_profile: str = "default"
 
 @dataclass
 class DataConfig:
@@ -189,6 +190,7 @@ class PipelineConfig:
     level_0_ir_threshold: float = L0_IR_MIN
     level_2_enable: bool = True
     level_0_ic_half_life: float = 15.0
+    evaluation_profile: str = "default"
     # Data
     stock_pools: list[str] = field(
         default_factory=lambda: ["csi500", "hs300"]
