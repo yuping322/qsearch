@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Literal
 
@@ -204,6 +204,7 @@ class QSearchAdmissionReport:
     certificates: dict[str, dict[str, Any]]
     summary: pd.DataFrame
     expressions: dict[str, str] = field(default_factory=dict)
+    batch_result: Any = None
     compute_errors: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -260,6 +261,29 @@ class QSearchAdmissionReport:
             encoding="utf-8",
         )
         return target
+
+    def export_factor_manifest(
+        self,
+        output_path: str | Path | None = None,
+        *,
+        factor_compute_commit: str = "",
+        factor_evaluation_commit: str = "",
+        generated_at: str | None = None,
+    ) -> dict[str, Any]:
+        """Export admitted factors as ``factor_manifest/1.0`` via ``factor-evaluation``."""
+        if self.batch_result is None:
+            raise ValueError(
+                "batch_result is unavailable (e.g., all candidates failed Gate 0 causality/compute)."
+            )
+        fe = _import_factor_evaluation()
+        return fe.export_admitted_factors_manifest(
+            self.batch_result,
+            output_path=output_path,
+            factor_compute_commit=factor_compute_commit,
+            factor_evaluation_commit=factor_evaluation_commit,
+            generated_at=generated_at,
+            default_horizon=self.config.primary_horizon,
+        )
 
 
 def long_to_wide_panel(
@@ -801,4 +825,148 @@ def run_fe_batch_admission(
         certificates=certificates,
         summary=batch_res.summary,
         expressions=expressions_map,
+        batch_result=batch_res,
+    )
+
+
+
+@dataclass
+class MultiPoolAdmissionReport:
+    """Multi-pool wrapper over ``QSearchAdmissionReport`` / ``BatchAdmissionResult``."""
+
+    config: FEAdmissionConfig
+    pool_reports: dict[str, QSearchAdmissionReport]
+    skipped_factors: dict[str, str]
+    n_dates: int
+    n_symbols: int
+    start_date: str
+    end_date: str
+
+    def summary_dataframe(self) -> pd.DataFrame:
+        frames: list[pd.DataFrame] = []
+        for pool_id in sorted(self.pool_reports.keys()):
+            df = self.pool_reports[pool_id].summary.copy()
+            if df.empty:
+                continue
+            df.insert(0, "pool_id", pool_id)
+            frames.append(df)
+        if not frames:
+            return pd.DataFrame(
+                columns=["pool_id", "factor_name", "route", "admitted", "non_overlapping_icir"]
+            )
+        return pd.concat(frames, ignore_index=True)
+
+    def admitted_dataframe(self) -> pd.DataFrame:
+        df = self.summary_dataframe()
+        if df.empty or "admitted" not in df.columns:
+            return df
+        return df[df["admitted"].astype(bool)].reset_index(drop=True)
+
+    def save_artifacts(
+        self,
+        out_dir: str | Path,
+        *,
+        manifest_pool: str | None = None,
+        factor_compute_commit: str = "",
+        factor_evaluation_commit: str = "",
+        generated_at: str | None = None,
+    ) -> dict[str, str]:
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        summary_path = out / "fe_audit_summary.csv"
+        admitted_path = out / "fe_admitted_factors.csv"
+        self.summary_dataframe().to_csv(summary_path, index=False)
+        self.admitted_dataframe().to_csv(admitted_path, index=False)
+        paths: dict[str, str] = {
+            "summary_csv": str(summary_path),
+            "admitted_csv": str(admitted_path),
+        }
+        target_pools = [manifest_pool] if manifest_pool is not None else sorted(self.pool_reports.keys())
+        for pid in target_pools:
+            rep = self.pool_reports[pid]
+            if rep.batch_result is None:
+                continue
+            fname = (
+                "admitted_factors_manifest.json"
+                if manifest_pool is not None
+                else f"admitted_factors_manifest_{pid}.json"
+            )
+            m_path = out / fname
+            rep.export_factor_manifest(
+                output_path=m_path,
+                factor_compute_commit=factor_compute_commit,
+                factor_evaluation_commit=factor_evaluation_commit,
+                generated_at=generated_at,
+            )
+            key = "factor_manifest" if manifest_pool is not None else f"factor_manifest_{pid}"
+            paths[key] = str(m_path)
+        return paths
+
+
+def run_fe_multi_pool_admission(
+    *,
+    panel: WidePITPanel,
+    pools: dict[str, Any],
+    candidate_factors: dict[str, pd.DataFrame] | None = None,
+    candidate_expressions: dict[str, str] | None = None,
+    candidate_callables: dict[str, Callable[[pd.DataFrame], pd.DataFrame]] | None = None,
+    long_df: pd.DataFrame | None = None,
+    date_col: str = "trade_date",
+    symbol_col: str = "stock_code",
+    existing_library: dict[str, pd.DataFrame] | None = None,
+    directions: dict[str, Literal[1, -1]] | None = None,
+    skipped_factors: dict[str, str] | None = None,
+    config: FEAdmissionConfig | None = None,
+) -> MultiPoolAdmissionReport:
+    """Run ``run_fe_batch_admission`` across multiple ``PoolDefinition`` masks."""
+    cfg = config or FEAdmissionConfig()
+    close = panel.close
+    cand_dict = (
+        {fid: df.reindex(index=close.index, columns=close.columns) for fid, df in sorted(candidate_factors.items())}
+        if candidate_factors
+        else None
+    )
+    lib_dict = (
+        {cid: df.reindex(index=close.index, columns=close.columns) for cid, df in sorted(existing_library.items())}
+        if existing_library
+        else None
+    )
+
+    pool_reports: dict[str, QSearchAdmissionReport] = {}
+    for pid in sorted(pools.keys()):
+        pdef = pools[pid]
+        mask = pdef.mask if hasattr(pdef, "mask") else pdef
+        base_eligible = (
+            panel.eligible.reindex(index=close.index, columns=close.columns).eq(True)
+            if panel.eligible is not None
+            else close.notna()
+        )
+        eligible = (
+            mask.reindex(index=close.index, columns=close.columns).eq(True)
+            & base_eligible
+            & close.notna()
+        )
+        pool_panel = replace(panel, eligible=eligible)
+        pool_reports[pid] = run_fe_batch_admission(
+            panel=pool_panel,
+            candidate_factors=cand_dict,
+            candidate_expressions=candidate_expressions,
+            candidate_callables=candidate_callables,
+            long_df=long_df,
+            date_col=date_col,
+            symbol_col=symbol_col,
+            existing_library=lib_dict,
+            directions=directions,
+            config=cfg,
+        )
+
+    idx = close.index
+    return MultiPoolAdmissionReport(
+        config=cfg,
+        pool_reports=pool_reports,
+        skipped_factors=dict(skipped_factors or {}),
+        n_dates=len(idx),
+        n_symbols=close.shape[1],
+        start_date=str(pd.Timestamp(idx[0]).date()) if len(idx) > 0 else "",
+        end_date=str(pd.Timestamp(idx[-1]).date()) if len(idx) > 0 else "",
     )
