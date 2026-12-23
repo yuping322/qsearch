@@ -21,6 +21,12 @@ FALSIFIED_DEAD_ENDS: frozenset[str] = frozenset({
     "block_trade_premium_chasing",
     "fulla_smallcap_gdhs_extrapolation",
     "post_unlock_rebound_9y",
+    # Batch 5 falsified dead-ends (Dec 2026 Full-A 5,280 + 9Y Multi-Cycle)
+    "cb_cross_market_attack",
+    "industry_breadth_thrust_breakout",
+    "leader_spillover_ps_chase",
+    "orderbook_capex_750pool_artifact",
+    "pure_capex_ocf_accel_mom",
 })
 
 

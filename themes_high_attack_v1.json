@@ -137,5 +137,66 @@
       "block_trade_premium_chasing"
     ],
     "rationale": "V1 canonicalized: margin_buy_amount/margin_repay_amount + repurchase_amount."
+  },
+  {
+    "name": "[HA6][h=20] 主线行业龙头-跟风基本面扩散(Mainline Leader-Follower Diffusion)",
+    "hypothesis": "在60日动量排名前20%的强势主线行业内部，避开短期放量透支的跟风杂毛，筛选趋势未破位(ret_60>0且接近120日新高)、相对行业龙头滞涨、具备真实单季营收高增(qfa_revenue_yoy>15%)且换手率未拥挤的补涨标的，在Full-A(5,280股)实现+45.86% CAGR与0.164低波相关性，且9Y OOS(+15.75%)强于IS(+7.80%)。",
+    "target_operators": [
+      "rank",
+      "ts_max",
+      "ts_mean",
+      "ts_shift",
+      "sub",
+      "div",
+      "add",
+      "negate"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "sortino",
+      "payoff_ratio",
+      "orthogonality"
+    ],
+    "seed_hints": [
+      "0.35*rank(qfa_revenue_yoy) + 0.30*rank(div(close, ts_max(high, 120))) + 0.20*rank(negate(ts_mean(turnover_rate, 20))) + 0.15*rank(sub(div(close, ts_shift(close, 60)), 1))"
+    ],
+    "forbidden_patterns": [
+      "industry_breadth_thrust_breakout",
+      "leader_spillover_ps_chase",
+      "naive_industry_breadth_rotation",
+      "hard_top3_industry_filter"
+    ],
+    "rationale": "Batch 5 Direction 4 promoted champion (ha_mainline_follower_revgrowth); blocks falsified pure-breadth thrust and naive PS spillover."
+  },
+  {
+    "name": "[HA7][h=20] 资产负债表主动补库与应收质量拐点(Inv-AR Quality Inflection)",
+    "hypothesis": "中小盘高营收增速(qfa_revenue_yoy>15%)标的同步出现存货主动扩张与应收账款占比收敛(回款质量改善)，叠加60日去5日干净动量与120日新高确认，在Full-A(5,280股)实现Top-10 +45.81%/Top-20 +38.68%、2026 +24.19%、T+2 +56.72%与0.040低波相关性；严禁750池过拟合的订单资本开支共振与纯CapEx追高。",
+    "target_operators": [
+      "rank",
+      "ts_delta",
+      "ts_max",
+      "ts_mean",
+      "ts_shift",
+      "sub",
+      "div",
+      "add",
+      "negate"
+    ],
+    "target_dimensions": [
+      "right_tail_cagr",
+      "payoff_ratio",
+      "oos_stability",
+      "orthogonality"
+    ],
+    "seed_hints": [
+      "0.30*rank(negate(ts_delta(inv_turn, 63))) + 0.25*rank(qfa_revenue_yoy) + 0.25*rank(sub(div(ts_shift(close, 5), ts_shift(close, 65)), 1)) + 0.20*rank(div(close, ts_max(high, 120)))"
+    ],
+    "forbidden_patterns": [
+      "orderbook_capex_750pool_artifact",
+      "pure_capex_ocf_accel_mom",
+      "cb_cross_market_attack",
+      "trailing_peg_ratio"
+    ],
+    "rationale": "Batch 5 Direction 1 promoted champion (ha_inv_ar_quality_inflect); blocks 750-pool OrderBook-CapEx collapse and falsified CB cross-market attack."
   }
 ]

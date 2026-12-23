@@ -35,7 +35,7 @@ def _assert_theme_pack_canonical(filename: str, expected_count: int) -> None:
 
 
 def test_themes_high_attack_v1_canonical() -> None:
-    _assert_theme_pack_canonical("themes_high_attack_v1.json", expected_count=5)
+    _assert_theme_pack_canonical("themes_high_attack_v1.json", expected_count=7)
 
 
 def test_themes_high_attack_v2_four_axis_canonical() -> None:
@@ -122,3 +122,57 @@ def test_pipeline_config_accepts_high_attack_profile() -> None:
 
     cfg = PipelineConfig(evaluation_profile="high_attack")
     assert cfg.evaluation_profile == "high_attack"
+
+
+def test_batch5_champions_and_dead_ends() -> None:
+    mainline = HighAttackMetrics(
+        factor_name="ha_mainline_follower_revgrowth",
+        top10_cagr=0.4586,
+        top20_cagr=0.1040,
+        sortino=1.79,
+        mdd=-0.4291,
+        payoff_ratio=2.06,
+        corr_defensive=0.164,
+        cagr_2x_cost=0.4039,
+        cagr_t2_lag=0.4057,
+        hit20_rate=0.522,
+    )
+    assert evaluate_high_attack_gate(mainline).passed is True
+
+    inv_ar = HighAttackMetrics(
+        factor_name="ha_inv_ar_quality_inflect",
+        top10_cagr=0.4581,
+        top20_cagr=0.3868,
+        sortino=1.24,
+        mdd=-0.3230,
+        payoff_ratio=2.48,
+        corr_defensive=0.040,
+        cagr_2x_cost=0.4153,
+        cagr_t2_lag=0.5672,
+        hit20_rate=0.160,
+    )
+    assert evaluate_high_attack_gate(inv_ar).passed is True
+
+    for tag in (
+        "cb_cross_market_attack",
+        "industry_breadth_thrust_breakout",
+        "leader_spillover_ps_chase",
+        "orderbook_capex_750pool_artifact",
+        "pure_capex_ocf_accel_mom",
+    ):
+        assert tag in FALSIFIED_DEAD_ENDS
+        res = evaluate_high_attack_gate(
+            HighAttackMetrics(
+                factor_name=f"dead_{tag}",
+                top10_cagr=0.30,
+                sortino=1.0,
+                mdd=-0.30,
+                payoff_ratio=1.6,
+                corr_defensive=0.20,
+                cagr_2x_cost=0.25,
+                cagr_t2_lag=0.20,
+                dead_end_tag=tag,
+            )
+        )
+        assert res.passed is False
+        assert f"falsified_dead_end:{tag}" in res.failed_rules
