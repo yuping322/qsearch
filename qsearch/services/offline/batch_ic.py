@@ -30,7 +30,7 @@ def batch_rank_ic(
     factor_values_dict: dict[str, np.ndarray],
     market_df: pd.DataFrame,
     holding_period: int = 5,
-    delay: int = 0,
+    delay: int = 1,
     ic_threshold: float = L0_IC_MIN,
     ic_ir_threshold: float = L0_IR_MIN,
     half_life: float | None = None,
@@ -56,7 +56,8 @@ def batch_rank_ic(
 
     df = market_df.copy()
     df["trade_date"] = pd.to_datetime(df["trade_date"])
-    df = df.sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
+    order = np.lexsort((df["trade_date"].values, df["stock_code"].astype(str).values))
+    df = df.iloc[order].reset_index(drop=True)
 
     fwd_ret = _compute_forward_returns_per_stock(df, holding_period, delay)
     valid_fwd = ~np.isnan(fwd_ret)
@@ -74,7 +75,8 @@ def batch_rank_ic(
             ))
             continue
 
-        ic_series = _cross_sectional_ic_numpy(fv_array, fwd_ret, df["trade_date"].values, valid_fwd)
+        aligned_fv = np.asarray(fv_array, dtype=np.float64)[order]
+        ic_series = _cross_sectional_ic_numpy(aligned_fv, fwd_ret, df["trade_date"].values, valid_fwd)
 
         if len(ic_series) == 0:
             results.append(ICSummary(
@@ -106,7 +108,7 @@ def batch_rank_ic(
 
 
 def _compute_forward_returns_per_stock(
-    df: pd.DataFrame, holding_period: int, delay: int = 0
+    df: pd.DataFrame, holding_period: int, delay: int = 1
 ) -> np.ndarray:
     """Compute per-stock forward return aligned to DataFrame rows.
 
@@ -123,8 +125,8 @@ def _compute_forward_returns_per_stock(
         return fwd_ret
 
     if delay > 0:
-        # Cloud-aligned: buy close at T+delay, sell close at T+delay+1
-        step = delay + 1
+        # T+delay aligned: buy close at T+delay, sell close at T+delay+holding_period
+        step = delay + holding_period
         for sc in df["stock_code"].unique():
             mask = df["stock_code"] == sc
             idx = np.where(mask)[0]
@@ -162,6 +164,7 @@ def batch_rank_ic_fast(
     ic_ir_threshold: float = L0_IR_MIN,
     half_life: float | None = None,
     min_stocks: int = 2,
+    delay: int = 1,
 ) -> list[ICSummary]:
     """Pure numpy batch IC computation — 10-50x faster than per-factor loop.
 
@@ -220,12 +223,15 @@ def batch_rank_ic_fast(
             start_idx = i
     stock_starts.append((start_idx, n_rows, current_stock))
 
+    buy_close = np.full(n_rows, np.nan)
+    step = delay + holding_period
     for s_start, s_end, _ in stock_starts:
-        for j in range(s_start, s_end - holding_period):
-            fwd_close[j] = close_prices[j + holding_period]
+        for j in range(s_start, s_end - step):
+            buy_close[j] = close_prices[j + delay]
+            fwd_close[j] = close_prices[j + step]
 
     with np.errstate(divide="ignore", invalid="ignore"):
-        forward_returns = np.where(close_prices > 0, fwd_close / close_prices - 1, np.nan)
+        forward_returns = np.where(buy_close > 0, fwd_close / buy_close - 1, np.nan)
 
     n_valid_dates = 0
     ic_per_factor = np.zeros((n_factors, n_dates_total))

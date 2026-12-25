@@ -93,16 +93,30 @@ def test_causality_audit_catches_negative_ts_shift_and_passes_causal_expr() -> N
     assert causal_res.n_changed_cells == 0
     assert causal_wide is not None
 
-    # 2. Look-ahead expression using ts_shift(close, -1) MUST be quarantined
+    # 2. Look-ahead expression using ts_shift(close, -1) MUST be blocked statically as CAUSALITY_VIOLATION
     leak_res, leak_wide = audit_expression_causality(
         "leaky_future_close",
         lambda df: evaluate_qsearch_expression_wide("ts_shift(close, -1) / close - 1", df),
         long_df,
     )
     assert leak_res.passed is False
-    assert leak_res.n_changed_cells > 0
+    assert leak_res.status == "CAUSALITY_VIOLATION"
     assert "CAUSALITY_VIOLATION" in leak_res.detail
     assert leak_wide is None
+
+    # 3. With strict_causal=False, dynamic future-row perturbation MUST also catch it
+    dyn_res, dyn_wide = audit_expression_causality(
+        "leaky_future_close_dyn",
+        lambda df: evaluate_qsearch_expression_wide(
+            "ts_shift(close, -1) / close - 1", df, strict_causal=False
+        ),
+        long_df,
+    )
+    assert dyn_res.passed is False
+    assert dyn_res.status == "CAUSALITY_VIOLATION"
+    assert dyn_res.n_changed_cells > 0
+    assert "CAUSALITY_VIOLATION" in dyn_res.detail
+    assert dyn_wide is None
 
 
 def test_long_to_wide_panel_alignment_and_suspension_tradable_mask() -> None:

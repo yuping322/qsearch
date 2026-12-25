@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Optional
 
 from qsearch.engine._expression_tools import ExpressionTools
-from qsearch.engine.llm.client import AlphaPortrait, PORTRAIT_SYSTEM_PROMPT
+from qsearch.engine.llm.client import AlphaPortrait, PORTRAIT_SYSTEM_PROMPT, _ops_prompt
 from qsearch.engine.llm._prompt_helpers import format_portrait_prompt
 
 logger = logging.getLogger(__name__)
@@ -158,23 +158,9 @@ class AsyncDeepSeekClient:
                 f"\n</investment_theme>\n"
                 f"\nGenerate Alpha Portraits that align with this investment theme."
             )
-        prompt_template = PORTRAIT_SYSTEM_PROMPT + (
-            "\n\n【重复强调】\n"
-            "- pseudo_code 必须是单行可执行公式，不是多行伪代码\n"
-            "- 窗口参数只能是正整数(1~500)或符号参数 W1,W2...，绝对不能写列名或表达式\n"
-            "- 绝对不要使用以下不存在函数: ifelse, mean, sum, pos, neg, ts_low, ts_high, "
-            "ts_skewness, group_mean, indmean, atan, ts_wmean, ts_median, ts_lowest, ts_highest\n"
-            "- 示例正确格式: \"ts_zscore(ts_mean(close - vwap, W1), W2)\"\n"
-            "- 示例错误格式: \"x = ts_mean(close, W1)\\ny = x - close\" (多行)\n"
-            "- 示例错误格式: \"ts_mean(indneutralize(close, industry), industry)\" "
-            "(industry 不是窗口整数)\n"
-        )
-        # v3.0 fix: previous code was missing {ger_section}/{hard_forbidden}/
-        # {soft_risk}/{operator_list} placeholders (KeyError risk). Use one-stop
-        # helper which fills all 9 placeholders and applies DualPrompt visual layers.
         ctx = dict(context)
         ctx['theme_section'] = theme_section
-        sys_prompt = format_portrait_prompt(ctx, "") + (
+        sys_prompt = format_portrait_prompt(ctx, _ops_prompt()) + (
             "\n\n【重复强调】\n"
             "- pseudo_code 必须是单行可执行公式，不是多行伪代码\n"
             "- 窗口参数只能是正整数(1~500)或符号参数 W1,W2...，绝对不能写列名或表达式\n"
@@ -236,7 +222,7 @@ class AsyncDeepSeekClient:
         # Use one-stop helper for consistency with generate_portrait.
         ctx = dict(context)
         ctx['theme_section'] = theme_section
-        sys_prompt = format_portrait_prompt(ctx, "") + extra
+        sys_prompt = format_portrait_prompt(ctx, _ops_prompt()) + extra
         user_prompt = f"请一次性生成{n}个不同的 Alpha Portrait:"
         response = await self._call(sys_prompt, user_prompt, temperature=1.0,
                                     max_tokens=8192)

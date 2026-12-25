@@ -26,7 +26,7 @@ import random
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 import pandas as pd
@@ -43,7 +43,7 @@ GA_BINARY_OPS = OperatorRegistry.names(engine="ga", category="binary")
 GA_TS_OPS = OperatorRegistry.names(engine="ga", category="ts")
 GA_TS_DUAL_OPS = OperatorRegistry.names(engine="ga", category="ts_dual")
 from qsearch.lib._ic_utils import ICSummary, lightweight_filter
-from qsearch.lib.expression import validate_expression_syntax
+from qsearch.lib.expression import parse_expression, validate_expression_syntax
 
 logger = logging.getLogger(__name__)
 
@@ -312,24 +312,25 @@ def crossover(parent_a: str, parent_b: str) -> tuple[str, str]:
 
 # ── Mutation ─────────────────────────────────────────────────────────
 
-def mutate(expr: str, prob: float = 0.3) -> str:
+def mutate(expr: str, prob: float = 0.3, cfg: Optional[SearchSpaceConfig] = None) -> str:
     """Apply one of several mutation types with given probability."""
     if random.random() > prob:
         return expr
 
     mutation_type = random.choice(["change_op", "change_var", "change_window", "regenerate"])
-    return _apply_mutation(expr, mutation_type)
+    return _apply_mutation(expr, mutation_type, cfg=cfg)
 
 
-def _apply_mutation(expr: str, mutation_type: str) -> str:
+def _apply_mutation(expr: str, mutation_type: str, cfg: Optional[SearchSpaceConfig] = None) -> str:
     if mutation_type == "change_op":
         return _mutate_change_op(expr)
     elif mutation_type == "change_var":
-        return _mutate_change_var(expr)
+        base_pool = cfg.resolve_base() if cfg is not None else BASE_FACTORS
+        return _mutate_change_var(expr, base_factors=base_pool)
     elif mutation_type == "change_window":
         return _mutate_change_window(expr)
     elif mutation_type == "regenerate":
-        return random_expr()
+        return random_expr(cfg)
     return expr
 
 
@@ -358,14 +359,17 @@ def _mutate_change_op(expr: str) -> str:
     return expr
 
 
-def _mutate_change_var(expr: str) -> str:
+def _mutate_change_var(expr: str, base_factors: list[str] | None = None) -> str:
     # Token-aware: word-boundary match keeps the change from bleeding into longer
     # identifiers (e.g. 'open' inside a future 'ts_open', 'low' inside 'slowest').
-    for var in BASE_FACTORS:
+    pool = base_factors if base_factors is not None else BASE_FACTORS
+    for var in pool:
         var_pattern = re.compile(r'\b' + re.escape(var) + r'\b')
         if not var_pattern.search(expr):
             continue
-        other = [v for v in BASE_FACTORS if v != var]
+        other = [v for v in pool if v != var]
+        if not other:
+            continue
         replacement = random.choice(other)
         if random.random() < 0.5:
             return var_pattern.sub(replacement, expr, count=1)
@@ -392,21 +396,34 @@ def _mutate_change_window(expr: str) -> str:
 # ── Theme-aware GA extensions (Smart Pipeline) ──────────────────────
 
 def theme_weighted_mutation(expr: str, themes: list,
-                             all_theme_ops: set = None) -> str:
-    """Mutation that favors operators from active themes."""
+                             all_theme_ops: set = None,
+                             cfg: Optional[SearchSpaceConfig] = None) -> str:
+    """Mutation that favors operators from active themes (token- & arity-aware)."""
     if all_theme_ops is None and themes:
         all_theme_ops = set()
         for theme in themes:
             all_theme_ops.update(getattr(theme, 'target_operators', []))
     if not all_theme_ops:
-        return mutate(expr, prob=0.3)
+        return mutate(expr, prob=0.3, cfg=cfg)
 
     if random.random() < 0.5 and all_theme_ops:
-        replacement = random.choice(list(all_theme_ops))
         for op in ALL_OPS:
-            if op in expr:
-                return expr.replace(op, replacement, 1)
-    return mutate(expr, prob=0.3)
+            op_pat = re.compile(r'\b' + re.escape(op) + r'\s*\(')
+            if not op_pat.search(expr):
+                continue
+            op_def = OperatorRegistry.get(op)
+            if op_def is None:
+                continue
+            compatible = [
+                cand for cand in all_theme_ops
+                if cand != op
+                and (cand_def := OperatorRegistry.get(cand)) is not None
+                and cand_def.category == op_def.category
+            ]
+            if compatible:
+                replacement = random.choice(compatible)
+                return op_pat.sub(lambda _m, _r=replacement: f'{_r}(', expr, count=1)
+    return mutate(expr, prob=0.3, cfg=cfg)
 
 
 def cross_theme_crossover(population: list[str],
@@ -622,10 +639,10 @@ class GASearch:
         themes: list | None = None,
         pruned_space: 'SearchSpaceConfig | None' = None,
         interpret: bool = False,
+        delay: int = 1,
     ):
-        global BASE_FACTORS
-        if base_factors is not None:
-            BASE_FACTORS = base_factors
+        self.base_factors = list(base_factors) if base_factors is not None else None
+        self.delay = delay
 
         self.population_size = population_size
         self.n_generations = n_generations
@@ -641,7 +658,12 @@ class GASearch:
         self.ic_half_life = ic_half_life
         self.seed_expressions = seed_expressions or []
         self.themes = themes or []
-        self.pruned_space = pruned_space
+        if pruned_space is not None:
+            self.pruned_space = pruned_space
+        elif self.base_factors is not None:
+            self.pruned_space = SearchSpaceConfig(base_factors=self.base_factors)
+        else:
+            self.pruned_space = None
         self.interpret = interpret
         # Per-seed metadata populated by inject_seeds() — survives until
         # _init_population() reads it to build Individual records.
@@ -800,7 +822,7 @@ class GASearch:
             logger.warning(f"[GA] 批量表达式评估失败，回退到逐个评估: {e}")
             for ind in unique_pop:
                 try:
-                    fn = parse_expression(ind.expression)
+                    fn = parse_expression(ind.expression, strict_causal=True)
                     fv = fn(market_df)
                     if isinstance(fv, pd.Series):
                         fv = fv.to_numpy(dtype=np.float64, na_value=np.nan)
@@ -816,6 +838,7 @@ class GASearch:
             ic_threshold=0.0,
             ic_ir_threshold=0.0,
             half_life=self.ic_half_life,
+            delay=self.delay,
         )
 
         ic_by_expr = {r.expression: r for r in ic_results}
@@ -903,22 +926,22 @@ class GASearch:
         for i in range(n_elite, len(self.population)):
             if self.themes and all_theme_ops and random.random() < 0.3:
                 new_expr = theme_weighted_mutation(
-                    self.population[i].expression, self.themes, all_theme_ops)
+                    self.population[i].expression, self.themes, all_theme_ops, cfg=self.pruned_space)
             else:
                 # 跳过饱和家族算子的概率提升
                 if saturated_ops and self._expr_uses_saturated_op(
                     self.population[i].expression, saturated_ops
                 ) and random.random() < 0.6:
                     # 60% 概率强制 mutate, 让表达式跳出饱和家族
-                    new_expr = mutate(self.population[i].expression, prob=0.7)
+                    new_expr = mutate(self.population[i].expression, prob=0.7, cfg=self.pruned_space)
                 else:
-                    new_expr = mutate(self.population[i].expression, self.mut_prob)
+                    new_expr = mutate(self.population[i].expression, self.mut_prob, cfg=self.pruned_space)
             # Validate mutation result — retry up to 3x if malformed
             for _attempt in range(3):
                 if _validate_expression(new_expr):
                     break
                 # regenerate with a different mutation type
-                new_expr = mutate(self.population[i].expression, prob=0.7)
+                new_expr = mutate(self.population[i].expression, prob=0.7, cfg=self.pruned_space)
             self.population[i] = Individual(
                 expression=new_expr,
                 complexity=compute_complexity(new_expr),
@@ -954,7 +977,7 @@ class GASearch:
         if unique_ratio < 0.1:
             n_inject = int(pop_size * 0.3)
             for i in range(n_inject):
-                expr = random_expr()
+                expr = random_expr(self.pruned_space)
                 idx = -(i + 1)
                 self.population[idx] = Individual(
                     expression=expr,
@@ -968,7 +991,7 @@ class GASearch:
         if unique < max(10, pop_size * 0.5):
             n_inject = max(int(pop_size * 0.2), 5)
             for i in range(n_inject):
-                expr = random_expr()
+                expr = random_expr(self.pruned_space)
                 idx = -(i + 1)
                 self.population[idx] = Individual(
                     expression=expr,
@@ -1110,7 +1133,7 @@ class GASearch:
         """Run GA and write passed factors directly into AlphaZoo."""
         from qsearch.pipeline.io import write_entries_to_zoo
 
-        result = self.run(market_df, verbose=verbose)
+        result = self.run(market_df, holding_period=holding_period, verbose=verbose)
         if result.passed:
             # BUG-AUDIT (2026-06-05): nested same-type quotes inside an
             # f-string are a SyntaxError on Python < 3.12 (PEP 701). The
@@ -1196,6 +1219,7 @@ def run_ga_search(
     ic_ir_threshold: float = L0_IR_MIN,
     ic_half_life: float | None = None,
     verbose: bool = True,
+    delay: int = 1,
 ) -> GAResult:
     """Convenience function to run GA search."""
     ga = GASearch(
@@ -1206,5 +1230,6 @@ def run_ga_search(
         ic_threshold=ic_threshold,
         ic_ir_threshold=ic_ir_threshold,
         ic_half_life=ic_half_life,
+        delay=delay,
     )
     return ga.run(market_df, verbose=verbose)

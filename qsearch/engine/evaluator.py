@@ -162,7 +162,7 @@ def _eval_cache_key(
     horizon: int,
     start_date: str,
     end_date: str,
-    delay: int = 0,
+    delay: int = 1,
 ) -> str:
     """Stable cache key for (normalized_expr, pool, horizon, date_range, delay).
 
@@ -285,9 +285,9 @@ class Evaluator:
         start_date: str = "",
         end_date: str = "",
         horizon: int = 5,
-        delay: int = 0,
+        delay: int = 1,
         expression_parser: Callable | None = None,
-        use_mock_fallback: bool = True,
+        use_mock_fallback: bool = False,
         min_stocks_per_date: int = _DEFAULT_MIN_STOCKS_SENTINEL,
         l0_ic_threshold: float | None = None,
         l0_ir_threshold: float | None = None,

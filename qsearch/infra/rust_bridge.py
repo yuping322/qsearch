@@ -91,7 +91,7 @@ def eval_factor_expression(df: pd.DataFrame, expression: str) -> pd.Series:
     """
     if not _is_rust_enabled():
         from qsearch.lib.expression import parse_expression
-        fn = parse_expression(expression)
+        fn = parse_expression(expression, strict_causal=True)
         return fn(df)
 
     columns = {}
@@ -115,10 +115,20 @@ def eval_factor_expression(df: pd.DataFrame, expression: str) -> pd.Series:
         if len(close) == 0:
             columns["returns"] = np.array([], dtype=np.float64)
         else:
-            ret = np.empty_like(close)
-            ret[0] = np.nan
-            if len(close) > 1:
-                ret[1:] = (close[1:] - close[:-1]) / close[:-1]
+            ret = np.full_like(close, np.nan, dtype=np.float64)
+            if "stock_code" in df.columns:
+                sc_vals = df["stock_code"].values
+                start_i = 0
+                for idx_i in range(1, len(sc_vals) + 1):
+                    if idx_i == len(sc_vals) or sc_vals[idx_i] != sc_vals[start_i]:
+                        if idx_i - start_i > 1:
+                            c_seg = close[start_i:idx_i]
+                            with np.errstate(divide="ignore", invalid="ignore"):
+                                ret[start_i + 1:idx_i] = np.where(c_seg[:-1] > 0, (c_seg[1:] - c_seg[:-1]) / c_seg[:-1], np.nan)
+                        start_i = idx_i
+            elif len(close) > 1:
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    ret[1:] = np.where(close[:-1] > 0, (close[1:] - close[:-1]) / close[:-1], np.nan)
             columns["returns"] = ret
 
     # Pass trade_date as numeric column so Rust can build proper
@@ -149,7 +159,7 @@ def eval_factor_expression(df: pd.DataFrame, expression: str) -> pd.Series:
     except Exception as e:
         logger.debug(f"Rust eval_expression failed ({e}), falling back to Python")
         from qsearch.lib.expression import parse_expression
-        fn = parse_expression(expression)
+        fn = parse_expression(expression, strict_causal=True)
         return fn(df)
 
 
@@ -496,10 +506,20 @@ def _eval_batch_rust(df: pd.DataFrame, expressions: list[str]) -> dict[str, pd.S
         if len(close) == 0:
             columns["returns"] = np.array([], dtype=np.float64)
         else:
-            ret = np.empty_like(close)
-            ret[0] = np.nan
-            if len(close) > 1:
-                ret[1:] = (close[1:] - close[:-1]) / close[:-1]
+            ret = np.full_like(close, np.nan, dtype=np.float64)
+            if "stock_code" in df.columns:
+                sc_vals = df["stock_code"].values
+                start_i = 0
+                for idx_i in range(1, len(sc_vals) + 1):
+                    if idx_i == len(sc_vals) or sc_vals[idx_i] != sc_vals[start_i]:
+                        if idx_i - start_i > 1:
+                            c_seg = close[start_i:idx_i]
+                            with np.errstate(divide="ignore", invalid="ignore"):
+                                ret[start_i + 1:idx_i] = np.where(c_seg[:-1] > 0, (c_seg[1:] - c_seg[:-1]) / c_seg[:-1], np.nan)
+                        start_i = idx_i
+            elif len(close) > 1:
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    ret[1:] = np.where(close[:-1] > 0, (close[1:] - close[:-1]) / close[:-1], np.nan)
             columns["returns"] = ret
 
     if "trade_date" in df.columns:
@@ -646,6 +666,7 @@ def batch_rank_ic_optimized(
     ic_threshold: float = 0.01,
     ic_ir_threshold: float = 0.5,
     half_life: float | None = None,
+    delay: int = 1,
 ) -> list:
     """Compute Rank IC for multiple factor arrays.
 
@@ -669,21 +690,22 @@ def batch_rank_ic_optimized(
     try:
         from qsearch.services.offline.batch_ic import batch_rank_ic_fast, batch_rank_ic
 
-        sorted_df = market_df.sort_values(
-            ["stock_code", "trade_date"]
-        ).reset_index(drop=True)
-        dates = sorted_df["trade_date"].values
-        codes = sorted_df["stock_code"].astype(str).values
-        closes = sorted_df["close"].to_numpy(dtype=np.float64, na_value=np.nan)
+        trade_dates_ns = pd.to_datetime(market_df["trade_date"]).values
+        stock_codes_str = market_df["stock_code"].astype(str).values
+        order = np.lexsort((trade_dates_ns, stock_codes_str))
+        dates = trade_dates_ns[order]
+        codes = stock_codes_str[order]
+        closes = market_df["close"].to_numpy(dtype=np.float64, na_value=np.nan)[order]
 
         expressions = list(factor_values_dict.keys())
         factor_matrix = np.array([
-            factor_values_dict[e] for e in expressions
+            np.asarray(factor_values_dict[e], dtype=np.float64)[order] for e in expressions
         ])
 
         return batch_rank_ic_fast(
             factor_matrix, dates, codes, closes, expressions,
             holding_period=holding_period,
+            delay=delay,
             ic_threshold=ic_threshold, ic_ir_threshold=ic_ir_threshold,
             half_life=half_life,
         )
@@ -692,6 +714,7 @@ def batch_rank_ic_optimized(
         return batch_rank_ic(
             factor_values_dict, market_df,
             holding_period=holding_period,
+            delay=delay,
             ic_threshold=ic_threshold, ic_ir_threshold=ic_ir_threshold,
             half_life=half_life,
         )

@@ -289,7 +289,7 @@ class ExpressionParser:
     MAX_DEPTH = 100
     MAX_EXPRESSION_LENGTH = 1000
 
-    def __init__(self, mode: str = "local", *, strict_causal: bool = False):
+    def __init__(self, mode: str = "local", *, strict_causal: bool = True):
         if mode not in ("wq", "local"):
             raise ValueError(f"未知模式：{mode!r}，支持 'wq' 或 'local'")
         self.mode = mode
@@ -1509,7 +1509,7 @@ def parse_expression(
     expression: str,
     mode: str = "local",
     *,
-    strict_causal: bool = False,
+    strict_causal: bool = True,
 ) -> Callable[[pd.DataFrame], pd.Series]:
     """Convenience function to parse a factor expression.
 

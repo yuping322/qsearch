@@ -23,6 +23,24 @@ from dataclasses import dataclass, field
 from typing import Optional, Any
 
 from qsearch.core.operators import to_prompt_text as _ops_prompt, ALL_OPS
+
+
+def _fields_prompt(max_fields: int = 80) -> str:
+    """Dynamically build canonical allowed-fields prompt from field_registry SSOT.
+
+    Prioritizes core OHLCV / price-action fields first, followed by high-frequency
+    alternative / flow fields, so truncation never drops essential columns.
+    """
+    try:
+        from qsearch.core.field_registry import LLM_AGENT_ALLOW_FIELDS, PRICE_FIELDS
+        core = sorted(PRICE_FIELDS & LLM_AGENT_ALLOW_FIELDS)
+        rest = sorted(LLM_AGENT_ALLOW_FIELDS - set(core))
+        fields = core + rest
+        if len(fields) > max_fields:
+            fields = fields[:max_fields]
+        return ", ".join(fields)
+    except Exception:
+        return "close, open, high, low, volume, amount, vwap, returns, turnover_rate, adv20"
 from qsearch.engine._expression_tools import ExpressionTools, SYMBOLIC_PARAM
 from qsearch.engine._time_tracker import get_tracker as _tt
 from qsearch.engine.llm._prompt_helpers import (
@@ -745,8 +763,7 @@ class OpenAIClient:
             "  ts_corr, ts_cov, power, sign_power, max, min,\n"
             "  where, clip, trade_when, indneutralize, group_rank, group_zscore,\n"
             "  ema, sma, wma, rsi, atr, boll_upper, boll_lower, boll_mid\n\n"
-            "可用字段: close, open, high, low, volume, amount, vwap, returns, cap, market_cap,\n"
-            "  pe, pb, ps, roe, eps_ttm, revenue, net_profit, adv20\n\n"
+            f"可用字段: {_fields_prompt()}\n\n"
             "规则:\n"
             "- 窗口参数必须是1~500的整数或符号参数(W1,W2等)，不能是列名或表达式\n"
             "- 不要使用: ifelse, mean, sum, pos, neg, ts_low, ts_high, ts_skewness, group_mean\n"
@@ -945,12 +962,13 @@ class DeepSeekClient:
             now = time.time()
             if self._circuit_open_until > now:
                 remaining = self._circuit_open_until - now
-                logger.warning(
+                msg = (
                     f"[DeepSeekClient] Circuit breaker OPEN, "
                     f"fast-failing for {remaining:.0f}s "
                     f"({self._consecutive_failures} consecutive failures)"
                 )
-                return ""
+                logger.warning(msg)
+                raise RuntimeError(msg)
 
         with self._semaphore:
             try:
@@ -1148,8 +1166,7 @@ class DeepSeekClient:
             "- 不存在的函数(禁止使用): ifelse, mean, sum, pos, neg, ts_low, ts_high,\n"
             "  ts_lowest, ts_highest, ts_skewness, ts_kurtosis, group_mean, indmean, atan,\n"
             "  ts_wmean, ts_median, ts_regression\n"
-            "- 支持的字段: close, open, high, low, volume, amount, vwap, returns, cap, adv20,\n"
-            "  pe, pb, ps, roe, eps_ttm, revenue, net_profit\n"
+            f"- 支持的字段: {_fields_prompt()}\n"
             "- 不要使用赋值语句 (=)，直接输出表达式\n"
         )
         user_prompt = (
@@ -1174,7 +1191,7 @@ class DeepSeekClient:
             "  ts_cov, rank, zscore, scale, sign, abs, log, sqrt, sign_power, max, min, where, indneutralize\n"
             "- 不存在的函数(禁止使用): ifelse, mean, sum, pos, neg, ts_low, ts_high, ts_lowest, ts_highest,\n"
             "  ts_skewness, ts_kurtosis, group_mean, indmean, atan, ts_wmean, ts_median, ts_regression\n"
-            "- 支持的字段: close, open, high, low, volume, amount, vwap, returns, cap, pe, pb, ps, roe\n"
+            f"- 支持的字段: {_fields_prompt()}\n"
         )
         user_prompt = (
             f"Alpha Portrait: {portrait.name}\n"
@@ -1188,8 +1205,10 @@ class DeepSeekClient:
         formulas = []
         for line in raw.strip().split("\n"):
             line = line.strip()
-            for tok in ("```", "`", "1.", "2.", "3.", "4.", "5.", "表达式:", "Expression:"):
-                line = line.replace(tok, "")
+            if line.startswith("```"):
+                continue
+            line = line.strip("`").strip()
+            line = re.sub(r"^\s*(?:\d+[\.\)、]\s*|[-*]\s*|表达式[:：]\s*|Expression[:：]\s*)", "", line)
             line = line.strip()
             # 提取有算子的行
             if line and any(op in line for op in ("ts_", "rank(", "zscore(", "log(", "abs(", "sign(", "decay_linear(", "close", "volume", "vwap", "returns", "adv20")):
@@ -1241,8 +1260,7 @@ class DeepSeekClient:
             "  ts_corr, ts_cov, power, sign_power, max, min,\n"
             "  where, clip, trade_when, indneutralize, group_rank, group_zscore,\n"
             "  ema, sma, wma, rsi, atr, boll_upper, boll_lower, boll_mid\n\n"
-            "可用字段: close, open, high, low, volume, amount, vwap, returns, cap, market_cap,\n"
-            "  pe, pb, ps, roe, eps_ttm, revenue, net_profit, adv20\n\n"
+            f"可用字段: {_fields_prompt()}\n\n"
             "规则:\n"
             "- 窗口参数必须是1~500的整数或符号参数(W1,W2等)，不能是列名或表达式\n"
             "- 不要使用: ifelse, mean, sum, pos, neg, ts_low, ts_high, ts_skewness, group_mean\n"

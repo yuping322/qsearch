@@ -381,6 +381,7 @@ def evaluate_qsearch_expression_wide(
     *,
     date_col: str = "trade_date",
     symbol_col: str = "stock_code",
+    strict_causal: bool = True,
 ) -> pd.DataFrame:
     """Evaluate a QSearch expression string on ``long_df`` and return wide (date x stock)."""
     from qsearch.lib.expression import parse_expression
@@ -394,7 +395,7 @@ def evaluate_qsearch_expression_wide(
         .reset_index(drop=True)
     )
 
-    fn = parse_expression(expression)
+    fn = parse_expression(expression, strict_causal=strict_causal)
     values = fn(df)
     if isinstance(values, pd.DataFrame):
         if values.shape[1] != 1:
@@ -455,6 +456,20 @@ def audit_expression_causality(
     try:
         orig_wide = compute_fn(df)
     except Exception as exc:
+        if isinstance(exc, ValueError) and "lookahead" in str(exc).lower():
+            return (
+                CausalAuditResult(
+                    factor_name=factor_name,
+                    passed=False,
+                    cutoff_date=str(cutoff_date.date()),
+                    n_checked_cells=0,
+                    n_changed_cells=0,
+                    max_abs_diff=float("nan"),
+                    detail=f"CAUSALITY_VIOLATION (static strict_causal block): {exc}",
+                    status="CAUSALITY_VIOLATION",
+                ),
+                None,
+            )
         return (
             CausalAuditResult(
                 factor_name=factor_name,
