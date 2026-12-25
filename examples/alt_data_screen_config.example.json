@@ -1,0 +1,60 @@
+{
+  "datasets": [
+    {
+      "name": "dragon_tiger",
+      "parquet_paths": ["/path/to/dragon_tiger_2016.parquet"],
+      "date_col": "date",
+      "symbol_col": "symbol",
+      "release_timing": "after_close",
+      "agg_rules": {
+        "net_amount": "sum",
+        "buy_amount": "sum",
+        "sell_amount": "sum"
+      },
+      "factors": [
+        {
+          "name": "lhb_net_to_amt_20d",
+          "value_col": "net_amount",
+          "op": "rolling_sum_to_amount",
+          "window": 20,
+          "direction": 1
+        },
+        {
+          "name": "lhb_buy_intensity_20d",
+          "value_col": "buy_amount",
+          "op": "rolling_sum_to_amount",
+          "window": 20,
+          "direction": -1
+        }
+      ]
+    },
+    {
+      "name": "block_trade",
+      "parquet_paths": ["/path/to/block_trade_2016.parquet"],
+      "date_col": "date",
+      "symbol_col": "symbol",
+      "release_timing": "after_close",
+      "agg_rules": {
+        "amount": "sum",
+        "premium_rate": "mean"
+      },
+      "factors": [
+        {
+          "name": "bt_premium_mean_20d",
+          "value_col": "premium_rate",
+          "op": "rolling_mean",
+          "window": 20,
+          "min_periods": 1,
+          "direction": 1
+        },
+        {
+          "name": "bt_amt_to_mkt_20d",
+          "value_col": "amount",
+          "op": "rolling_sum_to_amount",
+          "window": 20,
+          "direction": -1
+        }
+      ]
+    }
+  ]
+}
