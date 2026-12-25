@@ -879,7 +879,8 @@ class DeepSeekClient:
                  default_headers: dict = None,
                  fallbacks: list[dict] = None,
                  circuit_breaker_threshold: int = 5,
-                 circuit_breaker_cooldown: float = 60.0):
+                 circuit_breaker_cooldown: float = 60.0,
+                 max_calls: int | None = None):
         # 自动从 .env 加载 (如果环境变量尚未设置)
         self._load_dotenv()
 
@@ -896,11 +897,12 @@ class DeepSeekClient:
         self._client_fallbacks = []
         self._semaphore = threading.Semaphore(max_concurrent)
 
-        # 成本追踪
+        # 成本追踪与调用预算硬上限
         self.total_input_tokens = 0
         self.total_output_tokens = 0
         self.estimated_cost = 0.0
         self.total_calls = 0
+        self.max_calls = max_calls
 
         # 备用供应商
         self._fallbacks = fallbacks if fallbacks is not None else []
@@ -956,6 +958,12 @@ class DeepSeekClient:
               temperature: float = 1.0, max_tokens: int = 4096) -> str:
         _t0 = time.time()
         logger = logging.getLogger(__name__)
+
+        # Budget cap: prevent runaway API spend in unattended CI/routine runs.
+        if self.max_calls is not None and self.total_calls >= self.max_calls:
+            raise RuntimeError(
+                f"[DeepSeekClient] Call budget exhausted ({self.total_calls}/{self.max_calls})"
+            )
 
         # Circuit breaker: fast-fail if the breaker is open.
         with self._cb_lock:
@@ -1354,3 +1362,135 @@ class DeepSeekClient:
         except Exception:
             pass
         return self.evaluate_overfitting(formula, metrics), self.evaluate_interpretability(formula)
+
+    def generate_candidates_for_profile(
+        self,
+        profile: Any,
+        *,
+        allowed_fields: list[str] | tuple[str, ...] | None = None,
+        existing_summary: str = "",
+        n: int = 8,
+        temperature: float = 0.8,
+    ) -> list[dict[str, Any]]:
+        """Generate structured factor candidates tailored to a ``MiningProfile``.
+
+        Returns a list of dicts with keys:
+        ``name``, ``expression``, ``hypothesis``, ``direction``, ``target_regimes``, ``family``.
+        """
+        fields = list(allowed_fields) if allowed_fields is not None else [
+            f.strip() for f in _fields_prompt(max_fields=120).split(",") if f.strip()
+        ]
+        sys_prompt, user_prompt = build_mining_prompt(
+            profile,
+            allowed_fields=fields,
+            existing_summary=existing_summary,
+            n=n,
+        )
+        raw = self._call(sys_prompt, user_prompt, temperature=temperature, max_tokens=4096)
+        cleaned = (raw or "").strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+            cleaned = re.sub(r"\s*```$", "", cleaned)
+        match = re.search(r"\[.*\]", cleaned, flags=re.DOTALL)
+        if not match:
+            return []
+        try:
+            data = json.loads(match.group(0))
+        except Exception:
+            return []
+        if not isinstance(data, list):
+            return []
+
+        default_regimes = list(getattr(profile, "target_regimes", ()) or ())
+        out: list[dict[str, Any]] = []
+        for idx, item in enumerate(data):
+            if not isinstance(item, dict):
+                continue
+            expr = str(item.get("expression", "")).strip()
+            if not expr:
+                continue
+            raw_dir = item.get("direction", 1)
+            eff_dir = -1 if str(raw_dir).strip() == "-1" else 1
+            raw_regs = item.get("target_regimes")
+            t_regs = (
+                [str(r).strip().upper() for r in raw_regs if str(r).strip()]
+                if isinstance(raw_regs, list) and raw_regs
+                else default_regimes
+            )
+            out.append(
+                {
+                    "name": str(item.get("name") or f"llm_cand_{idx + 1}").strip(),
+                    "expression": expr,
+                    "hypothesis": str(item.get("hypothesis") or "").strip(),
+                    "direction": eff_dir,
+                    "target_regimes": t_regs,
+                    "family": str(item.get("family") or "llm").strip(),
+                }
+            )
+        return out[:n]
+
+
+def build_mining_prompt(
+    profile: Any,
+    *,
+    allowed_fields: list[str] | tuple[str, ...],
+    existing_summary: str = "",
+    n: int = 8,
+) -> tuple[str, str]:
+    """Build mode-aware ``(system_prompt, user_prompt)`` for factor discovery.
+
+    Separates unconditional ``MAIN_POOL`` mining from regime-specialist
+    ``CONDITIONAL_REGIME`` mining aligned with ``factor-evaluation`` and ``alpha-governor``.
+    """
+    fields_str = ", ".join(str(f) for f in allowed_fields)
+    ops_str = _ops_prompt()
+    mode = str(getattr(profile, "mode", "unconditional"))
+    target_route = str(getattr(profile, "target_route", "MAIN_POOL"))
+    target_regimes = list(getattr(profile, "target_regimes", ()) or ())
+    horizons = list(getattr(profile, "horizons", (5, 10, 20)))
+
+    if mode == "conditional_regime":
+        mode_guidance = (
+            f"目标路由: {target_route} (目标市场状态: {target_regimes})\n"
+            "要求:\n"
+            "- 本批因子专门在目标市场状态中发挥显著 Alpha，通过 alpha-governor C1-C6 门禁。\n"
+            "- 外部状态门控由 alpha-governor 统一执行，禁止在表达式内部写未来函数或硬编码日期。\n"
+            "- 在非目标市场状态下应避免严重反向毒性 (off_regime_floor_ic >= -0.04)。\n"
+        )
+    elif mode == "event_gate":
+        mode_guidance = (
+            f"目标路由: {target_route}\n"
+            "要求:\n"
+            "- 挖掘稀疏事件或尾部风险排雷过滤信号，重点避免最差分组回撤。\n"
+        )
+    elif mode == "high_attack":
+        mode_guidance = (
+            f"目标路由: {target_route} (High-Attack Right-Tail)\n"
+            "要求:\n"
+            "- 挖掘右偏进攻型高盈亏比因子，关注 Top-10/Top-20 净值弹性与 T+2 滞后存活。\n"
+        )
+    else:
+        mode_guidance = (
+            f"目标路由: {target_route} (全周期无条件因子)\n"
+            "要求:\n"
+            "- 挖掘全市场、跨周期稳定的截面 Alpha，高覆盖率、低换手、强经济直觉。\n"
+            "- 需通过 factor-evaluation 6/7-Gate 硬准入并与既有 MAIN_POOL 低相关。\n"
+        )
+
+    sys_prompt = (
+        "你是 A 股量化因子研究专家，只输出严格因果、单行可执行的因子表达式。\n"
+        f"{mode_guidance}"
+        f"可用算子:\n{ops_str}\n"
+        f"可用字段: {fields_str}\n"
+        f"目标持仓周期: {horizons}\n"
+        "硬约束:\n"
+        "- 严禁使用负 shift (如 ts_shift(x, -1) / delay(x, -1)) 或未来数据。\n"
+        "- 严禁使用未列出的字段或赋值语句 (=)。\n"
+        "- 严格只输出 JSON 数组，每项包含: "
+        "name, expression, hypothesis, direction (1 或 -1), target_regimes (字符串列表), family。\n"
+    )
+    user_prompt = f"请生成 {n} 个结构多样、机制清晰的候选因子 JSON 数组。"
+    if existing_summary:
+        user_prompt += f"\n已有因子/覆盖盲区参考:\n{existing_summary}\n"
+    return sys_prompt, user_prompt
+

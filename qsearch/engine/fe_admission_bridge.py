@@ -206,6 +206,8 @@ class QSearchAdmissionReport:
     expressions: dict[str, str] = field(default_factory=dict)
     batch_result: Any = None
     compute_errors: tuple[str, ...] = ()
+    regime_scoped: tuple[str, ...] = ()
+    conditional_regime: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -213,6 +215,8 @@ class QSearchAdmissionReport:
             "main_pool": list(self.main_pool),
             "gate_only": list(self.gate_only),
             "entry_overlay": list(self.entry_overlay),
+            "regime_scoped": list(self.regime_scoped),
+            "conditional_regime": list(self.conditional_regime),
             "rejected": list(self.rejected),
             "causality_violations": list(self.causality_violations),
             "compute_errors": list(self.compute_errors),
@@ -985,3 +989,256 @@ def run_fe_multi_pool_admission(
         start_date=str(pd.Timestamp(idx[0]).date()) if len(idx) > 0 else "",
         end_date=str(pd.Timestamp(idx[-1]).date()) if len(idx) > 0 else "",
     )
+
+
+def run_conditional_admission(
+    *,
+    panel: WidePITPanel,
+    regime_series: pd.Series,
+    target_regimes_map: dict[str, tuple[str, ...] | list[str]],
+    candidate_expressions: dict[str, str] | None = None,
+    candidate_factors: dict[str, pd.DataFrame] | None = None,
+    long_df: pd.DataFrame | None = None,
+    date_col: str = "trade_date",
+    symbol_col: str = "stock_code",
+    directions: dict[str, Literal[1, -1]] | None = None,
+    horizon: int = 5,
+    extra_fields: object | None = None,
+    config: FEAdmissionConfig | None = None,
+    conditional_config: Any | None = None,
+) -> QSearchAdmissionReport:
+    """Run Gate 0 causality audit + alpha-governor C1-C6 conditional regime admission."""
+    from qsearch.engine.conditional_evaluator import (
+        admit_conditional_candidates,
+        compute_daily_rank_ic_series,
+    )
+
+    cfg = config or FEAdmissionConfig(primary_horizon=horizon, horizons=(horizon,))
+    causality_audits: dict[str, CausalAuditResult] = {}
+    causality_violations: list[str] = []
+    compute_errors: list[str] = []
+    verified_factors: dict[str, pd.DataFrame] = {}
+    expressions_map: dict[str, str] = {}
+
+    if candidate_expressions:
+        if long_df is None:
+            raise ValueError("long_df is required when candidate_expressions are provided.")
+        for name, expr in candidate_expressions.items():
+            expressions_map[name] = expr
+
+            def _eval_expr(df_in: pd.DataFrame, _expr: str = expr) -> pd.DataFrame:
+                from qsearch.lib.expression import parse_expression
+
+                df = df_in.copy()
+                df[date_col] = pd.to_datetime(df[date_col])
+                df[symbol_col] = df[symbol_col].astype(str)
+                df = (
+                    df.sort_values([date_col, symbol_col])
+                    .drop_duplicates(subset=[date_col, symbol_col], keep="last")
+                    .reset_index(drop=True)
+                )
+                fn = parse_expression(_expr, strict_causal=True, extra_fields=extra_fields)
+                vals = fn(df)
+                ser = pd.Series(np.asarray(vals, dtype=np.float64), index=df.index)
+                wide = pd.DataFrame(
+                    {date_col: df[date_col], symbol_col: df[symbol_col], "_val": ser}
+                ).pivot(index=date_col, columns=symbol_col, values="_val")
+                wide.index = pd.DatetimeIndex(wide.index)
+                return wide.sort_index().sort_index(axis=1).astype(np.float64)
+
+            if cfg.run_causality_audit:
+                c_res, wide = audit_expression_causality(
+                    name,
+                    _eval_expr,
+                    long_df,
+                    date_col=date_col,
+                    symbol_col=symbol_col,
+                    cutoff_ratio=cfg.causality_cutoff_ratio,
+                    atol=cfg.causality_atol,
+                    seed=cfg.causality_seed,
+                )
+                causality_audits[name] = c_res
+                if not c_res.passed or wide is None:
+                    if c_res.status == "COMPUTE_ERROR":
+                        compute_errors.append(name)
+                    else:
+                        causality_violations.append(name)
+                    continue
+                verified_factors[name] = wide
+            else:
+                try:
+                    verified_factors[name] = _eval_expr(long_df)
+                except Exception as exc:
+                    compute_errors.append(name)
+                    causality_audits[name] = CausalAuditResult(
+                        factor_name=name,
+                        passed=False,
+                        cutoff_date=None,
+                        n_checked_cells=0,
+                        n_changed_cells=0,
+                        max_abs_diff=float("nan"),
+                        detail=f"Compute error: {type(exc).__name__}: {exc}",
+                        status="COMPUTE_ERROR",
+                    )
+
+    if candidate_factors:
+        for name, f_df in candidate_factors.items():
+            verified_factors[name] = f_df
+
+    certificates: dict[str, dict[str, Any]] = {}
+    for bad_name in causality_violations + compute_errors:
+        c_audit = causality_audits[bad_name]
+        certificates[bad_name] = {
+            "factor_name": bad_name,
+            "admitted": False,
+            "route": "REJECT",
+            "causality_passed": False,
+            "compute_error": c_audit.status == "COMPUTE_ERROR",
+            "causality_audit": c_audit.to_dict(),
+            "qsearch_expression": expressions_map.get(bad_name, ""),
+            "gates": [
+                {
+                    "name": "gate0_qsearch_causality",
+                    "passed": False,
+                    "metric_value": float(c_audit.n_changed_cells),
+                    "threshold": 0.0,
+                    "detail": c_audit.detail,
+                }
+            ],
+        }
+
+    ic_map: dict[str, pd.Series] = {}
+    for name, f_wide in verified_factors.items():
+        if name not in target_regimes_map:
+            continue
+        ic_map[name] = compute_daily_rank_ic_series(
+            f_wide,
+            panel.close,
+            horizon=horizon,
+            delay=cfg.entry_shift,
+            min_cross_section=min(cfg.min_cross_section, max(2, panel.close.shape[1])),
+        )
+
+    cond_certs = admit_conditional_candidates(
+        ic_map,
+        regime_series,
+        target_regimes_map,
+        directions=directions,
+        horizon=horizon,
+        config=conditional_config,
+    ) if ic_map else {}
+
+    admitted_cond: list[str] = []
+    rejected: list[str] = list(causality_violations) + list(compute_errors)
+    summary_rows: list[dict[str, Any]] = []
+
+    for name, cert in cond_certs.items():
+        cert["causality_passed"] = True
+        if name in causality_audits:
+            cert["causality_audit"] = causality_audits[name].to_dict()
+        if name in expressions_map:
+            cert["qsearch_expression"] = expressions_map[name]
+        certificates[name] = cert
+        if cert["admitted"]:
+            admitted_cond.append(name)
+        else:
+            rejected.append(name)
+        summary_rows.append(
+            {
+                "factor": name,
+                "admitted": bool(cert["admitted"]),
+                "route": cert["route"],
+                "target_regimes": ",".join(cert.get("target_regimes", ())),
+                "target_icir_oos": cert.get("target_icir_oos"),
+                "interaction_tstat": cert.get("interaction_tstat"),
+                "causality_passed": True,
+            }
+        )
+
+    return QSearchAdmissionReport(
+        config=cfg,
+        causality_audits=causality_audits,
+        causality_violations=tuple(causality_violations),
+        compute_errors=tuple(compute_errors),
+        main_pool=(),
+        gate_only=(),
+        entry_overlay=(),
+        conditional_regime=tuple(admitted_cond),
+        rejected=tuple(rejected),
+        certificates=certificates,
+        summary=pd.DataFrame(summary_rows),
+        expressions=expressions_map,
+    )
+
+
+def export_factor_manifest_v1_1(
+    *reports: QSearchAdmissionReport,
+    output_path: str | Path | None = None,
+    factor_compute_commit: str = "",
+    factor_evaluation_commit: str = "",
+    generated_at: str | None = None,
+) -> dict[str, Any]:
+    """Export admitted factors across unconditional & conditional reports as ``factor_manifest/1.1``.
+
+    The emitted payload is directly validated by ``alpha_governor.contracts.load_factor_metas_from_manifest``.
+    """
+    from datetime import datetime, timezone
+
+    factors_out: dict[str, dict[str, Any]] = {}
+    for rep in reports:
+        admitted = (
+            list(rep.main_pool)
+            + list(rep.gate_only)
+            + list(rep.entry_overlay)
+            + list(rep.regime_scoped)
+            + list(rep.conditional_regime)
+        )
+        for name in admitted:
+            cert = rep.certificates.get(name, {})
+            route = str(cert.get("route", "MAIN_POOL"))
+            direction = int(cert.get("effective_direction", cert.get("direction", 1)) or 1)
+            if direction not in (-1, 1):
+                direction = 1
+            best_horizon = int(cert.get("best_horizon", rep.config.primary_horizon) or rep.config.primary_horizon)
+            entry: dict[str, Any] = {
+                "route": route,
+                "direction": direction,
+                "best_horizon": max(1, best_horizon),
+                "gate6_pass": bool(cert.get("gate6_pass", cert.get("admitted", True))),
+                "qsearch_expression": rep.expressions.get(name, cert.get("qsearch_expression", "")),
+            }
+            if cert.get("regime_affinity") in (-1, 0, 1):
+                entry["regime_affinity"] = int(cert["regime_affinity"])
+            if cert.get("target_regimes"):
+                entry["target_regimes"] = [str(r).strip().upper() for r in cert["target_regimes"]]
+            if cert.get("valid_regime"):
+                entry["valid_regime"] = str(cert["valid_regime"])
+            if isinstance(cert.get("conditional_icir_by_regime"), dict):
+                cleaned = {
+                    str(k).strip().upper(): float(v)
+                    for k, v in cert["conditional_icir_by_regime"].items()
+                    if v is not None and math.isfinite(float(v))
+                }
+                if cleaned:
+                    entry["conditional_icir_by_regime"] = cleaned
+            off_floor = cert.get("off_regime_floor_ic")
+            if off_floor is not None and not isinstance(off_floor, bool) and math.isfinite(float(off_floor)):
+                entry["off_regime_floor_ic"] = float(off_floor)
+            factors_out[name] = entry
+
+    payload: dict[str, Any] = {
+        "schema_version": "factor_manifest/1.1",
+        "factor_compute_commit": str(factor_compute_commit),
+        "factor_evaluation_commit": str(factor_evaluation_commit),
+        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "factors": factors_out,
+    }
+    if output_path is not None:
+        target = Path(output_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+    return payload
+

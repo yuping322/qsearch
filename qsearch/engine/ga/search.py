@@ -640,9 +640,15 @@ class GASearch:
         pruned_space: 'SearchSpaceConfig | None' = None,
         interpret: bool = False,
         delay: int = 1,
+        mining_profile: Any | None = None,
+        regime_series: pd.Series | None = None,
+        extra_fields: Any | None = None,
     ):
         self.base_factors = list(base_factors) if base_factors is not None else None
         self.delay = delay
+        self.mining_profile = mining_profile
+        self.regime_series = regime_series
+        self.extra_fields = extra_fields
 
         self.population_size = population_size
         self.n_generations = n_generations
@@ -806,23 +812,27 @@ class GASearch:
         expressions = [ind.expression for ind in unique_pop]
 
         try:
+            if self.extra_fields:
+                raise RuntimeError("Use per-expression parser when staging extra_fields are active")
             import logging
             prev_level = logging.getLogger('qsearch.rust_bridge').level
             logging.getLogger('qsearch.rust_bridge').setLevel(logging.CRITICAL)
             try:
                 batch_results = eval_batch(market_df, expressions)
             finally:
-                # Always restore the logger level — without this, an exception
-                # during eval_batch would leave the global logger stuck at
-                # CRITICAL and silence all future rust_bridge diagnostics.
                 logging.getLogger('qsearch.rust_bridge').setLevel(prev_level)
             for expr, series in batch_results.items():
                 factor_dict[expr] = series.to_numpy(dtype=np.float64, na_value=np.nan)
         except Exception as e:
-            logger.warning(f"[GA] 批量表达式评估失败，回退到逐个评估: {e}")
+            if not self.extra_fields:
+                logger.warning(f"[GA] 批量表达式评估失败，回退到逐个评估: {e}")
             for ind in unique_pop:
                 try:
-                    fn = parse_expression(ind.expression, strict_causal=True)
+                    fn = parse_expression(
+                        ind.expression,
+                        strict_causal=True,
+                        extra_fields=self.extra_fields,
+                    )
                     fv = fn(market_df)
                     if isinstance(fv, pd.Series):
                         fv = fv.to_numpy(dtype=np.float64, na_value=np.nan)
@@ -830,6 +840,12 @@ class GASearch:
                 except Exception as e:
                     logger.warning(f"[GA] 单个表达式评估失败: {ind.expression[:60]}... | {e}")
                     factor_dict[ind.expression] = np.full(len(market_df), np.nan)
+
+        use_conditional = (
+            self.mining_profile is not None
+            and getattr(self.mining_profile, "is_conditional", False)
+            and self.regime_series is not None
+        )
 
         ic_results = batch_rank_ic_optimized(
             factor_dict,
@@ -843,28 +859,64 @@ class GASearch:
 
         ic_by_expr = {r.expression: r for r in ic_results}
 
-        for ind in unique_pop:
-            ic_summary = ic_by_expr.get(ind.expression)
-            if ic_summary is None or ic_summary.n_dates == 0:
-                ind.fitness = -float('inf')
-                continue
-
-            ic_positive_ratio = ic_summary.ic_win_rate if ic_summary.ic_mean >= 0 else 1 - ic_summary.ic_win_rate
-            ind.fitness = fitness(
-                ic_summary.ic_mean,
-                ic_summary.ic_ir,
-                ic_positive_ratio,
-                ind.complexity,
-                n_stocks=self._n_stocks if hasattr(self, '_n_stocks') else None,
+        if use_conditional:
+            from qsearch.engine.conditional_evaluator import (
+                compute_daily_ic_from_long,
+                evaluate_conditional_fitness,
             )
-            ind.ic_summary = ic_summary
-            # H7: cross-generation cache. Skip -inf so failed expressions don't
-            # pollute the cache and waste a dedup slot in later generations.
-            if ind.fitness > -float('inf'):
-                self.expr_to_metrics[ind.expression] = {
-                    "fitness": ind.fitness,
-                    "ic_summary": ic_summary,
-                }
+
+            target_regimes = tuple(self.mining_profile.target_regimes)
+            off_floor = float(getattr(self.mining_profile, "conditional_off_regime_floor_ic", -0.040))
+            for ind in unique_pop:
+                fv = factor_dict.get(ind.expression)
+                if fv is None or np.all(~np.isfinite(fv)):
+                    ind.fitness = -float('inf')
+                    continue
+                ic_s = compute_daily_ic_from_long(
+                    fv,
+                    market_df,
+                    horizon=holding_period,
+                    delay=self.delay,
+                    min_cross_section=min(10, max(2, int(self._n_stocks or 10))),
+                )
+                cond_m = evaluate_conditional_fitness(
+                    ic_s,
+                    self.regime_series,
+                    target_regimes,
+                    off_regime_floor_ic=off_floor,
+                )
+                base_ic = ic_by_expr.get(ind.expression)
+                ind.fitness = cond_m.fitness - 0.01 * max(0, ind.complexity - 3)
+                ind.ic_summary = base_ic
+                if ind.fitness > -float('inf'):
+                    self.expr_to_metrics[ind.expression] = {
+                        "fitness": ind.fitness,
+                        "ic_summary": base_ic,
+                        "conditional_metrics": cond_m,
+                    }
+        else:
+            for ind in unique_pop:
+                ic_summary = ic_by_expr.get(ind.expression)
+                if ic_summary is None or ic_summary.n_dates == 0:
+                    ind.fitness = -float('inf')
+                    continue
+
+                ic_positive_ratio = ic_summary.ic_win_rate if ic_summary.ic_mean >= 0 else 1 - ic_summary.ic_win_rate
+                ind.fitness = fitness(
+                    ic_summary.ic_mean,
+                    ic_summary.ic_ir,
+                    ic_positive_ratio,
+                    ind.complexity,
+                    n_stocks=self._n_stocks if hasattr(self, '_n_stocks') else None,
+                )
+                ind.ic_summary = ic_summary
+                # H7: cross-generation cache. Skip -inf so failed expressions don't
+                # pollute the cache and waste a dedup slot in later generations.
+                if ind.fitness > -float('inf'):
+                    self.expr_to_metrics[ind.expression] = {
+                        "fitness": ind.fitness,
+                        "ic_summary": ic_summary,
+                    }
 
         # Now propagate to any duplicate individuals we skipped.
         expr_to_fitness: dict[str, tuple[float, Any]] = {}
