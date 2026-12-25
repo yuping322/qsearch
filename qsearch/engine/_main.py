@@ -139,9 +139,9 @@ def main():
 
     # ── 2. 数据接入 ──
     if args.mock:
-        from qsearch.data.sim import DataSimulator
-        evaluator = Evaluator(use_mock_fallback=True)
-        logger.info(f"[2/5] 数据: 模拟 (5 只虚拟股票)  [--mock]")
+        raise RuntimeError(
+            "Mock DataSimulator has been removed. Provide real qdata root or use MiningRoutine(dry_run=True)."
+        )
     else:
         try:
             provider = DataProvider(cache_dir=args.cache_dir)

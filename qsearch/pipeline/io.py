@@ -121,7 +121,6 @@ def write_ic_results_to_zoo(
     stay at their schema defaults.
     """
     from qsearch.engine import AlphaEntry, SourceType
-    from qsearch.wq._chokepoint import compute_wq_full_brain, apply_wq_to_entry
 
     _source_map = {
         "ga": SourceType.GA_SEARCH,
@@ -156,14 +155,6 @@ def write_ic_results_to_zoo(
         entry.metrics["n_dates_evaluated"] = ic.n_dates
         entry.metrics["n_stocks_evaluated"] = n_stocks
 
-        # WQ chokepoint — runs after metric population so the entry
-        # is fully self-describing when zoo.add() persists it.
-        if evaluator is not None:
-            wq_result = compute_wq_full_brain(
-                ic.expression, evaluator, pool=stock_pool, horizon=horizon,
-            )
-            apply_wq_to_entry(entry, wq_result)
-
         try:
             if zoo.add(entry):
                 n_written += 1
@@ -181,15 +172,8 @@ def write_entries_to_zoo(
     horizon: int = 5,
     evaluator=None,
 ) -> int:
-    """Write dict entries into AlphaZoo. Returns number actually written.
-
-    WQ chokepoint: if ``evaluator`` is provided, every entry that gets
-    added will also have its full BRAIN-equivalent WQ scoring
-    computed and persisted alongside the L0/L1 metrics. See
-    write_ic_results_to_zoo for the contract.
-    """
+    """Write dict entries into AlphaZoo. Returns number actually written."""
     from qsearch.engine import AlphaEntry, SourceType
-    from qsearch.wq._chokepoint import compute_wq_full_brain, apply_wq_to_entry
 
     _source_map = {
         "ga": SourceType.GA_SEARCH,
@@ -218,13 +202,6 @@ def write_entries_to_zoo(
             val = e.get(metric_key)
             if val is not None:
                 entry.metrics[metric_key] = val
-
-        # WQ chokepoint — see write_ic_results_to_zoo for the contract.
-        if evaluator is not None:
-            wq_result = compute_wq_full_brain(
-                expr_str, evaluator, pool=e_pool, horizon=e_horizon,
-            )
-            apply_wq_to_entry(entry, wq_result)
 
         try:
             if zoo.add(entry):

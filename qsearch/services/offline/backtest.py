@@ -15,7 +15,6 @@ import pandas as pd
 from scipy import stats as sp_stats
 
 from qsearch.lib.expression import parse_expression
-from qsearch.wq.simulate import wq_simulate
 
 logger = logging.getLogger(__name__)
 
@@ -427,11 +426,7 @@ def run_factor_backtest(
         effective_turnover = max(turnover, 0.125)
         wq_fitness = float(ls_sharpe * np.sqrt(abs(ls_annual) / effective_turnover))
 
-    # 13. WQ BRAIN dollar-neutral simulation (continuous weights, WQ-aligned metrics)
-    wq_work = work[["trade_date", "stock_code", "factor_value", "daily_ret"]].copy()
-    if flipped:
-        wq_work["factor_value"] = -wq_work["factor_value"]
-    wq_brain = wq_simulate(wq_work, rebalance_dates_set, trading_days_per_year)
+    wq_brain: dict = {}
 
     return {
         "strategy_returns": strategy_series,

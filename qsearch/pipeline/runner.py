@@ -290,14 +290,7 @@ def _log_system_info():
 
 
 def _promote_research_factor(exp, ctx, config) -> None:
-    try:
-        from qsearch.pipeline.runner_util import promote_research_factor
-        promote_research_factor(exp, ctx, config)
-    except ImportError:
-        import logging
-        logging.getLogger(__name__).warning(
-            "qsearch.pipeline.runner_util not available; skipping research factor promotion"
-        )
+    logger.debug("Research factor promotion is handled via factor-evaluation / factor-compute manifests.")
 
 
 def _run_hypothesis_wrapper(config: PipelineConfig) -> dict:

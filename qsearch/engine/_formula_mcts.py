@@ -1834,6 +1834,11 @@ class FormulaMCTS:
             (best_formula, best_score, best_entry)
         """
         _t0 = time.time()
+        if use_named_args is None or Integer is None or Real is None:
+            raise ImportError(
+                "scikit-optimize is required for Bayesian symbolic parameter optimization. "
+                "Install it with `pip install scikit-optimize`."
+            )
 
         # 为每个参数定义搜索空间
         # 从公式中推断参数类型和范围

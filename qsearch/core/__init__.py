@@ -1,86 +1,91 @@
 """qsearch.core — public core API.
 
-Re-exports settings, constants, defaults, and thresholds via PEP 562 __getattr__.
-
-Note: We deliberately do NOT bind ``settings`` / ``wq_settings`` / etc. as
-top-level attributes on this package, because that would shadow the
-``qsearch.core.settings`` submodule and break
-``import qsearch.core.settings as s`` (which the regression test suite
-relies on). The submodule is accessible via
-``from qsearch.core.settings import settings`` directly, or as a
-fallback we expose ``settings`` etc. on this package via a module-level
-``__getattr__`` (PEP 562).
+Re-exports settings, constants, defaults, thresholds, and active config/schema
+dataclasses. Uses PEP 562 ``__getattr__`` for settings singletons so submodule
+imports like ``import qsearch.core.settings as s`` are never shadowed.
 """
+
 from qsearch.core import constants, defaults, thresholds
-from qsearch.core.config.pipeline import (
-    PipelineConfig, DataConfig, PipelineMCTSConfig, GAConfig,
-    SmartConfig, LLMConfig, LLMAgentConfig, GateConfig,
-)
-from qsearch.core.config.miner import MinerConfig
-from qsearch.core.config.search import MCTSConfig, SearchSpaceConfig
-from qsearch.core.config.wq import ExperimentConfig
 from qsearch.core.config.diff import DiffSearchConfig
-from qsearch.core.config.governor import GovernorConfig
-from qsearch.core.schemas.common import (
-    DateRange, validate_date_format, HoldingPeriod, NGroups,
+from qsearch.core.config.miner import MinerConfig
+from qsearch.core.config.pipeline import (
+    DataConfig,
+    GAConfig,
+    GateConfig,
+    LLMAgentConfig,
+    LLMConfig,
+    PipelineConfig,
+    PipelineMCTSConfig,
+    SmartConfig,
 )
+from qsearch.core.config.search import MCTSConfig, SearchSpaceConfig
 from qsearch.core.schemas.a_share import (
-    AShareUniverse, AShareBenchmark, AShareBacktestRequest, ExpressionSpec,
-    CompareFactorsRequest, CompareFactorItem, CompositeBacktestRequest,
+    AShareBacktestRequest,
+    AShareBenchmark,
+    AShareUniverse,
+    CompareFactorItem,
+    CompareFactorsRequest,
+    CompositeBacktestRequest,
+    ExpressionSpec,
+)
+from qsearch.core.schemas.common import (
+    DateRange,
+    HoldingPeriod,
+    NGroups,
+    validate_date_format,
 )
 from qsearch.core.schemas.factor import FactorValuesRequest
-from qsearch.core.schemas.wq_brain import (
-    WQAccount, WQBrainBatchRequest, WQBrainSubmitRequest, WQDelay,
-    WQNeutralization, WQRegion, WQUniverse, BatchAlphaStatusRequest,
-    BatchFinalizeRequest, BatchSubmitByIdRequest,
-)
 
 __all__ = [
-    "constants", "defaults", "thresholds",
-    "settings", "wq_settings", "QuantGPTSettings", "WQBrainSettings",
-    "PipelineConfig", "DataConfig", "MCTSConfig", "MinerConfig",
-    "SearchSpaceConfig", "ExperimentConfig", "DateRange",
-    "PipelineMCTSConfig", "GAConfig", "SmartConfig",
-    "LLMConfig", "LLMAgentConfig", "GateConfig",
-    "DiffSearchConfig", "GovernorConfig",
-    "HoldingPeriod", "NGroups",
+    "constants",
+    "defaults",
+    "thresholds",
+    "settings",
+    "wq_settings",
+    "QuantGPTSettings",
+    "WQBrainSettings",
+    "PipelineConfig",
+    "DataConfig",
+    "MCTSConfig",
+    "MinerConfig",
+    "SearchSpaceConfig",
+    "DateRange",
+    "PipelineMCTSConfig",
+    "GAConfig",
+    "SmartConfig",
+    "LLMConfig",
+    "LLMAgentConfig",
+    "GateConfig",
+    "DiffSearchConfig",
+    "HoldingPeriod",
+    "NGroups",
     "validate_date_format",
-    "AShareUniverse", "AShareBenchmark", "AShareBacktestRequest",
-    "ExpressionSpec", "CompareFactorsRequest", "CompareFactorItem",
-    "FactorValuesRequest", "CompositeBacktestRequest",
-    "WQAccount", "WQBrainBatchRequest", "WQBrainSubmitRequest", "WQDelay",
-    "WQNeutralization", "WQRegion", "WQUniverse",
-    "BatchAlphaStatusRequest", "BatchFinalizeRequest", "BatchSubmitByIdRequest",
+    "AShareUniverse",
+    "AShareBenchmark",
+    "AShareBacktestRequest",
+    "ExpressionSpec",
+    "CompareFactorsRequest",
+    "CompareFactorItem",
+    "FactorValuesRequest",
+    "CompositeBacktestRequest",
 ]
 
 
-# ────────────────────────────────────────────────────────────────────
-# PEP 562: lazy module-level attribute access for settings symbols
-# ────────────────────────────────────────────────────────────────────
-# We do NOT bind ``settings`` / ``wq_settings`` / ``QuantGPTSettings`` /
-# ``WQBrainSettings`` as top-level attributes above, because that would
-# shadow the ``qsearch.core.settings`` submodule and break
-# ``import qsearch.core.settings as s`` (the regression suite depends
-# on that form). Instead, expose them on demand via __getattr__.
-
-def __getattr__(name: str):  # noqa: D401 — module-level PEP 562 hook
-    """Lazily expose settings names on this package.
-
-    Accessed by:
-      - ``from qsearch.core import settings``  → instance
-      - ``from qsearch.core import wq_settings``  → instance
-      - ``from qsearch.core import QuantGPTSettings``  → class
-      - ``from qsearch.core import WQBrainSettings``  → class
-    """
+def __getattr__(name: str):  # noqa: D401
     if name in ("settings", "wq_settings", "QuantGPTSettings", "WQBrainSettings"):
-        # Import the submodule (without binding it as an attribute on
-        # this package) and forward the requested name from it.
         from qsearch.core.settings import (
-            settings as _settings_instance,
-            wq_settings as _wq_settings_instance,
             QuantGPTSettings as _QuantGPTSettings,
+        )
+        from qsearch.core.settings import (
             WQBrainSettings as _WQBrainSettings,
         )
+        from qsearch.core.settings import (
+            settings as _settings_instance,
+        )
+        from qsearch.core.settings import (
+            wq_settings as _wq_settings_instance,
+        )
+
         if name == "settings":
             return _settings_instance
         if name == "wq_settings":
@@ -93,6 +98,7 @@ def __getattr__(name: str):  # noqa: D401 — module-level PEP 562 hook
 
 
 def __dir__():
-    return sorted(list(globals().keys()) + [
-        "settings", "wq_settings", "QuantGPTSettings", "WQBrainSettings",
-    ])
+    return sorted(
+        list(globals().keys())
+        + ["settings", "wq_settings", "QuantGPTSettings", "WQBrainSettings"]
+    )

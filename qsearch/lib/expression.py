@@ -289,11 +289,22 @@ class ExpressionParser:
     MAX_DEPTH = 100
     MAX_EXPRESSION_LENGTH = 1000
 
-    def __init__(self, mode: str = "local", *, strict_causal: bool = True):
+    def __init__(
+        self,
+        mode: str = "local",
+        *,
+        strict_causal: bool = True,
+        extra_fields: object | None = None,
+    ):
         if mode not in ("wq", "local"):
             raise ValueError(f"未知模式：{mode!r}，支持 'wq' 或 'local'")
         self.mode = mode
         self.strict_causal = bool(strict_causal)
+        self.extra_fields: frozenset[str] = (
+            frozenset(str(f).strip().lower() for f in extra_fields if str(f).strip())
+            if extra_fields is not None
+            else frozenset()
+        )
 
     # Pattern: func_name(args)
     _FUNC_PATTERN = re.compile(
@@ -1192,28 +1203,13 @@ class ExpressionParser:
 
         # Column reference — only allow known columns (case-insensitive)
         col_name = expr_lower.strip()
-        try:
-            from qsearch.data.fundamentals import ALL_FUNDAMENTAL_NAMES
-        except ImportError:
-            ALL_FUNDAMENTAL_NAMES = frozenset()
-        try:
-            from qsearch.data.money_flow import ALL_MONEY_FLOW_NAMES
-        except ImportError:
-            ALL_MONEY_FLOW_NAMES = frozenset()
-        # R15 (2026-06-08): _PRICE_COLUMNS / _ALIAS_MAP now come from
-        # qsearch.core.field_registry (the SSOT). _ALLOWED_COLUMNS stays
-        # the union of price + ALL_FUNDAMENTAL_NAMES (parser-side allowlist,
-        # broader than what the evaluator actually loads) + money-flow —
-        # this preserves the parser's "accept-but-may-NaN" semantics for
-        # fields like ``equity_yoy`` / ``gp_margin`` that ride along via
-        # the provider's alias derivation paths.
         from qsearch.core.field_registry import (
-            PRICE_FIELDS as _PRICE_FIELDS,
             ALL_FIELDS as _REGISTRY_ALL_FIELDS,
             FIELD_ALIAS_MAP as _FIELD_ALIAS_MAP,
+            PRICE_FIELDS as _PRICE_FIELDS,
         )
         _PRICE_COLUMNS = _PRICE_FIELDS
-        _ALLOWED_COLUMNS = _PRICE_FIELDS | ALL_FUNDAMENTAL_NAMES | ALL_MONEY_FLOW_NAMES | _REGISTRY_ALL_FIELDS
+        _ALLOWED_COLUMNS = _PRICE_FIELDS | _REGISTRY_ALL_FIELDS | self.extra_fields
         # Apply the registry alias map; anything not in the map is identity.
         col_name = _FIELD_ALIAS_MAP.get(col_name, col_name)
 
@@ -1230,8 +1226,8 @@ class ExpressionParser:
                         return df[_c]
                     raise RuntimeError(f"WQ 字段 '{_c}' 无本地数据，请通过 WQ BRAIN 远程执行")
                 return _wq_field_stub
-            if col_name in ALL_FUNDAMENTAL_NAMES:
-                pass  # fall through to local fundamental column
+            if col_name in _REGISTRY_ALL_FIELDS:
+                pass  # fall through to local column
             else:
                 logger.warning(f"WQ 模式：未知字段 '{col_name}'，将透传给 WQ BRAIN 校验")
                 def _wq_unknown_field_stub(df, _c=col_name):
@@ -1510,6 +1506,7 @@ def parse_expression(
     mode: str = "local",
     *,
     strict_causal: bool = True,
+    extra_fields: object | None = None,
 ) -> Callable[[pd.DataFrame], pd.Series]:
     """Convenience function to parse a factor expression.
 
@@ -1517,11 +1514,12 @@ def parse_expression(
         expression: e.g. "rank(close/open)", "ts_mean(volume, 20)"
         mode: "local" (all operators) or "wq" (WQ BRAIN compatible only)
         strict_causal: if True, forbid negative ts_shift/delay lookahead at parse time
+        extra_fields: optional per-run staging column names (never mutates global SSOT)
 
     Returns:
         Callable that takes a DataFrame and returns factor values as a Series.
     """
-    parser = ExpressionParser(mode=mode, strict_causal=strict_causal)
+    parser = ExpressionParser(mode=mode, strict_causal=strict_causal, extra_fields=extra_fields)
     return parser.parse(expression)
 
 

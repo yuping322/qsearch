@@ -519,9 +519,10 @@ def _non_field_tokens() -> frozenset[str]:
     return _NON_FIELD_TOKENS
 
 
-def validate_expression_fields(formula: str) -> set[str]:
+def validate_expression_fields(formula: str, *, extra_fields: object | None = None) -> set[str]:
     """Return the set of fields referenced in *formula* that are not in
-    :data:`ALL_FIELDS` and not aliases of fields in :data:`ALL_FIELDS`.
+    :data:`ALL_FIELDS`, not aliases of fields in :data:`ALL_FIELDS`, and not in
+    optional per-run ``extra_fields`` (used for pre-qdata staging overlays).
 
     Empty set means the formula is fully covered. Non-empty means the
     formula references unknown fields (caller decides whether to reject
@@ -535,6 +536,8 @@ def validate_expression_fields(formula: str) -> set[str]:
     non_field = _non_field_tokens()
     refs -= non_field
     known = set(ALL_FIELDS) | set(FIELD_ALIAS_MAP.keys())
+    if extra_fields is not None:
+        known |= {str(f).strip().lower() for f in extra_fields if str(f).strip()}
     return refs - known
 
 

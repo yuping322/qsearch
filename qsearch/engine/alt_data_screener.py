@@ -382,7 +382,7 @@ def _snap_dates_forward_to_trading_calendar(
 
     idx = np.searchsorted(td_vals, d_vals, side="left")
     in_bounds = idx < len(td_vals)
-    snapped = np.full(len(d_vals), np.datetime64("NaT"), dtype="datetime64[ns]")
+    snapped = np.full(len(d_vals), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
     snapped[in_bounds] = td_vals[idx[in_bounds]]
 
     snapped_count = int(np.sum(in_bounds & (snapped != d_vals)))
@@ -482,7 +482,7 @@ def align_alt_data_pit(
 
     # Always expose _event_count wide panel
     cnt_w = (
-        row_counts.unstack(fill_value=0.0)
+        row_counts.astype(np.float64).unstack(fill_value=0.0)
         .reindex(index=trading_dates, columns=symbols)
         .fillna(0.0)
         .astype(np.float64)
