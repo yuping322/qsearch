@@ -1,10 +1,162 @@
-"""QSearch v2 CLI entry point (expanded in Phase 4)."""
+"""QSearch v2 unified CLI entry point.
+
+Subcommands:
+- ``routine``    — run unattended DeepSeek + GA + FE / alpha-governor MiningRoutine
+- ``screen-alt`` — run pre-qdata PIT alternative-data screening CLI
+- ``doctor``     — print environment & ecosystem integration health summary (never prints secrets)
+"""
 
 from __future__ import annotations
 
+import argparse
+import importlib.util
+import json
+import os
+import runpy
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+from qsearch.routine.config import MiningRoutineConfig
+from qsearch.routine.runner import MiningRoutine
+
+
+def _module_available(name: str) -> bool:
+    return importlib.util.find_spec(name) is not None
+
+
+def _cmd_doctor(_args: argparse.Namespace) -> int:
+    qdata_root = os.environ.get("QDATA_ROOT", "").strip()
+    report = {
+        "python": sys.version.split()[0],
+        "packages": {
+            "quant_core": _module_available("quant_core"),
+            "qdata": _module_available("qdata"),
+            "factor_evaluation": _module_available("factor_evaluation"),
+            "alpha_governor": _module_available("alpha_governor"),
+        },
+        "env": {
+            "QDATA_ROOT_set": bool(qdata_root),
+            "QDATA_ROOT_exists": bool(qdata_root and Path(qdata_root).expanduser().exists()),
+            "DEEPSEEK_API_KEY_set": bool(os.environ.get("DEEPSEEK_API_KEY", "").strip()),
+        },
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_routine(args: argparse.Namespace) -> int:
+    cfg = MiningRoutineConfig.from_file(args.config) if args.config else MiningRoutineConfig()
+
+    overrides: dict[str, object] = {}
+    if args.mode:
+        if args.mode == "all":
+            overrides["modes"] = ("unconditional", "conditional_regime")
+        else:
+            overrides["modes"] = (args.mode,)
+    if args.target_regimes:
+        buckets = tuple(
+            tuple(tok.strip().upper() for tok in group.split(",") if tok.strip())
+            for group in args.target_regimes.split(";")
+            if group.strip()
+        )
+        if buckets:
+            overrides["target_regimes"] = buckets
+    if args.llm is not None:
+        overrides["llm_provider"] = args.llm
+    if args.llm_model is not None:
+        overrides["llm_model"] = args.llm_model
+    if args.llm_budget is not None:
+        overrides["llm_budget_calls"] = args.llm_budget
+    if args.ga_generations is not None:
+        overrides["ga_generations"] = args.ga_generations
+    if args.ga_population is not None:
+        overrides["ga_population"] = args.ga_population
+    if args.qdata_root is not None:
+        overrides["qdata_root"] = args.qdata_root
+    if args.alt_config is not None:
+        overrides["alt_overlay_config"] = args.alt_config
+    if args.output_dir is not None:
+        overrides["output_dir"] = args.output_dir
+    if args.seed is not None:
+        overrides["seed"] = args.seed
+    if args.dry_run:
+        overrides["dry_run"] = True
+
+    if overrides:
+        cfg = replace(cfg, **overrides)
+
+    result = MiningRoutine(cfg).run()
+    print(
+        json.dumps(
+            {
+                "run_id": result.run_id,
+                "run_dir": str(result.run_dir),
+                "manifest_path": str(result.manifest_path),
+                "summary_path": str(result.summary_path),
+                "report_path": str(result.report_path),
+                "admitted_total": result.summary["admitted_total"],
+                "llm_calls_used": result.summary["llm_calls_used"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_screen_alt(args: argparse.Namespace) -> int:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "screen_alt_parquet.py"
+    if not script.exists():
+        print(f"screen_alt_parquet.py not found at {script}", file=sys.stderr)
+        return 1
+    orig_argv = list(sys.argv)
+    try:
+        sys.argv = [str(script), *args.rest]
+        runpy.run_path(str(script), run_name="__main__")
+    finally:
+        sys.argv = orig_argv
+    return 0
+
 
 def main(argv: list[str] | None = None) -> int:
-    return 0
+    parser = argparse.ArgumentParser(prog="qsearch", description="QSearch v2 CLI")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_doc = sub.add_parser("doctor", help="Check environment & ecosystem contracts")
+    p_doc.set_defaults(func=_cmd_doctor)
+
+    p_rt = sub.add_parser("routine", help="Run automated factor mining routine")
+    p_rt.add_argument("--config", default=None, help="JSON/YAML MiningRoutineConfig path")
+    p_rt.add_argument(
+        "--mode",
+        choices=["all", "unconditional", "conditional_regime"],
+        default=None,
+        help="Mining mode filter",
+    )
+    p_rt.add_argument(
+        "--target-regimes",
+        default=None,
+        help="Target regime buckets separated by ';' (e.g. 'RISK_ON;RISK_OFF,STRESS')",
+    )
+    p_rt.add_argument("--llm", choices=["deepseek", "mock", "none"], default=None)
+    p_rt.add_argument("--llm-model", default=None)
+    p_rt.add_argument("--llm-budget", type=int, default=None)
+    p_rt.add_argument("--ga-population", type=int, default=None)
+    p_rt.add_argument("--ga-generations", type=int, default=None)
+    p_rt.add_argument("--qdata-root", default=None)
+    p_rt.add_argument("--alt-config", default=None, help="Pre-qdata staging alt-data JSON config")
+    p_rt.add_argument("--output-dir", default=None)
+    p_rt.add_argument("--seed", type=int, default=None)
+    p_rt.add_argument("--dry-run", action="store_true", help="Run deterministic CI smoke mode")
+    p_rt.set_defaults(func=_cmd_routine)
+
+    p_alt = sub.add_parser("screen-alt", help="Run pre-qdata alt-data PIT screener")
+    p_alt.add_argument("rest", nargs=argparse.REMAINDER)
+    p_alt.set_defaults(func=_cmd_screen_alt)
+
+    parsed = parser.parse_args(argv)
+    return int(parsed.func(parsed) or 0)
 
 
 if __name__ == "__main__":

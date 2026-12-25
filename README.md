@@ -1,40 +1,38 @@
-# QSearch — 量化因子研究与搜索平台
+# QSearch v2
 
-## 核心设计原则
+A 股量化因子发现与自动化研究引擎（单一 `main` 分支）。
 
-1. **任何回测结果在没有 OOS 验证之前都视为随机噪声**
-2. **K < 10 的组合直接标记为过拟合，不纳入分析**
-3. **单一生产配置，版本化，无竞品** — `qsearch/production/config/portfolio_config.json`
-4. **新因子上线必须经过 3 窗口 Walk-Forward OOS 验证**
-5. **连续 3 个月 OOS 为负的因子自动下线**
-6. **方法论错误比参数错误更致命** — 先验证假设，再调参数
-7. **前视偏差是硬错误** — 任何回测必须使用 as-of 日期, 禁止用未来数据填充
+- **数据层**：`quant-data-platform` (`qdata`) + `StagingDataProvider`（未入湖另类数据临时 PIT 叠加与筛选）
+- **评估与治理契约**：`factor-evaluation`（无条件 `MAIN_POOL` 6/7-Gate）+ `alpha-governor`（4 轴因果 regime + 条件因子 C1–C6，`factor_manifest/1.1`）
+- **自动化挖掘**：DeepSeek LLM（带 `max_calls` 预算上限与熔断）+ GA 演化 + GitHub Actions 定时工作流
 
-## 弯路记录 (QuantGPT 教训)
+## 快速开始
 
-| 弯路 | 教训 | 现在的防御 |
-|------|------|-----------|
-| Alpha Zoo 42 阶挖掘 → 0 个生产因子 | 纯 in-sample 高 Sharpe 在搜索算法下是必然结果 | OOS 门禁 + pipeline P6 验证 |
-| K=3 幻象追逐 → +734% 超额 | K<10 是过拟合信号 | K≥10 硬保护 |
-| 43 个互相竞争的最优配置 | 版本控制应由 git 完成 | 单一 `portfolio_config.json` |
-| 21 个策略版本 (hybrid v1-10 + stable v0-11) | 方法论确定后所有变体可归一 | 一种因子加权方法 (OOS Sharpe) |
-| Beta Rotation 9 个版本 → α=0 | 先做诊断再投入工程 | 诊断实验先行 |
+```bash
+# 安装核心与开发依赖
+pip install -e ".[qdata,evaluation,governor,dev]"
 
-## 架构快速索引
+# 环境与契约自检（不会打印任何密钥）
+python -m qsearch doctor
 
-```
-qsearch/
-├── production/          ← 唯一生产入口
-│   ├── pipeline.py      ← 周度选股 + OOS 门禁
-│   └── config/
-│       └── portfolio_config.json  ← 唯一配置 SSOT
-├── core/                ← 共享语义层
-├── engine/              ← 搜索/评估/验证
-├── portfolio/           ← 组合构建 (Layer 7)
-├── monitor/             ← 执行监控 (Layer 8)
-├── governor/            ← 因子治理 (Phase 1-4)
-├── pipeline/            ← 智能管线 (P0-P7)
-└── strategy/ (废弃)     ← 遗留 shim, 已被各模块替代
+# 运行例行挖掘 dry-run 冒烟（无需 QDATA_ROOT / DEEPSEEK_API_KEY）
+python -m qsearch routine --mode all --target-regimes "RISK_ON;RISK_OFF,STRESS" --llm mock --dry-run
+
+# 接入真实数据与 DeepSeek 正式运行
+export QDATA_ROOT=/path/to/qdata
+export DEEPSEEK_API_KEY=sk-...
+python -m qsearch routine --mode all --llm deepseek --llm-budget 12 --output-dir artifacts/routine
+
+# 筛选未入湖的本地 Parquet 另类数据源
+python -m qsearch screen-alt --config examples/alt_data_screen_config.example.json
 ```
 
-详见 `docs/QSEARCH_ARCHITECTURE.md` 和 `CONTEXT.md`。
+## GitHub Actions 自动化
+
+- `.github/workflows/ci.yml`：推送/PR 到 `main` 时执行 AST import 审计、`ruff check` 与 `pytest`。
+- `.github/workflows/routine-mining.yml`：每周六 09:00（UTC+8）自动运行并支持手动触发，输出 `routine_report.md` 至 Step Summary 并上传 `factor_manifest.json` 产物。
+  - 需在仓库 Settings 中配置 Secret `DEEPSEEK_API_KEY`；如需正式连接数据湖，再配置 Variable `QDATA_ROOT`（未配置时自动降级为 `--dry-run` 冒烟）。
+
+## 历史归档
+
+重构前的完整历史代码与研究分支快照已保存在 annotated tag `archive/pre-refactor-20261225`。

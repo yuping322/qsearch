@@ -1,3 +1,10 @@
-"""QSearch v2 routine package (replaced with MiningRoutine in Phase 4)."""
+"""QSearch v2 unattended routine factor mining package."""
 
-__all__: list[str] = []
+from qsearch.routine.config import MiningRoutineConfig
+from qsearch.routine.runner import MiningRoutine, MiningRoutineResult
+
+__all__ = [
+    "MiningRoutine",
+    "MiningRoutineConfig",
+    "MiningRoutineResult",
+]

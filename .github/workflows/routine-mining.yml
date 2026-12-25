@@ -1,0 +1,120 @@
+name: Routine Factor Mining (DeepSeek)
+
+on:
+  schedule:
+    # Weekly every Saturday at 01:00 UTC (09:00 UTC+8)
+    - cron: "0 1 * * 6"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mining mode"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - unconditional
+          - conditional_regime
+      target_regimes:
+        description: "Semicolon-separated regime buckets (e.g. RISK_ON;RISK_OFF,STRESS)"
+        required: false
+        default: "RISK_ON;RISK_OFF,STRESS"
+        type: string
+      llm_budget:
+        description: "Max DeepSeek API calls per run"
+        required: false
+        default: "12"
+        type: string
+      ga_generations:
+        description: "GA generations per mining profile"
+        required: false
+        default: "5"
+        type: string
+      alt_config:
+        description: "Optional pre-qdata staging alt-data JSON config path"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Run deterministic synthetic smoke mode without QDATA_ROOT / API key"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  mine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      QDATA_ROOT: ${{ vars.QDATA_ROOT || '' }}
+    steps:
+      - name: Checkout qsearch
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas scipy pyarrow pyyaml pydantic openai httpx duckdb python-dotenv
+          pip install --no-deps \
+            "git+https://github.com/yuping322/quant-core.git" \
+            "git+https://github.com/yuping322/quant-data-platform.git" \
+            "git+https://github.com/yuping322/factor-evaluation.git" \
+            "git+https://github.com/yuping322/alpha-governor.git"
+          pip install --no-deps -e .
+
+      - name: Health check
+        run: python -m qsearch doctor
+
+      - name: Run MiningRoutine
+        run: |
+          MODE="${{ github.event.inputs.mode || 'all' }}"
+          REGIMES="${{ github.event.inputs.target_regimes || 'RISK_ON;RISK_OFF,STRESS' }}"
+          BUDGET="${{ github.event.inputs.llm_budget || '12' }}"
+          GENS="${{ github.event.inputs.ga_generations || '5' }}"
+          ALT_CFG="${{ github.event.inputs.alt_config || '' }}"
+          DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
+
+          ARGS=(
+            routine
+            --mode "$MODE"
+            --target-regimes "$REGIMES"
+            --llm deepseek
+            --llm-budget "$BUDGET"
+            --ga-generations "$GENS"
+            --output-dir artifacts/routine
+          )
+          if [ -n "$ALT_CFG" ]; then
+            ARGS+=(--alt-config "$ALT_CFG")
+          fi
+          if [ "$DRY_RUN" = "true" ] || [ -z "$QDATA_ROOT" ]; then
+            echo "Running in dry-run mode (explicit dry_run=$DRY_RUN or QDATA_ROOT unset)."
+            ARGS+=(--dry-run)
+          fi
+          python -m qsearch "${ARGS[@]}"
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          REPORT=$(find artifacts/routine -name "routine_report.md" | sort | tail -n 1)
+          if [ -n "$REPORT" ] && [ -f "$REPORT" ]; then
+            cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No routine_report.md generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Routine Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qsearch-routine-${{ github.run_id }}
+          path: artifacts/routine
+          retention-days: 30

@@ -21,20 +21,16 @@ from qsearch.lib._trajectory import analyze_trajectory
 
 logger = logging.getLogger(__name__)
 
-# Operators docstring used to seed LLM generation
-_OPERATORS_DOC = """
-Available operators:
-  Base variables: close, open, high, low, volume, amount, vwap, returns, adv20
+def _build_operators_doc() -> str:
+    """Dynamically assemble operator & field documentation from SSOT registries."""
+    from qsearch.core.operators import to_prompt_text
+    from qsearch.data.staging import DynamicFieldCatalog
 
-  Unary: rank, zscore, sign, abs, log, sqrt, tanh, sigmoid, negate
-  Binary: +, -, *, /
-  Time-series: ts_mean(x, N), ts_std(x, N), ts_sum(x, N), ts_max(x, N),
-               ts_min(x, N), ts_delta(x, N), ts_shift(x, N),
-               ts_rank(x, N), ts_zscore(x, N), decay_linear(x, N),
-               ema(x, N), rsi(x, N)
-  Cross-sectional: rank(x), zscore(x)
-  Two-input ts: ts_corr(x, y, N), ts_cov(x, y, N)
-"""
+    fields = DynamicFieldCatalog.from_base_and_staging().to_prompt_text(max_fields=100)
+    return f"Available fields: {fields}\n\nAvailable operators:\n{to_prompt_text()}"
+
+
+_OPERATORS_DOC = _build_operators_doc()
 
 
 def _build_generation_prompt(
