@@ -217,16 +217,22 @@ def compute_causal_regime_axes(
     breadth_raw = ((close_wide > ma_wide) & valid_ma).sum(axis=1) / valid_ma.sum(axis=1).replace(0, np.nan)
     breadth_z = _trailing_zscore(breadth_raw, cfg.z_window, cfg.min_periods)
 
+    amt_wide: pd.DataFrame | None = None
+    if amount_col in df.columns:
+        amt_wide = (
+            df.pivot(index=date_col, columns=symbol_col, values=amount_col)
+            .reindex_like(close_wide)
+            .astype(np.float64)
+        )
+
     # 2. Size spread: small (bottom 30%) minus large (top 30%) trailing return spread
     #    Bucket membership uses strictly lagged (t-1) size proxy to prevent contemporaneous leakage.
     if market_cap_col and market_cap_col in df.columns:
         size_wide = df.pivot(index=date_col, columns=symbol_col, values=market_cap_col).reindex_like(close_wide).astype(np.float64)
         size_proxy = size_wide.shift(1)
-    elif amount_col in df.columns:
-        amt_wide = df.pivot(index=date_col, columns=symbol_col, values=amount_col).reindex_like(close_wide).astype(np.float64)
+    elif amt_wide is not None:
         size_proxy = amt_wide.rolling(cfg.spread_window, min_periods=1).mean().shift(1)
     else:
-        amt_wide = pd.DataFrame(np.nan, index=close_wide.index, columns=close_wide.columns)
         size_proxy = close_wide.shift(1)
 
     trailing_ret = close_wide.pct_change(cfg.spread_window, fill_method=None)
@@ -239,7 +245,7 @@ def compute_causal_regime_axes(
     size_spread_z = _trailing_zscore(spread_raw, cfg.z_window, cfg.min_periods)
 
     # 3. Concentration: top-10% dollar-amount share of total market amount
-    if amount_col in df.columns:
+    if amt_wide is not None:
         amt_vals = amt_wide.clip(lower=0.0)
         amt_ranks = amt_vals.rank(axis=1, pct=True)
         total_amt = amt_vals.sum(axis=1).replace(0.0, np.nan)

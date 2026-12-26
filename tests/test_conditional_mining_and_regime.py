@@ -87,6 +87,30 @@ def test_causal_regime_series_strict_no_lookahead() -> None:
     assert list(hist_orig["regime_label"]) == list(hist_pert["regime_label"])
 
 
+def test_causal_regime_series_with_market_cap_and_amount() -> None:
+    df = _make_long_market(n_dates=160, n_stocks=20, seed=19)
+    df["cap"] = df["amount"] * 20.0
+    axis_cfg = RegimeAxisConfig(ma_window=10, spread_window=10, vol_short=10, vol_long=30, z_window=40, min_periods=10)
+
+    reg_orig = compute_causal_regime_series(df, market_cap_col="cap", axis_config=axis_cfg)
+    assert set(reg_orig["regime_label"].unique()).issubset(set(REGIME_LABELS))
+    assert reg_orig["concentration_z"].notna().any()
+
+    cutoff = reg_orig.index[110]
+    df_pert = df.copy()
+    future_mask = pd.to_datetime(df_pert["trade_date"]) > cutoff
+    df_pert.loc[future_mask, "close"] = df_pert.loc[future_mask, "close"] * 3.5 + 100.0
+    df_pert.loc[future_mask, "amount"] = df_pert.loc[future_mask, "amount"] * 12.0
+    df_pert.loc[future_mask, "cap"] = df_pert.loc[future_mask, "cap"] * 5.0
+
+    reg_pert = compute_causal_regime_series(df_pert, market_cap_col="cap", axis_config=axis_cfg)
+    hist_orig = reg_orig.loc[:cutoff]
+    hist_pert = reg_pert.loc[:cutoff]
+    for col in ("breadth_z", "size_spread_z", "concentration_z", "vol_ts_z"):
+        np.testing.assert_allclose(hist_orig[col].to_numpy(), hist_pert[col].to_numpy(), atol=0.0, rtol=0.0)
+    assert list(hist_orig["regime_label"]) == list(hist_pert["regime_label"])
+
+
 def test_conditional_vs_unconditional_fitness_distinguishes_specialist() -> None:
     dates = pd.bdate_range("2020-01-01", periods=320)
     labels = pd.Series(
