@@ -1,0 +1,1075 @@
+{
+  "schema_version": "qsearch_research_memory/1.0",
+  "updated_at": "2026-12-26T01:04:37.660504+00:00",
+  "directions": [
+    {
+      "direction_id": "dividend_vol_adjusted",
+      "title": "波动率调整股息率（高股息稳健现金流）",
+      "thesis": "高股息率除以波动率/回撤代理，强化纯多头 Q5 在 2x 压力成本下的正超额与低回撤。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "div",
+        "add",
+        "ts_std",
+        "ts_mean"
+      ],
+      "seed_fields": [
+        "dividend_yield",
+        "returns",
+        "close",
+        "ep"
+      ],
+      "status": "promising",
+      "source": "seed",
+      "attempts": 2,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 2,
+      "admitted_count": 0,
+      "near_miss_count": 2,
+      "best_score": 1.012035,
+      "best_expression": "rank(div(dividend_yield, add(ts_std(returns, 60), 0.005)))",
+      "failure_counts": {
+        "gate_batch_fdr": 2
+      },
+      "lessons": [
+        "唯一实现 Q5 2x 压力成本正超额方向（llm_uncond_low_vol_high_dividend: Q5=+1.45%, 2x_stress=+0.77%, 8Y_IR=0.764, 仅差 gate_batch_fdr）。"
+      ],
+      "last_tried_run": "deepseek_pilot_20261225"
+    },
+    {
+      "direction_id": "earnings_yield_vol_stability",
+      "title": "盈利收益率波动稳定性",
+      "thesis": "刻画估值安全边际与盈利价格波动稳定度的比值，寻找与动量/反转低相关的长半衰期因子。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "div",
+        "ts_std",
+        "ts_mean",
+        "ema"
+      ],
+      "seed_fields": [
+        "ep",
+        "bp",
+        "returns",
+        "turnover_rate_f"
+      ],
+      "status": "exhausted",
+      "source": "seed",
+      "attempts": 4,
+      "consecutive_zero_yield_runs": 4,
+      "candidates_tested": 4,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 1.058512,
+      "best_expression": "rank(div(ep, add(abs(ts_std(returns, 60)), 0.01)))",
+      "failure_counts": {
+        "gate2_predictive_power": 4,
+        "gate6_long_only_tradability": 4,
+        "gate7_style_neutralization": 1
+      },
+      "lessons": [
+        "[baseline_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=0.918，主因: gate2_predictive_power(2), gate6_long_only_tradability(2), gate7_style_neutralization(1)）",
+        "[baseline_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=0.918，主因: gate2_predictive_power(3), gate6_long_only_tradability(3), gate7_style_neutralization(1)）",
+        "[deepseek_pilot_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=1.059，主因: gate2_predictive_power(4), gate6_long_only_tradability(4), gate7_style_neutralization(1)）"
+      ],
+      "last_tried_run": "deepseek_pilot_20261225"
+    },
+    {
+      "direction_id": "volume_dispersion_microstructure",
+      "title": "成交量相对离散度与微观结构稳定性",
+      "thesis": "衡量成交量相对于自身均值的离散程度与偏度特征，识别机构锁仓与噪声交易退潮。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_std",
+        "ts_mean",
+        "div",
+        "negate",
+        "ts_corr"
+      ],
+      "seed_fields": [
+        "volume",
+        "amount",
+        "turnover_rate_f",
+        "volume_ratio"
+      ],
+      "status": "promising",
+      "source": "seed",
+      "attempts": 3,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 3,
+      "admitted_count": 2,
+      "near_miss_count": 0,
+      "best_score": 1.203917,
+      "best_expression": "negate(rank(ts_std(div(volume, add(ts_mean(volume, 20), 1.0)), 20)))",
+      "failure_counts": {
+        "gate6_long_only_tradability": 3
+      },
+      "lessons": [],
+      "last_tried_run": "deepseek_pilot_20261225"
+    },
+    {
+      "direction_id": "turnover_term_structure",
+      "title": "换手率期限结构斜率",
+      "thesis": "对比短期与中长期换手率/成交活跃度的收敛或扩张，捕捉筹码沉淀与低拥挤度切换。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_mean",
+        "ema",
+        "div",
+        "sub",
+        "decay_linear"
+      ],
+      "seed_fields": [
+        "turnover_rate_f",
+        "turnover_rate",
+        "volume",
+        "amount"
+      ],
+      "status": "promising",
+      "source": "seed",
+      "attempts": 4,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 4,
+      "admitted_count": 3,
+      "near_miss_count": 0,
+      "best_score": 1.43556,
+      "best_expression": "-rank(ts_corr(close, volume, 20))",
+      "failure_counts": {
+        "gate6_long_only_tradability": 4,
+        "gate2_predictive_power": 1
+      },
+      "lessons": [],
+      "last_tried_run": "baseline_20261225"
+    },
+    {
+      "direction_id": "gap_reversion_liquidity",
+      "title": "隔夜跳空与流动性交互反转",
+      "thesis": "结合开盘隔夜跳空与成交量/价差流动性特征，区分消息驱动真突破与情绪过度高开回落。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_shift",
+        "ts_mean",
+        "div",
+        "mul",
+        "ts_corr"
+      ],
+      "seed_fields": [
+        "open",
+        "close",
+        "high",
+        "low",
+        "amount",
+        "volume"
+      ],
+      "status": "active",
+      "source": "seed",
+      "attempts": 3,
+      "consecutive_zero_yield_runs": 1,
+      "candidates_tested": 3,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 1.250103,
+      "best_expression": "-rank(ts_mean((high - max(open, close)) / (close + 0.001), 20))",
+      "failure_counts": {
+        "gate4_low_corr_incremental": 2,
+        "gate6_long_only_tradability": 3,
+        "gate2_predictive_power": 1
+      },
+      "lessons": [
+        "[baseline_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=1.065，主因: gate6_long_only_tradability(2), gate4_low_corr_incremental(1), gate2_predictive_power(1)）",
+        "[baseline_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=1.250，主因: gate6_long_only_tradability(3), gate4_low_corr_incremental(2), gate2_predictive_power(1)）"
+      ],
+      "last_tried_run": "baseline_20261225"
+    },
+    {
+      "direction_id": "vol_of_vol_asymmetry",
+      "title": "波动率的波动率与上下行非对称性",
+      "thesis": "用滚动波动率的变异系数及上下影线/振幅不对称度量尾部风险厌恶溢价。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_std",
+        "ts_mean",
+        "div",
+        "sub",
+        "max",
+        "min"
+      ],
+      "seed_fields": [
+        "returns",
+        "high",
+        "low",
+        "open",
+        "close"
+      ],
+      "status": "unexplored",
+      "source": "seed",
+      "attempts": 0,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 0,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {},
+      "lessons": [],
+      "last_tried_run": ""
+    },
+    {
+      "direction_id": "intraday_tail_skew",
+      "title": "日内价格位置与尾盘承接偏度",
+      "thesis": "刻画收盘相对 VWAP / 日内区间位置的连续分布与量能配合，寻找低相关微观反转。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_mean",
+        "ts_corr",
+        "div",
+        "sub",
+        "ts_zscore"
+      ],
+      "seed_fields": [
+        "close",
+        "open",
+        "high",
+        "low",
+        "vwap",
+        "volume"
+      ],
+      "status": "active",
+      "source": "seed",
+      "attempts": 3,
+      "consecutive_zero_yield_runs": 1,
+      "candidates_tested": 3,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.738012,
+      "best_expression": "negate(rank(ts_corr(div(sub(close, open), add(abs(open), 0.001)), div(sub(high, low), add(abs(close), 0.001)), 10)))",
+      "failure_counts": {
+        "gate2_predictive_power": 2,
+        "gate6_long_only_tradability": 3,
+        "gate3_half_life": 1,
+        "gate6_overlay_tradability": 1
+      },
+      "lessons": [
+        "[deepseek_pilot_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=0.738，主因: gate2_predictive_power(2), gate6_long_only_tradability(2)）",
+        "[deepseek_pilot_20261225] 自动淘汰死胡同（零准入/零近似命中，best_score=0.738，主因: gate6_long_only_tradability(3), gate2_predictive_power(2), gate3_half_life(1)）"
+      ],
+      "last_tried_run": "deepseek_pilot_20261225"
+    },
+    {
+      "direction_id": "risk_on_liquidity_elasticity",
+      "title": "RISK_ON 流动性弹性与资金承接",
+      "thesis": "在风险偏好扩张期衡量单位成交额变化对应的价格弹性，挖掘非纯市值暴露的进攻型因子。",
+      "mode": "conditional_regime",
+      "target_regimes": [
+        "RISK_ON"
+      ],
+      "seed_operators": [
+        "rank",
+        "ts_corr",
+        "ts_delta",
+        "log",
+        "div",
+        "ts_mean"
+      ],
+      "seed_fields": [
+        "returns",
+        "amount",
+        "volume",
+        "turnover_rate_f",
+        "volume_ratio"
+      ],
+      "status": "unexplored",
+      "source": "seed",
+      "attempts": 0,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 0,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {},
+      "lessons": [],
+      "last_tried_run": ""
+    },
+    {
+      "direction_id": "risk_on_trend_quality",
+      "title": "RISK_ON 低噪声趋势质量",
+      "thesis": "在 RISK_ON 期偏好沿趋势低换手、低波动稳步推进的标的，控制压力期反转毒性。",
+      "mode": "conditional_regime",
+      "target_regimes": [
+        "RISK_ON"
+      ],
+      "seed_operators": [
+        "rank",
+        "ts_mean",
+        "ts_std",
+        "div",
+        "ts_delta",
+        "decay_linear"
+      ],
+      "seed_fields": [
+        "close",
+        "returns",
+        "turnover_rate_f",
+        "volume",
+        "vwap"
+      ],
+      "status": "unexplored",
+      "source": "seed",
+      "attempts": 0,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 0,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {},
+      "lessons": [],
+      "last_tried_run": ""
+    },
+    {
+      "direction_id": "margin_deleveraging_regime",
+      "title": "RISK_OFF/STRESS 两融去杠杆防御",
+      "thesis": "在风险收缩与压力期，融资净买入较低或杠杆余额回落的标的更具抗跌韧性。",
+      "mode": "conditional_regime",
+      "target_regimes": [
+        "RISK_OFF",
+        "STRESS"
+      ],
+      "seed_operators": [
+        "negate",
+        "rank",
+        "ts_mean",
+        "ts_delta",
+        "div",
+        "ts_zscore"
+      ],
+      "seed_fields": [
+        "margin_net_buy_ratio",
+        "margin_rzye",
+        "margin_rqye",
+        "amount"
+      ],
+      "status": "promising",
+      "source": "seed",
+      "attempts": 1,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 1,
+      "admitted_count": 0,
+      "near_miss_count": 1,
+      "best_score": 2.238635,
+      "best_expression": "negate(rank(ts_mean(margin_net_buy_ratio, 10)))",
+      "failure_counts": {
+        "C2_hac_interaction_tstat": 1,
+        "C6_block_permutation_null": 1
+      },
+      "lessons": [
+        "tICIR=2.313, HACt=2.126(thr=2.5), STRESS ICIR=3.193, OOS_inIR=8.126；建议深挖 15d/20d 窗口及与 margin_bal_norm 正交。"
+      ],
+      "last_tried_run": "deepseek_pilot_20261225"
+    },
+    {
+      "direction_id": "risk_off_defensive_cashflow",
+      "title": "RISK_OFF/STRESS 盈利估值安全垫防御",
+      "thesis": "压力态聚焦盈利收益率/股息率与低价位拥挤度的防御组合，检验正 HAC 交互效应。",
+      "mode": "conditional_regime",
+      "target_regimes": [
+        "RISK_OFF",
+        "STRESS"
+      ],
+      "seed_operators": [
+        "rank",
+        "div",
+        "mul",
+        "ts_mean",
+        "ts_min",
+        "ts_max"
+      ],
+      "seed_fields": [
+        "ep",
+        "bp",
+        "dividend_yield",
+        "close",
+        "low",
+        "high",
+        "log_mktcap"
+      ],
+      "status": "unexplored",
+      "source": "seed",
+      "attempts": 0,
+      "consecutive_zero_yield_runs": 0,
+      "candidates_tested": 0,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {},
+      "lessons": [],
+      "last_tried_run": ""
+    },
+    {
+      "direction_id": "naive_amihud_illiq",
+      "title": "朴素 Amihud 非流动性因子（已淘汰）",
+      "thesis": "20日 |ret|/amount 在 2019-2023 IS 尚可但 2024-2026 OOS 崩塌且与标准锚点完全共线。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_mean",
+        "abs",
+        "div"
+      ],
+      "seed_fields": [
+        "returns",
+        "amount"
+      ],
+      "status": "exhausted",
+      "source": "seed",
+      "attempts": 2,
+      "consecutive_zero_yield_runs": 2,
+      "candidates_tested": 1,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.54,
+      "best_expression": "rank(ts_mean(abs(returns) / (amount + 1.0), 20))",
+      "failure_counts": {
+        "gate2_predictive_power": 1,
+        "gate3_half_life": 1,
+        "gate4_low_corr_incremental": 1,
+        "gate6_long_only_tradability": 1
+      },
+      "lessons": [
+        "[seed_20261225] PIT CSI800 8Y 失败: OOS IR=-0.036, 半衰期=3.1d, max|r|=1.000 (完全共线), 淘汰避免浪费算力。"
+      ],
+      "last_tried_run": "baseline_20261225"
+    },
+    {
+      "direction_id": "naive_low_vol_risk_off",
+      "title": "朴素低波动/低换手 RISK_OFF 防御（已淘汰）",
+      "thesis": "假设低波/低换手在 RISK_OFF/STRESS 更强，实测 HAC 交互 t 值为负（反而在 RISK_ON 更显著）。",
+      "mode": "conditional_regime",
+      "target_regimes": [
+        "RISK_OFF",
+        "STRESS"
+      ],
+      "seed_operators": [
+        "negate",
+        "rank",
+        "ts_std",
+        "ts_mean"
+      ],
+      "seed_fields": [
+        "returns",
+        "turnover_rate_f",
+        "dividend_yield"
+      ],
+      "status": "exhausted",
+      "source": "seed",
+      "attempts": 2,
+      "consecutive_zero_yield_runs": 2,
+      "candidates_tested": 4,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.45,
+      "best_expression": "-rank(ts_std(returns, 20))",
+      "failure_counts": {
+        "C2_hac_interaction_tstat": 4,
+        "C6_block_permutation_null": 4
+      },
+      "lessons": [
+        "[seed_20261225] ro_low_vol_20d HACt=-2.02(permP=0.983), ro_low_turnover HACt=-2.29(permP=0.992), 均在 RISK_ON 更强，淘汰错误假设。"
+      ],
+      "last_tried_run": "deepseek_pilot_20261225"
+    }
+  ],
+  "tried_expressions": {
+    "conditional_regime|RISK_OFF,STRESS|negate(rank(ts_mean(margin_net_buy_ratio,10)))": {
+      "expr_key": "conditional_regime|RISK_OFF,STRESS|negate(rank(ts_mean(margin_net_buy_ratio,10)))",
+      "expression": "negate(rank(ts_mean(margin_net_buy_ratio, 10)))",
+      "direction_id": "margin_deleveraging_regime",
+      "mode": "conditional_regime",
+      "target_regimes": [
+        "RISK_OFF",
+        "STRESS"
+      ],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": true,
+      "score": 2.238635,
+      "failed_gates": [
+        "C2_hac_interaction_tstat",
+        "C6_block_permutation_null"
+      ],
+      "metrics": {
+        "name": "llm_ro_stress_margin_deleveragin",
+        "route": "REJECT",
+        "admitted": false,
+        "target_icir_oos": 2.313455,
+        "interaction_tstat": 2.126404,
+        "loeo_min_icir": 2.144529,
+        "perm_pvalue": 0.141429
+      }
+    },
+    "unconditional||-rank(ts_corr(close,volume,20))": {
+      "expr_key": "unconditional||-rank(ts_corr(close,volume,20))",
+      "expression": "-rank(ts_corr(close, volume, 20))",
+      "direction_id": "turnover_term_structure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "GATE_ONLY",
+      "admitted": true,
+      "near_miss": false,
+      "score": 1.43556,
+      "failed_gates": [
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "vol_price_corr_20d",
+        "route": "GATE_ONLY",
+        "admitted": true,
+        "icir": 1.189323,
+        "neut_icir": 1.681796,
+        "stress_top_active_excess": -0.04596
+      }
+    },
+    "unconditional||-rank(ts_corr(returns,volume,10))": {
+      "expr_key": "unconditional||-rank(ts_corr(returns,volume,10))",
+      "expression": "-rank(ts_corr(returns, volume, 10))",
+      "direction_id": "turnover_term_structure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.446012,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "ret_vol_corr_10d",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.257414,
+        "neut_icir": 0.63461,
+        "stress_top_active_excess": -0.079305
+      }
+    },
+    "unconditional||-rank(ts_mean((close-open)/(open+0.001),20))": {
+      "expr_key": "unconditional||-rank(ts_mean((close-open)/(open+0.001),20))",
+      "expression": "-rank(ts_mean((close - open) / (open + 0.001), 20))",
+      "direction_id": "gap_reversion_liquidity",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 1.065449,
+      "failed_gates": [
+        "gate4_low_corr_incremental",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "intraday_rev_20d",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.833292,
+        "neut_icir": 1.297607,
+        "stress_top_active_excess": -0.089132
+      }
+    },
+    "unconditional||-rank(ts_mean((high-max(open,close))/(close+0.001),20))": {
+      "expr_key": "unconditional||-rank(ts_mean((high-max(open,close))/(close+0.001),20))",
+      "expression": "-rank(ts_mean((high - max(open, close)) / (close + 0.001), 20))",
+      "direction_id": "gap_reversion_liquidity",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 1.250103,
+      "failed_gates": [
+        "gate4_low_corr_incremental",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "upper_shadow_20d",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 1.063011,
+        "neut_icir": 1.437195,
+        "stress_top_active_excess": -0.045751
+      }
+    },
+    "unconditional||-rank(ts_mean(margin_net_buy_ratio,20))": {
+      "expr_key": "unconditional||-rank(ts_mean(margin_net_buy_ratio,20))",
+      "expression": "-rank(ts_mean(margin_net_buy_ratio, 20))",
+      "direction_id": "volume_dispersion_microstructure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.715639,
+      "failed_gates": [
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "margin_net_buy_20d",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.886882,
+        "neut_icir": 0.544397,
+        "stress_top_active_excess": -0.066014
+      }
+    },
+    "unconditional||-rank(ts_mean(margin_rzye,20)/(ts_mean(amount,20)+1.0))": {
+      "expr_key": "unconditional||-rank(ts_mean(margin_rzye,20)/(ts_mean(amount,20)+1.0))",
+      "expression": "-rank(ts_mean(margin_rzye, 20) / (ts_mean(amount, 20) + 1.0))",
+      "direction_id": "volume_dispersion_microstructure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "GATE_ONLY",
+      "admitted": true,
+      "near_miss": false,
+      "score": 1.140741,
+      "failed_gates": [
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "margin_bal_norm",
+        "route": "GATE_ONLY",
+        "admitted": true,
+        "icir": -0.962846,
+        "neut_icir": 1.318636,
+        "stress_top_active_excess": -0.034595
+      }
+    },
+    "unconditional||-rank(ts_mean(open/(ts_shift(close,1)+0.001)-1,20))": {
+      "expr_key": "unconditional||-rank(ts_mean(open/(ts_shift(close,1)+0.001)-1,20))",
+      "expression": "-rank(ts_mean(open / (ts_shift(close, 1) + 0.001) - 1, 20))",
+      "direction_id": "gap_reversion_liquidity",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.984545,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "overnight_rev_20d",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": -0.639715,
+        "neut_icir": 1.329375,
+        "stress_top_active_excess": -0.05111
+      }
+    },
+    "unconditional||-rank(ts_mean(turnover_rate_f,20))": {
+      "expr_key": "unconditional||-rank(ts_mean(turnover_rate_f,20))",
+      "expression": "-rank(ts_mean(turnover_rate_f, 20))",
+      "direction_id": "turnover_term_structure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "GATE_ONLY",
+      "admitted": true,
+      "near_miss": false,
+      "score": 1.368757,
+      "failed_gates": [
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "low_turnover_20d",
+        "route": "GATE_ONLY",
+        "admitted": true,
+        "icir": 1.190183,
+        "neut_icir": 1.547331,
+        "stress_top_active_excess": -0.032317
+      }
+    },
+    "unconditional||-rank(ts_std(turnover_rate_f,20)/(ts_mean(turnover_rate_f,20)+0.001))": {
+      "expr_key": "unconditional||-rank(ts_std(turnover_rate_f,20)/(ts_mean(turnover_rate_f,20)+0.001))",
+      "expression": "-rank(ts_std(turnover_rate_f, 20) / (ts_mean(turnover_rate_f, 20) + 0.001))",
+      "direction_id": "turnover_term_structure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "GATE_ONLY",
+      "admitted": true,
+      "near_miss": false,
+      "score": 1.374754,
+      "failed_gates": [
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "turnover_stability_20d",
+        "route": "GATE_ONLY",
+        "admitted": true,
+        "icir": 1.385296,
+        "neut_icir": 1.364212,
+        "stress_top_active_excess": -0.048705
+      }
+    },
+    "unconditional||negate(rank(ts_corr(div(sub(close,open),add(abs(open),0.001)),div(sub(high,low),add(abs(close),0.001)),10)))": {
+      "expr_key": "unconditional||negate(rank(ts_corr(div(sub(close,open),add(abs(open),0.001)),div(sub(high,low),add(abs(close),0.001)),10)))",
+      "expression": "negate(rank(ts_corr(div(sub(close, open), add(abs(open), 0.001)), div(sub(high, low), add(abs(close), 0.001)), 10)))",
+      "direction_id": "intraday_tail_skew",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.738012,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "llm_uncond_intraday_reversal_asy",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.520523,
+        "neut_icir": 0.955501,
+        "stress_top_active_excess": -0.07671
+      }
+    },
+    "unconditional||negate(rank(ts_std(div(volume,add(ts_mean(volume,20),1.0)),20)))": {
+      "expr_key": "unconditional||negate(rank(ts_std(div(volume,add(ts_mean(volume,20),1.0)),20)))",
+      "expression": "negate(rank(ts_std(div(volume, add(ts_mean(volume, 20), 1.0)), 20)))",
+      "direction_id": "volume_dispersion_microstructure",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "GATE_ONLY",
+      "admitted": true,
+      "near_miss": false,
+      "score": 1.203917,
+      "failed_gates": [
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "llm_uncond_volume_dispersion_sta",
+        "route": "GATE_ONLY",
+        "admitted": true,
+        "icir": 1.241175,
+        "neut_icir": 1.166659,
+        "stress_top_active_excess": -0.05799
+      }
+    },
+    "unconditional||rank(bp)": {
+      "expr_key": "unconditional||rank(bp)",
+      "expression": "rank(bp)",
+      "direction_id": "earnings_yield_vol_stability",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.288231,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability",
+        "gate7_style_neutralization"
+      ],
+      "metrics": {
+        "name": "bp_val",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.576461,
+        "neut_icir": 0.0,
+        "stress_top_active_excess": -0.014441
+      }
+    },
+    "unconditional||rank(div(dividend_yield,add(ts_std(returns,60),0.005)))": {
+      "expr_key": "unconditional||rank(div(dividend_yield,add(ts_std(returns,60),0.005)))",
+      "expression": "rank(div(dividend_yield, add(ts_std(returns, 60), 0.005)))",
+      "direction_id": "dividend_vol_adjusted",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": true,
+      "score": 1.012035,
+      "failed_gates": [
+        "gate_batch_fdr"
+      ],
+      "metrics": {
+        "name": "llm_uncond_low_vol_high_dividend",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.763543,
+        "neut_icir": 1.260527,
+        "stress_top_active_excess": 0.007746
+      }
+    },
+    "unconditional||rank(div(ep,add(abs(ts_std(returns,60)),0.01)))": {
+      "expr_key": "unconditional||rank(div(ep,add(abs(ts_std(returns,60)),0.01)))",
+      "expression": "rank(div(ep, add(abs(ts_std(returns, 60)), 0.01)))",
+      "direction_id": "earnings_yield_vol_stability",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 1.058512,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "llm_uncond_cashflow_yield_qualit",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.680843,
+        "neut_icir": 1.43618,
+        "stress_top_active_excess": -0.007899
+      }
+    },
+    "unconditional||rank(div(ts_delta(close,30),add(ts_sum(abs(ts_delta(close,1)),30),0.001)))": {
+      "expr_key": "unconditional||rank(div(ts_delta(close,30),add(ts_sum(abs(ts_delta(close,1)),30),0.001)))",
+      "expression": "rank(div(ts_delta(close, 30), add(ts_sum(abs(ts_delta(close, 1)), 30), 0.001)))",
+      "direction_id": "intraday_tail_skew",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.684674,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "llm_uncond_price_efficiency_tren",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": -0.659439,
+        "neut_icir": 0.709909,
+        "stress_top_active_excess": -0.06924
+      }
+    },
+    "unconditional||rank(dividend_yield)": {
+      "expr_key": "unconditional||rank(dividend_yield)",
+      "expression": "rank(dividend_yield)",
+      "direction_id": "dividend_vol_adjusted",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": true,
+      "score": 0.933247,
+      "failed_gates": [
+        "gate_batch_fdr"
+      ],
+      "metrics": {
+        "name": "div_yield",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.735219,
+        "neut_icir": 1.131275,
+        "stress_top_active_excess": 0.00854
+      }
+    },
+    "unconditional||rank(ep)": {
+      "expr_key": "unconditional||rank(ep)",
+      "expression": "rank(ep)",
+      "direction_id": "earnings_yield_vol_stability",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.917658,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "ep_val",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.626553,
+        "neut_icir": 1.208764,
+        "stress_top_active_excess": -0.013077
+      }
+    },
+    "unconditional||rank(mul(ts_mean(margin_net_buy_ratio,10),negate(ts_mean(turnover_rate_f,10))))": {
+      "expr_key": "unconditional||rank(mul(ts_mean(margin_net_buy_ratio,10),negate(ts_mean(turnover_rate_f,10))))",
+      "expression": "rank(mul(ts_mean(margin_net_buy_ratio, 10), negate(ts_mean(turnover_rate_f, 10))))",
+      "direction_id": "intraday_tail_skew",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "deepseek_pilot_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.729152,
+      "failed_gates": [
+        "gate3_half_life",
+        "gate6_long_only_tradability",
+        "gate6_overlay_tradability"
+      ],
+      "metrics": {
+        "name": "llm_uncond_turnover_margin_netbu",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.811325,
+        "neut_icir": 0.64698,
+        "stress_top_active_excess": -0.062778
+      }
+    },
+    "unconditional||zscore(ep)+zscore(bp)": {
+      "expr_key": "unconditional||zscore(ep)+zscore(bp)",
+      "expression": "zscore(ep) + zscore(bp)",
+      "direction_id": "earnings_yield_vol_stability",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "run_id": "baseline_20261225",
+      "route": "REJECT",
+      "admitted": false,
+      "near_miss": false,
+      "score": 0.849073,
+      "failed_gates": [
+        "gate2_predictive_power",
+        "gate6_long_only_tradability"
+      ],
+      "metrics": {
+        "name": "val_quality_combo",
+        "route": "REJECT",
+        "admitted": false,
+        "icir": 0.575298,
+        "neut_icir": 1.122848,
+        "stress_top_active_excess": -0.014041
+      }
+    }
+  },
+  "admitted_factors": {
+    "llm_uncond_volume_dispersion_sta": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "negate(rank(ts_std(div(volume, add(ts_mean(volume, 20), 1.0)), 20)))",
+      "regime_affinity": 0
+    },
+    "low_turnover_20d": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_mean(turnover_rate_f, 20))",
+      "regime_affinity": 0
+    },
+    "margin_bal_norm": {
+      "route": "GATE_ONLY",
+      "direction": -1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_mean(margin_rzye, 20) / (ts_mean(amount, 20) + 1.0))",
+      "regime_affinity": 0
+    },
+    "on_ga_0": {
+      "route": "CONDITIONAL_REGIME",
+      "direction": -1,
+      "best_horizon": 5,
+      "gate6_pass": true,
+      "qsearch_expression": "amount",
+      "regime_affinity": 1,
+      "target_regimes": [
+        "RISK_ON"
+      ],
+      "valid_regime": "RISK_ON",
+      "conditional_icir_by_regime": {
+        "NEUTRAL": 0.6217408743534393,
+        "RISK_OFF": 0.9920638085100336,
+        "RISK_ON": 3.1815492737774176,
+        "STRESS": 0.7950092224782347
+      },
+      "off_regime_floor_ic": 0.014329473274579146
+    },
+    "on_turnover_std": {
+      "route": "CONDITIONAL_REGIME",
+      "direction": 1,
+      "best_horizon": 5,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_std(turnover_rate_f, 20))",
+      "regime_affinity": 1,
+      "target_regimes": [
+        "RISK_ON"
+      ],
+      "valid_regime": "RISK_ON",
+      "conditional_icir_by_regime": {
+        "NEUTRAL": 2.076220057611168,
+        "RISK_OFF": 1.459964610500005,
+        "RISK_ON": 3.5615812057988694,
+        "STRESS": -1.2034580358801006
+      },
+      "off_regime_floor_ic": -0.035292701616484935
+    },
+    "turnover_stability_20d": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_std(turnover_rate_f, 20) / (ts_mean(turnover_rate_f, 20) + 0.001))",
+      "regime_affinity": 0
+    },
+    "vol_price_corr_20d": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_corr(close, volume, 20))",
+      "regime_affinity": 0
+    }
+  },
+  "runs": [
+    {
+      "run_id": "baseline_20261225",
+      "generated_at": "2026-12-26T00:33:43+00:00",
+      "note": "Real 2019-2026 PIT CSI800 baseline (14 unconditional + 14 conditional + margin staging).",
+      "admitted_this_run": 6,
+      "cumulative_admitted_total": 6
+    },
+    {
+      "run_id": "deepseek_pilot_20261225",
+      "generated_at": "2026-12-26T00:51:41+00:00",
+      "note": "Live DeepSeek pilot (3 calls, $0.0033, 18/18 valid & Gate-0 causal).",
+      "admitted_this_run": 1,
+      "cumulative_admitted_total": 7
+    }
+  ]
+}

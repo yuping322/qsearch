@@ -1,0 +1,86 @@
+{
+  "schema_version": "factor_manifest/1.1",
+  "factor_compute_commit": "local-verify",
+  "factor_evaluation_commit": "local-verify",
+  "generated_at": "2026-12-26T01:04:37.661978+00:00",
+  "factors": {
+    "llm_uncond_volume_dispersion_sta": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "negate(rank(ts_std(div(volume, add(ts_mean(volume, 20), 1.0)), 20)))",
+      "regime_affinity": 0
+    },
+    "low_turnover_20d": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_mean(turnover_rate_f, 20))",
+      "regime_affinity": 0
+    },
+    "margin_bal_norm": {
+      "route": "GATE_ONLY",
+      "direction": -1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_mean(margin_rzye, 20) / (ts_mean(amount, 20) + 1.0))",
+      "regime_affinity": 0
+    },
+    "on_ga_0": {
+      "route": "CONDITIONAL_REGIME",
+      "direction": -1,
+      "best_horizon": 5,
+      "gate6_pass": true,
+      "qsearch_expression": "amount",
+      "regime_affinity": 1,
+      "target_regimes": [
+        "RISK_ON"
+      ],
+      "valid_regime": "RISK_ON",
+      "conditional_icir_by_regime": {
+        "NEUTRAL": 0.6217408743534393,
+        "RISK_OFF": 0.9920638085100336,
+        "RISK_ON": 3.1815492737774176,
+        "STRESS": 0.7950092224782347
+      },
+      "off_regime_floor_ic": 0.014329473274579146
+    },
+    "on_turnover_std": {
+      "route": "CONDITIONAL_REGIME",
+      "direction": 1,
+      "best_horizon": 5,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_std(turnover_rate_f, 20))",
+      "regime_affinity": 1,
+      "target_regimes": [
+        "RISK_ON"
+      ],
+      "valid_regime": "RISK_ON",
+      "conditional_icir_by_regime": {
+        "NEUTRAL": 2.076220057611168,
+        "RISK_OFF": 1.459964610500005,
+        "RISK_ON": 3.5615812057988694,
+        "STRESS": -1.2034580358801006
+      },
+      "off_regime_floor_ic": -0.035292701616484935
+    },
+    "turnover_stability_20d": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_std(turnover_rate_f, 20) / (ts_mean(turnover_rate_f, 20) + 0.001))",
+      "regime_affinity": 0
+    },
+    "vol_price_corr_20d": {
+      "route": "GATE_ONLY",
+      "direction": 1,
+      "best_horizon": 20,
+      "gate6_pass": true,
+      "qsearch_expression": "-rank(ts_corr(close, volume, 20))",
+      "regime_affinity": 0
+    }
+  }
+}

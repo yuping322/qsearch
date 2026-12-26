@@ -49,6 +49,7 @@ from qsearch.engine.fe_admission_bridge import (
 from qsearch.engine.ga.search import GASearch
 from qsearch.engine.llm.client import DeepSeekClient
 from qsearch.routine.config import MiningRoutineConfig
+from qsearch.routine.memory import DirectionRecord, ResearchMemory
 
 logger = logging.getLogger(__name__)
 
@@ -250,6 +251,13 @@ class MiningRoutine:
                     )
         return profiles
 
+    def _has_llm_budget(self, llm_client: DeepSeekClient | None) -> bool:
+        if llm_client is None:
+            return False
+        if llm_client.max_calls is None:
+            return True
+        return llm_client.total_calls < llm_client.max_calls
+
     def _mine_profile(
         self,
         profile: MiningProfile,
@@ -257,14 +265,30 @@ class MiningRoutine:
         catalog: DynamicFieldCatalog,
         regime_labels: pd.Series,
         llm_client: DeepSeekClient | None,
-    ) -> dict[str, str]:
-        """Return ``{candidate_name: expression}`` for one MiningProfile."""
+        *,
+        memory: ResearchMemory | None = None,
+        direction: DirectionRecord | None = None,
+        seed_offset: int = 0,
+    ) -> tuple[dict[str, str], int]:
+        """Return ``({candidate_name: expression}, skipped_duplicates)`` for one profile."""
+        focus_dir = ""
+        existing_summary = ""
+        avoid_summary = ""
+        if memory is not None:
+            focus_dir, existing_summary, avoid_summary = memory.build_prompt_context(
+                profile.mode, profile.target_regimes, direction
+            )
+
         raw_cands: list[dict[str, Any]] = []
-        if llm_client is not None:
+        if self._has_llm_budget(llm_client):
             try:
+                assert llm_client is not None
                 raw_cands = llm_client.generate_candidates_for_profile(
                     profile,
                     allowed_fields=catalog.ordered_fields(max_fields=100),
+                    existing_summary=existing_summary,
+                    focus_direction=focus_dir,
+                    avoid_summary=avoid_summary,
                     n=self.cfg.llm_candidates_per_mode,
                 )
             except Exception as exc:
@@ -273,6 +297,8 @@ class MiningRoutine:
             raw_cands = _mock_llm_candidates(profile, catalog, self.cfg.llm_candidates_per_mode)
 
         seed_exprs = [c["expression"] for c in raw_cands if c.get("expression")]
+        if direction is not None and direction.best_expression and direction.best_expression not in seed_exprs:
+            seed_exprs.append(direction.best_expression)
         base_factors = [c for c in ("close", "open", "high", "low", "volume", "amount", "returns", "vwap") if c in df.columns]
         base_factors.extend(sorted(catalog.staging_fields)[:8])
 
@@ -281,7 +307,7 @@ class MiningRoutine:
             population_size=max(self.cfg.ga_population, len(seed_exprs) + 2),
             n_generations=self.cfg.ga_generations,
             seed_expressions=seed_exprs,
-            random_state=self.cfg.seed,
+            random_state=self.cfg.seed + seed_offset,
             mining_profile=profile,
             regime_series=regime_labels if profile.is_conditional else None,
             extra_fields=catalog.staging_fields or None,
@@ -290,27 +316,78 @@ class MiningRoutine:
 
         collected: dict[str, str] = {}
         seen_exprs: set[str] = set()
+        skipped_dups = 0
+        dir_tag = f"{direction.direction_id}_" if direction is not None else ""
         prefix = profile.profile_id().replace(":", "_").replace("+", "_")
+
+        def _try_add(name: str, expr: str) -> None:
+            nonlocal skipped_dups
+            if not expr or expr in seen_exprs:
+                return
+            if memory is not None and memory.has_tried(expr, profile.mode, profile.target_regimes):
+                skipped_dups += 1
+                return
+            seen_exprs.add(expr)
+            collected[name] = expr
+
         for idx, cand in enumerate(raw_cands):
-            expr = cand["expression"]
-            if expr not in seen_exprs:
-                seen_exprs.add(expr)
-                collected[f"{prefix}_{cand['name']}_{idx + 1}"] = expr
-        if ga_res.best.expression and ga_res.best.expression not in seen_exprs:
-            seen_exprs.add(ga_res.best.expression)
-            collected[f"{prefix}_ga_best"] = ga_res.best.expression
+            _try_add(f"{prefix}_{dir_tag}{cand['name']}_{idx + 1}", cand["expression"])
+        if ga_res.best.expression:
+            _try_add(f"{prefix}_{dir_tag}ga_best", ga_res.best.expression)
         for idx, p_ind in enumerate(ga_res.passed[:5]):
-            if p_ind.expression and p_ind.expression not in seen_exprs:
-                seen_exprs.add(p_ind.expression)
-                collected[f"{prefix}_ga_pass_{idx + 1}"] = p_ind.expression
-        return collected
+            _try_add(f"{prefix}_{dir_tag}ga_pass_{idx + 1}", p_ind.expression)
+        return collected, skipped_dups
+
+    @staticmethod
+    def _build_outcomes_from_report(
+        exprs: dict[str, str],
+        report: QSearchAdmissionReport | None,
+        manifest_factors: dict[str, Any],
+        *,
+        is_conditional: bool,
+    ) -> list[dict[str, Any]]:
+        outcomes: list[dict[str, Any]] = []
+        certs = report.certificates if report is not None else {}
+        for name, expr in exprs.items():
+            cert = certs.get(name, {})
+            gates = cert.get("gates") or []
+            failed_gates = [str(g.get("name", "")) for g in gates if not g.get("passed", False)]
+            admitted = bool(cert.get("admitted", False)) and name in manifest_factors
+            item: dict[str, Any] = {
+                "name": name,
+                "expression": expr,
+                "route": str(cert.get("route", "REJECT")),
+                "admitted": admitted,
+                "failed_gates": failed_gates,
+            }
+            if is_conditional:
+                item["target_icir_oos"] = cert.get("target_icir_oos")
+                item["interaction_tstat"] = cert.get("interaction_tstat")
+                item["loeo_min_icir"] = cert.get("loeo_min_icir")
+                item["perm_pvalue"] = cert.get("permutation_pvalue")
+            else:
+                item["icir"] = cert.get("non_overlapping_icir")
+                item["neut_icir"] = cert.get("neutralized_icir")
+                item["stress_top_active_excess"] = cert.get("stress_top_active_excess")
+            if admitted:
+                item["manifest_entry"] = manifest_factors[name]
+            outcomes.append(item)
+        return outcomes
 
     def run(self, market_df: pd.DataFrame | None = None) -> MiningRoutineResult:
-        """Execute one full unattended mining + admission + manifest export cycle."""
+        """Execute one or more cumulative, dead-end-pruning mining iterations."""
         now = datetime.now(timezone.utc)
         run_id = f"routine_{now.strftime('%Y%m%d_%H%M%S')}_s{self.cfg.seed}"
         run_dir = Path(self.cfg.output_dir) / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
+
+        memory_path = Path(self.cfg.memory_path) if self.cfg.memory_path else (run_dir.parent / "research_memory.json")
+        cumulative_manifest_path = (
+            Path(self.cfg.cumulative_manifest_path)
+            if self.cfg.cumulative_manifest_path
+            else (run_dir.parent / "cumulative_factor_manifest.json")
+        )
+        memory = ResearchMemory.load(memory_path)
 
         llm_client = self._build_llm_client()
         df, catalog, overlay_summary, promotion_proposal, used_synthetic = self._load_data(market_df)
@@ -328,20 +405,6 @@ class MiningRoutine:
         regime_labels = regime_df["regime_label"]
         regime_counts = {str(k): int(v) for k, v in regime_labels.value_counts().to_dict().items()}
 
-        uncond_exprs: dict[str, str] = {}
-        cond_exprs: dict[str, str] = {}
-        cond_target_map: dict[str, tuple[str, ...]] = {}
-
-        profiles = self._build_profiles()
-        for prof in profiles:
-            mined = self._mine_profile(prof, df, catalog, regime_labels, llm_client)
-            if prof.is_conditional:
-                for name, expr in mined.items():
-                    cond_exprs[name] = expr
-                    cond_target_map[name] = prof.target_regimes
-            else:
-                uncond_exprs.update(mined)
-
         panel: WidePITPanel = long_to_wide_panel(
             df,
             execution_price_col="open" if "open" in df.columns else None,
@@ -355,44 +418,170 @@ class MiningRoutine:
             n_tranches=1 if used_synthetic else 4,
         )
 
-        uncond_rep: QSearchAdmissionReport | None = None
-        cond_rep: QSearchAdmissionReport | None = None
-        reports: list[QSearchAdmissionReport] = []
+        profiles = self._build_profiles()
+        all_uncond_exprs: dict[str, str] = {}
+        all_cond_exprs: dict[str, str] = {}
+        all_uncond_rep: list[QSearchAdmissionReport] = []
+        all_cond_rep: list[QSearchAdmissionReport] = []
+        directions_explored: list[str] = []
+        newly_pruned_dead_ends: list[str] = []
+        proposed_new_directions: list[str] = []
+        total_skipped_dups = 0
+        iterations_run = 0
 
-        if uncond_exprs:
-            try:
-                uncond_rep = run_fe_batch_admission(
-                    panel=panel,
-                    candidate_expressions=uncond_exprs,
-                    long_df=df,
-                    config=fe_cfg,
+        for iteration in range(1, self.cfg.max_iterations + 1):
+            iterations_run = iteration
+            iter_any_mined = False
+
+            for p_idx, prof in enumerate(profiles):
+                if (
+                    self.cfg.auto_propose_directions
+                    and memory.needs_frontier_expansion(prof.mode, prof.target_regimes)
+                    and self._has_llm_budget(llm_client)
+                ):
+                    try:
+                        assert llm_client is not None
+                        proposals = llm_client.propose_new_directions(
+                            memory.build_frontier_summary(),
+                            allowed_fields=catalog.ordered_fields(max_fields=100),
+                            mode=prof.mode,
+                            target_regimes=list(prof.target_regimes),
+                            n=3,
+                        )
+                        added = memory.add_proposed_directions(
+                            proposals,
+                            default_mode=prof.mode,
+                            default_target_regimes=prof.target_regimes,
+                        )
+                        proposed_new_directions.extend(d.direction_id for d in added)
+                    except Exception as exc:
+                        logger.warning("[MiningRoutine] Direction proposal failed for %s: %s", prof.profile_id(), exc)
+
+                picked = memory.select_next_directions(
+                    prof.mode,
+                    prof.target_regimes,
+                    k=1,
+                    dead_end_zero_yield_limit=self.cfg.dead_end_zero_yield_limit,
                 )
-                reports.append(uncond_rep)
-            except Exception as exc:
-                logger.warning("[MiningRoutine] Unconditional admission skipped: %s", exc)
+                direction = picked[0] if picked else None
+                if direction is None:
+                    logger.info("[MiningRoutine] No active directions left for %s; skipping to save compute.", prof.profile_id())
+                    continue
 
-        if cond_exprs:
-            try:
-                cond_rep = run_conditional_admission(
-                    panel=panel,
-                    regime_series=regime_labels,
-                    target_regimes_map=cond_target_map,
-                    candidate_expressions=cond_exprs,
-                    long_df=df,
-                    horizon=self.cfg.horizon,
-                    extra_fields=catalog.staging_fields or None,
-                    config=fe_cfg,
+                directions_explored.append(direction.direction_id)
+                mined, skipped_dups = self._mine_profile(
+                    prof,
+                    df,
+                    catalog,
+                    regime_labels,
+                    llm_client,
+                    memory=memory,
+                    direction=direction,
+                    seed_offset=(iteration - 1) * 100 + p_idx * 17,
                 )
-                reports.append(cond_rep)
-            except Exception as exc:
-                logger.warning("[MiningRoutine] Conditional admission skipped: %s", exc)
+                total_skipped_dups += skipped_dups
+                if not mined:
+                    update = memory.record_direction_outcome(
+                        direction.direction_id,
+                        run_id=run_id,
+                        outcomes=[],
+                        dead_end_zero_yield_limit=self.cfg.dead_end_zero_yield_limit,
+                    )
+                    if update["pruned"]:
+                        newly_pruned_dead_ends.append(direction.direction_id)
+                    continue
 
+                iter_any_mined = True
+                rep: QSearchAdmissionReport | None = None
+                if prof.is_conditional:
+                    all_cond_exprs.update(mined)
+                    target_map = {name: prof.target_regimes for name in mined}
+                    try:
+                        rep = run_conditional_admission(
+                            panel=panel,
+                            regime_series=regime_labels,
+                            target_regimes_map=target_map,
+                            candidate_expressions=mined,
+                            long_df=df,
+                            horizon=self.cfg.horizon,
+                            extra_fields=catalog.staging_fields or None,
+                            config=fe_cfg,
+                        )
+                        all_cond_rep.append(rep)
+                    except Exception as exc:
+                        logger.warning("[MiningRoutine] Conditional admission skipped for %s: %s", direction.direction_id, exc)
+                else:
+                    all_uncond_exprs.update(mined)
+                    try:
+                        rep = run_fe_batch_admission(
+                            panel=panel,
+                            candidate_expressions=mined,
+                            long_df=df,
+                            config=fe_cfg,
+                        )
+                        all_uncond_rep.append(rep)
+                    except Exception as exc:
+                        logger.warning("[MiningRoutine] Unconditional admission skipped for %s: %s", direction.direction_id, exc)
+
+                temp_manifest = export_factor_manifest_v1_1(rep) if rep is not None else {"factors": {}}
+                outcomes = self._build_outcomes_from_report(
+                    mined,
+                    rep,
+                    temp_manifest.get("factors", {}),
+                    is_conditional=prof.is_conditional,
+                )
+                update = memory.record_direction_outcome(
+                    direction.direction_id,
+                    run_id=run_id,
+                    outcomes=outcomes,
+                    dead_end_zero_yield_limit=self.cfg.dead_end_zero_yield_limit,
+                )
+                if update["pruned"]:
+                    newly_pruned_dead_ends.append(direction.direction_id)
+
+            if not iter_any_mined and not self._has_llm_budget(llm_client):
+                break
+
+        reports = all_uncond_rep + all_cond_rep
         manifest_path = run_dir / "factor_manifest.json"
         manifest_payload = export_factor_manifest_v1_1(
             *reports,
             output_path=manifest_path,
             generated_at=now.isoformat(),
         )
+
+        uncond_rep = all_uncond_rep[-1] if all_uncond_rep else None
+        cond_rep = all_cond_rep[-1] if all_cond_rep else None
+        admitted_main_pool = sorted({f for r in all_uncond_rep for f in r.main_pool})
+        admitted_gate_only = sorted({f for r in all_uncond_rep for f in r.gate_only})
+        admitted_cond = sorted({f for r in all_cond_rep for f in r.conditional_regime})
+        causality_violations = sorted(
+            {v for r in reports for v in r.causality_violations}
+        )
+
+        pre_stats = memory.summary_stats()
+        memory.runs.append(
+            {
+                "run_id": run_id,
+                "generated_at": now.isoformat(),
+                "iterations_run": iterations_run,
+                "directions_explored": directions_explored,
+                "newly_pruned_dead_ends": newly_pruned_dead_ends,
+                "proposed_new_directions": proposed_new_directions,
+                "skipped_duplicate_expressions": total_skipped_dups,
+                "admitted_this_run": len(manifest_payload["factors"]),
+                "cumulative_admitted_total": pre_stats["cumulative_admitted_total"],
+            }
+        )
+        memory_stats = memory.summary_stats()
+
+        persisted_memory_path: str | None = None
+        persisted_cum_manifest_path: str | None = None
+        if self.cfg.persist_memory:
+            memory.save(memory_path)
+            memory.export_cumulative_manifest(cumulative_manifest_path, generated_at=now.isoformat())
+            persisted_memory_path = str(memory_path)
+            persisted_cum_manifest_path = str(cumulative_manifest_path)
 
         summary: dict[str, Any] = {
             "run_id": run_id,
@@ -402,21 +591,27 @@ class MiningRoutine:
             "llm_provider": self.cfg.llm_provider,
             "llm_calls_used": int(llm_client.total_calls) if llm_client is not None else 0,
             "llm_budget_calls": int(self.cfg.llm_budget_calls),
+            "iterations_run": iterations_run,
+            "directions_explored": directions_explored,
+            "proposed_new_directions": proposed_new_directions,
+            "newly_pruned_dead_ends": newly_pruned_dead_ends,
+            "skipped_duplicate_expressions": total_skipped_dups,
+            "memory_path": persisted_memory_path,
+            "cumulative_manifest_path": persisted_cum_manifest_path,
+            "memory_stats": memory_stats,
+            "cumulative_admitted_total": memory_stats["cumulative_admitted_total"],
             "n_dates": n_dates,
             "n_symbols": int(df["stock_code"].nunique()),
             "regime_distribution": regime_counts,
             "staging_overlay": overlay_summary,
             "promotion_proposal": promotion_proposal,
-            "unconditional_candidates": len(uncond_exprs),
-            "conditional_candidates": len(cond_exprs),
+            "unconditional_candidates": len(all_uncond_exprs),
+            "conditional_candidates": len(all_cond_exprs),
             "admitted_total": len(manifest_payload["factors"]),
-            "admitted_main_pool": list(uncond_rep.main_pool) if uncond_rep else [],
-            "admitted_gate_only": list(uncond_rep.gate_only) if uncond_rep else [],
-            "admitted_conditional_regime": list(cond_rep.conditional_regime) if cond_rep else [],
-            "causality_violations": (
-                (list(uncond_rep.causality_violations) if uncond_rep else [])
-                + (list(cond_rep.causality_violations) if cond_rep else [])
-            ),
+            "admitted_main_pool": admitted_main_pool,
+            "admitted_gate_only": admitted_gate_only,
+            "admitted_conditional_regime": admitted_cond,
+            "causality_violations": causality_violations,
         }
 
         summary_path = run_dir / "routine_summary.json"
@@ -431,14 +626,17 @@ class MiningRoutine:
             f"- **Generated (UTC)**: `{summary['generated_at']}`",
             f"- **Mode**: `dry_run={summary['dry_run']}` | `synthetic={summary['used_synthetic_data']}`",
             f"- **LLM**: `{summary['llm_provider']}` (`{summary['llm_calls_used']}/{summary['llm_budget_calls']}` calls)",
+            f"- **Iterations**: `{iterations_run}` | **Directions Explored**: `{directions_explored}`",
+            f"- **Frontier Expansion**: `{proposed_new_directions}` | **Newly Pruned Dead Ends**: `{newly_pruned_dead_ends}` | **Skipped Duplicates**: `{total_skipped_dups}`",
             f"- **Universe**: `{summary['n_symbols']}` symbols × `{summary['n_dates']}` dates",
             f"- **Regime Distribution**: `{regime_counts}`",
             f"- **Candidates**: unconditional=`{summary['unconditional_candidates']}`, conditional=`{summary['conditional_candidates']}`",
-            f"- **Admitted (`factor_manifest/1.1`)**: total=`{summary['admitted_total']}` "
-            f"(MAIN_POOL=`{len(summary['admitted_main_pool'])}`, "
-            f"GATE_ONLY=`{len(summary['admitted_gate_only'])}`, "
-            f"CONDITIONAL_REGIME=`{len(summary['admitted_conditional_regime'])}`)",
-            f"- **Causality Violations**: `{len(summary['causality_violations'])}`",
+            f"- **Admitted This Run (`factor_manifest/1.1`)**: total=`{summary['admitted_total']}` "
+            f"(MAIN_POOL=`{len(admitted_main_pool)}`, "
+            f"GATE_ONLY=`{len(admitted_gate_only)}`, "
+            f"CONDITIONAL_REGIME=`{len(admitted_cond)}`)",
+            f"- **Cumulative Admitted Total**: `{summary['cumulative_admitted_total']}` | **Memory Directions**: `{memory_stats['directions_by_status']}`",
+            f"- **Causality Violations**: `{len(causality_violations)}`",
             "",
         ]
         if overlay_summary.get("added_columns"):

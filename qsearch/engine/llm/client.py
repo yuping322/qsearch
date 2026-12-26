@@ -1369,6 +1369,8 @@ class DeepSeekClient:
         *,
         allowed_fields: list[str] | tuple[str, ...] | None = None,
         existing_summary: str = "",
+        focus_direction: str = "",
+        avoid_summary: str = "",
         n: int = 8,
         temperature: float = 0.8,
     ) -> list[dict[str, Any]]:
@@ -1384,6 +1386,8 @@ class DeepSeekClient:
             profile,
             allowed_fields=fields,
             existing_summary=existing_summary,
+            focus_direction=focus_direction,
+            avoid_summary=avoid_summary,
             n=n,
         )
         raw = self._call(sys_prompt, user_prompt, temperature=temperature, max_tokens=4096)
@@ -1429,12 +1433,91 @@ class DeepSeekClient:
             )
         return out[:n]
 
+    def propose_new_directions(
+        self,
+        memory_summary: str,
+        *,
+        allowed_fields: list[str] | tuple[str, ...] | None = None,
+        mode: str = "unconditional",
+        target_regimes: list[str] | tuple[str, ...] = (),
+        n: int = 3,
+        temperature: float = 0.85,
+    ) -> list[dict[str, Any]]:
+        """Propose fresh, economically orthogonal A-share research directions."""
+        fields = list(allowed_fields) if allowed_fields is not None else [
+            f.strip() for f in _fields_prompt(max_fields=120).split(",") if f.strip()
+        ]
+        fields_str = ", ".join(str(f) for f in fields)
+        ops_str = _ops_prompt()
+        t_regs = [str(r).strip().upper() for r in target_regimes if str(r).strip()]
+
+        sys_prompt = (
+            "你是 A 股量化研究总监，负责持续开拓新的因子研究方向并避开已证伪的死胡同。\n"
+            f"目标模式: {mode} | 目标市场状态: {t_regs}\n"
+            f"可用字段: {fields_str}\n"
+            f"可用算子:\n{ops_str}\n"
+            "硬约束:\n"
+            "- 每个方向必须在经济机制上与已有准入因子、待深挖方向及已淘汰死胡同正交。\n"
+            "- 严格禁止使用未来数据或未列出的字段。\n"
+            "- 只输出 JSON 数组，每项包含: "
+            "direction_id (snake_case 英文短名), title (中文标题), thesis (经济假设与差异化逻辑), "
+            "seed_operators (字符串列表), seed_fields (字符串列表), mode, target_regimes (字符串列表)。\n"
+        )
+        user_prompt = (
+            f"请基于以下累计研究记忆，提出 {n} 个全新的、值得探索的研究方向（JSON 数组）:\n"
+            f"{memory_summary}\n"
+        )
+        raw = self._call(sys_prompt, user_prompt, temperature=temperature, max_tokens=2048)
+        cleaned = (raw or "").strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+            cleaned = re.sub(r"\s*```$", "", cleaned)
+        match = re.search(r"\[.*\]", cleaned, flags=re.DOTALL)
+        if not match:
+            return []
+        try:
+            data = json.loads(match.group(0))
+        except Exception:
+            return []
+        if not isinstance(data, list):
+            return []
+
+        out: list[dict[str, Any]] = []
+        for idx, item in enumerate(data):
+            if not isinstance(item, dict):
+                continue
+            did = str(item.get("direction_id") or f"proposed_dir_{idx + 1}").strip()
+            title = str(item.get("title") or did).strip()
+            thesis = str(item.get("thesis") or "").strip()
+            if not did or not thesis:
+                continue
+            raw_regs = item.get("target_regimes")
+            item_regs = (
+                [str(r).strip().upper() for r in raw_regs if str(r).strip()]
+                if isinstance(raw_regs, list) and raw_regs
+                else t_regs
+            )
+            out.append(
+                {
+                    "direction_id": did,
+                    "title": title,
+                    "thesis": thesis,
+                    "seed_operators": [str(o).strip() for o in (item.get("seed_operators") or []) if str(o).strip()],
+                    "seed_fields": [str(f).strip() for f in (item.get("seed_fields") or []) if str(f).strip()],
+                    "mode": str(item.get("mode") or mode).strip(),
+                    "target_regimes": item_regs,
+                }
+            )
+        return out[:n]
+
 
 def build_mining_prompt(
     profile: Any,
     *,
     allowed_fields: list[str] | tuple[str, ...],
     existing_summary: str = "",
+    focus_direction: str = "",
+    avoid_summary: str = "",
     n: int = 8,
 ) -> tuple[str, str]:
     """Build mode-aware ``(system_prompt, user_prompt)`` for factor discovery.
@@ -1486,11 +1569,16 @@ def build_mining_prompt(
         "硬约束:\n"
         "- 严禁使用负 shift (如 ts_shift(x, -1) / delay(x, -1)) 或未来数据。\n"
         "- 严禁使用未列出的字段或赋值语句 (=)。\n"
+        "- direction 语义: 若 expression 本身已经以 negate(...) 或前置负号 '-' 开头（已将低值映射为高分），则 direction 必须填 1，严禁双重取负。\n"
         "- 严格只输出 JSON 数组，每项包含: "
         "name, expression, hypothesis, direction (1 或 -1), target_regimes (字符串列表), family。\n"
     )
     user_prompt = f"请生成 {n} 个结构多样、机制清晰的候选因子 JSON 数组。"
+    if focus_direction:
+        user_prompt += f"\n\n【本轮重点探索方向】\n{focus_direction}\n"
     if existing_summary:
-        user_prompt += f"\n已有因子/覆盖盲区参考:\n{existing_summary}\n"
+        user_prompt += f"\n\n已有因子/覆盖盲区参考:\n{existing_summary}\n"
+    if avoid_summary:
+        user_prompt += f"\n\n【已尝试/已淘汰死胡同（严禁重复浪费算力）】\n{avoid_summary}\n"
     return sys_prompt, user_prompt
 

@@ -35,6 +35,16 @@ on:
         required: false
         default: ""
         type: string
+      iterations:
+        description: "Iterative research cycles per run"
+        required: false
+        default: "2"
+        type: string
+      persist_state:
+        description: "Commit accumulated state/research_memory.json and manifest back to main"
+        required: false
+        default: true
+        type: boolean
       dry_run:
         description: "Run deterministic synthetic smoke mode without QDATA_ROOT / API key"
         required: false
@@ -42,7 +52,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   mine:
@@ -75,13 +85,16 @@ jobs:
         run: python -m qsearch doctor
 
       - name: Run MiningRoutine
+        id: run_routine
         run: |
           MODE="${{ github.event.inputs.mode || 'all' }}"
           REGIMES="${{ github.event.inputs.target_regimes || 'RISK_ON;RISK_OFF,STRESS' }}"
           BUDGET="${{ github.event.inputs.llm_budget || '12' }}"
           GENS="${{ github.event.inputs.ga_generations || '5' }}"
+          ITERS="${{ github.event.inputs.iterations || '2' }}"
           ALT_CFG="${{ github.event.inputs.alt_config || '' }}"
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
+          PERSIST="${{ github.event.inputs.persist_state || 'true' }}"
 
           ARGS=(
             routine
@@ -90,16 +103,38 @@ jobs:
             --llm deepseek
             --llm-budget "$BUDGET"
             --ga-generations "$GENS"
+            --iterations "$ITERS"
+            --memory-path state/research_memory.json
+            --cumulative-manifest state/cumulative_factor_manifest.json
             --output-dir artifacts/routine
           )
           if [ -n "$ALT_CFG" ]; then
             ARGS+=(--alt-config "$ALT_CFG")
           fi
+          IS_DRY="false"
           if [ "$DRY_RUN" = "true" ] || [ -z "$QDATA_ROOT" ]; then
-            echo "Running in dry-run mode (explicit dry_run=$DRY_RUN or QDATA_ROOT unset)."
-            ARGS+=(--dry-run)
+            IS_DRY="true"
+            echo "Running in dry-run mode (explicit dry_run=$DRY_RUN or QDATA_ROOT unset); state/ will NOT be modified."
+            ARGS+=(--dry-run --no-persist-memory)
+          elif [ "$PERSIST" != "true" ]; then
+            ARGS+=(--no-persist-memory)
           fi
+          echo "is_dry=$IS_DRY" >> "$GITHUB_OUTPUT"
+          echo "should_commit=$([ "$IS_DRY" = "false" ] && [ "$PERSIST" = "true" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           python -m qsearch "${ARGS[@]}"
+
+      - name: Commit accumulated research state
+        if: steps.run_routine.outputs.should_commit == 'true'
+        run: |
+          if [ -n "$(git status --porcelain state/research_memory.json state/cumulative_factor_manifest.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/research_memory.json state/cumulative_factor_manifest.json
+            git commit -m "chore(routine): accumulate research memory & manifest [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No changes in state/ to commit."
+          fi
 
       - name: Publish Step Summary
         if: always()

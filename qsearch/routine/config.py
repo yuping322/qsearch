@@ -30,6 +30,12 @@ class MiningRoutineConfig:
     ga_generations: int = 5
     horizon: int = 5
     output_dir: str = "artifacts/routine"
+    memory_path: str | None = None
+    cumulative_manifest_path: str | None = None
+    max_iterations: int = 1
+    dead_end_zero_yield_limit: int = 2
+    auto_propose_directions: bool = True
+    persist_memory: bool = True
     zoo_db_path: str | None = None
     seed: int = 42
     dry_run: bool = False
@@ -54,6 +60,10 @@ class MiningRoutineConfig:
             raise ValueError(f"ga_population must be >= 4, got {self.ga_population}")
         if self.ga_generations < 1:
             raise ValueError(f"ga_generations must be >= 1, got {self.ga_generations}")
+        if self.max_iterations < 1:
+            raise ValueError(f"max_iterations must be >= 1, got {self.max_iterations}")
+        if self.dead_end_zero_yield_limit < 1:
+            raise ValueError(f"dead_end_zero_yield_limit must be >= 1, got {self.dead_end_zero_yield_limit}")
 
     @classmethod
     def from_file(cls, path: str | Path) -> MiningRoutineConfig:

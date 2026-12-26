@@ -21,6 +21,7 @@ Usage:
     result = ga.run(market_df)
     # result.passed: list of ICSummary passing Level 0 filter
 """
+import ast
 import logging
 import random
 import re
@@ -275,8 +276,9 @@ def compute_complexity(expr: str) -> int:
 def _find_subtree_boundaries(expr: str) -> list[tuple[int, int]]:
     """Find all valid sub-expression boundaries by scanning parentheses.
 
-    Returns [(start, end), ...] where each is a substring that forms a
-    valid sub-expression.
+    Extends ``start`` backwards across an immediately preceding function
+    identifier so crossover swaps complete call subtrees (e.g. ``ts_mean(x, 5)``)
+    instead of bare argument lists ``(x, 5)``.
     """
     boundaries = []
     stack = []
@@ -286,6 +288,15 @@ def _find_subtree_boundaries(expr: str) -> list[tuple[int, int]]:
         elif ch == ')':
             if stack:
                 start = stack.pop()
+                # Walk backwards past optional whitespace and any function name.
+                fn_end = start
+                while fn_end > 0 and expr[fn_end - 1].isspace():
+                    fn_end -= 1
+                fn_start = fn_end
+                while fn_start > 0 and (expr[fn_start - 1].isalnum() or expr[fn_start - 1] == '_'):
+                    fn_start -= 1
+                if fn_start < fn_end:
+                    start = fn_start
                 boundaries.append((start, i + 1))
     return boundaries
 
@@ -323,20 +334,22 @@ def mutate(expr: str, prob: float = 0.3, cfg: Optional[SearchSpaceConfig] = None
 
 def _apply_mutation(expr: str, mutation_type: str, cfg: Optional[SearchSpaceConfig] = None) -> str:
     if mutation_type == "change_op":
-        return _mutate_change_op(expr)
+        out = _mutate_change_op(expr)
     elif mutation_type == "change_var":
         base_pool = cfg.resolve_base() if cfg is not None else BASE_FACTORS
-        return _mutate_change_var(expr, base_factors=base_pool)
+        out = _mutate_change_var(expr, base_factors=base_pool)
     elif mutation_type == "change_window":
-        return _mutate_change_window(expr)
+        out = _mutate_change_window(expr)
     elif mutation_type == "regenerate":
-        return random_expr(cfg)
-    return expr
+        out = random_expr(cfg)
+    else:
+        return expr
+    return out if _validate_expression(out) else expr
 
 
 def _mutate_change_op(expr: str) -> str:
-    # Token-aware: only replace op when used as a function-call name (followed by '(').
-    # Plain substring match would corrupt longer names like ts_rank, sign_power.
+    # Token- and signature-aware: match full (category, arity, needs_window)
+    # so mutations never swap operators with incompatible call signatures.
     from qsearch.core.operators import OperatorRegistry
     for op in ALL_OPS:
         op_call_pattern = re.compile(r'\b' + re.escape(op) + r'\s*\(')
@@ -345,17 +358,25 @@ def _mutate_change_op(expr: str) -> str:
         op_def = OperatorRegistry.get(op)
         if op_def is None:
             continue
-        same_arity = [o for o in ALL_OPS
-                      if o != op and (d := OperatorRegistry.get(o)) and d.category == op_def.category]
-        if not same_arity:
+        same_sig = [
+            o for o in ALL_OPS
+            if o != op
+            and (d := OperatorRegistry.get(o)) is not None
+            and d.category == op_def.category
+            and d.arity == op_def.arity
+            and d.needs_window == op_def.needs_window
+        ]
+        if not same_sig:
             continue
-        replacement = random.choice(same_arity)
+        replacement = random.choice(same_sig)
         if random.random() < 0.5:
-            return op_call_pattern.sub(
+            candidate = op_call_pattern.sub(
                 lambda _m, _r=replacement: f'{_r}(',
                 expr,
                 count=1,
             )
+            if _validate_expression(candidate):
+                return candidate
     return expr
 
 
@@ -419,10 +440,14 @@ def theme_weighted_mutation(expr: str, themes: list,
                 if cand != op
                 and (cand_def := OperatorRegistry.get(cand)) is not None
                 and cand_def.category == op_def.category
+                and cand_def.arity == op_def.arity
+                and cand_def.needs_window == op_def.needs_window
             ]
             if compatible:
                 replacement = random.choice(compatible)
-                return op_pat.sub(lambda _m, _r=replacement: f'{_r}(', expr, count=1)
+                candidate = op_pat.sub(lambda _m, _r=replacement: f'{_r}(', expr, count=1)
+                if _validate_expression(candidate):
+                    return candidate
     return mutate(expr, prob=0.3, cfg=cfg)
 
 
@@ -471,34 +496,86 @@ _ALL_OPS_SET = set(ALL_OPS)
 _EXTRA_VALID_OPS = {'pow', 'negate', 'scale', 'normalize'}
 
 
-def _validate_expression(expr: str) -> bool:
-    """Check that every function-call name in expr is a known operator.
+def _is_negative_numeric_node(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return float(node.value) < 0
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        operand = node.operand
+        if isinstance(operand, ast.Constant) and isinstance(operand.value, (int, float)) and not isinstance(operand.value, bool):
+            return float(operand.value) > 0
+    return False
 
-    The crossover function can create syntactically valid but semantically
-    broken expressions by swapping substrings at wrong boundary positions.
-    This validator catches such cases so GA can retry the operation.
-    """
+
+def _validate_expression(expr: str) -> bool:
+    """Check syntax, operator names, call arity, and causal non-negative windows."""
     if not expr or not isinstance(expr, str):
         return False
     # Find all function-call names (tokens immediately before '(')
     for m in _FN_CALL_PAT.finditer(expr):
         name = m.group(1)
-        if name in _ALL_OPS_SET:
+        if name in _ALL_OPS_SET or name in _EXTRA_VALID_OPS:
             continue
-        if name in _EXTRA_VALID_OPS:
-            continue
-        # Catch known-malformed patterns
         if re.search(r'ts_(?:ts_|argts_|argind|argvari|argwma|argdiv|argrank|argzscore)', name):
             return False
-        # Also reject any name that looks like a concatenation artifact
-        # (contains 'ts_ts_' or 'ts_argts_' or similar)
         if name.count('ts_') > 1 or name.count('_arg') > 1:
             return False
-        import logging
         logging.getLogger(__name__).debug(
             f'[GA] Rejected expression with unknown function "{name}": {expr[:60]}'
         )
         return False
+
+    try:
+        tree = ast.parse(expr, mode="eval")
+    except SyntaxError:
+        return False
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        if not isinstance(node.func, ast.Name):
+            return False
+        fn_name = node.func.id
+        n_args = len(node.args)
+        if fn_name == "pow":
+            if n_args != 2:
+                return False
+            continue
+        op_def = OperatorRegistry.get(fn_name)
+        if op_def is None:
+            if fn_name not in _EXTRA_VALID_OPS:
+                return False
+            continue
+
+        cat = op_def.category
+        if cat == "unary":
+            if n_args != 1:
+                return False
+        elif cat == "binary":
+            if n_args != 2:
+                return False
+        elif cat == "ts":
+            if op_def.name == "macd":
+                if not (1 <= n_args <= 3):
+                    return False
+            elif n_args != 2:
+                return False
+        elif cat == "ts_dual":
+            if n_args != 3:
+                return False
+        elif cat == "tech":
+            if n_args != 2:
+                return False
+        elif cat == "special":
+            if op_def.name == "quantile":
+                if n_args != 3:
+                    return False
+            elif n_args != op_def.arity:
+                return False
+
+        # Reject negative lookahead windows at generation time.
+        if cat in ("ts", "ts_dual", "tech") and n_args >= 2:
+            if _is_negative_numeric_node(node.args[-1]):
+                return False
     return True
 
 

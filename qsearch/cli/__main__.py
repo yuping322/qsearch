@@ -78,6 +78,16 @@ def _cmd_routine(args: argparse.Namespace) -> int:
         overrides["alt_overlay_config"] = args.alt_config
     if args.output_dir is not None:
         overrides["output_dir"] = args.output_dir
+    if args.memory_path is not None:
+        overrides["memory_path"] = args.memory_path
+    if args.cumulative_manifest is not None:
+        overrides["cumulative_manifest_path"] = args.cumulative_manifest
+    if args.iterations is not None:
+        overrides["max_iterations"] = args.iterations
+    if args.dead_end_limit is not None:
+        overrides["dead_end_zero_yield_limit"] = args.dead_end_limit
+    if args.no_persist_memory:
+        overrides["persist_memory"] = False
     if args.seed is not None:
         overrides["seed"] = args.seed
     if args.dry_run:
@@ -93,9 +103,15 @@ def _cmd_routine(args: argparse.Namespace) -> int:
                 "run_id": result.run_id,
                 "run_dir": str(result.run_dir),
                 "manifest_path": str(result.manifest_path),
+                "cumulative_manifest_path": result.summary.get("cumulative_manifest_path"),
+                "memory_path": result.summary.get("memory_path"),
                 "summary_path": str(result.summary_path),
                 "report_path": str(result.report_path),
                 "admitted_total": result.summary["admitted_total"],
+                "cumulative_admitted_total": result.summary.get("cumulative_admitted_total"),
+                "iterations_run": result.summary.get("iterations_run"),
+                "directions_explored": result.summary.get("directions_explored"),
+                "newly_pruned_dead_ends": result.summary.get("newly_pruned_dead_ends"),
                 "llm_calls_used": result.summary["llm_calls_used"],
             },
             ensure_ascii=False,
@@ -147,6 +163,11 @@ def main(argv: list[str] | None = None) -> int:
     p_rt.add_argument("--qdata-root", default=None)
     p_rt.add_argument("--alt-config", default=None, help="Pre-qdata staging alt-data JSON config")
     p_rt.add_argument("--output-dir", default=None)
+    p_rt.add_argument("--memory-path", default=None, help="Persistent research_memory.json path")
+    p_rt.add_argument("--cumulative-manifest", default=None, help="Cumulative factor_manifest/1.1 output path")
+    p_rt.add_argument("--iterations", type=int, default=None, help="Number of iterative research cycles per run")
+    p_rt.add_argument("--dead-end-limit", type=int, default=None, help="Consecutive zero-yield runs before pruning")
+    p_rt.add_argument("--no-persist-memory", action="store_true", help="Do not write memory or cumulative manifest")
     p_rt.add_argument("--seed", type=int, default=None)
     p_rt.add_argument("--dry-run", action="store_true", help="Run deterministic CI smoke mode")
     p_rt.set_defaults(func=_cmd_routine)
