@@ -58,10 +58,17 @@ def _make_sample_long_market(n_dates: int = 35, n_stocks: int = 8, seed: int = 7
 class _StubQDataClient:
     """Contract-faithful stub matching qdata.DataClient.query(DataQuery) -> DataResult."""
 
-    def __init__(self, datasets: dict[str, pd.DataFrame], root: str = "/stub/qdata"):
+    def __init__(
+        self,
+        datasets: dict[str, pd.DataFrame],
+        root: str = "/stub/qdata",
+        *,
+        adj_factors: dict[str, float] | None = None,
+    ):
         self._datasets = datasets
         self.root = root
         self.resolved_snapshot_id = "snap_20261225"
+        self._adj_factors = dict(adj_factors or {})
 
     def datasets(self) -> tuple[str, ...]:
         return tuple(self._datasets.keys())
@@ -83,6 +90,15 @@ class _StubQDataClient:
                 out = out[pd.to_datetime(out["date"]) >= pd.Timestamp(query.start)]
             if query.end is not None:
                 out = out[pd.to_datetime(out["date"]) <= pd.Timestamp(query.end)]
+        if query.dataset == "stock_daily" and query.adjustment == "hfq" and self._adj_factors and not out.empty:
+            ratio = out["symbol"].map(self._adj_factors).fillna(1.0).astype(float)
+            for col in ("open", "high", "low", "close", "pre_close"):
+                if col in out.columns:
+                    out[col] = out[col].astype(float) * ratio
+        if query.columns:
+            keep = [c for c in query.columns if c in out.columns]
+            if keep:
+                out = out[keep]
         status = ResultStatus.COMPLETE if not out.empty else ResultStatus.EMPTY
         return SimpleNamespace(data=out.reset_index(drop=True), status=status, warnings=())
 
@@ -163,6 +179,82 @@ def test_qdata_provider_end_to_end_pit_and_alt_merge():
     panels = dp.load_panel(universe="all_a", fields=["close", "net_inflow"])
     assert panels["close"].shape == (6, 2)
     assert dp.get_data_info()["backend"] == "qdata"
+
+
+def test_qdata_provider_pit_universe_no_survivorship_bias():
+    pytest.importorskip("qdata")
+    from qsearch.data.provider import DataProvider
+    from qsearch.engine.fe_admission_bridge import long_to_wide_panel
+
+    dates = pd.bdate_range("2025-01-02", periods=6)
+    stock_daily = pd.DataFrame(
+        [
+            {"symbol": "000001.SZ", "date": dt, "open": 10.0, "high": 11.0, "low": 9.5, "close": 10.5, "volume": 1000.0, "amount": 10200.0}
+            for dt in dates
+        ]
+        + [
+            {"symbol": "000002.SZ", "date": dt, "open": 20.0, "high": 21.0, "low": 19.5, "close": 20.5, "volume": 2000.0, "amount": 40500.0}
+            for dt in dates
+        ]
+    )
+    # 000001.SZ is in HS300 on dates[0..2], removed on dates[3]; 000002.SZ enters on dates[3]
+    index_weight = pd.DataFrame(
+        [
+            {"index_code": "000300.SH", "date": dates[0], "symbol": "000001.SZ", "weight": 1.0},
+            {"index_code": "000300.SH", "date": dates[3], "symbol": "000002.SZ", "weight": 1.0},
+        ]
+    )
+    # Poisoned end-date snapshot in index_components (only survivor 000002.SZ)
+    index_components = pd.DataFrame(
+        [{"index_code": "000300.SH", "date": dates[5], "symbol": "000002.SZ"}]
+    )
+
+    client = _StubQDataClient(
+        {
+            "stock_daily": stock_daily,
+            "index_weight": index_weight,
+            "index_components": index_components,
+        }
+    )
+    dp = DataProvider(client=client)
+
+    df_pit = dp.load_price_data(universe="hs300", start_date="2025-01-02", end_date="2025-01-10", pit_filter=True)
+    s1_dates = sorted(df_pit.loc[df_pit["stock_code"] == "000001.SZ", "trade_date"].tolist())
+    s2_dates = sorted(df_pit.loc[df_pit["stock_code"] == "000002.SZ", "trade_date"].tolist())
+    assert s1_dates == list(dates[:3])
+    assert s2_dates == list(dates[3:])
+
+    df_cont = dp.load_price_data(universe="hs300", start_date="2025-01-02", end_date="2025-01-10", pit_filter=False)
+    assert len(df_cont) == 12
+    panel = long_to_wide_panel(df_cont, execution_price_col="open", volume_col="volume")
+    assert panel.eligible.loc[dates[:3], "000001.SZ"].all()
+    assert (~panel.eligible.loc[dates[3:], "000001.SZ"]).all()
+    assert (~panel.eligible.loc[dates[:3], "000002.SZ"]).all()
+    assert panel.eligible.loc[dates[3:], "000002.SZ"].all()
+
+
+def test_qdata_provider_hfq_vwap_scale_matches_adjusted_close():
+    pytest.importorskip("qdata")
+    from qsearch.data.provider import DataProvider
+
+    dates = pd.bdate_range("2025-01-02", periods=4)
+    raw_rows = [
+        {"symbol": "000001.SZ", "date": dt, "open": 10.0, "high": 10.5, "low": 9.8, "close": 10.2, "volume": 1000.0, "amount": 10100.0}
+        for dt in dates
+    ]
+    client = _StubQDataClient(
+        {"stock_daily": pd.DataFrame(raw_rows)},
+        adj_factors={"000001.SZ": 100.0},
+    )
+    dp = DataProvider(client=client, default_adjustment="hfq")
+    df = dp.load_price_data(universe="all_a", start_date="2025-01-02", end_date="2025-01-10")
+
+    expected_raw_vwap = 10100.0 / 1000.0
+    expected_adj_vwap = expected_raw_vwap * 100.0
+    assert np.allclose(df["vwap"].to_numpy(), expected_adj_vwap, rtol=1e-9, atol=1e-9)
+    assert (df["vwap"] >= df["low"]).all() and (df["vwap"] <= df["high"]).all()
+    ratio = df["close"] / df["vwap"]
+    assert np.allclose(ratio.to_numpy(), 10.2 / expected_raw_vwap, rtol=1e-9, atol=1e-9)
 
 
 def test_expression_parser_defaults_to_strict_causal():

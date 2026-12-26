@@ -340,6 +340,8 @@ def long_to_wide_panel(
 
     if eligible_col is not None and eligible_col in df.columns:
         eligible = _piv_bool(eligible_col)
+    elif "in_universe" in df.columns:
+        eligible = _piv_bool("in_universe")
     else:
         eligible = close.notna()
 

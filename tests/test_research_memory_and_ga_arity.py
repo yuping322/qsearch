@@ -197,3 +197,50 @@ def test_repo_seeded_cumulative_manifest_validates_with_alpha_governor() -> None
 
     metas = ag_contracts.load_factor_metas_from_manifest(man_path, require_gate6_pass=True)
     assert len(metas) == stats["cumulative_admitted_total"]
+
+
+def test_research_memory_saturates_promising_direction_and_expands_unexplored() -> None:
+    d_p1 = DirectionRecord(direction_id="p1", title="P1", thesis="Promising 1", mode="unconditional", status="promising", admitted_count=1, attempts=1)
+    d_p2 = DirectionRecord(direction_id="p2", title="P2", thesis="Promising 2", mode="unconditional", status="promising", admitted_count=1, attempts=1)
+    d_p3 = DirectionRecord(direction_id="p3", title="P3", thesis="Promising 3", mode="unconditional", status="promising", admitted_count=1, attempts=1)
+    d_u1 = DirectionRecord(direction_id="u1", title="U1", thesis="Unexplored 1", mode="unconditional", status="unexplored")
+    mem = ResearchMemory(directions=[d_p1, d_p2, d_p3, d_u1])
+
+    # Even with 3 promising directions, unexplored < 2 must trigger frontier expansion
+    assert mem.needs_frontier_expansion("unconditional", (), min_available=2) is True
+
+    # Two consecutive zero-yield runs saturate a promising direction without losing admitted factors
+    mem.admitted_factors["p1_hit"] = {"route": "GATE_ONLY", "direction": 1, "best_horizon": 20, "gate6_pass": True, "qsearch_expression": "rank(close)"}
+    u1 = mem.record_direction_outcome(
+        "p1",
+        run_id="r1",
+        outcomes=[{"name": "x1", "expression": "rank(open)", "admitted": False, "icir": 0.1, "neut_icir": 0.1, "failed_gates": ["gate2_predictive_power"]}],
+        dead_end_zero_yield_limit=2,
+        max_attempts_per_direction=5,
+    )
+    assert u1["new_status"] == "active"
+    u2 = mem.record_direction_outcome(
+        "p1",
+        run_id="r2",
+        outcomes=[{"name": "x2", "expression": "rank(low)", "admitted": False, "icir": 0.1, "neut_icir": 0.1, "failed_gates": ["gate2_predictive_power"]}],
+        dead_end_zero_yield_limit=2,
+        max_attempts_per_direction=5,
+    )
+    assert u2["new_status"] == "saturated"
+    assert u2["saturated"] is True
+    assert "p1_hit" in mem.admitted_factors
+    assert "p1" not in {d.direction_id for d in mem.select_next_directions("unconditional", (), k=10)}
+
+    # Hard max_attempts_per_direction cap also saturates even when yielding near-misses
+    d_p2.attempts = 4
+    u3 = mem.record_direction_outcome(
+        "p2",
+        run_id="r3",
+        outcomes=[{"name": "x3", "expression": "rank(high)", "admitted": False, "icir": 0.78, "neut_icir": 1.1, "failed_gates": ["gate_batch_fdr"]}],
+        dead_end_zero_yield_limit=2,
+        max_attempts_per_direction=5,
+    )
+    assert u3["new_status"] == "saturated"
+    assert u3["saturated"] is True
+    assert "p2" not in {d.direction_id for d in mem.select_next_directions("unconditional", (), k=10)}
+

@@ -223,6 +223,7 @@ class MiningRoutine:
                     universe=self.cfg.universe,
                     start_date=self.cfg.start_date,
                     end_date=self.cfg.end_date,
+                    pit_filter=False,
                 )
 
         if overlay_specs:
@@ -486,8 +487,9 @@ class MiningRoutine:
                         run_id=run_id,
                         outcomes=[],
                         dead_end_zero_yield_limit=self.cfg.dead_end_zero_yield_limit,
+                        max_attempts_per_direction=self.cfg.max_attempts_per_direction,
                     )
-                    if update["pruned"]:
+                    if update["pruned"] or update.get("saturated"):
                         newly_pruned_dead_ends.append(direction.direction_id)
                     continue
 
@@ -535,8 +537,9 @@ class MiningRoutine:
                     run_id=run_id,
                     outcomes=outcomes,
                     dead_end_zero_yield_limit=self.cfg.dead_end_zero_yield_limit,
+                    max_attempts_per_direction=self.cfg.max_attempts_per_direction,
                 )
-                if update["pruned"]:
+                if update["pruned"] or update.get("saturated"):
                     newly_pruned_dead_ends.append(direction.direction_id)
 
             if not iter_any_mined and not self._has_llm_budget(llm_client):

@@ -22,7 +22,7 @@ from typing import Any
 
 RESEARCH_MEMORY_SCHEMA = "qsearch_research_memory/1.0"
 MANIFEST_SCHEMA_V1_1 = "factor_manifest/1.1"
-VALID_DIRECTION_STATUSES = ("unexplored", "promising", "active", "exhausted", "retired")
+VALID_DIRECTION_STATUSES = ("unexplored", "promising", "active", "saturated", "exhausted", "retired")
 
 
 def normalize_expr_key(expr: str) -> str:
@@ -330,7 +330,7 @@ class ResearchMemory:
         """Pick next non-exhausted directions: unexplored -> promising -> active (UCB1)."""
         eligible = [
             d for d in self.directions.values()
-            if d.matches_profile(mode, target_regimes) and d.status not in ("exhausted", "retired")
+            if d.matches_profile(mode, target_regimes) and d.status not in ("exhausted", "saturated", "retired")
         ]
         if not eligible:
             return []
@@ -356,7 +356,7 @@ class ResearchMemory:
         avail = sum(
             1
             for d in self.directions.values()
-            if d.matches_profile(mode, target_regimes) and d.status in ("unexplored", "promising")
+            if d.matches_profile(mode, target_regimes) and d.status == "unexplored"
         )
         return avail < min_available
 
@@ -437,8 +437,9 @@ class ResearchMemory:
         outcomes: list[dict[str, Any]],
         dead_end_zero_yield_limit: int = 2,
         dead_end_min_candidates: int = 10,
+        max_attempts_per_direction: int = 5,
     ) -> dict[str, Any]:
-        """Update ledger & direction lifecycle; auto-prune zero-yield dead ends."""
+        """Update ledger & direction lifecycle; auto-prune dead ends and cap saturated directions."""
         d = self.directions[direction_id]
         prev_status = d.status
         d.attempts += 1
@@ -502,6 +503,7 @@ class ResearchMemory:
         d.best_expression = run_best_expr
 
         pruned = False
+        saturated = False
         if run_admitted == 0 and run_near_misses == 0:
             d.consecutive_zero_yield_runs += 1
             if d.admitted_count == 0 and d.near_miss_count == 0 and (
@@ -515,17 +517,34 @@ class ResearchMemory:
                 lesson = f"[{run_id}] 自动淘汰死胡同（零准入/零近似命中，best_score={d.best_score:.3f}，主因: {fail_str}）"
                 if lesson not in d.lessons:
                     d.lessons.append(lesson)
+            elif (d.admitted_count > 0 or d.near_miss_count > 0) and (
+                d.consecutive_zero_yield_runs >= dead_end_zero_yield_limit
+                or d.attempts >= max_attempts_per_direction
+            ):
+                d.status = "saturated"
+                saturated = prev_status != "saturated"
+                lesson = f"[{run_id}] 收益递减自动封存（saturated）：保留历史成果，算力转向新方向"
+                if lesson not in d.lessons:
+                    d.lessons.append(lesson)
             else:
                 d.status = "active"
         else:
             d.consecutive_zero_yield_runs = 0
-            d.status = "promising"
+            if d.attempts >= max_attempts_per_direction:
+                d.status = "saturated"
+                saturated = prev_status != "saturated"
+                lesson = f"[{run_id}] 收益递减自动封存（saturated）：保留历史成果，算力转向新方向"
+                if lesson not in d.lessons:
+                    d.lessons.append(lesson)
+            else:
+                d.status = "promising"
 
         return {
             "direction_id": direction_id,
             "prev_status": prev_status,
             "new_status": d.status,
             "pruned": pruned,
+            "saturated": saturated,
             "run_admitted": run_admitted,
             "run_near_misses": run_near_misses,
             "run_best_score": round(run_best, 6),
@@ -564,7 +583,7 @@ class ResearchMemory:
         avoid_lines: list[str] = []
         exhausted = [
             d for d in self.directions.values()
-            if d.status in ("exhausted", "retired")
+            if d.status in ("exhausted", "saturated", "retired")
         ]
         for d in exhausted[:10]:
             note = d.lessons[-1] if d.lessons else d.thesis[:80]

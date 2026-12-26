@@ -34,6 +34,9 @@ UNIVERSE_INDEX_CODES: dict[str, str | None] = {
     "csi500": "000905.SH",
     "zz500": "000905.SH",
     "000905.sh": "000905.SH",
+    "csi800": "000906.SH",
+    "zz800": "000906.SH",
+    "000906.sh": "000906.SH",
     "csi1000": "000852.SH",
     "zz1000": "000852.SH",
     "000852.sh": "000852.SH",
@@ -203,38 +206,143 @@ class QDataProvider:
             return pd.DataFrame()
         return _normalize_long_frame(result.data)
 
-    def resolve_universe(
+    def load_pit_universe_snapshots(
         self,
         universe: str = "all_a",
-        as_of_date: str | None = None,
-    ) -> list[str]:
-        """Resolve a universe name to PIT index member stock codes.
+        start_date: str = "",
+        end_date: str = "",
+    ) -> pd.DataFrame:
+        """Load historical PIT index constituent snapshots (no survivorship bias).
 
-        Returns an empty list for ``all_a`` / ``full_a`` (meaning no instrument
-        filter). For named indices (``hs300``, ``csi500``, ``csi1000``, etc.),
-        returns members from the latest ``index_components`` snapshot on or
-        before ``as_of_date``.
+        Prefers ``index_weight`` (historical monthly snapshots) and falls back
+        to ``index_components`` only when ``index_weight`` is unavailable.
+        Returns an empty DataFrame for ``all_a`` / ``full_a`` / ``small_scale``.
         """
         key = (universe or "all_a").strip().lower()
         if key not in UNIVERSE_INDEX_CODES:
             raise ValueError(f"Unknown universe: {universe!r}. Known: {sorted(UNIVERSE_INDEX_CODES)}")
         index_code = UNIVERSE_INDEX_CODES[key]
         if index_code is None:
-            return []
+            return pd.DataFrame(columns=["trade_date", "stock_code"])
 
         _, _, Filter, _ = _import_qdata()
-        df = self._query_dataset(
-            "index_components",
-            end=as_of_date or None,
-            filters=(Filter("index_code", "eq", index_code),),
-            optional=True,
+        snap_df = pd.DataFrame()
+        for dataset_name in ("index_weight", "index_components"):
+            part = self._query_dataset(
+                dataset_name,
+                end=end_date or None,
+                filters=(Filter("index_code", "eq", index_code),),
+                optional=True,
+            )
+            if not part.empty and "stock_code" in part.columns:
+                snap_df = part
+                if dataset_name == "index_components":
+                    logger.warning(
+                        "[QDataProvider] `index_weight` unavailable for %s; falling back to "
+                        "`index_components`. Multi-year windows may carry survivorship bias.",
+                        index_code,
+                    )
+                break
+
+        if snap_df.empty or "stock_code" not in snap_df.columns:
+            return pd.DataFrame(columns=["trade_date", "stock_code"])
+
+        out = snap_df.copy()
+        out["stock_code"] = out["stock_code"].astype(str)
+        if "trade_date" in out.columns and out["trade_date"].notna().any():
+            out["trade_date"] = pd.to_datetime(out["trade_date"]).dt.tz_localize(None).dt.normalize()
+            out = out.dropna(subset=["trade_date", "stock_code"])
+            out = out.drop_duplicates(subset=["trade_date", "stock_code"], keep="last")
+            if start_date:
+                start_ts = pd.Timestamp(start_date).normalize()
+                before = out.loc[out["trade_date"] < start_ts]
+                on_or_after = out.loc[out["trade_date"] >= start_ts]
+                if not before.empty:
+                    latest_before = before["trade_date"].max()
+                    out = pd.concat(
+                        [before.loc[before["trade_date"] == latest_before], on_or_after],
+                        ignore_index=True,
+                    )
+                else:
+                    out = on_or_after
+            out = out.sort_values(["trade_date", "stock_code"]).reset_index(drop=True)
+            if start_date and end_date:
+                span_days = (pd.Timestamp(end_date) - pd.Timestamp(start_date)).days
+                if span_days > 45 and out["trade_date"].nunique() <= 1:
+                    logger.warning(
+                        "[QDataProvider] Only %d constituent snapshot(s) found for %s over %d days "
+                        "(%s ~ %s); verify `index_weight` history to avoid survivorship bias.",
+                        int(out["trade_date"].nunique()),
+                        index_code,
+                        span_days,
+                        start_date,
+                        end_date,
+                    )
+        else:
+            out["trade_date"] = pd.NaT
+            out = out.drop_duplicates(subset=["stock_code"], keep="last").reset_index(drop=True)
+
+        return out[["trade_date", "stock_code"]]
+
+    @staticmethod
+    def _build_pit_membership_series(df: pd.DataFrame, snap_df: pd.DataFrame) -> pd.Series:
+        """Map strictly causal forward-filled PIT membership onto ``df`` rows."""
+        if df.empty:
+            return pd.Series(dtype=bool, index=df.index)
+        if snap_df.empty:
+            return pd.Series(True, index=df.index, dtype=bool)
+        if "trade_date" not in snap_df.columns or snap_df["trade_date"].isna().all():
+            members = set(snap_df["stock_code"].astype(str).unique())
+            return df["stock_code"].astype(str).isin(members)
+
+        snap = snap_df.dropna(subset=["trade_date", "stock_code"]).copy()
+        snap["trade_date"] = pd.to_datetime(snap["trade_date"]).dt.tz_localize(None).dt.normalize()
+        snap["stock_code"] = snap["stock_code"].astype(str)
+        snap = snap.drop_duplicates(subset=["trade_date", "stock_code"], keep="last")
+        snap["_m"] = 1.0
+        snap_piv = snap.pivot(index="trade_date", columns="stock_code", values="_m")
+
+        row_dates = pd.to_datetime(df["trade_date"]).dt.tz_localize(None).dt.normalize()
+        trade_dates = pd.DatetimeIndex(sorted(row_dates.unique()))
+        symbols = pd.Index(sorted(df["stock_code"].astype(str).unique()))
+        all_dates = trade_dates.union(snap_piv.index).sort_values()
+
+        # Absent symbols on a snapshot date are NOT members (0.0); forward-fill strictly (never bfill!).
+        filled = (
+            snap_piv.fillna(0.0)
+            .reindex(index=all_dates)
+            .ffill()
+            .reindex(index=trade_dates, columns=symbols)
+            .fillna(0.0)
         )
-        if df.empty or "stock_code" not in df.columns:
+        member_matrix = filled.to_numpy(dtype=np.float64) > 0.5
+        date_pos = filled.index.get_indexer(row_dates)
+        sym_pos = filled.columns.get_indexer(df["stock_code"].astype(str))
+        valid = (date_pos >= 0) & (sym_pos >= 0)
+        result = np.zeros(len(df), dtype=bool)
+        if valid.any():
+            result[valid] = member_matrix[date_pos[valid], sym_pos[valid]]
+        return pd.Series(result, index=df.index, dtype=bool)
+
+    def resolve_universe(
+        self,
+        universe: str = "all_a",
+        as_of_date: str | None = None,
+    ) -> list[str]:
+        """Resolve a universe name to PIT index member stock codes on ``as_of_date``.
+
+        Returns an empty list for ``all_a`` / ``full_a`` (meaning no instrument
+        filter). For named indices (``hs300``, ``csi500``, ``csi800``, ``csi1000``, etc.),
+        returns members from the latest ``index_weight`` snapshot (falling back to
+        ``index_components``) on or before ``as_of_date``.
+        """
+        snap_df = self.load_pit_universe_snapshots(universe, end_date=as_of_date or "")
+        if snap_df.empty or "stock_code" not in snap_df.columns:
             return []
-        if "trade_date" in df.columns and df["trade_date"].notna().any():
-            latest_dt = df["trade_date"].max()
-            df = df.loc[df["trade_date"] == latest_dt]
-        return sorted(df["stock_code"].dropna().astype(str).unique().tolist())
+        if "trade_date" in snap_df.columns and snap_df["trade_date"].notna().any():
+            latest_dt = snap_df["trade_date"].max()
+            snap_df = snap_df.loc[snap_df["trade_date"] == latest_dt]
+        return sorted(snap_df["stock_code"].dropna().astype(str).unique().tolist())
 
     def load_price_data(
         self,
@@ -245,17 +353,38 @@ class QDataProvider:
         adjustment: str | None = None,
         stock_codes: Sequence[str] | None = None,
         include_alt: bool = True,
+        pit_filter: bool = True,
     ) -> pd.DataFrame:
-        """Load strictly causal, (stock_code, trade_date)-sorted OHLCV + alt data."""
+        """Load strictly causal, PIT-safe, scale-matched OHLCV + alt data.
+
+        - For named index universes (when ``stock_codes`` is None), queries ALL
+          historical ever-members from ``index_weight`` snapshots across
+          ``[start_date, end_date]`` and attaches a strictly forward-filled
+          ``in_universe`` boolean column (no end-date survivorship bias).
+        - When ``adjustment != "none"``, scales unadjusted ``amount / volume``
+          by ``close / raw_close`` so ``vwap`` matches the adjusted price scale.
+        - Set ``pit_filter=False`` to retain continuous pre-entry history for
+          rolling indicators while letting ``long_to_wide_panel`` mask
+          ``eligible`` using ``in_universe``.
+        """
+        adj = adjustment if adjustment is not None else self._default_adjustment
+        if adj == "qfq":
+            logger.warning(
+                "[QDataProvider] adjustment='qfq' anchors to snapshot max date in qdata "
+                "and can introduce lookahead into historical price levels; prefer 'hfq' for PIT research."
+            )
+
         instruments: Sequence[str] = ()
+        snap_df = pd.DataFrame(columns=["trade_date", "stock_code"])
         if stock_codes is not None:
             instruments = tuple(str(s) for s in stock_codes)
         else:
-            resolved = self.resolve_universe(universe, as_of_date=end_date or None)
-            if resolved:
-                instruments = tuple(resolved)
+            snap_df = self.load_pit_universe_snapshots(
+                universe, start_date=start_date, end_date=end_date
+            )
+            if not snap_df.empty:
+                instruments = tuple(sorted(snap_df["stock_code"].dropna().astype(str).unique().tolist()))
 
-        adj = adjustment if adjustment is not None else self._default_adjustment
         df = self._query_dataset(
             "stock_daily",
             instruments=instruments,
@@ -282,13 +411,58 @@ class QDataProvider:
         if "vwap" not in df.columns and "amount" in df.columns and "volume" in df.columns:
             vol = df["volume"].to_numpy(dtype=np.float64, na_value=np.nan)
             amt = df["amount"].to_numpy(dtype=np.float64, na_value=np.nan)
-            close = df["close"].to_numpy(dtype=np.float64, na_value=np.nan) if "close" in df.columns else np.full(len(df), np.nan)
-            with np.errstate(divide="ignore", invalid="ignore"):
-                df["vwap"] = np.where(vol > 0, amt / vol, close)
+            close = (
+                df["close"].to_numpy(dtype=np.float64, na_value=np.nan)
+                if "close" in df.columns
+                else np.full(len(df), np.nan)
+            )
+            if adj != "none" and "close" in df.columns:
+                raw_df = self._query_dataset(
+                    "stock_daily",
+                    instruments=df["stock_code"].unique().tolist(),
+                    start=start_date or None,
+                    end=end_date or None,
+                    columns=("symbol", "date", "close"),
+                    adjustment="none",
+                    optional=True,
+                )
+                if not raw_df.empty and {"stock_code", "trade_date", "close"}.issubset(raw_df.columns):
+                    raw_sub = (
+                        raw_df[["stock_code", "trade_date", "close"]]
+                        .drop_duplicates(subset=["stock_code", "trade_date"], keep="last")
+                        .rename(columns={"close": "__raw_close__"})
+                    )
+                    merged_raw = df[["stock_code", "trade_date"]].merge(
+                        raw_sub, on=["stock_code", "trade_date"], how="left"
+                    )
+                    raw_close = merged_raw["__raw_close__"].to_numpy(dtype=np.float64, na_value=np.nan)
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        adj_ratio = np.where(
+                            (raw_close > 0.0) & np.isfinite(raw_close) & np.isfinite(close),
+                            close / raw_close,
+                            1.0,
+                        )
+                        raw_vwap = np.where((vol > 0.0) & (amt > 0.0), amt / vol, raw_close)
+                        vwap = raw_vwap * adj_ratio
+                        df["vwap"] = np.where(np.isfinite(vwap) & (vwap > 0.0), vwap, close)
+                else:
+                    logger.warning(
+                        "[QDataProvider] Raw unadjusted close unavailable to scale VWAP for adjustment=%r; "
+                        "falling back to adjusted close.",
+                        adj,
+                    )
+                    df["vwap"] = close
+            else:
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    vwap = np.where((vol > 0.0) & (amt > 0.0), amt / vol, close)
+                    df["vwap"] = np.where(np.isfinite(vwap) & (vwap > 0.0), vwap, close)
         if "adv20" not in df.columns and "amount" in df.columns:
             df["adv20"] = df.groupby("stock_code", sort=False)["amount"].transform(
                 lambda s: s.rolling(20, min_periods=1).mean()
             )
+
+        # Attach strictly causal PIT universe membership column
+        df["in_universe"] = self._build_pit_membership_series(df, snap_df)
 
         if include_alt:
             alt_df = self.load_all_tushare(
@@ -305,6 +479,9 @@ class QDataProvider:
                         on=["stock_code", "trade_date"],
                         how="left",
                     )
+
+        if pit_filter and "in_universe" in df.columns:
+            df = df.loc[df["in_universe"]].copy()
 
         return df.sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
 

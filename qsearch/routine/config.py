@@ -34,6 +34,7 @@ class MiningRoutineConfig:
     cumulative_manifest_path: str | None = None
     max_iterations: int = 1
     dead_end_zero_yield_limit: int = 2
+    max_attempts_per_direction: int = 5
     auto_propose_directions: bool = True
     persist_memory: bool = True
     zoo_db_path: str | None = None
@@ -64,6 +65,8 @@ class MiningRoutineConfig:
             raise ValueError(f"max_iterations must be >= 1, got {self.max_iterations}")
         if self.dead_end_zero_yield_limit < 1:
             raise ValueError(f"dead_end_zero_yield_limit must be >= 1, got {self.dead_end_zero_yield_limit}")
+        if self.max_attempts_per_direction < 1:
+            raise ValueError(f"max_attempts_per_direction must be >= 1, got {self.max_attempts_per_direction}")
 
     @classmethod
     def from_file(cls, path: str | Path) -> MiningRoutineConfig:
