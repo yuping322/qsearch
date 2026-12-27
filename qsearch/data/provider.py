@@ -18,6 +18,7 @@ Design invariants
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -93,7 +94,9 @@ _DROP_INTERNAL_COLS: frozenset[str] = frozenset({"_source", "fetch_date"})
 def _import_qdata() -> tuple[Any, Any, Any, Any]:
     """Import ``qdata`` lazily with an actionable error if unavailable."""
     try:
-        from qdata import DataQuery, ResultStatus, open_client
+        from qdata import DataQuery, ResultStatus, __version__, open_client
+        if not __version__.startswith("2."):
+            raise RuntimeError("Install qdata v2 with pip install -r requirements-qdata.txt")
         from qdata.api.models import Filter
     except ImportError as exc:
         raise ImportError(
@@ -108,13 +111,15 @@ def _resolve_qdata_root(qdata_root: str | Path | None) -> Path:
     candidates: list[str | Path] = []
     if qdata_root is not None:
         candidates.append(qdata_root)
-    for env_key in ("QDATA_ROOT", "QUANT_DATA_PLATFORM_ROOT", "QDATA_LAKE_ROOT"):
+    for env_key in ("QDATA_ROOT", "QDATA_MARKET_DATA_DIR", "QUANT_DATA_PLATFORM_ROOT", "QDATA_LAKE_ROOT"):
         val = os.environ.get(env_key)
         if val:
             candidates.append(val)
     for cand in candidates:
         p = Path(cand).expanduser()
-        if p.exists():
+        if p.name in {"market_data", "snapshots"}:
+            p = p.parent
+        if p.is_dir():
             return p
     raise RuntimeError(
         "qdata root directory not configured or does not exist. "
@@ -140,6 +145,20 @@ def _normalize_long_frame(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _daily_valuation(frame: pd.DataFrame) -> pd.DataFrame:
+    """Match the daily_basic convention without using later revisions."""
+    if frame.empty:
+        return frame
+    published = pd.to_datetime(frame["pub_date"], errors="coerce")
+    out = frame.loc[published <= frame["trade_date"]].copy()
+    out = out.sort_values("pub_date").drop_duplicates(["stock_code", "trade_date"], keep="last")
+    for source, field in (("market_cap", "total_mv"), ("circulating_market_cap", "circ_mv")):
+        out[field] = pd.to_numeric(out[source], errors="coerce") / 10000.0
+    out["pb"] = out["pb_ratio"]
+    # Free-float turnover (turnover_rate_f) has no equivalent here.
+    return out.drop(columns=["pub_date"]).dropna(axis=1, how="all")
+
+
 class QDataProvider:
     """Canonical QSearch ``DataProvider`` backed by ``qdata.DataClient``."""
 
@@ -160,8 +179,21 @@ class QDataProvider:
         if self._client is None:
             open_client, _, _, _ = _import_qdata()
             root = _resolve_qdata_root(self._qdata_root)
+            snapshot = self._snapshot
+            if snapshot == "latest":
+                snapshot = os.environ.get("QDATA_SNAPSHOT_ID", "").strip() or "latest"
+            if snapshot == "latest":
+                snapshot = (root / "snapshots" / "CURRENT").read_text(encoding="utf-8").strip()
+            if not snapshot or snapshot == "latest" or Path(snapshot).name != snapshot:
+                raise RuntimeError(f"Invalid qdata snapshot id: {snapshot!r}")
+            manifest = root / "snapshots" / f"{snapshot}.json"
+            state = json.loads(manifest.read_text(encoding="utf-8"))
+            if (state.get("snapshot_id") != snapshot or state.get("status") != "COMMITTED"
+                    or not state.get("partitions")):
+                raise RuntimeError(f"Invalid qdata publication: {manifest}")
             self._qdata_root = root
-            self._client = open_client(root, snapshot=self._snapshot)
+            self._client = open_client(root, snapshot=snapshot).snapshot(snapshot)
+            self._snapshot = snapshot
         return self._client
 
     def _query_dataset(
@@ -190,19 +222,30 @@ class QDataProvider:
             adjustment=adjustment,
             all_revisions=all_revisions,
         )
-        try:
-            result = client.query(query)
-        except Exception as exc:
-            if optional:
-                logger.debug("[QDataProvider] optional dataset %s query skipped: %s", dataset, exc)
-                return pd.DataFrame()
-            raise
+        result = client.query(query)
+        for warning in getattr(result, "warnings", ()):
+            if warning.code in {"PARTITION_UNREADABLE", "ADJ_FACTOR_MISSING", "ADJ_FACTOR_UNUSABLE"}:
+                raise RuntimeError(f"{warning.code}: {warning.message}")
 
-        if result.status in (ResultStatus.MISSING, ResultStatus.EMPTY, ResultStatus.FAILED, ResultStatus.UNSUPPORTED):
-            if optional:
-                return pd.DataFrame()
-            if result.status == ResultStatus.FAILED:
-                raise RuntimeError(f"qdata query failed for dataset={dataset}: {result.warnings}")
+        if result.status in (ResultStatus.FAILED, ResultStatus.UNSUPPORTED):
+            raise RuntimeError(f"qdata query failed for dataset={dataset}: {result.warnings}")
+        if result.status == ResultStatus.MISSING and optional:
+            # FullA publishes canonical names. Only switch when a table is
+            # absent from the pinned publication, never on a failed read.
+            if dataset == "daily_basic":
+                valuation = self._query_dataset(
+                    "stock_valuation", instruments=instruments, start=start, end=end,
+                    all_revisions=True, optional=True,
+                )
+                return _daily_valuation(valuation)
+            if dataset == "fina_indicator":
+                return self._query_dataset(
+                    "finance_indicators", instruments=instruments, start=start, end=end,
+                    all_revisions=True, optional=True,
+                )
+            if dataset == "industry":
+                return self._query_dataset("stock_info", optional=True)
+        if result.status in (ResultStatus.MISSING, ResultStatus.EMPTY):
             return pd.DataFrame()
         return _normalize_long_frame(result.data)
 

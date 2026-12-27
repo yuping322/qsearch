@@ -36,3 +36,9 @@ python -m qsearch screen-alt --config examples/alt_data_screen_config.example.js
 ## 历史归档
 
 重构前的完整历史代码与研究分支快照已保存在 annotated tag `archive/pre-refactor-20261225`。
+
+## qdata v2
+
+在项目环境执行 `python -m pip install -r requirements-qdata.txt`，安装与 `routine-lake-v2-r1` 一致的固定版本。
+将 `QDATA_ROOT` 指向包含 `snapshots/CURRENT` 和 `canonical/` 的库根目录。可用 `QDATA_SNAPSHOT_ID` 固定具体快照，跨进程复现时请显式指定。发布指针或清单损坏时停止读取。
+同一 DataProvider 内固定快照。未发布 daily_basic 时用 stock_valuation，市值转为万元，仅保留当日已公布的记录。不会用普通换手率冒充自由流通换手率。

@@ -26,9 +26,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install numpy pandas scipy pyarrow pyyaml pydantic openai httpx duckdb python-dotenv pytest ruff
+          pip install -r requirements-qdata.txt
           pip install --no-deps \
             "git+https://github.com/yuping322/quant-core.git" \
-            "git+https://github.com/yuping322/quant-data-platform.git" \
             "git+https://github.com/yuping322/factor-evaluation.git" \
             "git+https://github.com/yuping322/alpha-governor.git"
           pip install --no-deps -e .
