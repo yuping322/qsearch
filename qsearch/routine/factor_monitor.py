@@ -838,6 +838,8 @@ class FactorMonitor:
         return provider, aux, False, source_desc
 
     def run(self) -> FactorMonitorResult:
+        provider, aux, used_synthetic, source_desc = self._build_provider_and_aux()
+
         from factor_compute import get_factors
         from factor_evaluation import compare_slices, evaluate
         from factor_evaluation.admission import (
@@ -849,8 +851,6 @@ class FactorMonitor:
         run_id = f"fc_monitor_{now.strftime('%Y%m%d_%H%M%S')}"
         run_dir = Path(self.cfg.output_dir) / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
-
-        provider, aux, used_synthetic, source_desc = self._build_provider_and_aux()
         close = aux["close"]
         assert close is not None
         if self.cfg.start_date and not used_synthetic:
