@@ -43,12 +43,16 @@ def _daily_spearman_ic(df: pd.DataFrame, factor_col: str = "factor_value",
         return pd.Series(dtype=float)
 
     def _sp(g):
-        if len(g) < 5 or g[factor_col].nunique() < 2:
+        fv = g[factor_col].to_numpy(dtype=float)
+        fr = g[ret_col].to_numpy(dtype=float)
+        fin = np.isfinite(fv) & np.isfinite(fr)
+        fv, fr = fv[fin], fr[fin]
+        if len(fv) < 5 or np.std(fv) <= 1e-12 or np.std(fr) <= 1e-12:
             return np.nan
-        corr, _ = sp_stats.spearmanr(g[factor_col], g[ret_col])
-        return corr if not np.isnan(corr) else 0.0
+        corr, _ = sp_stats.spearmanr(fv, fr)
+        return float(corr) if np.isfinite(corr) else 0.0
 
-    return valid.groupby("trade_date", group_keys=False).apply(_sp).dropna()
+    return valid.groupby("trade_date", group_keys=False)[[factor_col, ret_col]].apply(_sp).dropna()
 
 
 class AdversarialValidator:
@@ -270,8 +274,9 @@ class AdversarialValidator:
             return AdvTestResult("噪声注入检验", False, {"error": "原始IC接近零"})
 
         rng = np.random.RandomState(42)
-        factor_std = self.df["factor_value"].std()
-        if factor_std < 1e-10:
+        fv_clean = pd.to_numeric(self.df["factor_value"], errors="coerce").replace([np.inf, -np.inf], np.nan)
+        factor_std = float(fv_clean.std()) if fv_clean.notna().sum() >= 2 else float("nan")
+        if not np.isfinite(factor_std) or factor_std < 1e-10:
             return AdvTestResult("噪声注入检验", False, {"error": "因子值无变异"})
 
         noise_ics = {}

@@ -6,7 +6,6 @@ Usage:
     sp.run()
 """
 import gc
-
 import glob
 import json
 import logging
@@ -16,22 +15,21 @@ import signal
 import time
 from collections import defaultdict
 from datetime import datetime
+from pathlib import Path
 
-from qsearch.core.defaults import KB_DIR, GA_BASE_FACTORS
+from qsearch.core.calibration_drift import check_calibration_health, current_default_snapshot
+from qsearch.core.defaults import GA_BASE_FACTORS, KB_DIR
 from qsearch.core.hypothesis import HypothesisZoo
 from qsearch.core.thresholds import AUTO_ADOPT_IC, L0_IC_MIN
 from qsearch.engine._expression_tools import ExpressionTools
 from qsearch.engine._search_state import CheckpointManager
-from qsearch.engine._time_tracker import get_tracker as _tt
-from qsearch.pipeline.knowledge_loader import KnowledgeLoader, StructuredKnowledge
 from qsearch.engine._seed_manager import SeedManager
-from qsearch.infra.resource_lock import resource_lock, try_resource_lock
-from qsearch.pipeline import theme_generator as _theme_mod
-from qsearch.pipeline.theme_generator import ThemeGenerator, SearchTheme
-from qsearch.pipeline.theme_validator import ThemeValidator, ValidatedTheme
-from qsearch.core.calibration_drift import check_calibration_health, current_default_snapshot
+from qsearch.engine._time_tracker import get_tracker as _tt
+from qsearch.infra.resource_lock import try_resource_lock
 from qsearch.pipeline.alerts import alert_zero_candidates
-
+from qsearch.pipeline.knowledge_loader import KnowledgeLoader, StructuredKnowledge
+from qsearch.pipeline.theme_generator import SearchTheme, ThemeGenerator
+from qsearch.pipeline.theme_validator import ThemeValidator, ValidatedTheme
 
 logger = logging.getLogger(__name__)
 
@@ -515,6 +513,7 @@ class SmartPipeline:
         the pool's market data.
         """
         import re
+
         # BUG-AUDIT-C3 (2026-06-06): derive NON_COL from the canonical
         # OperatorRegistry (single source of truth) instead of a hardcoded
         # list that goes stale when new operators are added to
@@ -673,7 +672,7 @@ class SmartPipeline:
                     # path a second chance before P0 aborts.
                     # Use the pool-size-aware SSOT (L0_IR_MIN scales with
                     # sqrt(n_stocks / 2000)) instead of a hardcoded 0.05.
-                    from qsearch.core.thresholds import adjusted_ir_threshold, L0_IR_MIN
+                    from qsearch.core.thresholds import L0_IR_MIN, adjusted_ir_threshold
                     ir_floor = adjusted_ir_threshold(n_stocks, base=L0_IR_MIN)
                     relaxed_ir = min(_cold_ir, ir_floor)
                     logger.warning(
@@ -774,7 +773,7 @@ class SmartPipeline:
             os.makedirs("checkpoints", exist_ok=True)
             existing = []
             if os.path.exists(history_path):
-                with open(history_path, "r") as f:
+                with open(history_path) as f:
                     existing = _json.load(f)
             existing.append(report)
             with open(history_path, "w", encoding="utf-8") as f:
@@ -810,7 +809,8 @@ class SmartPipeline:
     def _is_pool_actionable(self, pool: str) -> bool:
 
         """判断一个池子是否值得跑 MCTS/GA。委托给 seed_utils.is_pool_actionable。"""
-        from qsearch.pipeline.seed_utils import is_pool_actionable as _is_pa, MCTS_MIN_STOCKS
+        from qsearch.pipeline.seed_utils import MCTS_MIN_STOCKS
+        from qsearch.pipeline.seed_utils import is_pool_actionable as _is_pa
         return _is_pa(self.ctx, pool, min_stocks=MCTS_MIN_STOCKS, log_level=logging.INFO)
 
     def _phase1_theme_generation(self):
@@ -1098,7 +1098,6 @@ class SmartPipeline:
             )
             return
 
-        from qsearch.engine.research_loop import _hypothesis_to_spec
         # P1.6 (2026-06-05): inject empirically high-yield operator-combo
         # templates BEFORE the hypothesis-specific ones. These 12 templates
         # are concrete (no N placeholder) and 3-6 layers deep — they bias
@@ -1107,6 +1106,7 @@ class SmartPipeline:
         # distribution on 2026-06-05 (rank 56.9%, decay_linear 7.7%,
         # ts_corr 18.9%, indneutralize 7.1%).
         from qsearch.core.operators import HIGH_YIELD_TEMPLATES
+        from qsearch.engine.research_loop import _hypothesis_to_spec
 
         # 1) Pre-inject HIGH_YIELD_TEMPLATES (theme-agnostic) — these are
         #    always beneficial regardless of hypothesis, so put them at
@@ -1456,12 +1456,10 @@ class SmartPipeline:
         # thread-safety hazard once we parallelize). Pulled out so all
         # workers share the same frozenset references. (BUG-LLMAGENT-
         # ALLOWLIST 2026-06-08 enforcement is preserved below.)
-        from qsearch.core.operators import (
-            to_llm_agent_prompt_lists,
-            LLM_AGENT_ALLOW_OPS as _ALLOW_OPS_SET,
-            LLM_AGENT_DENY_OPS as _DENY_OPS_SET,
-            LLM_AGENT_ALLOW_FIELDS as _ALLOW_FIELDS_SET,
-        )
+        from qsearch.core.operators import LLM_AGENT_ALLOW_FIELDS as _ALLOW_FIELDS_SET
+        from qsearch.core.operators import LLM_AGENT_ALLOW_OPS as _ALLOW_OPS_SET
+        from qsearch.core.operators import LLM_AGENT_DENY_OPS as _DENY_OPS_SET
+        from qsearch.core.operators import to_llm_agent_prompt_lists
         _allow_ops, _deny_ops, _allow_fields = to_llm_agent_prompt_lists()
         try:
             from qsearch.engine._expression_tools import (
@@ -1486,6 +1484,7 @@ class SmartPipeline:
         # and wrap each call in _call_with_timeout(45s). Workers that
         # time out return [] and don't stall the rest.
         from concurrent.futures import ThreadPoolExecutor
+
         from qsearch.pipeline.theme_generator import _call_with_timeout
 
         def _gen_variants_for_entry(entry, _llm, _ALLOW, _DENY, _ALLOW_F, _ET_local):
@@ -1637,8 +1636,8 @@ class SmartPipeline:
             return
 
         from qsearch.infra.rust_bridge import eval_batch as _eval_batch
-        from qsearch.services.offline.batch_ic import batch_rank_ic as _batch_rank_ic
         from qsearch.pipeline.io import write_ic_results_to_zoo as _write_ic
+        from qsearch.services.offline.batch_ic import batch_rank_ic as _batch_rank_ic
 
         try:
             batch = _eval_batch(market_df, new_expressions)
@@ -2266,8 +2265,9 @@ class SmartPipeline:
         每个因子包含 expression, normalized_expr, family, operators, fields,
         pool, horizon, rank_ic, ic_ir, sharpe, turnover, source_theme。
         """
-        import yaml
         from datetime import date
+
+        import yaml
 
         today = date.today().isoformat()
         out_dir = Path("output") / "candidates" / today
@@ -2346,7 +2346,7 @@ class SmartPipeline:
         t0 = time.time()
         logger.info("[%s] Phase 7: Hypothesis Feedback...", self._elapsed())
 
-        from qsearch.core.hypothesis import Hypothesis, HypothesisZoo
+        from qsearch.core.hypothesis import Hypothesis
 
         hzoo = HypothesisZoo("hypothesis_zoo.db")
         n_updated = 0
@@ -2544,60 +2544,14 @@ class SmartPipeline:
         logger.debug("[P6][Q3] wq.validate removed; skipping legacy cross-pool v3.")
         return
 
-        # 排除 top_factors 自己的 stock_pool (避免自我验证)
-        own_pools = {str(getattr(e, "stock_pool", "") or "")
-                     for e in top_factors}
-        own_pools.discard("")
-        pools = [p for p in CROSS_POOLS if p not in own_pools]
-        if not pools:
-            pools = CROSS_POOLS  # 兜底: 全跑
-
-        factors = []
-        for e in top_factors:
-            expr = getattr(e, "expression", None)
-            if not expr:
-                continue
-            factors.append({
-                "id": e.id,
-                "expression": expr,
-                "stock_pool": getattr(e, "stock_pool", "") or "",
-                "horizon": int(getattr(e, "horizon", 0) or 0),
-            })
-        if not factors:
-            return
-
-        t0 = time.time()
-        logger.info("[P6][Q3] wq_v3 starting: %d factors × %d pools", len(factors), len(pools))
-        try:
-            results = evaluate_factor_cross_pool_v3(
-                factors=factors,
-                pools=pools,
-                workers=4,
-            )
-        except Exception as e:
-            logger.warning("[P6][Q3] evaluate_factor_cross_pool_v3 raised: %s", e)
-            return
-
-        n_pass = 0
-        for fid, r in results.items():
-            try:
-                self.ctx.zoo.update_entry_metrics(fid, r)
-                if r.get("cross_pool_pass") == 1:
-                    n_pass += 1
-            except Exception as e:
-                logger.warning("[P6][Q3] update_entry_metrics(%s) failed: %s", fid, e)
-        dt = time.time() - t0
-        logger.info("[P6][Q3] wq_v3 done: %d/%d pass, %.0fs",
-                    n_pass, len(factors), dt)
-
     def _run_validation_gate(self, candidates):
         """Run P6b (statistical validation gate) on candidate factors.
 
         Returns list of entries that passed all statistical tests.
         Mutates entry.metrics in-place with gate_v7_ prefixed scores.
         """
-        from qsearch.pipeline._validation_gate import ValidationGate
         from qsearch.engine._batch_run import create_evaluator
+        from qsearch.pipeline._validation_gate import ValidationGate
 
         pool = self.ctx.cfg.stock_pools[0] if self.ctx.cfg.stock_pools else "csi500"
         logger.info("Validation Gate: using pool=%s for all %d candidates", pool, len(candidates))
@@ -2643,8 +2597,8 @@ class SmartPipeline:
 
             # P4: EvalCache — avoid redundant OOS recompute for candidates
             # already evaluated in MCTS internal / DiffSearch phases.
-            def _compute_validate():
-                return gate.validate(entry, evaluator, source=source_str)
+            def _compute_validate(_entry=entry, _source=source_str):
+                return gate.validate(_entry, evaluator, source=_source)
 
             before_hits = self.ctx.eval_cache.hit_count
             result = self.ctx.eval_cache.get_or_compute(
@@ -3029,18 +2983,18 @@ class SmartPipeline:
                     for e in entries if e
                 ):
                     continue
-   
+
                 sorted_entries = sorted(
                     (e for e in entries if e and self._is_valid_expression(getattr(e, "expression", None))),
                     key=lambda e: self._safe_ic((e.metrics or {}).get("rank_ic", 0)), reverse=True,
                 )
-   
+
                 if writeback_exprs is not None:
                     sorted_entries = [e for e in sorted_entries if e.expression in writeback_exprs]
-   
+
                 if not sorted_entries:
                     continue
-   
+
                 top = sorted_entries[:3]
                 # If writeback_candidates was provided, P6 already gated these factors via
                 # LLM + validation gate — skip the standalone IC threshold check. Only the
@@ -3059,7 +3013,7 @@ class SmartPipeline:
                             f.write(f"  - {e.expression} (IC={ic:.4f})\n")
                         f.write(f"Note: Discovered via smart pipeline {today}\n")
                     logger.info(f"KB finding (gated): {fp}")
-    
+
     def _auto_write_failures(self, rejected_factors):
         """Write rejected factors (failed LLM gate or validation gate) to KB failures dir.
 
@@ -3489,7 +3443,8 @@ class _ThemeMCTSSession:
 
     def _is_pool_actionable(self, pool: str) -> bool:
         """判断池子是否可用。委托给 seed_utils.is_pool_actionable。"""
-        from qsearch.pipeline.seed_utils import is_pool_actionable as _is_pa, MCTS_MIN_STOCKS
+        from qsearch.pipeline.seed_utils import MCTS_MIN_STOCKS
+        from qsearch.pipeline.seed_utils import is_pool_actionable as _is_pa
         return _is_pa(self.ctx, pool, min_stocks=MCTS_MIN_STOCKS, log_level=logging.DEBUG)
 
     def run(self):
@@ -3498,7 +3453,7 @@ class _ThemeMCTSSession:
         logger.info(f"── Theme MCTS: {self.theme.name} on {self.pools} ──")
 
         # v3.0: 根据数据池可用字段过滤 theme.seed_hints（移除 pe/pb/roe/industry 等不可用字段）
-        from qsearch.pipeline.seed_utils import get_available_fields, filter_seeds_for_fields
+        from qsearch.pipeline.seed_utils import filter_seeds_for_fields, get_available_fields
         first_pool = self.pools[0] if self.pools else "small_scale"
         self._ensure_evaluator(first_pool)
         # Resolve evaluator for field extraction — in parallel mode, call the factory
@@ -3611,8 +3566,8 @@ class _ThemeMCTSSession:
             if getattr(self.ctx.cfg, 'smart_probe_empty_skip_deep', True):
                 self.status = "exhausted"
                 logger.info(
-                    f"  Probe yielded 0 entries — exhausted (skipping deep phase). "
-                    f"Set cfg.smart_probe_empty_skip_deep=False to keep legacy behavior."
+                    "  Probe yielded 0 entries — exhausted (skipping deep phase). "
+                    "Set cfg.smart_probe_empty_skip_deep=False to keep legacy behavior."
                 )
                 _tt().record("phase3:theme_session", time.time() - t_session)
                 return self.results

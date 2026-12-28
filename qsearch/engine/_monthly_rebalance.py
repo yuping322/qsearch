@@ -26,12 +26,12 @@ combine factors upstream and call this once.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
-from typing import Optional
-from qsearch.lib._dataframe import to_wide as _to_wide
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+
+from qsearch.lib._dataframe import to_wide as _to_wide
 
 logger = logging.getLogger(__name__)
 
@@ -263,7 +263,6 @@ def monthly_rebalance_backtest(
         long_ret_series = ret_wide.loc[next_date, long_stocks].dropna()
         if len(long_ret_series) < cfg.min_stocks * 0.5:
             continue
-        long_ret = float(long_ret_series.mean()) if not cfg.long_only or True else 0.0
         # Equal-weight long: average of long leg
         long_ret = float(long_ret_series.mean()) if not long_ret_series.empty else 0.0
 
@@ -275,7 +274,7 @@ def monthly_rebalance_backtest(
                 continue
             short_ret = float(short_ret_series.mean())
             # Long-short: equal-weight long minus equal-weight short
-            port_ret = (long_ret + short_ret) / 2.0
+            port_ret = (long_ret - short_ret) / 2.0
 
         # Benchmark: equal-weight mean of all valid stocks
         bench_series = ret_wide.loc[next_date].dropna()
@@ -294,7 +293,7 @@ def monthly_rebalance_backtest(
         # Cost: 2 sides × cost_rate × turnover
         cost = cfg.cost_rate * 2.0 * turnover
 
-        excess_gross = port_ret - bench_ret
+        excess_gross = (port_ret - bench_ret) if cfg.long_only else port_ret
         excess_net = excess_gross - cost
 
         records.append(
@@ -363,7 +362,11 @@ def monthly_rebalance_backtest(
         actual_years = actual_days / 365.25
     else:
         actual_years = cfg.rebalance_freq / 252.0
-    annual_return = float((1 + total_return) ** (1 / max(actual_years, 0.01)) - 1)
+    annual_return = (
+        -1.0
+        if (1.0 + total_return) <= 0.0
+        else float((1.0 + total_return) ** (1.0 / max(actual_years, 0.01)) - 1.0)
+    )
 
     period_std = float(excess_s.std(ddof=1)) if n_reb > 1 else 0.0
     if period_std > 0 and actual_years > 0:
@@ -375,8 +378,9 @@ def monthly_rebalance_backtest(
     # Max drawdown on the cumulative excess return
     cum = (1 + excess_s).cumprod()
     running_max = cum.cummax()
-    drawdown = (cum - running_max) / running_max
-    max_dd = float(drawdown.min()) if not drawdown.empty else 0.0
+    safe_max = running_max.where(running_max > 0.0, np.nan)
+    drawdown = (cum - running_max) / safe_max
+    max_dd = float(drawdown.min()) if not drawdown.dropna().empty else 0.0
 
     avg_turnover = float(per_reb["turnover"].mean())
     win_rate = float((excess_s > 0).mean())

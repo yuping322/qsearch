@@ -1499,7 +1499,7 @@ class Evaluator:
             mask &= date_level >= start_date
         if end_date is not None:
             mask &= date_level <= end_date
-        fv_slice = factor_values[mask].dropna()
+        fv_slice = factor_values[mask].replace([np.inf, -np.inf], np.nan).dropna()
         if len(fv_slice) < 20:
             logger.info("[_evaluate_on_slice] fv_slice too small: n=%d < 20 — OOS 0.0", len(fv_slice))
             return {"rank_ic": 0.0, "ic_ir": 0.0}
@@ -1510,7 +1510,7 @@ class Evaluator:
             fr_mask &= fr_dates >= start_date
         if end_date is not None:
             fr_mask &= fr_dates <= end_date
-        fr_slice = fr[fr_mask].dropna()
+        fr_slice = fr[fr_mask].replace([np.inf, -np.inf], np.nan).dropna()
         if len(fr_slice) < 20:
             logger.info("[_evaluate_on_slice] fr_slice too small: n=%d < 20 — OOS 0.0", len(fr_slice))
             return {"rank_ic": 0.0, "ic_ir": 0.0}
@@ -1528,7 +1528,9 @@ class Evaluator:
         for d, g in tmp.groupby(level="trade_date"):
             if len(g) < self.min_stocks_per_date:
                 continue
-            if g["fv"].std() == 0 or g["fr"].std() == 0:
+            fv_std = g["fv"].std()
+            fr_std = g["fr"].std()
+            if not (np.isfinite(fv_std) and np.isfinite(fr_std)) or fv_std <= 1e-12 or fr_std <= 1e-12:
                 continue
             c = g["fv"].corr(g["fr"])
             if c is not None and not np.isnan(c):
@@ -1702,7 +1704,7 @@ class Evaluator:
                 factor_values = factor_values.reindex(default_idx)
 
             fv = factor_values.replace([np.inf, -np.inf], np.nan).dropna()
-            fr = self._forward_returns.dropna()
+            fr = self._forward_returns.replace([np.inf, -np.inf], np.nan).dropna()
 
             common_idx = fv.index.intersection(fr.index)
             if len(common_idx) < 20:
@@ -1816,9 +1818,12 @@ class Evaluator:
 
                 cumret = np.cumprod(1.0 + ls_arr)
                 running_max = np.maximum.accumulate(cumret)
-                drawdowns = (cumret - running_max) / running_max
-                max_dd = float(-min(drawdowns)) if len(drawdowns) > 0 else 0.0
-                max_dd = min(max_dd, 1.0)
+                safe_max = np.where(running_max > 0.0, running_max, np.nan)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    drawdowns = np.where(running_max > 0.0, (cumret - running_max) / safe_max, -1.0)
+                finite_dd = drawdowns[np.isfinite(drawdowns)]
+                max_dd = float(-np.min(finite_dd)) if len(finite_dd) > 0 else 0.0
+                max_dd = float(np.clip(max_dd, 0.0, 1.0))
             elif len(rank_ic_list) >= 5:
                 metric_path = "ic_approx"
                 sharpe = np.mean(rank_ic_list) / max(np.std(rank_ic_list), 0.001) \
@@ -1977,8 +1982,6 @@ class Evaluator:
         returns; it only reads ``self._price_df``. The previous cache
         value (whatever the caller had set) is preserved across the call.
         """
-        import warnings
-
         # v4.0: value-level fingerprint cache
         fp = self._hash_factor_values(factor_values)
         if fp:

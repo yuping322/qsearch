@@ -164,9 +164,10 @@ class RollingValidator:
         # Simple Sharpe from test period (using daily_ret mean/std)
         sharpe = None
         if len(test_df) > 0:
-            test_ret = test_df.groupby("trade_date")["daily_ret"].mean()
-            if len(test_ret) > 0 and test_ret.std() > 0:
-                sharpe = round(float(test_ret.mean() / test_ret.std() * np.sqrt(252)), 2)
+            test_ret = test_df.groupby("trade_date")["daily_ret"].mean().replace([np.inf, -np.inf], np.nan).dropna()
+            ret_std = float(test_ret.std()) if len(test_ret) > 1 else 0.0
+            if len(test_ret) > 1 and np.isfinite(ret_std) and ret_std > 1e-12:
+                sharpe = round(float(test_ret.mean() / ret_std * np.sqrt(252)), 2)
 
         return WindowResult(
             window_index=idx,
@@ -207,18 +208,22 @@ class RollingValidator:
             return 0.0, 0.0
 
         def _spearman(g):
-            if len(g) < 5 or g["factor_value"].nunique() < 2:
+            fv = g["factor_value"].to_numpy(dtype=float)
+            fr = g["fwd_ret"].to_numpy(dtype=float)
+            fin = np.isfinite(fv) & np.isfinite(fr)
+            fv, fr = fv[fin], fr[fin]
+            if len(fv) < 5 or np.std(fv) <= 1e-12 or np.std(fr) <= 1e-12:
                 return np.nan
-            corr, _ = sp_stats.spearmanr(g["factor_value"], g["fwd_ret"])
-            return corr if not np.isnan(corr) else 0.0
+            corr, _ = sp_stats.spearmanr(fv, fr)
+            return float(corr) if np.isfinite(corr) else 0.0
 
-        ic_series = valid.groupby("trade_date").apply(_spearman).dropna()
+        ic_series = valid.groupby("trade_date")[["factor_value", "fwd_ret"]].apply(_spearman).dropna()
         if len(ic_series) == 0:
             return 0.0, 0.0
 
         ic_mean = float(ic_series.mean())
         ic_std = float(ic_series.std())
-        ic_ir = float(ic_mean / ic_std) if ic_std > 0 else 0.0
+        ic_ir = float(ic_mean / ic_std) if np.isfinite(ic_std) and ic_std > 1e-12 else 0.0
         return ic_mean, ic_ir
 
     def _compute_composite_score(self, windows: list[WindowResult]) -> float:

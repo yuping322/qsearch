@@ -257,33 +257,52 @@ def build_eligibility_panel(
         elig = elig & (cum_days >= min_listing_days)
 
     if exclude_st and name_history is not None and not name_history.empty:
-        name_col = "new_name" if "new_name" in name_history.columns else None
-        eff_col = "effective_date" if "effective_date" in name_history.columns else None
+        name_col = next((c for c in ("new_name", "name", "stock_name", "sec_name") if c in name_history.columns), None)
+        eff_col = next((c for c in ("effective_date", "start_date", "begin_date") if c in name_history.columns), None)
+        sym_col = next((c for c in ("symbol", "ts_code", "stock_code", "code") if c in name_history.columns), None)
         end_col = "end_date" if "end_date" in name_history.columns else None
-        if name_col and eff_col and "symbol" in name_history.columns:
+        ann_col = "ann_date" if "ann_date" in name_history.columns else None
+        if name_col and eff_col and sym_col:
             st_rows = name_history.loc[
                 name_history[name_col].astype(str).str.contains(_ST_PATTERN, na=False)
             ]
             if not st_rows.empty:
                 st_mask = np.zeros((len(dates), len(syms)), dtype=bool)
                 sym_to_col = {str(s): i for i, s in enumerate(syms)}
-                dates_arr = pd.DatetimeIndex(dates).to_numpy()
-                eff_arr = pd.to_datetime(st_rows[eff_col], errors="coerce").to_numpy()
+                bare_to_col = {str(s).split(".")[0]: i for i, s in enumerate(syms)}
+                dates_idx = pd.DatetimeIndex(pd.to_datetime(dates))
+                if dates_idx.tz is not None:
+                    dates_idx = dates_idx.tz_localize(None)
+                dates_arr = dates_idx.normalize().to_numpy(dtype="datetime64[ns]")
+
+                def _to_naive_ns(series: pd.Series) -> pd.Series:
+                    dt_s = pd.to_datetime(series, errors="coerce")
+                    if getattr(dt_s.dt, "tz", None) is not None:
+                        dt_s = dt_s.dt.tz_localize(None)
+                    return dt_s.astype("datetime64[ns]")
+
+                eff_s = _to_naive_ns(st_rows[eff_col])
+                if ann_col is not None:
+                    ann_s = _to_naive_ns(st_rows[ann_col])
+                    eff_s = pd.concat([eff_s, ann_s], axis=1).max(axis=1).astype("datetime64[ns]")
+                eff_arr = eff_s.to_numpy(dtype="datetime64[ns]")
                 end_arr = (
-                    pd.to_datetime(st_rows[end_col], errors="coerce").to_numpy()
+                    _to_naive_ns(st_rows[end_col]).to_numpy(dtype="datetime64[ns]")
                     if end_col
-                    else np.full(len(st_rows), np.datetime64("NaT"), dtype="datetime64[ns]")
+                    else np.full(len(st_rows), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
                 )
-                sym_arr = st_rows["symbol"].astype(str).to_numpy()
+                sym_arr = st_rows[sym_col].astype(str).str.strip().to_numpy()
                 for sym, eff_dt, end_dt in zip(sym_arr, eff_arr, end_arr):
                     col_idx = sym_to_col.get(sym)
+                    if col_idx is None:
+                        col_idx = bare_to_col.get(sym.split(".")[0])
                     if col_idx is None or pd.isna(eff_dt):
                         continue
-                    i0 = int(np.searchsorted(dates_arr, np.datetime64(eff_dt), side="left"))
+                    i0 = int(np.searchsorted(dates_arr, eff_dt, side="left"))
                     if pd.isna(end_dt):
                         i1 = len(dates_arr)
                     else:
-                        i1 = int(np.searchsorted(dates_arr, np.datetime64(end_dt), side="right"))
+                        i1 = int(np.searchsorted(dates_arr, end_dt, side="right"))
                     if i0 < i1:
                         st_mask[i0:i1, col_idx] = True
                 elig = elig & pd.DataFrame(~st_mask, index=dates, columns=syms)
@@ -406,8 +425,8 @@ def _create_coarse_lake_provider_class() -> type[Any]:
             if reference == "fundamental.net_profit_yoy":
                 panel = super()._compute_panel(reference)
                 if panel.isna().all().all():
-                    return self._load_full_panel("pit.net_profit").pct_change(252)
-                return panel.fillna(self._load_full_panel("pit.net_profit").pct_change(252))
+                    return self._load_full_panel("pit.net_profit").pct_change(252, fill_method=None)
+                return panel.fillna(self._load_full_panel("pit.net_profit").pct_change(252, fill_method=None))
 
             if reference in ("pit.roe", "pit.operating_revenue_yoy"):
                 # high-attack gates use percentage points (roe>2, rev_yoy>15); the
@@ -1075,9 +1094,14 @@ class FactorMonitor:
                     step=self.cfg.crowding_step,
                 )
 
-                # Coverage on latest valid factor date.
-                latest_valid_cnt = int(f_panel.iloc[-1].notna().sum()) if len(f_panel) > 0 else 0
-                latest_elig_cnt = int(eligible.iloc[-1].sum()) if len(eligible) > 0 else 0
+                # Coverage on latest valid factor date (intersected with eligible universe so cov <= 1.0).
+                if len(f_panel) > 0 and len(eligible) > 0:
+                    latest_elig_mask = eligible.iloc[-1].reindex(f_panel.columns, fill_value=False).astype(bool)
+                    latest_valid_cnt = int((f_panel.iloc[-1].notna() & latest_elig_mask).sum())
+                    latest_elig_cnt = int(latest_elig_mask.sum())
+                else:
+                    latest_valid_cnt = 0
+                    latest_elig_cnt = 0
                 latest_cov = (latest_valid_cnt / latest_elig_cnt) if latest_elig_cnt > 0 else float("nan")
 
                 health_status = _classify_health_status(

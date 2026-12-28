@@ -26,11 +26,11 @@ import glob
 import json
 import logging
 import os
-import re
+import sqlite3
 from dataclasses import dataclass
 
-from qsearch.core.operators import FAMILY_TO_OPERATORS, extract_operator_family
 from qsearch.core._kb_types import KBFailure
+from qsearch.core.operators import FAMILY_TO_OPERATORS, extract_operator_family
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +148,7 @@ def _load_failures_from_markdown(kb_dir: str | None = None) -> list[KBFailure]:
     pattern = os.path.join(failures_dir, "**", "*.md")
     for fp in sorted(glob.glob(pattern, recursive=True)):
         try:
-            with open(fp, "r") as f:
+            with open(fp) as f:
                 content = f.read()
             name = os.path.splitext(os.path.basename(fp))[0]
             meta = _parse_frontmatter(content)

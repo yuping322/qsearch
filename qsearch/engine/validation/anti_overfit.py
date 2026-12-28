@@ -76,10 +76,14 @@ class AntiOverfitDetector:
             return pd.Series(dtype=float)
 
         def _spearman(g):
-            if len(g) < 5 or g["factor_value"].nunique() < 2 or g["fwd_ret"].nunique() < 2:
+            fv = g["factor_value"].to_numpy(dtype=float)
+            fr = g["fwd_ret"].to_numpy(dtype=float)
+            fin = np.isfinite(fv) & np.isfinite(fr)
+            fv, fr = fv[fin], fr[fin]
+            if len(fv) < 5 or np.std(fv) <= 1e-12 or np.std(fr) <= 1e-12:
                 return np.nan
-            corr, _ = sp_stats.spearmanr(g["factor_value"], g["fwd_ret"])
-            return corr if not np.isnan(corr) else 0.0
+            corr, _ = sp_stats.spearmanr(fv, fr)
+            return float(corr) if np.isfinite(corr) else 0.0
 
         return valid.groupby("trade_date")[["factor_value", "fwd_ret"]].apply(_spearman).dropna()
 
@@ -280,33 +284,37 @@ class AntiOverfitDetector:
         periods = [1, 2, 5, 10, 20, 40]
         period_ics = {}
 
-        valid = self.df.dropna(subset=["factor_value"]).copy()
-        valid = valid.sort_values(["stock_code", "trade_date"])
-        # Sample every 3rd date to speed up multi-period IC calculation
-        sampled_dates = sorted(valid["trade_date"].unique())[::3]
-        valid = valid[valid["trade_date"].isin(sampled_dates)]
+        full = self.df.sort_values(["stock_code", "trade_date"]).copy()
+        valid_dates = sorted(full.dropna(subset=["factor_value"])["trade_date"].unique())
+        # Sample every 3rd date ONLY for IC evaluation AFTER computing full-panel forward returns
+        sampled_dates = set(valid_dates[::3])
 
         for p in periods:
-            valid[f"fwd_ret_{p}"] = (
-                valid.groupby("stock_code")["daily_ret"]
+            col_p = f"fwd_ret_{p}"
+            full[col_p] = (
+                full.groupby("stock_code")["daily_ret"]
                 .transform(
-                    lambda s: s.shift(-1)
-                    .rolling(p, min_periods=p)
+                    lambda s, _p=p: s.shift(-1)
+                    .rolling(_p, min_periods=_p)
                     .sum()
-                    .shift(-(p - 1))
+                    .shift(-(_p - 1))
                 )
             )
-            sub = valid.dropna(subset=["factor_value", f"fwd_ret_{p}"])
+            sub = full[full["trade_date"].isin(sampled_dates)].dropna(
+                subset=["factor_value", col_p]
+            )
             if sub.empty:
                 continue
 
-            col_p = f"fwd_ret_{p}"
-
             def _spearman_p(g, col=col_p):
-                if len(g) < 5 or g["factor_value"].nunique() < 2 or g[col].nunique() < 2:
+                fv = g["factor_value"].to_numpy(dtype=float)
+                fr = g[col].to_numpy(dtype=float)
+                fin = np.isfinite(fv) & np.isfinite(fr)
+                fv, fr = fv[fin], fr[fin]
+                if len(fv) < 5 or np.std(fv) <= 1e-12 or np.std(fr) <= 1e-12:
                     return np.nan
-                corr, _ = sp_stats.spearmanr(g["factor_value"], g[col])
-                return corr if not np.isnan(corr) else 0.0
+                corr, _ = sp_stats.spearmanr(fv, fr)
+                return float(corr) if np.isfinite(corr) else 0.0
 
             ic_s = sub.groupby("trade_date")[["factor_value", col_p]].apply(_spearman_p).dropna()
             if len(ic_s) > 0:
@@ -342,8 +350,8 @@ class AntiOverfitDetector:
                 ic_first = sorted_p[0][1]
                 ic_last = sorted_p[-1][1]
                 t_span = sorted_p[-1][0] - sorted_p[0][0]
-                if ic_first > 0 and ic_last > 0 and ic_last < ic_first:
-                    b_est = np.log(ic_first / ic_last) / t_span
+                if (ic_first * ic_last) > 0 and abs(ic_last) < abs(ic_first) and t_span > 0:
+                    b_est = np.log(abs(ic_first) / abs(ic_last)) / t_span
                     half_life = float(np.log(2) / b_est) if b_est > 0 else 999.0
                 else:
                     half_life = 999.0

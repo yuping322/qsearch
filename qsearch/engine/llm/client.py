@@ -44,7 +44,6 @@ def _fields_prompt(max_fields: int = 80) -> str:
 from qsearch.engine._expression_tools import ExpressionTools, SYMBOLIC_PARAM
 from qsearch.engine._time_tracker import get_tracker as _tt
 from qsearch.engine.llm._prompt_helpers import (
-    PORTRAIT_SYSTEM_PROMPT,
     _fmt_ger,
     _fmt_constraints,
     _format_portrait_fields,

@@ -20,7 +20,6 @@ import argparse
 import logging
 import os
 import sys
-from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -226,8 +225,8 @@ def cmd_mine_formula(args):
 
     from qsearch.data.provider import DataProvider
     from qsearch.engine.evaluator import Evaluator
-    from qsearch.engine.zoo import AlphaZoo
     from qsearch.engine.llm.client import MockLLM
+    from qsearch.engine.zoo import AlphaZoo
 
     zoo = AlphaZoo(args.zoo)
     provider = DataProvider()
@@ -259,7 +258,7 @@ def cmd_mine_formula(args):
     if added:
         logger.info(f"  → 已写入 {args.zoo}")
     else:
-        logger.info(f"  → 未通过 zoo gate（跳过）")
+        logger.info("  → 未通过 zoo gate（跳过）")
 
     try:
         zoo._conn.close()
@@ -530,7 +529,7 @@ def cmd_push_inventory(args):
 
     from scripts.inventory_cloud_factors import main as inv_main
     sys.argv = ["inventory_cloud_factors.py"]
-    argv.extend(["--db", args.zoo])
+    sys.argv.extend(["--db", args.zoo])
     if args.output:
         sys.argv.extend(["--output", args.output])
     inv_main()

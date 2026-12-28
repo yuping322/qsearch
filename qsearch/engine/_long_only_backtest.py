@@ -218,13 +218,9 @@ def long_only_backtest(
     n_dates = len(all_dates)
     rebalance_dates_set = set(all_dates[:: cfg.rebalance_freq])
 
-    # Build fast lookup: (date, stock) -> daily return
-    ret_map: dict[tuple, float] = {}
-    for d in all_dates:
-        for s in common_stocks:
-            v = ret_wide.loc[d, s]
-            if not pd.isna(v):
-                ret_map[(d, s)] = float(v)
+    # Vectorized array lookup (avoids O(T*N) Python dict memory explosion on Full-A)
+    ret_arr = ret_wide.to_numpy(dtype=np.float64, copy=False)
+    stock_to_col = {s: idx for idx, s in enumerate(common_stocks)}
 
     # Per-day benchmark return: equal-weight mean of valid stocks
     bench_daily = ret_wide.mean(axis=1).fillna(0.0)
@@ -245,8 +241,11 @@ def long_only_backtest(
 
         # Carry forward positions; update by today's return
         if positions:
+            row_rets = ret_arr[di]
             for sc in list(positions.keys()):
-                ret = ret_map.get((date, sc), 0.0)
+                ci = stock_to_col.get(sc)
+                v = row_rets[ci] if ci is not None else np.nan
+                ret = float(v) if np.isfinite(v) else 0.0
                 positions[sc] *= (1.0 + ret)
             portfolio_value = sum(positions.values())
         else:
@@ -256,12 +255,13 @@ def long_only_backtest(
         if date in rebalance_dates_set and di > 0:
             cross = factor_wide.loc[date]
             selected = _top_k_selection(cross, cfg.top_k)
-            if len(selected) >= cfg.min_stocks:
+            n_sel = len(selected)
+            if n_sel >= cfg.min_stocks:
                 new_set = set(selected)
-                # Turnover: fraction of K-stocks that turned over
+                # Turnover: fraction of selected stocks that turned over
                 if positions:
                     overlap = len(set(positions.keys()) & new_set)
-                    turnover = 1.0 - overlap / cfg.top_k
+                    turnover = 1.0 - overlap / max(n_sel, 1)
                 else:
                     turnover = 1.0
 
@@ -269,8 +269,8 @@ def long_only_backtest(
                 cost = cfg.cost_rate * turnover * portfolio_value
                 portfolio_value -= cost
 
-                # Re-equal-weight
-                positions = {sc: portfolio_value / cfg.top_k for sc in selected}
+                # Re-equal-weight across actual selected stocks (never lose NAV when n_sel < top_k)
+                positions = {sc: portfolio_value / n_sel for sc in selected}
 
                 records.append(
                     {
@@ -321,7 +321,7 @@ def long_only_backtest(
         )
 
     total_return = float(nav_s.iloc[-1] - 1.0)
-    total_excess = float((nav_s.iloc[-1] - bm_s.iloc[-1]))
+    total_excess = float(nav_s.iloc[-1] - bm_s.iloc[-1])
 
     # Annualized metrics
     if n_dates >= 2:
@@ -329,24 +329,31 @@ def long_only_backtest(
         actual_years = actual_days / 365.25
     else:
         actual_years = cfg.rebalance_freq / 252.0
-    annual_return = float((1 + total_return) ** (1 / max(actual_years, 0.01)) - 1)
+    annual_return = (
+        float((1 + total_return) ** (1 / max(actual_years, 0.01)) - 1)
+        if (1 + total_return) > 0
+        else -1.0
+    )
 
-    daily_ret_s = nav_s.pct_change(fill_method=None).dropna()
-    daily_bench_s = bm_s.pct_change(fill_method=None).dropna()
-    excess_daily = (daily_ret_s - daily_bench_s).dropna()
+    daily_ret_s = nav_s.pct_change(fill_method=None).replace([np.inf, -np.inf], np.nan).dropna()
+    daily_bench_s = bm_s.pct_change(fill_method=None).replace([np.inf, -np.inf], np.nan).dropna()
+    excess_daily = (daily_ret_s - daily_bench_s).replace([np.inf, -np.inf], np.nan).dropna()
 
-    if len(daily_ret_s) > 1 and daily_ret_s.std() > 0:
-        annual_sharpe = float(daily_ret_s.mean() / daily_ret_s.std() * np.sqrt(252))
+    ret_std = float(daily_ret_s.std()) if len(daily_ret_s) > 1 else 0.0
+    if len(daily_ret_s) > 1 and np.isfinite(ret_std) and ret_std > 1e-12:
+        annual_sharpe = float(daily_ret_s.mean() / ret_std * np.sqrt(252))
     else:
         annual_sharpe = 0.0
-    if len(excess_daily) > 1 and excess_daily.std() > 0:
-        excess_sharpe = float(excess_daily.mean() / excess_daily.std() * np.sqrt(252))
+    exc_std = float(excess_daily.std()) if len(excess_daily) > 1 else 0.0
+    if len(excess_daily) > 1 and np.isfinite(exc_std) and exc_std > 1e-12:
+        excess_sharpe = float(excess_daily.mean() / exc_std * np.sqrt(252))
     else:
         excess_sharpe = 0.0
 
-    # Max drawdown on NAV
+    # Max drawdown on NAV (guard zero/non-positive peak)
     cummax = nav_s.cummax()
-    drawdown = (nav_s - cummax) / cummax
+    safe_cummax = cummax.where(cummax > 0.0, np.nan)
+    drawdown = ((nav_s - cummax) / safe_cummax).dropna()
     max_dd = float(drawdown.min()) if not drawdown.empty else 0.0
 
     avg_turnover = float(per_reb["turnover"].mean()) if n_reb > 0 else 0.0

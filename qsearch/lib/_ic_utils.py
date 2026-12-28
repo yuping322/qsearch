@@ -7,7 +7,6 @@ Placing them in lib/ avoids an upward dependency from engine → services.
 
 import logging
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 from scipy.stats import spearmanr
@@ -26,8 +25,14 @@ def _estimate_half_life_from_ic_series(ic_series: np.ndarray) -> float:
     """
     if len(ic_series) < 10:
         return 0.0
-    r1 = float(np.corrcoef(ic_series[:-1], ic_series[1:])[0, 1])
-    if abs(r1) >= 1.0:
+    a = np.asarray(ic_series[:-1], dtype=np.float64)
+    b = np.asarray(ic_series[1:], dtype=np.float64)
+    if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
+        return 0.0
+    if float(np.std(a)) <= 1e-12 or float(np.std(b)) <= 1e-12:
+        return 0.0
+    r1 = float(np.corrcoef(a, b)[0, 1])
+    if not np.isfinite(r1) or abs(r1) >= 1.0:
         return 0.0
     n_eff_ratio = (1.0 - r1) / (1.0 + r1)
     n_eff_ratio = max(0.0001, min(1.0, n_eff_ratio))
@@ -39,7 +44,7 @@ def _estimate_half_life_from_ic_series(ic_series: np.ndarray) -> float:
 
 def decay_adjusted_ir(
     ic_series: np.ndarray,
-    half_life: Optional[float] = None,
+    half_life: float | None = None,
     min_dates_for_ir: int = 5,
 ) -> float:
     """Compute IC IR with optional half-life decay adjustment.
@@ -103,7 +108,7 @@ def _cross_sectional_ic_numpy(
         if len(fv_clean) < min_stocks:
             continue
 
-        if fv_clean.std() == 0 or fr_clean.std() == 0:
+        if fv_clean.std() <= 1e-12 or fr_clean.std() <= 1e-12:
             continue
 
         corr, _ = spearmanr(fv_clean, fr_clean)

@@ -336,7 +336,7 @@ def batch_rank_ic_fast(
                 continue
             fv_std = fv_r.std()
             fret_std = fret_r.std()
-            if fv_std == 0 or fret_std == 0:
+            if fv_std <= 1e-12 or fret_std <= 1e-12:
                 ic_per_factor[f_idx, n_valid_dates - 1] = 0.0
                 continue
             rho = float(np.corrcoef(fv_r, fret_r)[0, 1])

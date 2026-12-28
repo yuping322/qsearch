@@ -5,16 +5,19 @@ SearchState — 检查点/恢复管理器
 F_zoo 由 SQLite 自行持久化，本模块只记搜索元状态。
 """
 
-import gzip
 import json
 import logging
-import os
-import time
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
-from qsearch.infra.resource_lock import resource_lock, try_resource_lock
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
+
+from qsearch.infra.resource_lock import try_resource_lock
+
+if TYPE_CHECKING:
+    from qsearch.engine._formula_mcts import FormulaMCTS
+    from qsearch.engine.zoo import AlphaZoo
 
 logger = logging.getLogger(__name__)
 
@@ -207,16 +210,16 @@ class CheckpointManager:
             return {}
         try:
             return json.loads(p.read_text())
-        except (json.JSONDecodeError, IOError):
+        except (OSError, json.JSONDecodeError):
             return {}
 
-    def load(self, path: str = "") -> Optional[dict]:
+    def load(self, path: str = "") -> dict | None:
         """Backward-compat: load phase checkpoint if path given, else engine state."""
         if path:
             return self.load_phase(path)
         return self._load_state()
 
-    def _load_state(self) -> Optional[SearchState]:
+    def _load_state(self) -> SearchState | None:
         """Load latest engine checkpoint (SearchState)."""
         path = self._state_path()
         if not path.exists():
@@ -311,7 +314,7 @@ class CheckpointManager:
         return 0
 
     def save_tree(self, mcts: 'FormulaMCTS',
-                  version: Optional[int] = None) -> int:
+                  version: int | None = None) -> int:
         """
         保存 MCTS 树到版本化 gzip 文件。
 

@@ -27,16 +27,20 @@ import random
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from qsearch.engine.evaluator import Evaluator
+    from qsearch.engine.zoo import AlphaZoo
 
 import numpy as np
 import pandas as pd
 
-from qsearch.core.thresholds import IC_FULL_SCORE, IR_FULL_SCORE, L0_IC_MIN, L0_IR_MIN, adjusted_ic_full_score
-from qsearch.core.defaults import GA_WINDOWS, GA_BASE_FACTORS
-from qsearch.core.operators import OperatorRegistry
 from qsearch.core.config.search import SearchSpaceConfig
-from qsearch.infra.rust_bridge import eval_batch, batch_rank_ic_optimized
+from qsearch.core.defaults import GA_BASE_FACTORS, GA_WINDOWS
+from qsearch.core.operators import OperatorRegistry
+from qsearch.core.thresholds import IC_FULL_SCORE, IR_FULL_SCORE, L0_IC_MIN, L0_IR_MIN, adjusted_ic_full_score
+from qsearch.infra.rust_bridge import batch_rank_ic_optimized, eval_batch
 
 # Derive GA operator lists from the unified OperatorRegistry
 GA_UNARY_OPS = OperatorRegistry.names(engine="ga", category="unary")
@@ -137,7 +141,7 @@ def fitness(ic_mean: float, ic_ir: float, ic_positive_ratio: float, complexity: 
 
 # ── Expression generation ───────────────────────────────────────────
 
-def random_expr(cfg: Optional[SearchSpaceConfig] = None) -> str:
+def random_expr(cfg: SearchSpaceConfig | None = None) -> str:
     """Generate a random valid expression string.
 
     Args:
@@ -323,7 +327,7 @@ def crossover(parent_a: str, parent_b: str) -> tuple[str, str]:
 
 # ── Mutation ─────────────────────────────────────────────────────────
 
-def mutate(expr: str, prob: float = 0.3, cfg: Optional[SearchSpaceConfig] = None) -> str:
+def mutate(expr: str, prob: float = 0.3, cfg: SearchSpaceConfig | None = None) -> str:
     """Apply one of several mutation types with given probability."""
     if random.random() > prob:
         return expr
@@ -332,7 +336,7 @@ def mutate(expr: str, prob: float = 0.3, cfg: Optional[SearchSpaceConfig] = None
     return _apply_mutation(expr, mutation_type, cfg=cfg)
 
 
-def _apply_mutation(expr: str, mutation_type: str, cfg: Optional[SearchSpaceConfig] = None) -> str:
+def _apply_mutation(expr: str, mutation_type: str, cfg: SearchSpaceConfig | None = None) -> str:
     if mutation_type == "change_op":
         out = _mutate_change_op(expr)
     elif mutation_type == "change_var":
@@ -418,7 +422,7 @@ def _mutate_change_window(expr: str) -> str:
 
 def theme_weighted_mutation(expr: str, themes: list,
                              all_theme_ops: set = None,
-                             cfg: Optional[SearchSpaceConfig] = None) -> str:
+                             cfg: SearchSpaceConfig | None = None) -> str:
     """Mutation that favors operators from active themes (token- & arity-aware)."""
     if all_theme_ops is None and themes:
         all_theme_ops = set()
@@ -734,7 +738,7 @@ class GASearch:
         self.max_depth = max_depth
         self.tournament_size = tournament_size
         self.early_stop_patience = early_stop_patience
-        self.early_stop_min_delta = early_stop_min_delta        
+        self.early_stop_min_delta = early_stop_min_delta
         self.elite_ratio = elite_ratio
         self.ic_threshold = ic_threshold
         self.ic_ir_threshold = ic_ir_threshold

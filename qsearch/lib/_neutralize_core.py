@@ -18,7 +18,6 @@ Design contract:
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -29,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 def industry_neutralize(
     factor_values: pd.Series | pd.DataFrame,
-    industry: Optional[pd.Series] = None,
+    industry: pd.Series | None = None,
     *,
     method: str = "demean",
     min_group_size: int = 3,
@@ -83,25 +82,32 @@ def industry_neutralize(
 
     # Detect date grouping (column or MultiIndex level)
     date_col = _detect_date_column(work.index)
+    pos_idx = pd.RangeIndex(len(work))
     if date_series is not None:
-        result = work.groupby(date_series, group_keys=False).apply(
+        work_pos = work.reset_index(drop=True)
+        ds_pos = pd.Series(date_series.to_numpy(), index=pos_idx)
+        result = work_pos.groupby(ds_pos, group_keys=False).apply(
             lambda g: _industry_neutralize_group(g, method=method, min_group_size=min_group_size, fallback=fallback)
         )
+        result = _flatten_groupby_result(result).reindex(pos_idx)
     elif date_col is not None:
-        result = work.groupby(date_col, group_keys=False).apply(
+        ds_pos = pd.Series(work.index.get_level_values(date_col).to_numpy(), index=pos_idx)
+        work_pos = work.reset_index(drop=True)
+        result = work_pos.groupby(ds_pos, group_keys=False).apply(
             lambda g: _industry_neutralize_group(g, method=method, min_group_size=min_group_size, fallback=fallback)
         )
+        result = _flatten_groupby_result(result).reindex(pos_idx)
     else:
-        result = _industry_neutralize_group(work, method=method, min_group_size=min_group_size, fallback=fallback)
+        result = _flatten_groupby_result(
+            _industry_neutralize_group(work, method=method, min_group_size=min_group_size, fallback=fallback)
+        )
 
-    # groupby.apply may return DataFrame when only one group; flatten
-    result = _flatten_groupby_result(result)
-    return pd.Series(result.values, index=out_index)
+    return pd.Series(result.to_numpy(), index=out_index)
 
 
 def cap_neutralize(
     factor_values: pd.Series | pd.DataFrame,
-    market_cap: Optional[pd.Series] = None,
+    market_cap: pd.Series | None = None,
     *,
     min_obs: int = 5,
 ) -> pd.Series:
@@ -136,27 +142,33 @@ def cap_neutralize(
         out_index = factor_values.index
 
     date_col = _detect_date_column(work.index)
+    pos_idx = pd.RangeIndex(len(work))
     if date_series is not None:
-        result = work.groupby(date_series, group_keys=False).apply(
+        work_pos = work.reset_index(drop=True)
+        ds_pos = pd.Series(date_series.to_numpy(), index=pos_idx)
+        result = work_pos.groupby(ds_pos, group_keys=False).apply(
             lambda g: _cap_neutralize_group(g, min_obs=min_obs)
         )
+        result = _flatten_groupby_result(result).reindex(pos_idx)
     elif date_col is not None:
-        result = work.groupby(date_col, group_keys=False).apply(
+        ds_pos = pd.Series(work.index.get_level_values(date_col).to_numpy(), index=pos_idx)
+        work_pos = work.reset_index(drop=True)
+        result = work_pos.groupby(ds_pos, group_keys=False).apply(
             lambda g: _cap_neutralize_group(g, min_obs=min_obs)
         )
+        result = _flatten_groupby_result(result).reindex(pos_idx)
     else:
-        result = _cap_neutralize_group(work, min_obs=min_obs)
+        result = _flatten_groupby_result(_cap_neutralize_group(work, min_obs=min_obs))
 
-    result = _flatten_groupby_result(result)
-    return pd.Series(result.values, index=out_index)
+    return pd.Series(result.to_numpy(), index=out_index)
 
 
 def neutralize(
     factor_values: pd.Series,
     df: pd.DataFrame,
     *,
-    industry_col: Optional[str] = None,
-    cap_col: Optional[str] = None,
+    industry_col: str | None = None,
+    cap_col: str | None = None,
     method: str = "demean",
     min_group_size: int = 3,
     fallback: str = "zero",
@@ -212,7 +224,7 @@ def neutralize(
 # ── Internal helpers ────────────────────────────────────────────────
 
 
-def _detect_date_column(index: pd.Index) -> Optional[str]:
+def _detect_date_column(index: pd.Index) -> str | None:
     """Return the name of a date-like index level if present."""
     if isinstance(index, pd.MultiIndex):
         for level_name in index.names:

@@ -351,29 +351,46 @@ class ExpressionParser:
         'day': lambda df: pd.Series(df['trade_date'].dt.day, index=df.index, dtype=float),
         'weekday': lambda df: pd.Series(df['trade_date'].dt.weekday, index=df.index, dtype=float),  # 0=Mon, 4=Fri
         'month': lambda df: pd.Series(df['trade_date'].dt.month, index=df.index, dtype=float),
-        'limit_up_flag': lambda df: (
-            df.groupby('stock_code')['close'].transform(lambda x: (x / x.shift(1) - 1) >= 0.098).astype(float)
-            if 'stock_code' in df.columns
-            else pd.Series(0.0, index=df.index)
-        ),
-        'limit_down_flag': lambda df: (
-            df.groupby('stock_code')['close'].transform(lambda x: (x / x.shift(1) - 1) <= -0.098).astype(float)
-            if 'stock_code' in df.columns
-            else pd.Series(0.0, index=df.index)
-        ),
+        'limit_up_flag': lambda df: ExpressionParser._calc_limit_flag(df, direction=1),
+        'limit_down_flag': lambda df: ExpressionParser._calc_limit_flag(df, direction=-1),
     }
 
     # Cross-sectional operators that need per-date grouping.
     # These are handled specially in _build_function() — they are NOT in _UNARY_OPS.
-    _CROSS_SECTIONAL_OPS = {'rank', 'zscore'}
+    _CROSS_SECTIONAL_OPS = {'rank', 'zscore', 'scale', 'normalize'}
+
+    @staticmethod
+    def _calc_limit_flag(df: "pd.DataFrame", direction: int = 1) -> "pd.Series":
+        """Board-aware A-share limit-up/down flag (10% main, 20% ChiNext/STAR, 30% BSE, 5% ST)."""
+        if 'stock_code' not in df.columns or 'close' not in df.columns:
+            return pd.Series(0.0, index=df.index)
+        ret = df.groupby('stock_code')['close'].pct_change(fill_method=None)
+        sc = df['stock_code'].astype(str).str.strip().str.upper()
+        code6 = sc.str.extract(r'(\d{6})', expand=False).fillna('')
+        thresh = pd.Series(0.098, index=df.index, dtype=float)
+        star_mask = code6.str.startswith(('688', '689'))
+        chinext_mask = code6.str.startswith(('300', '301'))
+        if 'trade_date' in df.columns:
+            td = pd.to_datetime(df['trade_date'], errors='coerce')
+            if getattr(td.dt, 'tz', None) is not None:
+                td = td.dt.tz_localize(None)
+            chinext_20_mask = chinext_mask & (td >= pd.Timestamp('2020-08-24'))
+        else:
+            chinext_20_mask = chinext_mask
+        thresh = thresh.where(~(star_mask | chinext_20_mask), 0.195)
+        thresh = thresh.where(~(sc.str.endswith('.BJ') | code6.str.startswith(('8', '4', '92'))), 0.295)
+        if 'is_st' in df.columns:
+            st_mask = df['is_st'].eq(True)
+            thresh = thresh.where(~st_mask, 0.048)
+        if direction >= 0:
+            return (ret >= thresh).astype(float)
+        return (ret <= -thresh).astype(float)
 
     # Supported unary functions (column -> Series)
     _UNARY_OPS = {
         'log': lambda s: np.log(s.clip(lower=1e-10)),
         'abs': lambda s: s.abs(),
         'sign': lambda s: np.sign(s),
-        'scale': lambda s: (s - s.min()) / (s.max() - s.min() + 1e-10),  # normalize to [0, 1]
-        'normalize': lambda s: (s - s.min()) / (s.max() - s.min() + 1e-10),  # alias for scale
         'tanh': lambda s: np.tanh(s),
         'sigmoid': lambda s: 1.0 / (1.0 + np.exp(-s.astype(np.float64).clip(-80, 80))),
         # BUG-AUDIT: the previous bound of 500 overflowed float32
@@ -434,7 +451,7 @@ class ExpressionParser:
         Returns a Series of the same length as s1/s2, with NaN for windows < 2.
         """
         weights = np.arange(1, w + 1, dtype=float)
-        
+
         def _wcorr(x, y):
             n = len(x)
             if n < 2:
@@ -446,15 +463,16 @@ class ExpressionParser:
             cov = np.average((x - mx) * (y - my), weights=ww)
             vx = np.average((x - mx) ** 2, weights=ww)
             vy = np.average((y - my) ** 2, weights=ww)
-            denom = np.sqrt(vx * vy)
+            prod = vx * vy
+            denom = np.sqrt(prod) if prod > 0.0 else 0.0
             return cov / denom if denom > 1e-10 else 0.0
-        
+
         result = np.full(len(s1), np.nan)
         for i in range(len(s1)):
             start = max(0, i - w + 1)
             end = i + 1
             result[i] = _wcorr(s1.values[start:end], s2.values[start:end])
-        
+
         return pd.Series(result, index=s1.index)
 
     # Supported time-series functions (column, window -> Series)
@@ -469,8 +487,12 @@ class ExpressionParser:
         'ts_shift': lambda s, w: s.shift(w),
         'ts_delta': lambda s, w: s - s.shift(w),
         'ts_rank': lambda s, w: s.rolling(w, min_periods=1).apply(lambda x: pd.Series(x).rank(pct=True).iloc[-1], raw=False),
-        'ts_argmax': lambda s, w: s.rolling(w, min_periods=1).apply(lambda x: x.argmax(), raw=True),
-        'ts_argmin': lambda s, w: s.rolling(w, min_periods=1).apply(lambda x: x.argmin(), raw=True),
+        'ts_argmax': lambda s, w: s.rolling(w, min_periods=1).apply(
+            lambda x: float(np.nanargmax(x)) if np.any(~np.isnan(x)) else np.nan, raw=True
+        ),
+        'ts_argmin': lambda s, w: s.rolling(w, min_periods=1).apply(
+            lambda x: float(np.nanargmin(x)) if np.any(~np.isnan(x)) else np.nan, raw=True
+        ),
         'decay_linear': lambda s, w: s.rolling(w, min_periods=1).apply(
             lambda x: np.dot(x, np.arange(1, len(x) + 1)) / np.sum(np.arange(1, len(x) + 1)) if len(x) > 0 else np.nan,
             raw=True
@@ -570,7 +592,7 @@ class ExpressionParser:
         | set(_DUAL_OPS_2ARG)
         | set(_BINARY_OPS)
         | set(_NEUTRALIZE_OPS)
-        | {"trade_when", "group_rank", "group_zscore", "pool_rank", "industry_zscore", "atr", "clip", "where"}
+        | {"trade_when", "group_rank", "group_zscore", "pool_rank", "industry_zscore", "atr", "boll_upper", "boll_lower", "boll_mid", "clip", "where"}
     )
 
     def parse(self, expression: str, _depth: int = 0) -> Callable[[pd.DataFrame], pd.Series]:
@@ -699,7 +721,7 @@ class ExpressionParser:
                 raise RuntimeError(f"算子 '{_name}' 仅支持 WQ BRAIN 远程执行，不可本地计算")
             return _wq_remote_stub
 
-        # Cross-sectional ops: rank() and zscore() group by trade_date
+        # Cross-sectional ops: rank(), zscore(), scale(), normalize() group by trade_date
         if func_name in self._CROSS_SECTIONAL_OPS:
             inner = self._sub_parse(args_str)
             if func_name == 'rank':
@@ -709,6 +731,16 @@ class ExpressionParser:
                         return s.groupby(df['trade_date']).rank(pct=True)
                     return s.rank(pct=True)
                 return _cs_rank
+            elif func_name in ('scale', 'normalize'):
+                def _cs_scale(df, _inner=inner):
+                    s = _inner(df)
+                    if 'trade_date' in df.columns:
+                        g = s.groupby(df['trade_date'])
+                        g_min = g.transform('min')
+                        g_max = g.transform('max')
+                        return (s - g_min) / (g_max - g_min + 1e-10)
+                    return (s - s.min()) / (s.max() - s.min() + 1e-10)
+                return _cs_scale
             else:  # zscore
                 def _cs_zscore(df, _inner=inner):
                     s = _inner(df)
@@ -727,7 +759,7 @@ class ExpressionParser:
             parts = self._split_top_level(args_str)
             if len(parts) != 3:
                 raise ValueError(
-                    f"quantile requires exactly 3 arguments: (column, window, quantile)"
+                    "quantile requires exactly 3 arguments: (column, window, quantile)"
                 )
             inner = self._sub_parse(parts[0].strip())
             try:
@@ -794,13 +826,14 @@ class ExpressionParser:
                     # ``pd.Series`` with the original group's index so the
                     # apply returns a flat Series.
                     tmp = pd.DataFrame({'s1': s1, 's2': s2, 'sc': df['stock_code']}, index=df.index)
-                    return tmp.groupby('sc', group_keys=False).apply(
+                    res = tmp.groupby('sc', group_keys=False).apply(
                         lambda g: pd.Series(
                             _op(g['s1'], g['s2'], _w).values,
                             index=g.index,
                         ),
                         include_groups=False
                     )
+                    return res.reindex(df.index)
                 return _op(s1, s2, _w)
             return _ts_dual
 
@@ -829,10 +862,11 @@ class ExpressionParser:
                         return signed.groupby(df['stock_code']).cumsum()
                     # Generic fallback
                     tmp = pd.DataFrame({'s1': s1, 's2': s2, 'sc': df['stock_code']}, index=df.index)
-                    return tmp.groupby('sc', group_keys=False).apply(
+                    res = tmp.groupby('sc', group_keys=False).apply(
                         lambda g: pd.Series(_op(g['s1'], g['s2']).values, index=g.index),
                         include_groups=False
                     )
+                    return res.reindex(df.index)
                 return _op(s1, s2)
             return _dual_2arg
 
@@ -874,7 +908,8 @@ class ExpressionParser:
                     f"[trade_when] 3rd arg 非数字字面量, 降级为 0.0: {parts[2].strip()[:60]}"
                 )
             def _trade_when(df, _cond=cond_fn, _alpha=alpha_fn, _hold=hold_val):
-                cond = _cond(df).astype(bool)
+                _c_raw = _cond(df)
+                cond = _c_raw.notna() & _c_raw.fillna(0).astype(bool)
                 alpha = _alpha(df)
                 result = pd.Series(np.nan, index=df.index)
                 if 'stock_code' in df.columns:
@@ -900,7 +935,7 @@ class ExpressionParser:
         if func_name in ('group_rank', 'group_zscore', 'pool_rank', 'industry_zscore'):
             parts = self._split_top_level(args_str)
             if len(parts) != (1 if func_name == "industry_zscore" else 2):
-                raise ValueError(f"industry_zscore requires 1 argument: (column)" if func_name == "industry_zscore" else f"{func_name} requires 2 arguments: (expression, group_column)")
+                raise ValueError("industry_zscore requires 1 argument: (column)" if func_name == "industry_zscore" else f"{func_name} requires 2 arguments: (expression, group_column)")
             inner = self._sub_parse(parts[0].strip())
             group_col = parts[1].strip().strip("'\"") if len(parts) > 1 else ""
             if func_name in ('group_rank', 'pool_rank'):
@@ -975,10 +1010,11 @@ class ExpressionParser:
             window = self._validate_window(int(parts[0].strip()), func_name)
             def _atr(df, _w=window):
                 if 'stock_code' in df.columns:
-                    return df.groupby('stock_code', group_keys=False).apply(
+                    res = df.groupby('stock_code', group_keys=False).apply(
                         lambda g: ExpressionParser._calc_atr(g, _w),
                         include_groups=False
                     )
+                    return res.reindex(df.index)
                 return ExpressionParser._calc_atr(df, _w)
             return _atr
 
@@ -990,11 +1026,15 @@ class ExpressionParser:
             inner = self._sub_parse(parts[0].strip())
             window = self._validate_window(int(parts[1].strip()), func_name)
             if func_name == 'boll_upper':
-                return lambda df, _i=inner, _w=window: _i(df).pipe(lambda s: s.rolling(_w, min_periods=1).mean() + 2 * s.rolling(_w, min_periods=1).std())
+                def _boll_op(s, w):
+                    return s.rolling(w, min_periods=1).mean() + 2 * s.rolling(w, min_periods=1).std()
             elif func_name == 'boll_lower':
-                return lambda df, _i=inner, _w=window: _i(df).pipe(lambda s: s.rolling(_w, min_periods=1).mean() - 2 * s.rolling(_w, min_periods=1).std())
+                def _boll_op(s, w):
+                    return s.rolling(w, min_periods=1).mean() - 2 * s.rolling(w, min_periods=1).std()
             else:  # boll_mid
-                return lambda df, _i=inner, _w=window: _i(df).rolling(_w, min_periods=1).mean()
+                def _boll_op(s, w):
+                    return s.rolling(w, min_periods=1).mean()
+            return lambda df, _op=_boll_op, _i=inner, _w=window: ExpressionParser._apply_ts_op_per_stock(df, _i, _op, _w)
 
         if func_name == 'clip':
             parts = self._split_top_level(args_str)
@@ -1012,7 +1052,9 @@ class ExpressionParser:
             cond_fn = self._sub_parse(parts[0].strip())
             true_fn = self._sub_parse(parts[1].strip())
             false_fn = self._sub_parse(parts[2].strip())
-            return lambda df, _c=cond_fn, _t=true_fn, _f=false_fn: _t(df).where(_c(df).astype(bool), _f(df))
+            return lambda df, _c=cond_fn, _t=true_fn, _f=false_fn: (
+                _t(df).where((_cv := _c(df)).notna() & _cv.fillna(0).astype(bool), _f(df))
+            )
 
         # v3.6: Unknown function -> fallback to 'close' column
         # v4.x: before logging the unknown-function warning, tolerate a single
@@ -1065,13 +1107,13 @@ class ExpressionParser:
                     # condition (e.g. ``-volume``) would otherwise be
                     # treated as False here, breaking Python truthiness
                     # for ternary expressions.
-                    _t(df).where(_c(df).astype(bool), _f(df))
+                    _t(df).where((_cv := _c(df)).notna() & _cv.fillna(0).astype(bool), _f(df))
                 )
 
         # Try logical operators (lowest precedence, evaluated first during parsing)
         for op_str, op_fn in [
-            (' or ', lambda a, b: ((a.astype(bool)) | (b.astype(bool))).astype(float)),
-            (' and ', lambda a, b: ((a.astype(bool)) & (b.astype(bool))).astype(float)),
+            (' or ', lambda a, b: ((a.notna() & a.fillna(0).astype(bool)) | (b.notna() & b.fillna(0).astype(bool))).astype(float)),
+            (' and ', lambda a, b: ((a.notna() & a.fillna(0).astype(bool)) & (b.notna() & b.fillna(0).astype(bool))).astype(float)),
         ]:
             idx = self._find_keyword(expression, op_str)
             if idx is not None:
@@ -1081,8 +1123,8 @@ class ExpressionParser:
 
         # Try bitwise logical operators (& and |, same semantics as and/or for conditions)
         for op_str, op_fn in [
-            ('|', lambda a, b: ((a.astype(bool)) | (b.astype(bool))).astype(float)),
-            ('&', lambda a, b: ((a.astype(bool)) & (b.astype(bool))).astype(float)),
+            ('|', lambda a, b: ((a.notna() & a.fillna(0).astype(bool)) | (b.notna() & b.fillna(0).astype(bool))).astype(float)),
+            ('&', lambda a, b: ((a.notna() & a.fillna(0).astype(bool)) & (b.notna() & b.fillna(0).astype(bool))).astype(float)),
         ]:
             idx = self._find_operator(expression, op_str)
             if idx is not None:
@@ -1203,11 +1245,9 @@ class ExpressionParser:
 
         # Column reference — only allow known columns (case-insensitive)
         col_name = expr_lower.strip()
-        from qsearch.core.field_registry import (
-            ALL_FIELDS as _REGISTRY_ALL_FIELDS,
-            FIELD_ALIAS_MAP as _FIELD_ALIAS_MAP,
-            PRICE_FIELDS as _PRICE_FIELDS,
-        )
+        from qsearch.core.field_registry import ALL_FIELDS as _REGISTRY_ALL_FIELDS
+        from qsearch.core.field_registry import FIELD_ALIAS_MAP as _FIELD_ALIAS_MAP
+        from qsearch.core.field_registry import PRICE_FIELDS as _PRICE_FIELDS
         _PRICE_COLUMNS = _PRICE_FIELDS
         _ALLOWED_COLUMNS = _PRICE_FIELDS | _REGISTRY_ALL_FIELDS | self.extra_fields
         # Apply the registry alias map; anything not in the map is identity.

@@ -10,17 +10,15 @@ Usage:
 
 import logging
 import re
-from dataclasses import dataclass, field
-from typing import Optional
 import re as _re
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 
-from qsearch.lib.expression import parse_expression
-
-from qsearch.core.operators import ALL_OPS as _ALL_CORE
 from qsearch.core.constants import GROUP_KEYS
+from qsearch.core.operators import ALL_OPS as _ALL_CORE
+from qsearch.lib.expression import parse_expression
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +56,6 @@ _GENERIC_FORBIDDEN_TOKENS = frozenset({
     # All GA operators — prevent ANY operator being blocked by failure prose
     "div", "mul", "sub", "add", "power", "sign_power",
     "ts_argmax", "ts_argmin", "ts_av_diff", "ts_shift",
-    "ts_corr", "ts_cov",
     "Skew", "product",
     "tanh", "sigmoid", "exp",
 })
@@ -136,7 +133,6 @@ class ThemeValidator:
         self.kb_failures = kb_failures or []
 
     def validate(self, theme, knowledge=None) -> ValidatedTheme:
-        from qsearch.pipeline.theme_generator import SearchTheme
         result = ValidatedTheme(theme=theme)
 
         # v3.8 BUG-FIX (test_smart_pipeline_fixes):
@@ -190,7 +186,6 @@ class ThemeValidator:
         If repair cannot produce a viable theme, the original is returned
         and ValidatedTheme.passed remains False.
         """
-        from qsearch.pipeline.theme_generator import SearchTheme
         import copy
 
         repaired = copy.deepcopy(theme)
@@ -242,7 +237,6 @@ class ThemeValidator:
 
         # v3.0: 兜底 — 如果 repair 后种子被删光（KB 冲突+无效解析），从 target_operators 重生默认种子
         if not repaired.seed_hints and repaired.target_operators:
-            import re as _re
             base_ops = [op for op in repaired.target_operators
                         if op in ("rank", "zscore", "scale", "normalize")]
             content_ops = [op for op in repaired.target_operators

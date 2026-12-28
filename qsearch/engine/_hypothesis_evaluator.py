@@ -12,8 +12,9 @@ import logging
 import math
 from typing import Any
 
-from qsearch.core.hypothesis import Hypothesis
+import pandas as pd
 
+from qsearch.core.hypothesis import Hypothesis
 from qsearch.engine._evaluator_registry import EVALUATOR_REGISTRY
 
 logger = logging.getLogger(__name__)
@@ -420,7 +421,7 @@ def _compute_selection_ic(
 
     # Forward returns
     df["_fwd_ret"] = df.groupby("stock_code")["close"].transform(
-        lambda s: s.shift(-horizon) / s - 1
+        lambda s: s.shift(-horizon) / s.replace(0, np.nan) - 1
     )
 
     # Daily IC computation
@@ -490,7 +491,7 @@ def _compute_regime_split_ic(
     fv = factor_fn(df)
     df["_factor"] = fv.values if hasattr(fv, "values") else fv
     df["_fwd_ret"] = df.groupby("stock_code")["close"].transform(
-        lambda s: s.shift(-horizon) / s - 1
+        lambda s: s.shift(-horizon) / s.replace(0, np.nan) - 1
     )
 
     # Get regime labels per date (substring match against target)
@@ -549,7 +550,6 @@ def _compute_regime_split_ic(
 
 def _simple_vol_regime_split(df: Any) -> dict:
     """Fallback regime split: high vs low volatility based on 20d market std."""
-    import numpy as np
     import pandas as pd
 
     dates = sorted(df["trade_date"].dropna().unique())

@@ -10,14 +10,18 @@ Usage:
 import glob
 import logging
 import os
-import re
-from datetime import datetime, timedelta
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Optional
-from qsearch.core.operators import FAMILY_TO_OPERATORS
-from qsearch.core._kb_types import KBFailure
+from typing import TYPE_CHECKING, Optional
 
+from qsearch.core.operators import (
+    _format_families,
+    extract_operator_family,
+)
+
+if TYPE_CHECKING:
+    from qsearch.engine.zoo import AlphaZoo
+from qsearch.core._kb_types import KBFailure
 
 logger = logging.getLogger(__name__)
 
@@ -414,7 +418,7 @@ class KnowledgeLoader:
                 if cached and cached[0] == mtime:
                     entries.append(cached[1])
                     continue
-                with open(fp, "r") as f:
+                with open(fp) as f:
                     content = f.read()
                 name = os.path.splitext(os.path.basename(fp))[0]
                 meta = self._parse_frontmatter(content)
@@ -894,5 +898,5 @@ class KBFailureWriter:
 
 # SeedManager has moved to qsearch.engine._seed_manager (ADR-0003).
 # This re-export preserves backward compatibility for existing importers.
-from qsearch.engine._seed_manager import SeedManager, SEEDS_DIR  # noqa: F401
+from qsearch.engine._seed_manager import SEEDS_DIR, SeedManager  # noqa: F401
 

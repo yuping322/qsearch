@@ -238,8 +238,8 @@ def query_factors(
         fields_set = set(field_list)
         families = classify_fields(fields_set)
 
-        def _f(col: str) -> float:
-            v = r[col]
+        def _f(col: str, _r=r) -> float:
+            v = _r[col]
             if v is None:
                 return 0.0
             try:
@@ -247,8 +247,8 @@ def query_factors(
             except (ValueError, TypeError):
                 return 0.0
 
-        def _f_opt(col: str) -> Optional[float]:
-            v = r[col]
+        def _f_opt(col: str, _r=r) -> Optional[float]:
+            v = _r[col]
             if v is None:
                 return None
             try:

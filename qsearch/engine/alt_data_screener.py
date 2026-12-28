@@ -628,7 +628,7 @@ def _daily_cross_sectional_rank_ic(
     min_cs: int = 20,
 ) -> tuple[pd.Series, pd.Series]:
     """Vectorized daily cross-sectional Spearman RankIC and valid sample counts."""
-    valid = factor.notna() & target.notna()
+    valid = np.isfinite(factor) & np.isfinite(target)
     cs_n = valid.sum(axis=1)
 
     f_masked = factor.where(valid)
@@ -643,7 +643,7 @@ def _daily_cross_sectional_rank_ic(
     num = (f_c * t_c).sum(axis=1)
     den = np.sqrt((f_c * f_c).sum(axis=1) * (t_c * t_c).sum(axis=1))
 
-    ic = (num / den.replace(0.0, np.nan)).where(cs_n >= min_cs)
+    ic = (num / den.where(den > 1e-12, np.nan)).where(cs_n >= min_cs)
     return ic, cs_n
 
 
@@ -708,7 +708,7 @@ def evaluate_alt_factor_fast(
             q_arr = np.array(q_means, dtype=np.float64)
             q_rank = pd.Series(q_arr).rank().values
             idx_rank = np.arange(1, nq + 1, dtype=np.float64)
-            mono = float(np.corrcoef(idx_rank, q_rank)[0, 1]) if np.std(q_rank) > 0 else 0.0
+            mono = float(np.corrcoef(idx_rank, q_rank)[0, 1]) if np.std(q_rank) > 1e-12 else 0.0
         else:
             ls_spread = None
             mono = None

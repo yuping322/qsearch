@@ -149,14 +149,28 @@ def _daily_valuation(frame: pd.DataFrame) -> pd.DataFrame:
     """Match the daily_basic convention without using later revisions."""
     if frame.empty:
         return frame
-    published = pd.to_datetime(frame["pub_date"], errors="coerce")
-    out = frame.loc[published <= frame["trade_date"]].copy()
-    out = out.sort_values("pub_date").drop_duplicates(["stock_code", "trade_date"], keep="last")
+    out = frame.copy()
+    if "pub_date" in out.columns:
+        published = pd.to_datetime(out["pub_date"], errors="coerce")
+        if getattr(published.dt, "tz", None) is not None:
+            published = published.dt.tz_localize(None)
+        td = pd.to_datetime(out["trade_date"], errors="coerce")
+        if getattr(td.dt, "tz", None) is not None:
+            td = td.dt.tz_localize(None)
+        out["_pub_ts"] = published
+        out = out.loc[published.notna() & (published <= td)].copy()
+        out = out.sort_values(["_pub_ts", "stock_code", "trade_date"], kind="mergesort")
+        out = out.drop_duplicates(["stock_code", "trade_date"], keep="last")
+        out = out.drop(columns=["pub_date", "_pub_ts"], errors="ignore")
+    else:
+        out = out.drop_duplicates(["stock_code", "trade_date"], keep="last")
     for source, field in (("market_cap", "total_mv"), ("circulating_market_cap", "circ_mv")):
-        out[field] = pd.to_numeric(out[source], errors="coerce") / 10000.0
-    out["pb"] = out["pb_ratio"]
+        if source in out.columns:
+            out[field] = pd.to_numeric(out[source], errors="coerce") / 10000.0
+    if "pb_ratio" in out.columns:
+        out["pb"] = out["pb_ratio"]
     # Free-float turnover (turnover_rate_f) has no equivalent here.
-    return out.drop(columns=["pub_date"]).dropna(axis=1, how="all")
+    return out.dropna(axis=1, how="all")
 
 
 class QDataProvider:
@@ -601,11 +615,18 @@ class QDataProvider:
                 if fina_cols and not fina_df.empty:
                     # merge_asof requires global sort by join key (date)
                     left = out.sort_values(["trade_date", "stock_code"]).reset_index(drop=True)
+                    period_col = next((c for c in ("report_date", "end_date") if c in fina_df.columns), None)
+                    right_cols = ["stock_code", "pub_date"] + (
+                        [period_col] if period_col and period_col not in fina_cols else []
+                    ) + fina_cols
+                    sort_keys = ["pub_date", "stock_code"] + ([period_col] if period_col else [])
                     right = (
-                        fina_df[["stock_code", "pub_date"] + fina_cols]
-                        .sort_values(["pub_date", "stock_code"])
+                        fina_df[right_cols]
+                        .sort_values(sort_keys, kind="mergesort")
                         .drop_duplicates(subset=["stock_code", "pub_date"], keep="last")
                     )
+                    if period_col and period_col not in fina_cols:
+                        right = right.drop(columns=[period_col])
                     out = pd.merge_asof(
                         left,
                         right,

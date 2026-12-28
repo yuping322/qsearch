@@ -78,12 +78,18 @@ def build_pit_st_mask(
     arr = mask.to_numpy(copy=True)
     date_ns = dates.asi8
 
-    starts = pd.to_datetime(st_rows[start_col], errors="coerce").astype("datetime64[ns]")
+    def _to_naive_ns(s: pd.Series) -> pd.Series:
+        dt_s = pd.to_datetime(s, errors="coerce")
+        if getattr(dt_s.dt, "tz", None) is not None:
+            dt_s = dt_s.dt.tz_localize(None)
+        return dt_s.astype("datetime64[ns]")
+
+    starts = _to_naive_ns(st_rows[start_col])
     if ann_col is not None:
-        anns = pd.to_datetime(st_rows[ann_col], errors="coerce").astype("datetime64[ns]")
+        anns = _to_naive_ns(st_rows[ann_col])
         starts = pd.concat([starts, anns], axis=1).max(axis=1).astype("datetime64[ns]")
     ends = (
-        pd.to_datetime(st_rows[end_col], errors="coerce").astype("datetime64[ns]")
+        _to_naive_ns(st_rows[end_col])
         if end_col is not None
         else pd.Series(pd.NaT, index=st_rows.index, dtype="datetime64[ns]")
     )

@@ -119,7 +119,9 @@ def run_factor_backtest(
 
     # Normalize trade_date and sort chronologically per stock before any PIT filter
     market_df = market_df.copy()
-    market_df["trade_date"] = pd.to_datetime(market_df["trade_date"])
+    market_df["trade_date"] = pd.to_datetime(market_df["trade_date"], errors="coerce")
+    if getattr(market_df["trade_date"].dt, "tz", None) is not None:
+        market_df["trade_date"] = market_df["trade_date"].dt.tz_localize(None)
     market_df = market_df.sort_values(["stock_code", "trade_date"])
 
     # Minimum liquidity (strictly PIT causal expanding mean, never full-sample future mean)
@@ -184,12 +186,23 @@ def run_factor_backtest(
         )
 
     # 3. Compute daily returns from close prices (T-1 close → T close)
-    market_df["daily_ret"] = market_df.groupby("stock_code")["close"].pct_change(fill_method=None)
+    market_df["daily_ret"] = (
+        market_df.groupby("stock_code")["close"]
+        .pct_change(fill_method=None)
+        .replace([np.inf, -np.inf], np.nan)
+    )
+    market_df["factor_value"] = pd.to_numeric(market_df["factor_value"], errors="coerce").replace(
+        [np.inf, -np.inf], np.nan
+    )
 
     # 4. Identify rebalance dates
-    all_dates = sorted(market_df["trade_date"].unique())
+    all_dates = sorted(market_df["trade_date"].dropna().unique())
+    if not all_dates:
+        return _empty_backtest_result()
     if rebalance_anchor and holding_period > 1:
         anchor_ts = pd.Timestamp(rebalance_anchor)
+        if anchor_ts.tzinfo is not None:
+            anchor_ts = anchor_ts.tz_localize(None)
         first_date = all_dates[0]
         if anchor_ts <= first_date:
             bdays_gap = len(pd.bdate_range(anchor_ts, first_date, inclusive="left"))
@@ -308,7 +321,7 @@ def run_factor_backtest(
     cost_adjusted = False
     total_cost_drag = 0.0
     if cost_rate > 0:
-        per_group_turnover = _calc_per_group_turnover(work, rebalance_dates_set, len(actual_groups))
+        per_group_turnover = _calc_per_group_turnover(work, rebalance_dates_set, actual_groups)
         # For each group, on the first trading day after each rebalance, deduct turnover * cost_rate
         for g in actual_groups:
             if g not in per_group_turnover or per_group_turnover[g].empty:
@@ -356,7 +369,7 @@ def run_factor_backtest(
 
     ls_mean, ls_std = ls_series.mean(), ls_series.std()
     ls_sharpe = float((ls_mean / ls_std * annualize) if ls_std > 0 else 0.0)
-    ls_annual = float((1 + ls_mean) ** trading_days_per_year - 1)
+    ls_annual = -1.0 if (1.0 + ls_mean) <= 0.0 else float((1.0 + ls_mean) ** trading_days_per_year - 1.0)
 
     group_means = [float(daily_group_ret[g].mean()) for g in actual_groups]
     mono = _calc_monotonicity(group_means)
@@ -391,7 +404,7 @@ def run_factor_backtest(
         group_ret_summary[int(g)] = {
             "group": f"G{int(g)+1}",
             "mean_return": float(s.mean()),
-            "annual_return": float((1 + s.mean()) ** trading_days_per_year - 1),
+            "annual_return": -1.0 if (1.0 + s.mean()) <= 0.0 else float((1.0 + s.mean()) ** trading_days_per_year - 1.0),
             "sharpe": float((s.mean() / std * annualize) if std > 0 else 0.0),
             "max_drawdown": float(_calc_max_drawdown(s)),
         }
@@ -474,8 +487,9 @@ def _calc_max_drawdown(returns: pd.Series) -> float:
     """Calculate max drawdown from a return series."""
     cumulative = (1 + returns).cumprod()
     peak = cumulative.cummax()
-    drawdown = (cumulative - peak) / peak
-    return float(drawdown.min()) if len(drawdown) > 0 else 0.0
+    safe_peak = peak.where(peak > 0.0, np.nan)
+    drawdown = (cumulative - peak) / safe_peak
+    return float(drawdown.min()) if not drawdown.dropna().empty else 0.0
 
 
 def _calc_ic_series(
@@ -543,23 +557,24 @@ def _calc_ic_series(
         return pd.Series(dtype=float), pd.Series(dtype=float)
 
     def _pearson(g):
-        if len(g) < 10:
+        fv = g["factor_value"].to_numpy(dtype=float)
+        fr = g["fwd_ret"].to_numpy(dtype=float)
+        fin = np.isfinite(fv) & np.isfinite(fr)
+        fv, fr = fv[fin], fr[fin]
+        if len(fv) < 10 or np.std(fv) <= 1e-12 or np.std(fr) <= 1e-12:
             return np.nan
-        fv = g["factor_value"]
-        fr = g["fwd_ret"]
-        if fv.nunique() < 2 or fr.nunique() < 2:
-            return np.nan
-        return fv.corr(fr)
+        corr = float(np.corrcoef(fv, fr)[0, 1])
+        return corr if np.isfinite(corr) else np.nan
 
     def _spearman(g):
-        if len(g) < 10:
+        fv = g["factor_value"].to_numpy(dtype=float)
+        fr = g["fwd_ret"].to_numpy(dtype=float)
+        fin = np.isfinite(fv) & np.isfinite(fr)
+        fv, fr = fv[fin], fr[fin]
+        if len(fv) < 10 or np.std(fv) <= 1e-12 or np.std(fr) <= 1e-12:
             return np.nan
-        fv = g["factor_value"]
-        fr = g["fwd_ret"]
-        if fv.nunique() < 2 or fr.nunique() < 2:
-            return np.nan
-        corr, _ = sp_stats.spearmanr(fv.values, fr.values)
-        return corr if not np.isnan(corr) else 0.0
+        corr, _ = sp_stats.spearmanr(fv, fr)
+        return float(corr) if np.isfinite(corr) else 0.0
 
     ic_series = valid.groupby("trade_date")[["factor_value", "fwd_ret"]].apply(_pearson).dropna()
     rank_ic_series = valid.groupby("trade_date")[["factor_value", "fwd_ret"]].apply(_spearman).dropna()
@@ -614,23 +629,24 @@ def _calc_monotonicity(group_means: list[float]) -> float:
 def _calc_per_group_turnover(
     work: pd.DataFrame,
     rebalance_dates: list,
-    n_groups: int,
+    n_groups: int | list[int],
 ) -> dict[int, pd.Series]:
     """Calculate turnover per group on each rebalance date.
 
     Returns:
         Dict mapping group_id -> Series indexed by rebalance_date with turnover values.
     """
+    group_ids = list(range(n_groups)) if isinstance(n_groups, int) else list(n_groups)
     # Build holdings per (rebal_date, group)
     holdings: dict[tuple, set] = {}
     for d in rebalance_dates:
-        for g in range(n_groups):
+        for g in group_ids:
             day_data = work[(work["_rebal_date"] == d) & (work["_group"] == g)]
             holdings[(d, g)] = set(day_data["stock_code"].unique())
 
     sorted_dates = sorted(set(d for d, _ in holdings))
     result = {}
-    for g in range(n_groups):
+    for g in group_ids:
         turnovers = {}
         for i in range(1, len(sorted_dates)):
             prev = holdings.get((sorted_dates[i - 1], g), set())

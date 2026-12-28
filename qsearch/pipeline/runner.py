@@ -296,13 +296,12 @@ def _promote_research_factor(exp, ctx, config) -> None:
 def _run_hypothesis_wrapper(config: PipelineConfig) -> dict:
     """用 config 中的 research_* 字段跑假设验证。"""
     import json as _json
-    import math as _math
     from qsearch.core.hypothesis import Hypothesis, HypothesisZoo
     from qsearch.engine._hypothesis_evaluator import (
         FactorHypothesisEvaluator,
     )
     from qsearch.engine._evaluator_registry import EVALUATOR_REGISTRY
-    from qsearch.engine.zoo import AlphaZoo, AlphaEntry, SourceType
+    from qsearch.engine.zoo import AlphaEntry, SourceType
 
     statement = (config.research_hypothesis or "").strip()
     htype = config.research_hypothesis_type or "factor"

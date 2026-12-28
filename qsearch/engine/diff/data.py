@@ -4,15 +4,14 @@ Replaces diff_alpha_poc/data.py: no synthetic data fallback, no pandas-to-numpy
 pivot logic. Uses DataProvider.load_price_data() and converts directly to
 PyTorch tensors via matrix construction.
 """
-import logging
-
-import numpy as np
-import pandas as pd
-
 # BUG-AUDIT fix (Bug 10): defer torch loading via importlib. See soft_ops.py
 # for the full rationale — a module-level `import torch` here defeats the
 # lazy __getattr__ loader in qsearch.engine.diff.__init__.
 import importlib as _il
+import logging
+
+import numpy as np
+import pandas as pd
 
 _torch_spec = _il.util.find_spec("torch")
 if _torch_spec is not None:
@@ -21,6 +20,7 @@ else:
     torch = None  # type: ignore[assignment]
 
 from qsearch.data.provider import DataProvider
+
 from .config import VAR_NAMES
 
 # R15 (2026-06-08): classification of "infrastructure gap" VAR_NAMES
@@ -212,12 +212,13 @@ def load_diffsearch_data(
 
     df_sorted = df.sort_values(['stock_code', 'trade_date'])
     df_sorted['fwd_close'] = df_sorted.groupby('stock_code')['close'].shift(-horizon)
-    df_sorted['fwd_ret'] = df_sorted['fwd_close'] / df_sorted['close'] - 1
+    df_sorted['fwd_ret'] = df_sorted['fwd_close'] / df_sorted['close'].replace(0, np.nan) - 1
     pivot_fwd = df_sorted.pivot_table(values='fwd_ret', index='trade_date',
                                       columns='stock_code', aggfunc='last')
     pivot_fwd = pivot_fwd.reindex(index=dates, columns=stock_codes)
-    fwd_ret = pivot_fwd.values.astype(np.float32)
-    _fill_forward(fwd_ret)
+    fwd_ret = pivot_fwd.to_numpy(dtype=np.float32, copy=True)
+    # Strictly causal: never forward-fill or back-fill unobservable forward returns
+    np.nan_to_num(fwd_ret, nan=0.0, posinf=0.0, neginf=0.0, copy=False)
 
     # BUG-AUDIT (2026-06-07, BUG-LEAF-01): wire the industry and pool
     # leaf tensors into soft_ops at data-load time. Previously the
@@ -306,15 +307,5 @@ def _fill_forward(mat: np.ndarray):
     # Gather the carried-forward values row-wise.
     mat[:] = mat[last_valid, col_idx]
 
-    # Back-fill any leading NaNs that had no earlier observation.
-    mask2 = np.isnan(mat)
-    if mask2.any():
-        last_valid2 = np.where(
-            ~mask2,
-            np.arange(n_dates)[:, None],
-            n_dates - 1,
-        )
-        last_valid2 = np.minimum.accumulate(last_valid2[::-1], axis=0)[::-1]
-        mat[:] = mat[last_valid2, col_idx]
-
-    np.nan_to_num(mat, nan=0.0, copy=False)
+    # Strictly causal: do NOT back-fill leading pre-IPO NaNs from future dates.
+    np.nan_to_num(mat, nan=0.0, posinf=0.0, neginf=0.0, copy=False)

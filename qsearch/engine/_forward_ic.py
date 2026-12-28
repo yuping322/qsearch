@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -89,7 +88,7 @@ class ForwardICResult:
 def forward_ic(
     factor: pd.DataFrame | pd.Series,
     forward_returns: pd.DataFrame | pd.Series,
-    config: Optional[ForwardICConfig] = None,
+    config: ForwardICConfig | None = None,
 ) -> ForwardICResult:
     """Compute the forward rank IC (Spearman correlation) of a factor.
 
@@ -142,17 +141,21 @@ def forward_ic(
     for date in common_dates:
         f_cs = factor_wide.loc[date]
         r_cs = ret_wide.loc[date]
-        # Pairwise drop NaN
-        mask = f_cs.notna() & r_cs.notna()
-        if mask.sum() < cfg.min_stocks:
+        # Pairwise drop NaN and +/-inf
+        f_arr = f_cs.to_numpy(dtype=np.float64, copy=False)
+        r_arr = r_cs.to_numpy(dtype=np.float64, copy=False)
+        mask = np.isfinite(f_arr) & np.isfinite(r_arr)
+        if int(mask.sum()) < cfg.min_stocks:
             continue
-        f_valid = f_cs[mask].values
-        r_valid = r_cs[mask].values
+        f_valid = f_arr[mask]
+        r_valid = r_arr[mask]
+        if float(np.std(f_valid)) == 0.0 or float(np.std(r_valid)) == 0.0:
+            continue
         try:
             ic_val, _ = spearmanr(f_valid, r_valid)
         except Exception:
             continue
-        if not np.isnan(ic_val):
+        if np.isfinite(ic_val):
             ic_records.append((date, float(ic_val)))
 
     per_date_ic = (
