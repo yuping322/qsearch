@@ -1,9 +1,10 @@
 """QSearch v2 unified CLI entry point.
 
 Subcommands:
-- ``routine``    — run unattended DeepSeek + GA + FE / alpha-governor MiningRoutine
-- ``screen-alt`` — run pre-qdata PIT alternative-data screening CLI
-- ``doctor``     — print environment & ecosystem integration health summary (never prints secrets)
+- ``routine``         — run unattended DeepSeek + GA + FE / alpha-governor MiningRoutine
+- ``monitor-factors`` — run representative factor-compute effectiveness & decay monitoring
+- ``screen-alt``      — run pre-qdata PIT alternative-data screening CLI
+- ``doctor``          — print environment & ecosystem integration health summary (never prints secrets)
 """
 
 from __future__ import annotations
@@ -18,6 +19,9 @@ from dataclasses import replace
 from pathlib import Path
 
 from qsearch.routine.config import MiningRoutineConfig
+from qsearch.routine.factor_monitor import FactorMonitorConfig
+from qsearch.routine.monitor_state import run_monitor_with_state, would_skip
+from qsearch.routine.promotion import load_promoted_specs
 from qsearch.routine.runner import MiningRoutine
 
 
@@ -32,6 +36,7 @@ def _cmd_doctor(_args: argparse.Namespace) -> int:
         "packages": {
             "quant_core": _module_available("quant_core"),
             "qdata": _module_available("qdata"),
+            "factor_compute": _module_available("factor_compute"),
             "factor_evaluation": _module_available("factor_evaluation"),
             "alpha_governor": _module_available("alpha_governor"),
         },
@@ -121,6 +126,85 @@ def _cmd_routine(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_monitor_factors(args: argparse.Namespace) -> int:
+    cfg_path = Path(args.config)
+    if not cfg_path.exists():
+        # Fall back to repo-relative path when invoked outside repo root.
+        repo_cfg = Path(__file__).resolve().parents[2] / args.config
+        if repo_cfg.exists():
+            cfg_path = repo_cfg
+    cfg = FactorMonitorConfig.from_yaml(cfg_path)
+
+    overrides: dict[str, object] = {}
+    if args.data_root is not None:
+        overrides["data_root"] = args.data_root
+    if args.start_date is not None:
+        overrides["start_date"] = args.start_date
+    if args.end_date is not None:
+        overrides["end_date"] = args.end_date
+    if args.horizon is not None:
+        overrides["horizon"] = args.horizon
+    if args.entry_shift is not None:
+        overrides["entry_shift"] = args.entry_shift
+    if args.output_dir is not None:
+        overrides["output_dir"] = args.output_dir
+    if args.seed is not None:
+        overrides["seed"] = args.seed
+    if args.dry_run:
+        overrides["dry_run"] = True
+    if args.factors:
+        wanted = {tok.strip() for tok in args.factors.split(",") if tok.strip()}
+        overrides["factors"] = tuple(f for f in cfg.factors if f.name in wanted)
+
+    promoted = (
+        ()
+        if args.factors
+        else load_promoted_specs(args.promoted_file, max_factors=args.max_promoted)
+    )
+    if promoted:
+        known = {f.name for f in cfg.factors}
+        overrides["factors"] = tuple(overrides.get("factors", cfg.factors)) + tuple(
+            p for p in promoted if p.name not in known
+        )
+
+    if overrides:
+        cfg = replace(cfg, **overrides)
+
+    if args.check_skip:
+        skip = would_skip(cfg, state_dir=args.state_dir, lake_date=args.lake_date)
+        print(json.dumps({"skip": skip, "promoted_factors": len(promoted)}))
+        return 0
+
+    result, info = run_monitor_with_state(cfg, state_dir=args.state_dir, force=args.force)
+    if result is None:
+        print(json.dumps({"skipped": True, **info}, ensure_ascii=False, indent=2, default=str))
+        return 0
+    print(
+        json.dumps(
+            {
+                "run_id": result.run_id,
+                "run_dir": str(result.run_dir),
+                "report_path": str(result.report_path),
+                "summary_path": str(result.summary_path),
+                "table_path": str(result.table_path),
+                "daily_ic_path": str(result.daily_ic_path),
+                "latest_market_date": result.summary["latest_market_date"],
+                "latest_settled_ic_date": result.summary["latest_settled_ic_date"],
+                "latest_regime": result.summary["latest_regime"],
+                "ok_factors": result.summary["ok_factors"],
+                "error_factors": result.summary["error_factors"],
+                "health_status_counts": result.summary["health_status_counts"],
+                "reused_factors": info["reused"],
+                "evaluated_factors": info["evaluated"],
+                "promoted_factors": len(promoted),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
 def _cmd_screen_alt(args: argparse.Namespace) -> int:
     script = Path(__file__).resolve().parents[2] / "scripts" / "screen_alt_parquet.py"
     if not script.exists():
@@ -171,6 +255,44 @@ def main(argv: list[str] | None = None) -> int:
     p_rt.add_argument("--seed", type=int, default=None)
     p_rt.add_argument("--dry-run", action="store_true", help="Run deterministic CI smoke mode")
     p_rt.set_defaults(func=_cmd_routine)
+
+    p_mon = sub.add_parser(
+        "monitor-factors",
+        help="Monitor effectiveness, decay, lifecycle, crowding, and regime fit of FC factors",
+    )
+    p_mon.add_argument(
+        "--config",
+        default="configs/fc_representative_factors.yaml",
+        help="YAML/JSON FactorMonitorConfig path",
+    )
+    p_mon.add_argument("--data-root", default=None, help="Coarse Parquet lake or qdata root")
+    p_mon.add_argument("--start-date", default=None)
+    p_mon.add_argument("--end-date", default=None)
+    p_mon.add_argument("--horizon", type=int, default=None)
+    p_mon.add_argument("--entry-shift", type=int, default=None)
+    p_mon.add_argument("--factors", default=None, help="Comma-separated subset of factor names")
+    p_mon.add_argument("--output-dir", default=None)
+    p_mon.add_argument("--seed", type=int, default=None)
+    p_mon.add_argument(
+        "--state-dir",
+        default=None,
+        help="Persist per-factor results here; skip unchanged work and report changes vs last run",
+    )
+    p_mon.add_argument("--force", action="store_true", help="Ignore saved state; recompute everything")
+    p_mon.add_argument(
+        "--promoted-file",
+        default=None,
+        help="Cumulative factor manifest (state/cumulative_factor_manifest.json); admitted factors are appended to the monitored set",
+    )
+    p_mon.add_argument("--max-promoted", type=int, default=40)
+    p_mon.add_argument(
+        "--check-skip",
+        action="store_true",
+        help="Only print whether a run is needed ({'skip': bool}) given --state-dir and --lake-date",
+    )
+    p_mon.add_argument("--lake-date", default=None, help="Newest lake trading day (YYYY-MM-DD) for --check-skip")
+    p_mon.add_argument("--dry-run", action="store_true", help="Run deterministic synthetic smoke mode")
+    p_mon.set_defaults(func=_cmd_monitor_factors)
 
     p_alt = sub.add_parser("screen-alt", help="Run pre-qdata alt-data PIT screener")
     p_alt.add_argument("rest", nargs=argparse.REMAINDER)

@@ -1,0 +1,190 @@
+# Curated representative active factors from factor-compute for routine
+# effectiveness, decay, lifecycle, crowding, and regime monitoring.
+#
+# Roles:
+#   - unconditional: expected to deliver persistent cross-sectional alpha
+#   - conditional:   regime-specialist alpha evaluated both overall and inside target_regimes
+#   - high_attack:   right-tail / small-mid-cap high-attack composite alpha
+
+horizon: 20
+entry_shift: 1
+groups: 5
+start_date: "2020-01-01"
+min_observations: 30
+min_dates: 15
+exclude_st: true
+min_listing_days: 60
+
+factors:
+  # --- Value / Quality / Fundamental (admitted_v10) ---
+  - name: ind_neutral_div_yield_ttm
+    label: "行业中性TTM股息率"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_ocf_to_ni
+    label: "行业中性经营现金流/净利润"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_neg_sloan_accruals
+    label: "行业中性负Sloan应计项目"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_ocf_to_assets
+    label: "行业中性经营现金流/总资产"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_net_profit_yoy
+    label: "行业中性净利润同比增速"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_gross_margin_chg_60d
+    label: "行业中性60D毛利率变化"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_ocf_minus_capex_yield
+    label: "行业中性自由现金流收益率"
+    family: "价值与质量"
+    role: unconditional
+    direction: 1
+
+  # --- Volatility / Defense (admitted_v10 & dynamic_cluster) ---
+  - name: ind_neutral_low_vol_60d
+    label: "行业中性60D低波动"
+    family: "低波与防御"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_rev3m_low_vol_60d
+    label: "行业中性3M反转+60D低波"
+    family: "低波与防御"
+    role: unconditional
+    direction: 1
+
+  - name: cl_resid_low_vol
+    label: "动态聚类残差低波动"
+    family: "低波与防御"
+    role: unconditional
+    direction: 1
+
+  - name: cl_resid_low_turn_vol
+    label: "动态聚类残差低换手波动"
+    family: "低波与防御"
+    role: unconditional
+    direction: 1
+
+  # --- Microstructure / Volume-Price / Reversal (admitted_v10 & dynamic_cluster) ---
+  - name: neg_pv_corr_20d
+    label: "20D负量价相关性"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  - name: overnight_intraday_rank_decomp_20d
+    label: "20D隔夜与日内收益分解"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  - name: ind_neutral_ov_minus_id_20d
+    label: "行业中性20D隔夜减日内"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  - name: amount_stability_20d
+    label: "20D成交额稳定性"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  - name: shadow_balance_20d
+    label: "20D上下影线平衡度"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  - name: cl_resid_rev_20d
+    label: "动态聚类残差20D反转"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  - name: turn_stability_20_60
+    label: "换手率多周期稳定性"
+    family: "量价微结构"
+    role: unconditional
+    direction: 1
+
+  # --- Behavioral / Shareholder / Event (admitted_v10) ---
+  - name: gdhs_low_vol_20d
+    label: "股东户数变化+低波动"
+    family: "行为与事件"
+    role: unconditional
+    direction: 1
+
+  - name: small_repurchase_val_rev_120d
+    label: "小市值回购价值反转120D"
+    family: "行为与事件"
+    role: unconditional
+    direction: 1
+
+  # --- Conditional Regime Specialists (conditional_regime_v11) ---
+  - name: cond_ro_breakout_efficiency_20d
+    label: "RiskOn突破效率20D"
+    family: "条件状态因子"
+    role: conditional
+    direction: 1
+    target_regimes: [RISK_ON]
+
+  - name: cond_ro_margin_buy_momentum_10d
+    label: "RiskOn融资买入动量10D"
+    family: "条件状态因子"
+    role: conditional
+    direction: 1
+    target_regimes: [RISK_ON]
+
+  - name: cond_ro_retail_crowd_fade_10d
+    label: "RiskOn散户拥挤反转10D"
+    family: "条件状态因子"
+    role: conditional
+    direction: 1
+    target_regimes: [RISK_ON]
+
+  - name: cond_rf_downside_beta_defense_60d
+    label: "RiskOff下行Beta防御60D"
+    family: "条件状态因子"
+    role: conditional
+    direction: 1
+    target_regimes: [RISK_OFF, STRESS]
+
+  - name: cond_rf_dividend_stability_yield
+    label: "RiskOff稳健股息率"
+    family: "条件状态因子"
+    role: conditional
+    direction: 1
+    target_regimes: [RISK_OFF, STRESS]
+
+  # --- High-Attack Right-Tail (high_attack_right_tail) ---
+  - name: ha_unclosed_gap_solidbar
+    label: "未回补向上跳空实体阳线"
+    family: "高进攻右尾"
+    role: high_attack
+    direction: 1
+
+  - name: ha_smallmid_highroe_lowturn
+    label: "中小盘高ROE低换手"
+    family: "高进攻右尾"
+    role: high_attack
+    direction: 1

@@ -1,0 +1,222 @@
+name: Routine FC Factor Effectiveness Monitor
+
+on:
+  schedule:
+    # Weekly every Saturday at 04:30 UTC (12:30 Asia/Shanghai), after qdata weekly update
+    - cron: "30 4 * * 6"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Evaluation start date (YYYY-MM-DD)"
+        required: false
+        default: "2020-01-01"
+        type: string
+      horizon:
+        description: "Forward return horizon in trading days"
+        required: false
+        default: "20"
+        type: choice
+        options:
+          - "20"
+          - "5"
+      config:
+        description: "Representative factor YAML config path"
+        required: false
+        default: "configs/fc_representative_factors.yaml"
+        type: string
+      force:
+        description: "Ignore saved state and recompute every factor"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Run deterministic synthetic smoke mode without Google Drive lake"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: routine-fc-factor-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GDRIVE_LAKE_PATH: ${{ vars.GDRIVE_LAKE_PATH || 'gdrive:Shared_Quant_Market_Data_FullA' }}
+      QDATA_MARKET_DATA_DIR: ${{ vars.QDATA_MARKET_DATA_DIR || '' }}
+      QDATA_ROOT: ${{ vars.QDATA_ROOT || '' }}
+    steps:
+      - name: Checkout qsearch
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas scipy pyarrow pyyaml pydantic openai httpx duckdb python-dotenv
+          pip install -r requirements-qdata.txt
+          pip install --no-deps \
+            "git+https://github.com/yuping322/quant-core.git" \
+            "git+https://github.com/yuping322/factor-compute.git" \
+            "git+https://github.com/yuping322/factor-evaluation.git" \
+            "git+https://github.com/yuping322/alpha-governor.git"
+          pip install --no-deps -e .
+
+      - name: Health check
+        run: python -m qsearch doctor
+
+      - name: Restore monitor state (previous results)
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/fc_monitor_state
+          key: fc-monitor-state-${{ github.run_id }}
+          restore-keys: |
+            fc-monitor-state-
+
+      - name: Configure rclone and check for new market data
+        id: fresh
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          FORCE: ${{ github.event.inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "use_dry_run=false" >> "$GITHUB_OUTPUT"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "use_dry_run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -n "$QDATA_MARKET_DATA_DIR" ] || [ -n "$QDATA_ROOT" ]; then
+            echo "Using pre-configured local lake path."; exit 0
+          fi
+          if [ -z "$RCLONE_CONF" ]; then
+            echo "::warning::Secret RCLONE_CONF is not configured; falling back to --dry-run."
+            echo "use_dry_run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+          mkdir -p "$HOME/.config/rclone"
+          printf '%s\n' "$RCLONE_CONF" > "$HOME/.config/rclone/rclone.conf"
+          chmod 600 "$HOME/.config/rclone/rclone.conf"
+          # Newest trading-day shard name only (a single cheap directory listing).
+          LATEST=$(rclone lsf "${GDRIVE_LAKE_PATH}/market_data/daily/stock_daily" --files-only | sort | tail -n 1 | sed -E 's/\.parquet$//')
+          echo "latest=${LATEST}" >> "$GITHUB_OUTPUT"
+          echo "Newest lake shard: ${LATEST:-unknown}"
+          # Skip the (2 GB download + ~25 min compute) when the lake has no newer trading
+          # day AND the monitored set (config + newly admitted factors) is unchanged.
+          if [ "$FORCE" != "true" ] && [ -n "$LATEST" ]; then
+            NORM=$(echo "$LATEST" | tr '_' '-')
+            SKIP=$(python -m qsearch monitor-factors --check-skip \
+              --state-dir .cache/fc_monitor_state --lake-date "$NORM" \
+              --config "${{ github.event.inputs.config || 'configs/fc_representative_factors.yaml' }}" \
+              --start-date "${{ github.event.inputs.start_date || '2020-01-01' }}" \
+              --horizon "${{ github.event.inputs.horizon || '20' }}" \
+              --promoted-file state/cumulative_factor_manifest.json \
+              | python -c "import json,sys;print(str(json.load(sys.stdin)['skip']).lower())")
+            if [ "$SKIP" = "true" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::Lake unchanged since last run and no new promoted factors: skipping."
+            fi
+          fi
+
+      - name: Restore cached lake tables
+        if: steps.fresh.outputs.skip != 'true' && steps.fresh.outputs.use_dry_run != 'true' && env.QDATA_MARKET_DATA_DIR == '' && env.QDATA_ROOT == ''
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/qdata_lake
+          key: fc-lake-${{ steps.fresh.outputs.latest }}
+          restore-keys: |
+            fc-lake-
+
+      - name: Pull required lake tables from Google Drive (incremental)
+        id: pull_lake
+        if: steps.fresh.outputs.skip != 'true' && steps.fresh.outputs.use_dry_run != 'true' && env.QDATA_MARKET_DATA_DIR == '' && env.QDATA_ROOT == ''
+        run: |
+          set -euo pipefail
+          LOCAL_LAKE_DIR="${RUNNER_TEMP}/qdata_lake/market_data"
+          mkdir -p "$LOCAL_LAKE_DIR"
+          # rclone only transfers shards that are new/changed vs the cached copy.
+          rclone copy "${GDRIVE_LAKE_PATH}/market_data" "$LOCAL_LAKE_DIR" \
+            --fast-list \
+            --transfers 8 \
+            --checkers 8 \
+            --tpslimit 8 \
+            --retries 5 \
+            --low-level-retries 10 \
+            --exclude "_rollback*/**" \
+            --exclude "_backup*/**" \
+            --include "daily/stock_daily/*.parquet" \
+            --include "daily/adj_factor/*.parquet" \
+            --include "daily/stock_valuation/*.parquet" \
+            --include "daily/money_flow/*.parquet" \
+            --include "daily/margin_trading/*.parquet" \
+            --include "meta/*.parquet" \
+            --include "quarterly/financial_income/*.parquet" \
+            --include "quarterly/financial_balance/*.parquet" \
+            --include "quarterly/financial_cashflow/*.parquet" \
+            --include "quarterly/shareholder/*.parquet" \
+            --include "event/repurchase/*.parquet" \
+            --stats 30s
+          echo "QDATA_MARKET_DATA_DIR=${LOCAL_LAKE_DIR}" >> "$GITHUB_ENV"
+
+      - name: Run FactorMonitor
+        if: steps.fresh.outputs.skip != 'true'
+        run: |
+          CFG="${{ github.event.inputs.config || 'configs/fc_representative_factors.yaml' }}"
+          START="${{ github.event.inputs.start_date || '2020-01-01' }}"
+          HORIZON="${{ github.event.inputs.horizon || '20' }}"
+          ARGS=(
+            monitor-factors
+            --config "$CFG"
+            --start-date "$START"
+            --horizon "$HORIZON"
+            --output-dir artifacts/factor_monitor
+            --state-dir .cache/fc_monitor_state
+          )
+          if [ -f state/cumulative_factor_manifest.json ]; then
+            ARGS+=(--promoted-file state/cumulative_factor_manifest.json)
+          fi
+          if [ "${{ github.event.inputs.force || 'false' }}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          if [ "${{ steps.fresh.outputs.use_dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python -m qsearch "${ARGS[@]}"
+
+      - name: Save monitor state
+        if: steps.fresh.outputs.skip != 'true' && steps.fresh.outputs.use_dry_run != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/fc_monitor_state
+          key: fc-monitor-state-${{ github.run_id }}
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          REPORT=$(find artifacts/factor_monitor -name "factor_monitor_report.md" | sort | tail -n 1)
+          if [ -n "$REPORT" ] && [ -f "$REPORT" ]; then
+            cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.fresh.outputs.skip }}" = "true" ]; then
+            echo "### FC factor monitor skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Lake data unchanged since the last run and no newly promoted factors; nothing to recompute." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No factor_monitor_report.md generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Factor Monitor Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fc-factor-monitor-${{ github.run_id }}
+          path: artifacts/factor_monitor
+          retention-days: 90

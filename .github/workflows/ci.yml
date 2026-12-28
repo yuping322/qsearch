@@ -75,7 +75,8 @@ jobs:
             qsearch/cli \
             tests/test_conditional_mining_and_regime.py \
             tests/test_staging_alt_data_overlay.py \
-            tests/test_routine_and_cli.py
+            tests/test_routine_and_cli.py \
+            tests/test_factor_monitor.py tests/test_monitor_state_and_memory.py
 
       - name: Run unit tests
         run: |

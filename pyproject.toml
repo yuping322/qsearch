@@ -23,6 +23,7 @@ pipeline-run = "qsearch.pipeline.runner:main"
 qdata = ["quant-data-platform>=2,<3", "duckdb>=1.5", "python-dotenv>=1.0"]
 evaluation = ["factor-evaluation>=0.1.0"]
 governor = ["alpha-governor>=11.0.0"]
+monitor = ["factor-compute>=0.1.0"]
 dev = ["ruff>=0.4", "pyright>=1.1", "pytest>=8.0", "pytest-cov>=5.0"]
 
 [build-system]
