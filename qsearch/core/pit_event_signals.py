@@ -23,19 +23,33 @@ import pandas as pd
 SEASONAL_EVENT_MONTHS: frozenset[int] = frozenset({1, 4, 7, 8, 10})
 
 
+def _clean_a_share_code(stock_code: str) -> str:
+    """Normalize A-share ticker (strip .SH/.SZ/.BJ suffix or sh/sz/bj prefix) to 6 digits."""
+    s = str(stock_code or "").strip().upper()
+    if "." in s:
+        s = s.split(".")[0]
+    for prefix in ("SH", "SZ", "BJ"):
+        if s.startswith(prefix) and len(s) > 2 and s[2:].isdigit():
+            s = s[2:]
+            break
+    return s.zfill(6) if s.isdigit() else s
+
+
 def board_price_limit(stock_code: str, trade_date: pd.Timestamp) -> float:
-    """Return statutory A-share daily price limit (0.10 or 0.20)."""
-    code = str(stock_code).strip().zfill(6)
+    """Return statutory A-share daily price limit (0.10, 0.20, or 0.30)."""
+    code = _clean_a_share_code(stock_code)
     if code.startswith("688"):
         return 0.20
     if code.startswith(("300", "301")) and pd.Timestamp(trade_date) >= pd.Timestamp("2020-08-24"):
         return 0.20
+    if code.startswith(("8", "4", "92")):
+        return 0.30
     return 0.10
 
 
 def is_valid_non_st_a_share(stock_code: str, stock_name: str = "") -> bool:
     """Filter out BSE/NEEQ tickers and ST/*ST/delisting stocks."""
-    code = str(stock_code).strip().zfill(6)
+    code = _clean_a_share_code(stock_code)
     name = str(stock_name).strip().upper()
     if not code.startswith(("600", "601", "603", "605", "000", "001", "002", "003", "300", "301", "688")):
         return False
@@ -73,7 +87,14 @@ def compute_unbuyable_t1_flag(
     t1_high: float,
     t1_volume: float,
 ) -> bool:
-    """Return True if stock cannot be executed live at T+1 OPEN (suspended or limit-up)."""
+    """Return True if stock cannot be executed live at T+1 OPEN (suspended, NaN, or limit-up)."""
+    if not (
+        np.isfinite(t_close)
+        and np.isfinite(t1_open)
+        and np.isfinite(t1_high)
+        and np.isfinite(t1_volume)
+    ):
+        return True
     if t_close <= 0 or t1_open <= 0 or t1_volume <= 0:
         return True
     lim = board_price_limit(stock_code, t1_date)
@@ -97,17 +118,31 @@ def align_pit_event_to_trade_date(
             f"Strict PIT violation: required column '{ann_date_col}' missing. "
             "Never substitute report period 'end_date'."
         )
-    cal = pd.DatetimeIndex(sorted(pd.to_datetime(trading_calendar).unique()))
-    cal_arr = cal.values
+    cal_raw = pd.DatetimeIndex(pd.to_datetime(trading_calendar))
+    if cal_raw.tz is not None:
+        cal_raw = cal_raw.tz_localize(None)
+    cal = pd.DatetimeIndex(sorted(cal_raw.normalize().unique()))
+    cal_arr = cal.to_numpy(dtype="datetime64[ns]")
 
     df = events.copy()
-    df[ann_date_col] = pd.to_datetime(df[ann_date_col], errors="coerce")
+    if df.empty or len(cal_arr) < 2:
+        df["pit_t_date"] = pd.Series(dtype="datetime64[ns]")
+        df["pit_t1_date"] = pd.Series(dtype="datetime64[ns]")
+        df["pit_seasonal_window_flag"] = pd.Series(dtype="int64")
+        return df.iloc[0:0].copy()
+
+    parsed_ann = pd.to_datetime(df[ann_date_col], errors="coerce")
+    if getattr(parsed_ann.dt, "tz", None) is not None:
+        parsed_ann = parsed_ann.dt.tz_localize(None)
+    df[ann_date_col] = parsed_ann
     df = df.dropna(subset=[ann_date_col])
 
     t_dates, t1_dates = [], []
     valid_mask = []
     for dt in df[ann_date_col]:
-        pos = int(np.searchsorted(cal_arr, np.datetime64(dt)))
+        # Timestamps after midnight (e.g. after-close 18:30 on day D) exceed midnight
+        # cal_arr[D], so searchsorted strictly maps them to the next trading day.
+        pos = int(np.searchsorted(cal_arr, np.datetime64(dt.to_datetime64())))
         if pos < len(cal_arr) - 1:
             t_dates.append(cal[pos])
             t1_dates.append(cal[pos + 1])
@@ -135,7 +170,12 @@ def score_pead_mild_gap(
     min_vol_ratio: float = 1.3,
 ) -> float:
     """Compute surviving PEAD / Forecast MildGap composite score (NaN if rejected)."""
-    if is_t_limit_up:
+    if is_t_limit_up or not (
+        np.isfinite(open_gap)
+        and np.isfinite(vol_ratio)
+        and np.isfinite(growth_pct)
+        and np.isfinite(close_vs_open)
+    ):
         return float("nan")
     if not (min_gap <= open_gap <= max_gap):
         return float("nan")
@@ -155,7 +195,7 @@ def score_gdhs_concentration(
     min_mcap: float = 5e9,
 ) -> float:
     """Compute surviving GDHS H=10d concentration drop score (NaN if rejected)."""
-    if pd.isna(gdhs_chg_pct) or pd.isna(total_mcap):
+    if not (np.isfinite(gdhs_chg_pct) and np.isfinite(total_mcap)):
         return float("nan")
     if gdhs_chg_pct > max_chg_pct or total_mcap < min_mcap:
         return float("nan")

@@ -450,7 +450,7 @@ class QDataProvider:
 
         # Causal per-stock derived columns (zero cross-stock leakage)
         if "returns" not in df.columns and "close" in df.columns:
-            df["returns"] = df.groupby("stock_code", sort=False)["close"].pct_change()
+            df["returns"] = df.groupby("stock_code", sort=False)["close"].pct_change(fill_method=None)
         if "vwap" not in df.columns and "amount" in df.columns and "volume" in df.columns:
             vol = df["volume"].to_numpy(dtype=np.float64, na_value=np.nan)
             amt = df["amount"].to_numpy(dtype=np.float64, na_value=np.nan)
@@ -595,7 +595,7 @@ class QDataProvider:
             )
             if not fina_df.empty and {"stock_code", "pub_date"}.issubset(fina_df.columns):
                 fina_df = fina_df.copy()
-                fina_df["pub_date"] = pd.to_datetime(fina_df["pub_date"])
+                fina_df["pub_date"] = pd.to_datetime(fina_df["pub_date"], errors="coerce")
                 fina_df = fina_df.dropna(subset=["pub_date"])
                 fina_cols = [c for c in fina_df.columns if c in remaining and c not in out.columns]
                 if fina_cols and not fina_df.empty:
@@ -642,6 +642,11 @@ class QDataProvider:
                 optional=True,
             )
             if part.empty or not {"stock_code", "trade_date"}.issubset(part.columns):
+                logger.warning(
+                    "load_all_tushare: dataset %r (api=%r) is empty or missing keys; skipping gracefully.",
+                    dataset,
+                    api_name,
+                )
                 continue
             part = part.drop_duplicates(subset=["stock_code", "trade_date"], keep="last")
             if merged is None:

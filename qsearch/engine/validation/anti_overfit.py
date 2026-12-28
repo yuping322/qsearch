@@ -76,12 +76,12 @@ class AntiOverfitDetector:
             return pd.Series(dtype=float)
 
         def _spearman(g):
-            if len(g) < 5 or g["factor_value"].nunique() < 2:
+            if len(g) < 5 or g["factor_value"].nunique() < 2 or g["fwd_ret"].nunique() < 2:
                 return np.nan
             corr, _ = sp_stats.spearmanr(g["factor_value"], g["fwd_ret"])
             return corr if not np.isnan(corr) else 0.0
 
-        return valid.groupby("trade_date").apply(_spearman).dropna()
+        return valid.groupby("trade_date")[["factor_value", "fwd_ret"]].apply(_spearman).dropna()
 
     def run_all(self) -> AntiOverfitResult:
         """Run all 4 anti-overfit tests and return composite result."""
@@ -177,7 +177,7 @@ class AntiOverfitDetector:
         sideways_mask = ~bull_mask & ~bear_mask
 
         for name, mask in [("bull", bull_mask), ("bear", bear_mask), ("sideways", sideways_mask)]:
-            aligned_mask = mask.reindex(ic_series.index).fillna(False)
+            aligned_mask = mask.reindex(ic_series.index, fill_value=False).eq(True)
             sub = ic_series[aligned_mask]
             if len(sub) >= 10:
                 sub_ics[name] = float(sub.mean())
@@ -187,7 +187,7 @@ class AntiOverfitDetector:
         high_vol = volatility_60 > vol_median
         low_vol = ~high_vol
         for name, mask in [("high_vol", high_vol), ("low_vol", low_vol)]:
-            aligned_mask = mask.reindex(ic_series.index).fillna(False)
+            aligned_mask = mask.reindex(ic_series.index, fill_value=False).eq(True)
             sub = ic_series[aligned_mask]
             if len(sub) >= 10:
                 sub_ics[name] = float(sub.mean())
@@ -300,13 +300,15 @@ class AntiOverfitDetector:
             if sub.empty:
                 continue
 
-            def _spearman_p(g, col=f"fwd_ret_{p}"):
-                if len(g) < 5 or g["factor_value"].nunique() < 2:
+            col_p = f"fwd_ret_{p}"
+
+            def _spearman_p(g, col=col_p):
+                if len(g) < 5 or g["factor_value"].nunique() < 2 or g[col].nunique() < 2:
                     return np.nan
                 corr, _ = sp_stats.spearmanr(g["factor_value"], g[col])
                 return corr if not np.isnan(corr) else 0.0
 
-            ic_s = sub.groupby("trade_date").apply(_spearman_p).dropna()
+            ic_s = sub.groupby("trade_date")[["factor_value", col_p]].apply(_spearman_p).dropna()
             if len(ic_s) > 0:
                 # BUG-AUDIT (2026-06-10): preserve the IC sign. The previous
                 # code took ``abs(...)``, which destroys direction

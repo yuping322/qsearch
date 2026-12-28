@@ -355,8 +355,11 @@ def apply_three_level_gate(
                         rets = market_df["daily_ret"].to_numpy(
                             dtype=np.float64, na_value=np.nan)
                     else:
-                        rets = market_df["close"].pct_change().to_numpy(
-                            dtype=np.float64, na_value=np.nan)
+                        rets = (
+                            market_df.groupby("stock_code", sort=False)["close"]
+                            .pct_change(fill_method=None)
+                            .to_numpy(dtype=np.float64, na_value=np.nan)
+                        )
                     # Use subprocess-safe runner — Rust SIGABRT kills only the child process
                     bt = _rb._run_backtest_safe(dates, codes.tolist(), fv, rets)
                     sharpe = bt.get("long_short_sharpe", 0.0)

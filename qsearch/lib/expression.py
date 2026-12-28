@@ -340,7 +340,7 @@ class ExpressionParser:
     # Special variable mappings (computed from DataFrame columns)
     _SPECIAL_VARS = {
         'vwap': lambda df: df['vwap'] if 'vwap' in df.columns else (df['amount'] / df['volume'].replace(0, np.nan) if 'amount' in df.columns else df['close']),
-        'returns': lambda df: df.groupby('stock_code')['close'].pct_change() if 'stock_code' in df.columns else df['close'].pct_change(),
+        'returns': lambda df: df.groupby('stock_code')['close'].pct_change(fill_method=None) if 'stock_code' in df.columns else df['close'].pct_change(fill_method=None),
         'cap': lambda df: (
             df['market_cap'] if 'market_cap' in df.columns
             else df['total_mv'] if 'total_mv' in df.columns

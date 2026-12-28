@@ -376,12 +376,26 @@ def _snap_dates_forward_to_trading_calendar(
     dates: pd.Series,
     trading_dates: pd.DatetimeIndex,
 ) -> tuple[pd.Series, int]:
-    """Snap any non-trading-day dates strictly forward to the next trading day."""
-    td_vals = trading_dates.values.astype("datetime64[ns]")
-    d_vals = pd.to_datetime(dates).dt.normalize().values.astype("datetime64[ns]")
+    """Snap any non-trading-day dates strictly forward to the next trading day.
 
-    idx = np.searchsorted(td_vals, d_vals, side="left")
-    in_bounds = idx < len(td_vals)
+    ``NaT`` entries remain ``NaT`` and are NEVER snapped to ``trading_dates[0]``.
+    """
+    if len(trading_dates) == 0:
+        return pd.Series(pd.NaT, index=dates.index, dtype="datetime64[ns]"), 0
+    td_vals = (
+        pd.DatetimeIndex(trading_dates)
+        .normalize()
+        .tz_localize(None)
+        .to_numpy(dtype="datetime64[ns]")
+    )
+    parsed = pd.to_datetime(dates, errors="coerce")
+    if getattr(parsed.dt, "tz", None) is not None:
+        parsed = parsed.dt.tz_localize(None)
+    d_vals = parsed.dt.normalize().to_numpy(dtype="datetime64[ns]")
+
+    valid = ~np.isnat(d_vals)
+    idx = np.searchsorted(td_vals, np.where(valid, d_vals, td_vals[0]), side="left")
+    in_bounds = valid & (idx < len(td_vals))
     snapped = np.full(len(d_vals), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
     snapped[in_bounds] = td_vals[idx[in_bounds]]
 
@@ -404,13 +418,18 @@ def align_alt_data_pit(
     dcol = spec.date_col or _detect_column(raw, ("trade_date", "date", "ann_date"), "date")
     scol = spec.symbol_col or _detect_column(raw, ("stock_code", "symbol", "ts_code"), "symbol")
 
-    raw["trade_date"] = pd.to_datetime(raw[dcol]).dt.normalize()
+    parsed_td = pd.to_datetime(raw[dcol], errors="coerce")
+    if getattr(parsed_td.dt, "tz", None) is not None:
+        parsed_td = parsed_td.dt.tz_localize(None)
+    raw["trade_date"] = parsed_td.dt.normalize()
     raw["symbol"] = normalize_symbol(raw[scol])
 
     # Check available_ts / ann_date PIT violations before alignment
     future_ts_violations = 0
     if spec.available_ts_col and spec.available_ts_col in raw.columns:
         avail_dt = pd.to_datetime(raw[spec.available_ts_col], errors="coerce")
+        if getattr(avail_dt.dt, "tz", None) is not None:
+            avail_dt = avail_dt.dt.tz_localize(None)
         if spec.release_timing == "intraday":
             # Intraday signal cannot rely on post-15:00 publication timestamp on the same day
             cutoff = raw["trade_date"] + pd.Timedelta(hours=15)

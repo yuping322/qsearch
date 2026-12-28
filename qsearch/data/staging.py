@@ -230,31 +230,22 @@ class StagingDataProvider:
                 continue
 
             ds_added: list[str] = []
-            parts: list[pd.DataFrame] = []
+            row_keys = pd.MultiIndex.from_arrays(
+                [df["trade_date"].to_numpy(), df["stock_code"].astype(str).to_numpy()]
+            )
             for raw_col, wide_df in wide_cols.items():
                 if raw_col == "_event_count":
                     continue
                 target_col = f"{spec.name}_{raw_col}".lower() if self._prefix_columns else str(raw_col).lower()
                 if target_col in _CORE_PROTECTED_COLS or target_col in df.columns:
                     continue
-                long_part = (
-                    wide_df.stack(future_stack=True)
-                    .rename(target_col)
-                    .reset_index()
-                    .rename(columns={"level_0": "trade_date", "level_1": "stock_code", "symbol": "stock_code"})
-                )
-                if "trade_date" not in long_part.columns:
-                    long_part = long_part.rename(columns={long_part.columns[0]: "trade_date"})
-                if "stock_code" not in long_part.columns:
-                    long_part = long_part.rename(columns={long_part.columns[1]: "stock_code"})
-                long_part["trade_date"] = pd.to_datetime(long_part["trade_date"]).dt.tz_localize(None).dt.normalize()
-                long_part["stock_code"] = long_part["stock_code"].astype(str)
-                parts.append(long_part)
+                w_norm = wide_df.copy()
+                w_norm.index = pd.DatetimeIndex(w_norm.index).tz_localize(None).normalize()
+                w_norm.columns = w_norm.columns.astype(str)
+                stacked = w_norm.stack(future_stack=True)
+                df[target_col] = stacked.reindex(row_keys).to_numpy()
                 ds_added.append(target_col)
                 descriptions[target_col] = f"staging:{spec.name}.{raw_col} (shift+{shift_d}d)"
-
-            for part in parts:
-                df = df.merge(part, on=["trade_date", "stock_code"], how="left")
 
             added_cols_all.extend(ds_added)
             statuses.append(

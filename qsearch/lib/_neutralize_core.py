@@ -291,7 +291,8 @@ def _cap_neutralize_group(group: pd.DataFrame, *, min_obs: int) -> pd.Series:
     fv = group["factor_value"].values.astype(float)
     cap = group["market_cap"].values.astype(float)
 
-    log_cap = np.log(cap + 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        log_cap = np.where(cap > 0, np.log(cap + 1.0), np.nan)
     valid = ~(np.isnan(fv) | np.isnan(log_cap) | (log_cap == 0))
     if valid.sum() < min_obs:
         return pd.Series(fv, index=group.index)

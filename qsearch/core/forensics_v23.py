@@ -11,19 +11,22 @@ Provides:
 
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+import logging
+from typing import Any, Iterable
 
 import numpy as np
 import pandas as pd
 
-GATE_ACTION_TO_CODE: Dict[str, int] = {
+logger = logging.getLogger(__name__)
+
+GATE_ACTION_TO_CODE: dict[str, int] = {
     "PASS": 0,
     "WATCH": 1,
     "REDUCE": 2,
     "VETO": 3,
 }
 
-CODE_TO_GATE_ACTION: Dict[int, str] = {v: k for k, v in GATE_ACTION_TO_CODE.items()}
+CODE_TO_GATE_ACTION: dict[int, str] = {v: k for k, v in GATE_ACTION_TO_CODE.items()}
 
 # qsearch SSOT OOS gate thresholds (mirrors qsearch/production/pipeline.py)
 DEFAULT_MIN_OOS_SHARPE: float = 0.30
@@ -32,7 +35,7 @@ DEFAULT_MIN_OOS_WINDOWS: int = 3
 DEFAULT_MIN_HOLDINGS_K: int = 10
 
 
-def encode_gate_action(gate_action: Optional[str]) -> int:
+def encode_gate_action(gate_action: str | None) -> int:
     """Encode Forensics v2.3 gate string into ordinal integer (0=PASS .. 3=VETO)."""
     if not gate_action:
         return 0
@@ -49,18 +52,31 @@ def filter_pit_records(
         return pd.DataFrame(columns=df.columns if df is not None else [])
     if ann_date_col not in df.columns:
         raise KeyError(f"PIT column {ann_date_col!r} missing from DataFrame")
-    asof_norm = str(asof_date).replace("-", "")[:8]
-    ann_norm = df[ann_date_col].astype(str).str.replace("-", "", regex=False).str.slice(0, 8)
-    mask = (ann_norm.str.len() == 8) & (ann_norm < asof_norm)
+    asof_ts = pd.to_datetime(asof_date, errors="coerce")
+    if pd.isna(asof_ts):
+        raise ValueError(f"Invalid asof_date: {asof_date!r}")
+    if getattr(asof_ts, "tzinfo", None) is not None:
+        asof_ts = asof_ts.tz_localize(None)
+    asof_ts = asof_ts.normalize()
+
+    ann_ts = pd.to_datetime(df[ann_date_col], errors="coerce")
+    if getattr(ann_ts.dt, "tz", None) is not None:
+        ann_ts = ann_ts.dt.tz_localize(None)
+    ann_ts = ann_ts.dt.normalize()
+
+    n_bad = int(ann_ts.isna().sum())
+    if n_bad > 0:
+        logger.warning("filter_pit_records: excluding %d rows with invalid/NaT %r.", n_bad, ann_date_col)
+    mask = ann_ts.notna() & (ann_ts < asof_ts)
     return df.loc[mask].copy()
 
 
-def normalize_forensics_v23_frame(records: Iterable[Dict[str, Any]]) -> pd.DataFrame:
+def normalize_forensics_v23_frame(records: Iterable[dict[str, Any]]) -> pd.DataFrame:
     """Convert Forensics v2.3 output dicts into a canonical qsearch-registered DataFrame.
 
     Columns match `qsearch.core.field_registry.FORENSICS_QUALITY_FIELDS`.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for rec in records:
         sym = rec.get("symbol") or rec.get("stock_code") or rec.get("ts_code")
         if not sym:
@@ -70,17 +86,28 @@ def normalize_forensics_v23_frame(records: Iterable[Dict[str, Any]]) -> pd.DataF
         gate_str = str(rec.get("peer_adjusted_gate") or rec.get("gate_action") or "PASS").upper()
         gate_code = encode_gate_action(gate_str)
         combos = rec.get("combo_triggers") or []
+        def _safe_float(val: Any, default: float = float("nan")) -> float:
+            if val is None or (isinstance(val, float) and np.isnan(val)):
+                return default
+            try:
+                f = float(val)
+                return f if np.isfinite(f) else default
+            except (TypeError, ValueError):
+                return default
+
+        frag = _safe_float(rec.get("fragility_score"), float("nan"))
+        peer_adj = _safe_float(rec.get("peer_adjusted_score"), frag)
         rows.append({
             "stock_code": str(sym),
-            "fragility_score": float(rec.get("fragility_score", 0.0)),
-            "peer_adjusted_score": float(rec.get("peer_adjusted_score", rec.get("fragility_score", 0.0))),
-            "peer_risk_index": float(pctx.get("peer_risk_index", rec.get("peer_risk_index", 50.0))),
-            "peer_delta": float(pctx.get("peer_delta", rec.get("peer_delta", 0.0))),
+            "fragility_score": frag,
+            "peer_adjusted_score": peer_adj,
+            "peer_risk_index": _safe_float(pctx.get("peer_risk_index", rec.get("peer_risk_index")), float("nan")),
+            "peer_delta": _safe_float(pctx.get("peer_delta", rec.get("peer_delta")), float("nan")),
             "forensics_gate_code": gate_code,
             "forensics_veto_flag": 1 if gate_str == "VETO" else 0,
             "forensics_reduce_flag": 1 if gate_str == "REDUCE" else 0,
-            "forensics_fq_score": float(sub.get("FQ", rec.get("fq_score", 0.0))),
-            "forensics_bs_score": float(sub.get("BS", rec.get("bs_score", 0.0))),
+            "forensics_fq_score": _safe_float(sub.get("FQ", rec.get("fq_score")), float("nan")),
+            "forensics_bs_score": _safe_float(sub.get("BS", rec.get("bs_score")), float("nan")),
             "forensics_combo_count": int(len(combos) if isinstance(combos, (list, tuple, set)) else 0),
         })
     if not rows:
@@ -98,7 +125,7 @@ def apply_forensics_gate(
     mode: str = "hard",
     reduce_penalty: float = 0.15,
     gate_col: str = "forensics_gate_code",
-) -> Tuple[pd.DataFrame, Dict[str, int]]:
+) -> tuple[pd.DataFrame, dict[str, int]]:
     """Apply Forensics v2.3 pre-trade gate to a candidate cross-section.
 
     Parameters
@@ -127,7 +154,15 @@ def apply_forensics_gate(
     if out[gate_col].dtype == object or str(out[gate_col].dtype) == "string":
         codes = out[gate_col].map(encode_gate_action)
     else:
-        codes = pd.to_numeric(out[gate_col], errors="coerce").fillna(0).astype(int)
+        numeric_codes = pd.to_numeric(out[gate_col], errors="coerce")
+        n_missing_gate = int(numeric_codes.isna().sum())
+        if n_missing_gate > 0:
+            logger.warning(
+                "apply_forensics_gate: %d rows have missing/unparseable %r; defaulting to PASS(0).",
+                n_missing_gate,
+                gate_col,
+            )
+        codes = numeric_codes.fillna(0).astype(int)
 
     n_total = len(out)
     n_veto = int((codes >= 3).sum())
@@ -182,7 +217,7 @@ def build_oos_certificate(
     max_decay: float = DEFAULT_MAX_IC_DECAY,
     min_windows: int = DEFAULT_MIN_OOS_WINDOWS,
     min_holdings_k: int = DEFAULT_MIN_HOLDINGS_K,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Build a `qsearch.production.pipeline._check_oos_gate`-compatible OOS certificate."""
     if abs(train_ic) > 1e-6:
         ic_decay_rate = max(0.0, (train_ic - oos_ic) / abs(train_ic))

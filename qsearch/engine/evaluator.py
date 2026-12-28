@@ -2244,7 +2244,7 @@ class Evaluator:
             df["factor_value"] = arr
 
         df["daily_ret"] = df.groupby("stock_code")["close"].transform(
-            lambda x: x.pct_change()
+            lambda x: x.pct_change(fill_method=None)
         )
         if self._forward_returns is not None:
             df = df.set_index(["trade_date", "stock_code"])

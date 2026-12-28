@@ -117,10 +117,17 @@ def run_factor_backtest(
     """
     _require_api_context()
 
-    # Minimum liquidity: skip stocks with avg daily amount < 5M
+    # Normalize trade_date and sort chronologically per stock before any PIT filter
     market_df = market_df.copy()
-    daily_amount = market_df.groupby("stock_code")["amount"].transform("mean")
-    market_df = market_df[daily_amount >= 5_000_000].copy()
+    market_df["trade_date"] = pd.to_datetime(market_df["trade_date"])
+    market_df = market_df.sort_values(["stock_code", "trade_date"])
+
+    # Minimum liquidity (strictly PIT causal expanding mean, never full-sample future mean)
+    if "amount" in market_df.columns:
+        daily_amount = market_df.groupby("stock_code", sort=False)["amount"].transform(
+            lambda s: s.expanding(min_periods=1).mean()
+        )
+        market_df = market_df[daily_amount >= 5_000_000].copy()
 
     # Survivorship-bias-free universe filtering: keep only stocks that were
     # constituents of the given index at each point in time.
@@ -142,8 +149,6 @@ def run_factor_backtest(
         logger.info(f"[Backtest] Universe filter '{universe}': {len(market_df)} rows remaining")
 
     # 1. Compute factor values
-    market_df["trade_date"] = pd.to_datetime(market_df["trade_date"])
-    market_df = market_df.sort_values(["stock_code", "trade_date"])
 
     if precomputed_factor is not None:
         market_df["factor_value"] = precomputed_factor.reindex(market_df.index) if hasattr(precomputed_factor, 'reindex') else precomputed_factor
@@ -179,7 +184,7 @@ def run_factor_backtest(
         )
 
     # 3. Compute daily returns from close prices (T-1 close → T close)
-    market_df["daily_ret"] = market_df.groupby("stock_code")["close"].pct_change()
+    market_df["daily_ret"] = market_df.groupby("stock_code")["close"].pct_change(fill_method=None)
 
     # 4. Identify rebalance dates
     all_dates = sorted(market_df["trade_date"].unique())
@@ -598,8 +603,11 @@ def _calc_monotonicity(group_means: list[float]) -> float:
     """Spearman rank correlation between group index and mean return."""
     if len(group_means) < 3:
         return 0.0
+    arr = np.asarray(group_means, dtype=float)
+    if not np.all(np.isfinite(arr)) or np.ptp(arr) == 0.0:
+        return 0.0
     ranks = list(range(len(group_means)))
-    corr, _ = sp_stats.spearmanr(ranks, group_means)
+    corr, _ = sp_stats.spearmanr(ranks, arr)
     return abs(corr) if not np.isnan(corr) else 0.0
 
 

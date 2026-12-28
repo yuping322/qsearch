@@ -46,8 +46,11 @@ def build_pit_st_mask(
       (`end_date` is null or `d <= end_date`), where `effective_start = max(start_date, ann_date)`
       when `ann_date` is present and valid (never using unannounced future changes).
     """
-    dates = pd.DatetimeIndex(pd.to_datetime(list(trade_dates))).astype("datetime64[ns]").sort_values().unique()
-    if name_history.empty or len(dates) == 0:
+    dates_raw = pd.DatetimeIndex(pd.to_datetime(list(trade_dates)))
+    if dates_raw.tz is not None:
+        dates_raw = dates_raw.tz_localize(None)
+    dates = dates_raw.normalize().astype("datetime64[ns]").sort_values().unique()
+    if name_history is None or name_history.empty or len(dates) == 0:
         cols = pd.Index(sorted(set(symbols)) if symbols is not None else [], name="ts_code")
         return pd.DataFrame(False, index=dates, columns=cols, dtype=bool)
 
@@ -71,6 +74,7 @@ def build_pit_st_mask(
         return mask
 
     sym_to_idx = {s: i for i, s in enumerate(all_syms)}
+    bare_to_idx = {s.split(".")[0]: i for i, s in enumerate(all_syms)}
     arr = mask.to_numpy(copy=True)
     date_ns = dates.asi8
 
@@ -85,7 +89,10 @@ def build_pit_st_mask(
     )
 
     for code, s_dt, e_dt in zip(st_rows[code_col].astype(str), starts, ends):
-        col_idx = sym_to_idx.get(code)
+        c_s = code.strip()
+        col_idx = sym_to_idx.get(c_s)
+        if col_idx is None:
+            col_idx = bare_to_idx.get(c_s.split(".")[0])
         if col_idx is None or pd.isna(s_dt):
             continue
         s_ns = int(pd.Timestamp(s_dt).as_unit("ns").value)
