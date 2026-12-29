@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import math
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Literal
@@ -30,7 +31,13 @@ from typing import Any, Callable, Literal
 import numpy as np
 import pandas as pd
 
-from qsearch.engine.manifest import publish, release_source
+from qsearch.engine.manifest import (
+    check_admission_evidence,
+    publish,
+    release_source,
+    seal_qsearch_manifest,
+    write_json_atomically,
+)
 
 
 def _import_factor_evaluation():
@@ -287,12 +294,15 @@ class QSearchAdmissionReport:
         _check_certificates(self)
         source = release_source(factor_compute_commit, factor_evaluation_commit, generated_at)
         fe = _import_factor_evaluation()
-        return fe.export_admitted_factors_manifest(
-            self.batch_result,
-            output_path=output_path,
-            **source,
-            default_horizon=self.config.primary_horizon,
+        manifest = fe.export_admitted_factors_manifest(
+            self.batch_result, **source, default_horizon=self.config.primary_horizon,
         )
+        for name, entry in manifest["factors"].items():
+            _attach_evidence(self, name, entry)
+        seal_qsearch_manifest(manifest)
+        if output_path is not None:
+            write_json_atomically(manifest, output_path)
+        return manifest
 
 
 def long_to_wide_panel(
@@ -1027,14 +1037,17 @@ def _check_certificates(report: QSearchAdmissionReport) -> dict[str, str]:
             ):
                 raise ValueError(f"Missing or inconsistent admission certificate or Gate 0 for {name!r}")
             if route == "CONDITIONAL_REGIME":
-                gates = cert.get("gates", [])
-                expected = {f"C{i}" for i in range(1, 7)}
+                # Registration and previews must also validate C1–C6, even without exporting a release.
+                check_admission_evidence(name, {**cert, "qsearch_certificate": cert, "qsearch_gate0": audit.to_dict()})
+            else:
+                required = "gate6_overlay_tradability" if route == "ENTRY_OVERLAY" else "gate6_long_only_tradability"
+                gate6 = [g["passed"] for g in cert.get("gates", []) if g["name"] == required]
                 if (
-                    len(gates) != 6 or {g["name"].split("_")[0] for g in gates} != expected
-                    or any(g.get("passed") is not True for g in gates) or cert.get("gate6_pass") is not True
-                    or not cert.get("target_regimes")
+                    len(gate6) != 1
+                    or (route in ("MAIN_POOL", "ENTRY_OVERLAY") and gate6[0] is not True)
+                    or (route == "GATE_ONLY" and gate6[0] is not False)
                 ):
-                    raise ValueError(f"Incomplete conditional C1-C6 evidence for {name!r}")
+                    raise ValueError(f"Missing or inconsistent Gate 6 for {name!r}")
             routes[name] = route
     unconditional = set(routes) - set(report.conditional_regime)
     results = report.batch_result.results if report.batch_result is not None else {}
@@ -1044,6 +1057,13 @@ def _check_certificates(report: QSearchAdmissionReport) -> dict[str, str]:
         if any(report.certificates[name].get(k) != v for k, v in results[name].to_dict().items()):
             raise ValueError(f"Certificate differs from factor-evaluation for {name!r}")
     return routes
+
+
+def _attach_evidence(report: QSearchAdmissionReport, name: str, entry: dict[str, Any]) -> None:
+    entry["qsearch_expression"] = report.expressions.get(name, "")
+    entry["qsearch_gate0"] = report.causality_audits[name].to_dict()
+    entry["qsearch_certificate"] = deepcopy(report.certificates[name])
+    check_admission_evidence(name, entry)
 
 
 def admitted_entries(
@@ -1066,9 +1086,7 @@ def admitted_entries(
                 "valid_regime", "conditional_icir_by_regime", "off_regime_floor_ic", "conditional_audit_meta",
             ) if cert.get(key) is not None
         }
-    for name, entry in entries.items():
-        entry["qsearch_expression"] = report.expressions.get(name, "")
-        entry["qsearch_gate0"] = report.causality_audits[name].to_dict()
+        _attach_evidence(report, name, entries[name])
     return entries
 
 

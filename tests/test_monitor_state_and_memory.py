@@ -28,7 +28,9 @@ def test_expression_supported_only_for_ohlcv_fields() -> None:
     assert not expression_supported("rank(margin_rzye)")
 
 
-def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path) -> None:
+def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("QSEARCH_FACTOR_COMPUTE_COMMIT", raising=False)
+    monkeypatch.delenv("QSEARCH_FACTOR_EVALUATION_COMMIT", raising=False)
     manifest = {
         "schema_version": "factor_manifest/1.1",
         "factors": {
@@ -46,7 +48,7 @@ def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path) -> None:
     path = tmp_path / "cum.json"
     from factor_evaluation.admission import compute_manifest_sha256
 
-    manifest.update(factor_compute_commit="1"*40, factor_evaluation_commit="2"*40,
+    manifest.update(factor_compute_role="compatibility_target", factor_compute_commit="1"*40, factor_evaluation_commit="2"*40,
                     generated_at="2026-12-29T00:00:00Z")
     for name, entry in manifest["factors"].items():
         entry.setdefault("best_horizon", 5)
@@ -54,8 +56,25 @@ def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path) -> None:
         entry["gate6_pass"] = True
         entry["qsearch_gate0"] = {
             "factor_name": name, "status": "PASS", "passed": True,
-            "n_checked_cells": 30, "n_changed_cells": 0,
+            "n_checked_cells": 30, "n_changed_cells": 0, "cutoff_date": "2026-01-02",
         }
+        cert = {
+            "factor_name": name, "admitted": True, "causality_passed": True, "causality_audit": entry["qsearch_gate0"],
+            "qsearch_expression": entry.get("qsearch_expression", ""), "route": entry["route"],
+        }
+        if entry["route"] == "MAIN_POOL":
+            cert["effective_direction"] = entry["direction"]
+            cert["gates"] = [{"name": "gate6_long_only_tradability", "passed": True}]
+        else:
+            entry["valid_regime"] = "+".join(entry["target_regimes"])
+            cert.update(entry)
+            cert["gates"] = [
+                {"name": key, "passed": True} for key in (
+                    "C1_target_icir_oos", "C2_hac_interaction_tstat", "C3_episodes_and_loeo",
+                    "C4_off_regime_safety", "C5_lag5_stress", "C6_block_permutation_null",
+                )
+            ]
+        entry["qsearch_certificate"] = cert
     manifest["manifest_sha256"] = compute_manifest_sha256(manifest)
     path.write_text(json.dumps(manifest), encoding="utf-8")
 
@@ -65,6 +84,15 @@ def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path) -> None:
     assert specs[0].horizon == 5
     assert specs[1].role == "conditional" and specs[1].target_regimes == ("RISK_OFF", "STRESS")
     assert len(load_promoted_specs(path, max_factors=1)) == 1
+    monkeypatch.setenv("QSEARCH_FACTOR_EVALUATION_COMMIT", "3"*40)
+    assert load_promoted_specs(path) == ()
+    monkeypatch.delenv("QSEARCH_FACTOR_EVALUATION_COMMIT")
+    for field, value in (("target_regimes", ["RISK_ON"]), ("target_regimes", ["unknown"]), ("gate6_pass", False)):
+        altered = json.loads(json.dumps(manifest))
+        altered["factors"]["f_cond"][field] = value
+        altered["manifest_sha256"] = compute_manifest_sha256(altered)
+        path.write_text(json.dumps(altered), encoding="utf-8")
+        assert load_promoted_specs(path) == ()
     manifest["factors"]["f_cond"]["direction"] = -1
     path.write_text(json.dumps(manifest), encoding="utf-8")
     assert load_promoted_specs(path) == ()
@@ -147,6 +175,16 @@ def test_monitor_skips_when_unchanged_and_evaluates_only_new_factor(
     assert (res3.table["status"] == "OK").all()
     md = res3.report_path.read_text(encoding="utf-8")
     assert "与上次对比" in md and "新纳入监控" in md and "mined_test" in md
+
+    assert not would_skip(cfg, state_dir=state_dir, lake_date=latest)
+    changed_release = replace(cfg3, factors=base + (replace(mined, release_digest="different"),))
+    assert not would_skip(changed_release, state_dir=state_dir, lake_date=latest)
+    assert not would_skip(replace(cfg3, dry_run=False), state_dir=state_dir, lake_date=latest)
+    result, transition = run_monitor_with_state(cfg, state_dir=state_dir)
+    assert result is not None and transition["evaluated"] == 0
+    assert transition["changes"]["removed"] == [{"name": "mined_test"}]
+    assert "mined_test" not in monitor_state.load_state(state_dir)["factors"]
+    assert would_skip(cfg, state_dir=state_dir, lake_date=latest)
 
     # --force ignores state.
     res4, info4 = run_monitor_with_state(cfg3, state_dir=state_dir, force=True)

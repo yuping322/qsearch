@@ -172,3 +172,44 @@ def test_production_routine_keeps_old_evidence_separate(tmp_path, monkeypatch):
     cumulative = json.loads((tmp_path / "cumulative_factor_manifest.json").read_text())
     assert list(cumulative["factors"]) == ["filter"]
     assert not validate_factor_manifest(cumulative)
+
+
+@pytest.mark.parametrize("field", ["gate6", "gate6_flag", "route", "certificate", "audit", "role", "horizon"])
+def test_recomputed_digest_does_not_restore_missing_evidence(field):
+    from factor_evaluation.admission import compute_manifest_sha256
+
+    malformed = export_factor_manifest_v1_1(_report(), **PINS)
+    assert malformed["factor_compute_role"] == "compatibility_target"
+    entry = malformed["factors"]["filter"]
+    if field == "gate6":
+        entry["qsearch_certificate"]["gates"] = []
+    elif field == "gate6_flag":
+        entry["gate6_pass"] = True
+    elif field == "horizon":
+        entry["best_horizon"] = 20
+    elif field == "route":
+        entry.update(route="MAIN_POOL", gate6_pass=True)
+    elif field == "certificate":
+        entry.pop("qsearch_certificate")
+    elif field == "audit":
+        entry["qsearch_gate0"].pop("cutoff_date")
+    else:
+        malformed.pop("factor_compute_role")
+    malformed["manifest_sha256"] = compute_manifest_sha256(malformed)
+    with pytest.raises(ValueError):
+        ResearchMemory().record_release(malformed)
+
+
+def test_missing_gate6_rejected_by_all_qsearch_exports():
+    report = _report()
+    weak = replace(report.batch_result.results["filter"], gates=())
+    bad = replace(
+        report, batch_result=replace(report.batch_result, results={"filter": weak}),
+        certificates={"filter": {**report.certificates["filter"], "gates": []}},
+    )
+    with pytest.raises(ValueError, match="Gate 6"):
+        bad.to_factor_compute_manifest()
+    with pytest.raises(ValueError, match="Gate 6"):
+        bad.export_factor_manifest(**PINS)
+    with pytest.raises(ValueError, match="Gate 6"):
+        export_factor_manifest_v1_1(bad, **PINS)

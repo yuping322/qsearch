@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,10 @@ def load_promoted_specs(path: str | Path | None, *, max_factors: int = 40) -> tu
         if not isinstance(payload, dict):
             raise ValueError("Manifest root must be an object")
         check_release(payload)
+        for key in ("factor_compute_commit", "factor_evaluation_commit"):
+            pin = os.getenv(f"QSEARCH_{key.upper()}")
+            if pin and payload[key].lower() != pin.lower():
+                raise ValueError(f"Manifest {key} does not match the deployed revision")
     except (OSError, TypeError, ValueError) as exc:
         logger.warning("[promotion] rejecting manifest %s: %s", p, exc)
         return ()
@@ -59,6 +64,7 @@ def load_promoted_specs(path: str | Path | None, *, max_factors: int = 40) -> tu
         specs.append(
             RepresentativeFactorSpec(
                 name=str(name),
+                release_digest=payload["manifest_sha256"],
                 label=expr[:60],
                 family="mined",
                 role="conditional" if regimes else "unconditional",

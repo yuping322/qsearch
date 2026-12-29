@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
@@ -25,7 +26,7 @@ from typing import Any
 import pandas as pd
 
 STATE_FILENAME = "fc_monitor_state.json"
-STATE_VERSION = 1
+STATE_VERSION = 2
 _SHARD_DATE_RE = re.compile(r"(\d{4})[_-](\d{2})[_-](\d{2})")
 
 _SEVERITY = {
@@ -74,6 +75,12 @@ def config_fingerprint(cfg: Any) -> str:
         "crowding_window": cfg.crowding_window,
         "crowding_step": cfg.crowding_step,
         "version": STATE_VERSION,
+        "dry_run": cfg.dry_run,
+        "seed": cfg.seed,
+        "root": str(cfg.data_root or os.getenv("QDATA_ROOT", "")),
+        "snapshot": os.getenv("QDATA_SNAPSHOT_ID"),
+        "factor_compute_commit": os.getenv("QSEARCH_FACTOR_COMPUTE_COMMIT"),
+        "factor_evaluation_commit": os.getenv("QSEARCH_FACTOR_EVALUATION_COMMIT"),
     }
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -83,6 +90,7 @@ def factor_fingerprint(spec: Any, cfg_fp: str) -> str:
         "cfg": cfg_fp,
         "name": spec.name,
         "expression": getattr(spec, "expression", ""),
+        "release_digest": getattr(spec, "release_digest", ""),
         "direction": spec.direction,
         "role": spec.role,
         "target_regimes": list(spec.target_regimes),
@@ -265,8 +273,9 @@ def would_skip(cfg: Any, *, state_dir: str | Path | None, lake_date: str | None)
     """True when every configured factor is already up to date for ``lake_date``."""
     if not state_dir or not lake_date or not cfg.factors:
         return False
-    _, todo = plan_reuse(cfg, load_state(state_dir), lake_date)
-    return not todo
+    state = load_state(state_dir)
+    _, todo = plan_reuse(cfg, state, lake_date)
+    return not todo and set(state.get("factors", {})) == {spec.name for spec in cfg.factors}
 
 
 def run_monitor_with_state(
@@ -298,7 +307,9 @@ def run_monitor_with_state(
     reuse, todo = plan_reuse(cfg, state, market_date)
     info.update(reused=len(reuse), evaluated=len(todo), lake_date=market_date)
 
-    if cfg.factors and not todo:
+    # A release can expire or be withdrawn without another trading day.
+    # Emit the delta and rewrite the cache even when all surviving rows are reusable.
+    if cfg.factors and not todo and set(state.get("factors", {})) == {spec.name for spec in cfg.factors}:
         info["skipped"] = True
         info["reason"] = f"lake latest day {market_date} unchanged and all factors up to date"
         return None, info

@@ -66,6 +66,7 @@ class RepresentativeFactorSpec:
     # Non-empty for mined (qsearch expression) factors; evaluated on OHLCV panels
     # instead of resolved through ``factor_compute``.
     expression: str = ""
+    release_digest: str = ""
 
     def __post_init__(self) -> None:
         if not self.name or not self.name.strip():
