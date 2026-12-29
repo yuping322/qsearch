@@ -1,6 +1,6 @@
 {
   "schema_version": "qsearch_research_memory/1.0",
-  "updated_at": "2026-12-26T01:04:37.660504+00:00",
+  "updated_at": "2026-12-29T05:53:32.514981+00:00",
   "directions": [
     {
       "direction_id": "dividend_vol_adjusted",
@@ -110,7 +110,9 @@
       "failure_counts": {
         "gate6_long_only_tradability": 3
       },
-      "lessons": [],
+      "lessons": [
+        "[RG-2026-001] 2026-12-29 实证提示：传统日频量价/成交额/换手稳定度高度共线且扣费残差弱（见 docs/RESEARCH_GRAVEYARD.md），重开需新数据源或单边成本<5bp。"
+      ],
       "last_tried_run": "deepseek_pilot_20261225"
     },
     {
@@ -494,6 +496,111 @@
         "[seed_20261225] ro_low_vol_20d HACt=-2.02(permP=0.983), ro_low_turnover HACt=-2.29(permP=0.992), 均在 RISK_ON 更强，淘汰错误假设。"
       ],
       "last_tried_run": "deepseek_pilot_20261225"
+    },
+    {
+      "direction_id": "fc_trad_h1_amount_stability_20d",
+      "title": "[CLOSED] 成交额稳定性残差（amount_stability_20d vs 换手稳定度）",
+      "thesis": "在控制行业、市值与低换手后检验 amount_stability_20d 的扣费后多头增量，并核对与 Fortress V8 amt_cv20 同源性。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_std",
+        "ts_mean",
+        "div",
+        "negate"
+      ],
+      "seed_fields": [
+        "amount",
+        "turnover_rate_f",
+        "market_cap"
+      ],
+      "status": "exhausted",
+      "source": "manual_graveyard",
+      "attempts": 1,
+      "consecutive_zero_yield_runs": 1,
+      "candidates_tested": 1,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {
+        "preregistered_residual_net_excess": 1,
+        "stress_2x_40bp": 1
+      },
+      "lessons": [
+        "[RG-2026-001] snap_20261228215238_c5b6bd6b6e (2018-2026): 与 Fortress V8 amt_cv20 误差 0.000e+00；控行业+ln_mv+low_turn 后 15bp 净超额 +0.43% (t=0.40, p=0.6927, q=0.9773)，20bp=-0.52%，40bp=-4.30%，LBYO=-0.23%；替换 turn_stability_20_60 仅差 +0.04% (p=0.9623)。见 docs/RESEARCH_GRAVEYARD.md。"
+      ],
+      "last_tried_run": "task_b_fc_traditional_20261229"
+    },
+    {
+      "direction_id": "fc_trad_h2_overnight_intraday_rank_decomp_20d",
+      "title": "[CLOSED] 隔夜日内分别排名分解（rank_decomp vs ind_neutral_ov_minus_id）",
+      "thesis": "检验 rank(sum20(ov))-rank(sum20(id)) 相对 ind_neutral_ov_minus_id_20d 的扣费后增量与拥挤度稳定性。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "ts_sum",
+        "sub",
+        "indneutralize"
+      ],
+      "seed_fields": [
+        "open",
+        "close",
+        "pre_close"
+      ],
+      "status": "exhausted",
+      "source": "manual_graveyard",
+      "attempts": 1,
+      "consecutive_zero_yield_runs": 1,
+      "candidates_tested": 1,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {
+        "preregistered_spread_significance": 1,
+        "high_redundancy_and_turnover": 1
+      },
+      "lessons": [
+        "[RG-2026-001] snap_20261228215238_c5b6bd6b6e (2018-2026): 与对照分数 Spearman=0.916、TopQ 重合 77.5%、净超额相关 0.866；15bp 价差 +1.27% (t=1.07, p=0.2847, q=0.8540) 不显著，延迟1日降至 +0.75%；年双边换手 1956%，40bp 下新老绝对超额双负 (-0.83% / -2.16%)。见 docs/RESEARCH_GRAVEYARD.md。"
+      ],
+      "last_tried_run": "task_b_fc_traditional_20261229"
+    },
+    {
+      "direction_id": "fc_trad_h3_ind_neutral_div_yield_ttm",
+      "title": "[CLOSED] 中证1800红利低换手母池行业中性股息率替换",
+      "thesis": "在真 PIT 中证1800 E1（Top40/Exit80, 6%/20%上限, 30D）内用 ind_neutral_div_yield_ttm 替换原 dv_ttm。",
+      "mode": "unconditional",
+      "target_regimes": [],
+      "seed_operators": [
+        "rank",
+        "indneutralize",
+        "zscore"
+      ],
+      "seed_fields": [
+        "dv_ttm",
+        "turnover_rate_f",
+        "circ_mv"
+      ],
+      "status": "exhausted",
+      "source": "manual_graveyard",
+      "attempts": 1,
+      "consecutive_zero_yield_runs": 1,
+      "candidates_tested": 1,
+      "admitted_count": 0,
+      "near_miss_count": 0,
+      "best_score": 0.0,
+      "best_expression": "",
+      "failure_counts": {
+        "higher_turnover_and_drawdown": 1,
+        "preregistered_spread_significance": 1
+      },
+      "lessons": [
+        "[RG-2026-001] snap_20261228215238_c5b6bd6b6e (真 PIT CSI1800 2018-2026): 换手 182%->408%，最大回撤恶化 -4.12% (-12.79%->-16.92%)，15bp 价差 +0.09% (t=0.03, p=0.9773, q=0.9773)，40bp=-0.47%，2023H2-2026 锁盒 -3.78%/年。见 docs/RESEARCH_GRAVEYARD.md。"
+      ],
+      "last_tried_run": "task_b_fc_traditional_20261229"
     }
   ],
   "tried_expressions": {

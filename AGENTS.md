@@ -29,3 +29,8 @@
   - AST 内部 import 检查（0 SyntaxErrors, 0 missing `qsearch.*` imports）
   - `ruff check`（v2 核心模块与新测试）
   - `pytest -q -m "not slow"`
+
+## 研究墓碑与防重复守则
+
+- **开题前必查墓碑**：启动任何新因子或策略课题前，必须先读取 `docs/RESEARCH_GRAVEYARD.md` 与 `state/research_memory.json`；若命中已封板（`CLOSED` / `exhausted`）方向且未满足“重开条件（Re-open Trigger）”，直接中止重复开题并向用户展示历史封板结论。
+- **代码不合，墓碑必合**：验证失败（`FAIL`）的实验代码、临时脚本与大文件不得合入主仓，但必须在结项时向 `docs/RESEARCH_GRAVEYARD.md`（及适用时 `state/research_memory.json`）追加标准化封板记录（含快照锚点、关键定量指标、坑点与重开条件）并提交到 `main`。
