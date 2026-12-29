@@ -1,4 +1,5 @@
 {
+  "manifest_sha256": "aef760ce5553dbdd4b80ea53509d21d626b112d6b796f74c004cd21063f12a6b",
   "schema_version": "factor_manifest/1.1",
   "factor_compute_commit": "local-verify",
   "factor_evaluation_commit": "local-verify",

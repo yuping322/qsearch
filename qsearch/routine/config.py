@@ -29,6 +29,7 @@ class MiningRoutineConfig:
     ga_population: int = 24
     ga_generations: int = 5
     horizon: int = 5
+    holdout_sessions: int = 0
     output_dir: str = "artifacts/routine"
     memory_path: str | None = None
     cumulative_manifest_path: str | None = None
@@ -43,6 +44,11 @@ class MiningRoutineConfig:
     extra_meta: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if type(self.holdout_sessions) is not int or self.holdout_sessions < 0:
+            raise ValueError("holdout_sessions requires a non-negative integer")
+        if self.holdout_sessions and (self.max_iterations != 1 or self.alt_overlay_config or
+            len(self.modes) != 1 or (self.modes[0] == "conditional_regime" and len(self.target_regimes) > 1)):
+            raise ValueError("holdout requires one profile, one iteration and no pre-screened overlay")
         if not self.modes:
             raise ValueError("MiningRoutineConfig.modes must be non-empty.")
         for m in self.modes:

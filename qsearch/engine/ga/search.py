@@ -760,6 +760,7 @@ class GASearch:
         self.population: list[Individual] = []
         # H7: cross-generation cache of evaluated expressions. Keyed by
         # raw expression string. Value: {"fitness": float, "ic_summary": ICSummary}
+        self.evaluation_attempts: list[str] = []
         self.expr_to_metrics: dict[str, dict] = {}
         # Pool size set at run() time for pool-size-aware fitness scoring
         self._n_stocks: int | None = None
@@ -891,6 +892,7 @@ class GASearch:
 
         factor_dict = {}
         expressions = [ind.expression for ind in unique_pop]
+        self.evaluation_attempts.extend(expressions)
 
         try:
             if self.extra_fields:
@@ -1152,6 +1154,7 @@ class GASearch:
         # Record pool size for pool-size-aware fitness scoring.
         self._n_stocks = int(market_df["stock_code"].nunique())
 
+        self.evaluation_attempts.clear()
         self._init_population()
 
         best_overall = Individual(expression="", fitness=-float('inf'))

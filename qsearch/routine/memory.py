@@ -637,6 +637,9 @@ class ResearchMemory:
             "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
             "factors": dict(sorted(self.admitted_factors.items())),
         }
+        from factor_evaluation import compute_manifest_sha256
+
+        payload["manifest_sha256"] = compute_manifest_sha256(payload)
         p = Path(output_path)
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_suffix(p.suffix + ".tmp")

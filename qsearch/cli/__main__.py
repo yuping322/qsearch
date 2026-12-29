@@ -73,6 +73,8 @@ def _cmd_routine(args: argparse.Namespace) -> int:
         overrides["llm_model"] = args.llm_model
     if args.llm_budget is not None:
         overrides["llm_budget_calls"] = args.llm_budget
+    if args.holdout_sessions is not None:
+        overrides["holdout_sessions"] = args.holdout_sessions
     if args.ga_generations is not None:
         overrides["ga_generations"] = args.ga_generations
     if args.ga_population is not None:
@@ -243,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     p_rt.add_argument("--llm-model", default=None)
     p_rt.add_argument("--llm-budget", type=int, default=None)
     p_rt.add_argument("--ga-population", type=int, default=None)
+    p_rt.add_argument("--holdout-sessions", type=int, default=None)
     p_rt.add_argument("--ga-generations", type=int, default=None)
     p_rt.add_argument("--qdata-root", default=None)
     p_rt.add_argument("--alt-config", default=None, help="Pre-qdata staging alt-data JSON config")

@@ -591,6 +591,7 @@ def run_fe_batch_admission(
     symbol_col: str = "stock_code",
     existing_library: dict[str, pd.DataFrame] | None = None,
     directions: dict[str, Literal[1, -1]] | None = None,
+    total_trials: int | None = None,
     config: FEAdmissionConfig | None = None,
 ) -> QSearchAdmissionReport:
     """Run QSearch causality audit + hardened factor-evaluation 6/7-gate batch admission.
@@ -812,6 +813,8 @@ def run_fe_batch_admission(
         audit_kwargs["min_neutralized_icir"] = cfg.min_neutralized_icir
         audit_kwargs["min_ic_retention"] = cfg.min_ic_retention
 
+    if total_trials is not None:
+        audit_kwargs["total_trials"] = total_trials
     batch_res = fe.audit_factor_batch(
         verified_factors,
         panel.close,
@@ -1235,6 +1238,9 @@ def export_factor_manifest_v1_1(
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "factors": factors_out,
     }
+    from factor_evaluation import compute_manifest_sha256
+
+    payload["manifest_sha256"] = compute_manifest_sha256(payload)
     if output_path is not None:
         target = Path(output_path)
         target.parent.mkdir(parents=True, exist_ok=True)
