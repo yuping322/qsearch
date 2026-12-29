@@ -25,13 +25,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas scipy pyarrow pyyaml pydantic openai httpx duckdb python-dotenv pytest ruff
-          pip install -r requirements-qdata.txt
-          pip install --no-deps \
-            "git+https://github.com/yuping322/quant-core.git" \
-            "git+https://github.com/yuping322/factor-evaluation.git" \
-            "git+https://github.com/yuping322/alpha-governor.git"
-          pip install --no-deps -e .
+          python -m pip install -r requirements-research.txt -e ".[qdata,evaluation,governor,monitor]" pytest ruff
+          python -m pip check
+          python scripts/verify_research_install.py
 
       - name: AST internal import check
         run: |
@@ -69,6 +65,8 @@ jobs:
             qsearch/data \
             qsearch/core/regime.py \
             qsearch/core/mining_mode.py \
+            qsearch/engine/manifest.py \
+            scripts/verify_research_install.py \
             qsearch/engine/conditional_evaluator.py \
             qsearch/engine/fe_admission_bridge.py \
             qsearch/routine \
@@ -80,4 +78,4 @@ jobs:
 
       - name: Run unit tests
         run: |
-          pytest -q -m "not slow"
+          python -m pytest -q -m "not slow"

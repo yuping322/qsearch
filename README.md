@@ -10,7 +10,11 @@ A 股量化因子发现与自动化研究引擎（单一 `main` 分支）。
 
 ```bash
 # 安装核心与开发依赖
-pip install -e ".[qdata,evaluation,governor,dev]"
+python -m pip install -r requirements-research.txt -e ".[qdata,evaluation,governor,monitor,dev]"
+python -m pip check
+# 核实安装来源后为当前 shell 设置两个版本变量
+pins=$(python scripts/verify_research_install.py) || exit 1
+while IFS= read -r pin; do export "$pin"; done <<< "$pins"
 
 # 环境与契约自检（不会打印任何密钥）
 python -m qsearch doctor
@@ -54,6 +58,6 @@ python -m qsearch screen-alt --config examples/alt_data_screen_config.example.js
 
 ## qdata v2
 
-在项目环境执行 `python -m pip install -r requirements-qdata.txt`，安装与 `routine-lake-v2-r1` 一致的固定版本。
+在项目环境执行 `python -m pip install -r requirements-qdata.txt`，安装与研究工作流一致的固定版本。
 将 `QDATA_ROOT` 指向包含 `snapshots/CURRENT` 和 `canonical/` 的库根目录。可用 `QDATA_SNAPSHOT_ID` 固定具体快照，跨进程复现时请显式指定。发布指针或清单损坏时停止读取。
 同一 DataProvider 内固定快照。未发布 daily_basic 时用 stock_valuation，市值转为万元，仅保留当日已公布的记录。不会用普通换手率冒充自由流通换手率。

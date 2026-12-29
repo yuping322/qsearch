@@ -1,0 +1,7 @@
+# The factor-compute release specifies the quant-core v2.0.0 tag.
+# verify_research_install.py also checks the resolved immutable commit.
+-r requirements-qdata.txt
+quant-core @ git+https://github.com/yuping322/quant-core.git@v2.0.0
+factor-compute @ git+https://github.com/yuping322/factor-compute.git@be8f47f1459becf9931c352da984bebf61c6d7c3
+factor-evaluation @ git+https://github.com/yuping322/factor-evaluation.git@3ae64ebcc7aed28dc1fcf235121d092c4e15f557
+alpha-governor @ git+https://github.com/yuping322/alpha-governor.git@ec63f65167188b8f81c81aeffadd0973e65f22d9

@@ -63,14 +63,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas scipy pyarrow pyyaml pydantic openai httpx duckdb python-dotenv
-          pip install -r requirements-qdata.txt
-          pip install --no-deps \
-            "git+https://github.com/yuping322/quant-core.git" \
-            "git+https://github.com/yuping322/factor-compute.git" \
-            "git+https://github.com/yuping322/factor-evaluation.git" \
-            "git+https://github.com/yuping322/alpha-governor.git"
-          pip install --no-deps -e .
+          python -m pip install -r requirements-research.txt -e ".[qdata,evaluation,governor,monitor]"
+          python -m pip check
+          python scripts/verify_research_install.py >> "$GITHUB_ENV"
 
       - name: Health check
         run: python -m qsearch doctor
@@ -115,12 +110,16 @@ jobs:
           # day AND the monitored set (config + newly admitted factors) is unchanged.
           if [ "$FORCE" != "true" ] && [ -n "$LATEST" ]; then
             NORM=$(echo "$LATEST" | tr '_' '-')
+            PROMOTED=()
+            if [ -f state/cumulative_factor_manifest.json ]; then
+              PROMOTED+=(--promoted-file state/cumulative_factor_manifest.json)
+            fi
             SKIP=$(python -m qsearch monitor-factors --check-skip \
               --state-dir .cache/fc_monitor_state --lake-date "$NORM" \
               --config "${{ github.event.inputs.config || 'configs/fc_representative_factors.yaml' }}" \
               --start-date "${{ github.event.inputs.start_date || '2020-01-01' }}" \
               --horizon "${{ github.event.inputs.horizon || '20' }}" \
-              --promoted-file state/cumulative_factor_manifest.json \
+              "${PROMOTED[@]}" \
               | python -c "import json,sys;print(str(json.load(sys.stdin)['skip']).lower())")
             if [ "$SKIP" = "true" ]; then
               echo "skip=true" >> "$GITHUB_OUTPUT"
