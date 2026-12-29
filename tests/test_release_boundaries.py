@@ -153,7 +153,12 @@ def test_production_routine_keeps_old_evidence_separate(tmp_path, monkeypatch):
         output_dir=str(tmp_path), modes=("unconditional",), llm_provider="none", memory_path=str(memory),
     )
     pipeline = runner.MiningRoutine(cfg)
-    monkeypatch.setattr(pipeline, "_mine_profile", lambda *args, **kwargs: ({"filter": "close"}, 0))
+    def mine(choices):
+        return lambda *args, **kwargs: (
+            choices, 0, {"total_trials": len(choices), "profile": "filter", "submitted": choices},
+        )
+
+    monkeypatch.setattr(pipeline, "_mine_profile", mine({"filter": "close"}))
     monkeypatch.setattr(runner, "run_fe_batch_admission", lambda **kwargs: _report())
     df = runner._generate_synthetic_dry_run_market(n_dates=60, n_stocks=10)
     result = pipeline.run(market_df=df)
@@ -161,7 +166,7 @@ def test_production_routine_keeps_old_evidence_separate(tmp_path, monkeypatch):
     assert result.summary["release_status"] == "released"
     assert result.summary["withheld_from_release"] == ["legacy"]
     assert result.summary["cumulative_released_total"] == 1
-    monkeypatch.setattr(pipeline, "_mine_profile", lambda *args, **kwargs: ({}, 0))
+    monkeypatch.setattr(pipeline, "_mine_profile", mine({}))
     result = pipeline.run(market_df=df)
     assert result.summary["release_status"] == "no_admissions"
     cumulative = json.loads((tmp_path / "cumulative_factor_manifest.json").read_text())

@@ -106,3 +106,31 @@ def test_github_workflows_parse_cleanly() -> None:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert isinstance(data, dict)
         assert "jobs" in data
+
+
+def test_trial_ledger_counts_rejected_and_holdout(tmp_path, monkeypatch):
+    monkeypatch.delenv("QDATA_ROOT", raising=False)
+    from qsearch.routine.trials import record_batch
+
+    batch = record_batch("mode", "d", ["a", "b", "b"], ["b", "c"], {"winner": "a"}, 42)
+    assert batch["total_trials"] == 3 and batch["discarded"] == ["b", "c"]
+    config = MiningRoutineConfig(
+        modes=("unconditional",), dry_run=True, llm_provider="mock", ga_population=6,
+        ga_generations=1, llm_candidates_per_mode=2, output_dir=str(tmp_path), holdout_sessions=75,
+    )
+    result = MiningRoutine(config).run()
+    evidence = json.loads((result.run_dir / "trial_ledger.json").read_text(encoding="utf-8"))
+    w = evidence["windows"]
+    assert w["search"]["last"] < w["evaluation"]["first"]
+    assert w["gap_sessions"] == config.horizon + 1
+    assert w["evaluation"]["sessions"] == 75
+    assert not w["independent_lockbox_verified"]
+    assert evidence["batches"][0]["fdr_trials"] == evidence["total_trials"] >= evidence["submitted"] > 0
+    assert evidence["batches"][0]["status"] == "evaluated"
+    with pytest.raises(ValueError, match="fresh research memory"):
+        MiningRoutine(config).run()
+
+
+def test_holdout_prevents_reusing_validation_feedback():
+    with pytest.raises(ValueError, match="one profile"):
+        MiningRoutineConfig(modes=("unconditional",), max_iterations=2, holdout_sessions=90)

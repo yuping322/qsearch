@@ -53,6 +53,7 @@ from qsearch.engine.llm.client import DeepSeekClient
 from qsearch.engine.manifest import PREVIEW_SCHEMA, release_source, write_json_atomically
 from qsearch.routine.config import MiningRoutineConfig
 from qsearch.routine.memory import DirectionRecord, ResearchMemory
+from qsearch.routine.trials import record_batch, split_windows
 
 logger = logging.getLogger(__name__)
 
@@ -270,8 +271,8 @@ class MiningRoutine:
         memory: ResearchMemory | None = None,
         direction: DirectionRecord | None = None,
         seed_offset: int = 0,
-    ) -> tuple[dict[str, str], int]:
-        """Return ``({candidate_name: expression}, skipped_duplicates)`` for one profile."""
+    ) -> tuple[dict[str, str], int, dict[str, Any]]:
+        """Return ``({candidate_name: expression}, skipped_duplicates, trial_record)`` for one profile."""
         focus_dir = ""
         existing_summary = ""
         avoid_summary = ""
@@ -339,7 +340,11 @@ class MiningRoutine:
             _try_add(f"{prefix}_{dir_tag}ga_best", ga_res.best.expression)
         for idx, p_ind in enumerate(ga_res.passed[:5]):
             _try_add(f"{prefix}_{dir_tag}ga_pass_{idx + 1}", p_ind.expression)
-        return collected, skipped_dups
+        return collected, skipped_dups, record_batch(
+            profile.profile_id(), direction.direction_id if direction else None,
+            ga.evaluation_attempts, [c["expression"] for c in raw_cands if c.get("expression")],
+            collected, self.cfg.seed + seed_offset,
+        )
 
     @staticmethod
     def _build_outcomes_from_report(
@@ -382,7 +387,7 @@ class MiningRoutine:
         now = datetime.now(timezone.utc)
         run_id = f"routine_{now.strftime('%Y%m%d_%H%M%S_%f')}_s{self.cfg.seed}"
         run_dir = Path(self.cfg.output_dir) / run_id
-        run_dir.mkdir(parents=True, exist_ok=True)
+        run_dir.mkdir(parents=True, exist_ok=False)
 
         memory_path = Path(self.cfg.memory_path) if self.cfg.memory_path else (run_dir.parent / "research_memory.json")
         cumulative_manifest_path = (
@@ -394,12 +399,17 @@ class MiningRoutine:
             # Synthetic observations and trial direction history never enter live state.
             memory_path = run_dir.parent / "preview" / "research_memory.json"
             cumulative_manifest_path = run_dir.parent / "preview" / "cumulative.preview.json"
+        if self.cfg.holdout_sessions and (memory_path.exists() or cumulative_manifest_path.exists()):
+            raise ValueError("holdout requires a fresh research memory and output location")
         memory = ResearchMemory.load(memory_path)
 
         llm_client = self._build_llm_client()
         df, catalog, overlay_summary, promotion_proposal, used_synthetic = self._load_data(market_df)
 
         source = None if self.cfg.dry_run else release_source(generated_at=now.isoformat())
+        search, df, windows = split_windows(df, self.cfg.holdout_sessions, self.cfg.horizon)
+        batches: list[dict[str, Any]] = []
+        prior_runs = len(memory.runs)
         n_dates = int(pd.to_datetime(df["trade_date"]).nunique())
         axis_cfg = RegimeAxisConfig(
             ma_window=min(20, max(5, n_dates // 8)),
@@ -411,6 +421,7 @@ class MiningRoutine:
         )
         regime_df = compute_causal_regime_series(df, axis_config=axis_cfg)
         regime_labels = regime_df["regime_label"]
+        search_labels = compute_causal_regime_series(search, axis_config=axis_cfg)["regime_label"] if self.cfg.holdout_sessions else regime_labels
         regime_counts = {str(k): int(v) for k, v in regime_labels.value_counts().to_dict().items()}
 
         panel: WidePITPanel = long_to_wide_panel(
@@ -477,16 +488,20 @@ class MiningRoutine:
                     continue
 
                 directions_explored.append(direction.direction_id)
-                mined, skipped_dups = self._mine_profile(
+                mined, skipped_dups, batch = self._mine_profile(
                     prof,
-                    df,
+                    search,
                     catalog,
-                    regime_labels,
+                    search_labels,
                     llm_client,
                     memory=memory,
                     direction=direction,
                     seed_offset=(iteration - 1) * 100 + p_idx * 17,
                 )
+                batches.append(batch)
+                batch["iteration"] = iteration
+                batch["status"] = "no_candidates"
+                batch["fdr_trials"] = None
                 total_skipped_dups += skipped_dups
                 if not mined:
                     update = memory.record_direction_outcome(
@@ -521,9 +536,11 @@ class MiningRoutine:
                         raise RuntimeError(f"Conditional admission failed for {direction.direction_id}") from exc
                 else:
                     all_uncond_exprs.update(mined)
+                    batch["fdr_trials"] = sum(b["total_trials"] for b in batches if b["profile"] == batch["profile"])
                     try:
                         rep = run_fe_batch_admission(
                             panel=panel,
+                            total_trials=batch["fdr_trials"],
                             candidate_expressions=mined,
                             long_df=df,
                             extra_fields=catalog.staging_fields or None,
@@ -534,6 +551,8 @@ class MiningRoutine:
                         raise RuntimeError(f"Unconditional admission failed for {direction.direction_id}") from exc
 
                 entries = admitted_entries(rep, source) if rep is not None else {}
+                batch["status"] = "evaluated" if rep is not None else "evaluation_failed"
+                batch["admitted"] = sorted(entries)
                 outcomes = self._build_outcomes_from_report(
                     mined,
                     rep,
@@ -553,6 +572,10 @@ class MiningRoutine:
             if not iter_any_mined and not self._has_llm_budget(llm_client):
                 break
 
+        trial_summary = dict(windows=windows, synthetic=used_synthetic, prior_memory_runs=prior_runs,
+                             scope="current_run_sum_of_batch_unique", total_trials=sum(b["total_trials"] for b in batches),
+                             submitted=sum(len(b["submitted"]) for b in batches))
+        (run_dir/"trial_ledger.json").write_text(json.dumps(dict(**trial_summary, batches=batches), ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8")
         reports = all_uncond_rep + all_cond_rep
         if source is None:
             manifest_path = run_dir / "factor_manifest.preview.json"
@@ -609,6 +632,7 @@ class MiningRoutine:
             persisted_cum_manifest_path = str(cumulative_manifest_path)
 
         summary: dict[str, Any] = {
+            "trials": trial_summary,
             "run_id": run_id,
             "generated_at": now.isoformat(),
             "dry_run": bool(self.cfg.dry_run),
@@ -661,6 +685,7 @@ class MiningRoutine:
             f"- **Iterations**: `{iterations_run}` | **Directions Explored**: `{directions_explored}`",
             f"- **Frontier Expansion**: `{proposed_new_directions}` | **Newly Pruned Dead Ends**: `{newly_pruned_dead_ends}` | **Skipped Duplicates**: `{total_skipped_dups}`",
             f"- **Universe**: `{summary['n_symbols']}` symbols × `{summary['n_dates']}` dates",
+            f"- **Research evidence**: {windows['evidence']}, trials={trial_summary['total_trials']}, submitted={trial_summary['submitted']}. Independent lockbox unverified.",
             f"- **Regime Distribution**: `{regime_counts}`",
             f"- **Candidates**: unconditional=`{summary['unconditional_candidates']}`, conditional=`{summary['conditional_candidates']}`",
             f"- **Release** `{status}` · **Cumulative released** `{released_count}`",
