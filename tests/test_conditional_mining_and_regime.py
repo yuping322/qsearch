@@ -67,7 +67,7 @@ def test_causal_regime_series_strict_no_lookahead() -> None:
     axis_cfg = RegimeAxisConfig(ma_window=10, spread_window=10, vol_short=10, vol_long=30, z_window=40, min_periods=10)
 
     reg_orig = compute_causal_regime_series(df, axis_config=axis_cfg)
-    assert set(reg_orig["regime_label"].unique()).issubset(set(REGIME_LABELS))
+    assert set(reg_orig["regime_label"].dropna().unique()).issubset(set(REGIME_LABELS))
     assert {"breadth_z", "size_spread_z", "concentration_z", "vol_ts_z", "regime_label"}.issubset(
         reg_orig.columns
     )
@@ -93,7 +93,7 @@ def test_causal_regime_series_with_market_cap_and_amount() -> None:
     axis_cfg = RegimeAxisConfig(ma_window=10, spread_window=10, vol_short=10, vol_long=30, z_window=40, min_periods=10)
 
     reg_orig = compute_causal_regime_series(df, market_cap_col="cap", axis_config=axis_cfg)
-    assert set(reg_orig["regime_label"].unique()).issubset(set(REGIME_LABELS))
+    assert set(reg_orig["regime_label"].dropna().unique()).issubset(set(REGIME_LABELS))
     assert reg_orig["concentration_z"].notna().any()
 
     cutoff = reg_orig.index[110]
@@ -230,6 +230,8 @@ def test_conditional_admission_and_manifest_v1_1_roundtrip_alpha_governor(tmp_pa
         regime_series=labels,
         target_regimes_map={"cond_specialist": ("RISK_OFF",)},
         candidate_factors={"cond_specialist": factor_df},
+        candidate_expressions={"cond_specialist": "volume"},
+        long_df=factor_df.rename_axis(index="trade_date", columns="stock_code").stack().rename("volume").reset_index(),
         horizon=1,
         config=FEAdmissionConfig(primary_horizon=1, horizons=(1,), entry_shift=1, min_cross_section=10),
         conditional_config=cond_cfg,
@@ -241,8 +243,8 @@ def test_conditional_admission_and_manifest_v1_1_roundtrip_alpha_governor(tmp_pa
     payload = export_factor_manifest_v1_1(
         rep,
         output_path=manifest_path,
-        factor_compute_commit="abc123",
-        factor_evaluation_commit="def456",
+        factor_compute_commit="a" * 40,
+        factor_evaluation_commit="b" * 40,
     )
     assert payload["schema_version"] == "factor_manifest/1.1"
     metas = ag_contracts.load_factor_metas_from_manifest(manifest_path, require_gate6_pass=True)
@@ -288,3 +290,14 @@ def test_deepseek_mode_prompts_and_budget_cap() -> None:
     # Second real call hits max_calls=1 guardrail before network
     with pytest.raises(RuntimeError, match="Call budget exhausted"):
         client._call(sys_c, usr_c)
+
+
+def test_incomplete_market_state_is_never_a_neutral_signal():
+    df = _make_long_market()
+    full = compute_causal_regime_series(df)
+    assert pd.isna(full["regime_label"].iloc[0])
+    assert full["regime_label"].notna().any()
+    missing = compute_causal_regime_series(df.drop(columns=["amount"]))
+    assert missing["regime_label"].isna().all()
+    assert missing["concentration_z"].isna().all()
+    assert missing["gross_tilt"].isna().all()

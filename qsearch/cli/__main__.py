@@ -18,6 +18,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from qsearch.engine.manifest import release_source
 from qsearch.routine.config import MiningRoutineConfig
 from qsearch.routine.factor_monitor import FactorMonitorConfig
 from qsearch.routine.monitor_state import run_monitor_with_state, would_skip
@@ -31,7 +32,14 @@ def _module_available(name: str) -> bool:
 
 def _cmd_doctor(_args: argparse.Namespace) -> int:
     qdata_root = os.environ.get("QDATA_ROOT", "").strip()
+    try:
+        release_source()
+    except ValueError:
+        release_pins_valid = False
+    else:
+        release_pins_valid = True
     report = {
+        "release_pins_valid": release_pins_valid,
         "python": sys.version.split()[0],
         "packages": {
             "quant_core": _module_available("quant_core"),
@@ -108,6 +116,9 @@ def _cmd_routine(args: argparse.Namespace) -> int:
                 "run_id": result.run_id,
                 "run_dir": str(result.run_dir),
                 "manifest_path": str(result.manifest_path),
+                "release_status": result.summary["release_status"],
+                "cumulative_released_total": result.summary["cumulative_released_total"],
+                "withheld_from_release": result.summary["withheld_from_release"],
                 "cumulative_manifest_path": result.summary.get("cumulative_manifest_path"),
                 "memory_path": result.summary.get("memory_path"),
                 "summary_path": str(result.summary_path),

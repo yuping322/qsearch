@@ -905,7 +905,7 @@ class FactorMonitor:
         long_regime_df = _wide_to_regime_long(close, aux.get("amount"), aux.get("market_cap"))
         regime_df = compute_causal_regime_series(long_regime_df)
         del long_regime_df
-        regime_series = regime_df["regime_label"].reindex(dates).ffill().fillna("NEUTRAL")
+        regime_series = regime_df["regime_label"].reindex(dates).fillna("UNAVAILABLE")
         latest_regime = str(regime_series.iloc[-1])
         recent_60d_regimes = regime_series.iloc[-60:].value_counts().to_dict()
         recent_20d_regimes = regime_series.iloc[-20:].value_counts().to_dict()

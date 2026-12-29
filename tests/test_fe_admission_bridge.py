@@ -6,8 +6,8 @@ import json
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 import pandas as pd
+import pytest
 
 from qsearch.engine.fe_admission_bridge import (
     FEAdmissionConfig,
@@ -164,10 +164,16 @@ def test_end_to_end_fe_batch_admission_manifest_and_certificates(tmp_path) -> No
         fdr_alpha=0.10,
     )
 
+    for field, values in zip(("high", "low", "amount", "vwap"), (true_alpha, dup_alpha, style_shell, noise)):
+        long_df[field] = values.to_numpy().ravel()
     report = run_fe_batch_admission(
         panel=panel,
         long_df=long_df,
         candidate_expressions={
+            "true_causal_alpha": "high",
+            "duplicate_alpha": "low",
+            "pure_style_shell": "amount",
+            "random_noise": "vwap",
             "cheater_future_shift": "ts_shift(close, -1) / close - 1",
         },
         candidate_factors={
@@ -236,11 +242,13 @@ def test_validation_gate_strict_fail_closed_and_validate_with_fe() -> None:
     # validate_with_fe attaches canonical oos_certificate directly to entry.metrics
     long_df, true_alpha, _, _ = _build_synthetic_long_market(seed=77, n_dates=320, n_assets=30)
     panel = long_to_wide_panel(long_df, execution_price_col="open", volume_col="volume")
-    entry = SimpleNamespace(name="true_alpha_entry", expression="latent_alpha", metrics={})
+    long_df["high"] = true_alpha.to_numpy().ravel()
+    entry = SimpleNamespace(name="true_alpha_entry", expression="high", metrics={})
     res = strict_gate.validate_with_fe(
         entry,
         panel=panel,
         factor_wide=true_alpha,
+        long_df=long_df,
         config=FEAdmissionConfig(n_tranches=2, stress_cost_multiplier=2.0),
     )
     assert res.passed is True

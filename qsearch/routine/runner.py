@@ -18,6 +18,7 @@ Pipeline stages:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -41,6 +42,7 @@ from qsearch.engine.fe_admission_bridge import (
     FEAdmissionConfig,
     QSearchAdmissionReport,
     WidePITPanel,
+    admitted_entries,
     export_factor_manifest_v1_1,
     long_to_wide_panel,
     run_conditional_admission,
@@ -48,6 +50,7 @@ from qsearch.engine.fe_admission_bridge import (
 )
 from qsearch.engine.ga.search import GASearch
 from qsearch.engine.llm.client import DeepSeekClient
+from qsearch.engine.manifest import PREVIEW_SCHEMA, release_source, write_json_atomically
 from qsearch.routine.config import MiningRoutineConfig
 from qsearch.routine.memory import DirectionRecord, ResearchMemory
 
@@ -176,15 +179,12 @@ class MiningRoutine:
         self.cfg = config
 
     def _build_llm_client(self) -> DeepSeekClient | None:
-        if self.cfg.llm_provider == "none" or self.cfg.llm_budget_calls <= 0:
+        if self.cfg.dry_run or self.cfg.llm_provider == "none" or self.cfg.llm_budget_calls <= 0:
             return None
         if self.cfg.llm_provider == "mock":
             return None
         api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
         if not api_key:
-            if self.cfg.dry_run:
-                logger.info("[MiningRoutine] DEEPSEEK_API_KEY unset in dry_run mode; using deterministic mock seeds.")
-                return None
             raise RuntimeError(
                 "DEEPSEEK_API_KEY is required when llm_provider='deepseek' and dry_run=False."
             )
@@ -208,13 +208,13 @@ class MiningRoutine:
         if market_df is not None:
             base_df = market_df.copy()
         else:
-            qdata_root = self.cfg.qdata_root or os.environ.get("QDATA_ROOT", "").strip() or None
+            qdata_root = None if self.cfg.dry_run else self.cfg.qdata_root or os.environ.get("QDATA_ROOT", "").strip() or None
             if not qdata_root:
                 if not self.cfg.dry_run:
                     raise RuntimeError(
                         "QDATA_ROOT is not configured. Set QDATA_ROOT or pass --qdata-root (or use --dry-run)."
                     )
-                logger.info("[MiningRoutine] QDATA_ROOT unset in dry_run mode; using deterministic synthetic data.")
+                logger.info("[MiningRoutine] Using deterministic synthetic data in dry_run mode.")
                 base_df = _generate_synthetic_dry_run_market(seed=self.cfg.seed)
                 used_synthetic = True
             else:
@@ -329,7 +329,9 @@ class MiningRoutine:
                 skipped_dups += 1
                 return
             seen_exprs.add(expr)
-            collected[name] = expr
+            # Candidate names repeat across iterations, especially ga_best.
+            suffix = hashlib.sha256(expr.encode()).hexdigest()[:12]
+            collected[f"{name}_{suffix}"] = expr
 
         for idx, cand in enumerate(raw_cands):
             _try_add(f"{prefix}_{dir_tag}{cand['name']}_{idx + 1}", cand["expression"])
@@ -378,7 +380,7 @@ class MiningRoutine:
     def run(self, market_df: pd.DataFrame | None = None) -> MiningRoutineResult:
         """Execute one or more cumulative, dead-end-pruning mining iterations."""
         now = datetime.now(timezone.utc)
-        run_id = f"routine_{now.strftime('%Y%m%d_%H%M%S')}_s{self.cfg.seed}"
+        run_id = f"routine_{now.strftime('%Y%m%d_%H%M%S_%f')}_s{self.cfg.seed}"
         run_dir = Path(self.cfg.output_dir) / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -388,11 +390,16 @@ class MiningRoutine:
             if self.cfg.cumulative_manifest_path
             else (run_dir.parent / "cumulative_factor_manifest.json")
         )
+        if self.cfg.dry_run:
+            # Synthetic observations and trial direction history never enter live state.
+            memory_path = run_dir.parent / "preview" / "research_memory.json"
+            cumulative_manifest_path = run_dir.parent / "preview" / "cumulative.preview.json"
         memory = ResearchMemory.load(memory_path)
 
         llm_client = self._build_llm_client()
         df, catalog, overlay_summary, promotion_proposal, used_synthetic = self._load_data(market_df)
 
+        source = None if self.cfg.dry_run else release_source(generated_at=now.isoformat())
         n_dates = int(pd.to_datetime(df["trade_date"]).nunique())
         axis_cfg = RegimeAxisConfig(
             ma_window=min(20, max(5, n_dates // 8)),
@@ -511,7 +518,7 @@ class MiningRoutine:
                         )
                         all_cond_rep.append(rep)
                     except Exception as exc:
-                        logger.warning("[MiningRoutine] Conditional admission skipped for %s: %s", direction.direction_id, exc)
+                        raise RuntimeError(f"Conditional admission failed for {direction.direction_id}") from exc
                 else:
                     all_uncond_exprs.update(mined)
                     try:
@@ -519,17 +526,18 @@ class MiningRoutine:
                             panel=panel,
                             candidate_expressions=mined,
                             long_df=df,
+                            extra_fields=catalog.staging_fields or None,
                             config=fe_cfg,
                         )
                         all_uncond_rep.append(rep)
                     except Exception as exc:
-                        logger.warning("[MiningRoutine] Unconditional admission skipped for %s: %s", direction.direction_id, exc)
+                        raise RuntimeError(f"Unconditional admission failed for {direction.direction_id}") from exc
 
-                temp_manifest = export_factor_manifest_v1_1(rep) if rep is not None else {"factors": {}}
+                entries = admitted_entries(rep, source) if rep is not None else {}
                 outcomes = self._build_outcomes_from_report(
                     mined,
                     rep,
-                    temp_manifest.get("factors", {}),
+                    entries,
                     is_conditional=prof.is_conditional,
                 )
                 update = memory.record_direction_outcome(
@@ -546,12 +554,19 @@ class MiningRoutine:
                 break
 
         reports = all_uncond_rep + all_cond_rep
-        manifest_path = run_dir / "factor_manifest.json"
-        manifest_payload = export_factor_manifest_v1_1(
-            *reports,
-            output_path=manifest_path,
-            generated_at=now.isoformat(),
-        )
+        if source is None:
+            manifest_path = run_dir / "factor_manifest.preview.json"
+            manifest_payload = {
+                "schema_version": PREVIEW_SCHEMA,
+                "generated_at": now.isoformat(),
+                "factors": {k: v for rep in reports for k, v in admitted_entries(rep, None).items()},
+            }
+            write_json_atomically(manifest_payload, manifest_path)
+        else:
+            manifest_path = run_dir / "factor_manifest.json"
+            manifest_payload = export_factor_manifest_v1_1(*reports, output_path=manifest_path, **source)
+            memory.record_release(manifest_payload)
+        status = "preview" if source is None else ("released" if manifest_payload["factors"] else "no_admissions")
 
         uncond_rep = all_uncond_rep[-1] if all_uncond_rep else None
         cond_rep = all_cond_rep[-1] if all_cond_rep else None
@@ -580,9 +595,16 @@ class MiningRoutine:
 
         persisted_memory_path: str | None = None
         persisted_cum_manifest_path: str | None = None
+        released_count = None
         if self.cfg.persist_memory:
+            if source is None:
+                write_json_atomically(
+                    {"schema_version": PREVIEW_SCHEMA, "factors": memory.admitted_factors}, cumulative_manifest_path,
+                )
+            else:
+                cumulative = memory.export_cumulative_manifest(cumulative_manifest_path, **source)
+                released_count = len(cumulative["factors"])
             memory.save(memory_path)
-            memory.export_cumulative_manifest(cumulative_manifest_path, generated_at=now.isoformat())
             persisted_memory_path = str(memory_path)
             persisted_cum_manifest_path = str(cumulative_manifest_path)
 
@@ -603,9 +625,16 @@ class MiningRoutine:
             "cumulative_manifest_path": persisted_cum_manifest_path,
             "memory_stats": memory_stats,
             "cumulative_admitted_total": memory_stats["cumulative_admitted_total"],
+            "release_status": status,
+            "cumulative_released_total": released_count,
+            "withheld_from_release": (
+                sorted(memory.admitted_factors.keys() - cumulative["factors"].keys())
+                if released_count is not None else None
+            ),
             "n_dates": n_dates,
             "n_symbols": int(df["stock_code"].nunique()),
             "regime_distribution": regime_counts,
+            "regime_unavailable_dates": int(regime_labels.isna().sum()),
             "staging_overlay": overlay_summary,
             "promotion_proposal": promotion_proposal,
             "unconditional_candidates": len(all_uncond_exprs),
@@ -634,7 +663,8 @@ class MiningRoutine:
             f"- **Universe**: `{summary['n_symbols']}` symbols × `{summary['n_dates']}` dates",
             f"- **Regime Distribution**: `{regime_counts}`",
             f"- **Candidates**: unconditional=`{summary['unconditional_candidates']}`, conditional=`{summary['conditional_candidates']}`",
-            f"- **Admitted This Run (`factor_manifest/1.1`)**: total=`{summary['admitted_total']}` "
+            f"- **Release** `{status}` · **Cumulative released** `{released_count}`",
+            f"- **Admitted This Run (`{manifest_payload['schema_version']}`)**: total=`{summary['admitted_total']}` "
             f"(MAIN_POOL=`{len(admitted_main_pool)}`, "
             f"GATE_ONLY=`{len(admitted_gate_only)}`, "
             f"CONDITIONAL_REGIME=`{len(admitted_cond)}`)",

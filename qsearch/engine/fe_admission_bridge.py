@@ -30,6 +30,8 @@ from typing import Any, Callable, Literal
 import numpy as np
 import pandas as pd
 
+from qsearch.engine.manifest import publish, release_source
+
 
 def _import_factor_evaluation():
     """Import ``factor_evaluation`` lazily with an actionable installation hint."""
@@ -137,6 +139,8 @@ class FEAdmissionConfig:
             _chk_flt(self.fdr_alpha, "fdr_alpha", lo_exc=0.0, hi=1.0)
         if not isinstance(self.fdr_method, str) or self.fdr_method.upper() not in ("BH", "BY"):
             raise ValueError(f"FEAdmissionConfig.fdr_method must be 'BH' or 'BY', got {self.fdr_method!r}")
+        if self.run_causality_audit is not True:
+            raise ValueError("Gate 0 is mandatory for QSearch admission")
         _chk_flt(self.causality_cutoff_ratio, "causality_cutoff_ratio", lo=0.2, hi=0.95)
         _chk_flt(self.causality_atol, "causality_atol", lo=0.0)
         _chk_int(self.causality_seed, "causality_seed", 0)
@@ -226,6 +230,7 @@ class QSearchAdmissionReport:
 
     def to_factor_compute_manifest(self) -> dict[str, Any]:
         """Export a clean registration manifest for factor-compute (admitted factors only)."""
+        _check_certificates(self)
         admitted_names = (
             list(self.main_pool) + list(self.gate_only) + list(self.entry_overlay)
         )
@@ -244,7 +249,7 @@ class QSearchAdmissionReport:
                     "stress_top_active_excess": cert.get("stress_top_active_excess"),
                     "neutralized_icir": cert.get("neutralized_icir"),
                     "ic_retention_ratio": cert.get("ic_retention_ratio"),
-                    "causality_passed": bool(cert.get("causality_passed", True)),
+                    "causality_passed": cert["causality_passed"],
                     "oos_certificate": cert,
                 }
             )
@@ -279,13 +284,13 @@ class QSearchAdmissionReport:
             raise ValueError(
                 "batch_result is unavailable (e.g., all candidates failed Gate 0 causality/compute)."
             )
+        _check_certificates(self)
+        source = release_source(factor_compute_commit, factor_evaluation_commit, generated_at)
         fe = _import_factor_evaluation()
         return fe.export_admitted_factors_manifest(
             self.batch_result,
             output_path=output_path,
-            factor_compute_commit=factor_compute_commit,
-            factor_evaluation_commit=factor_evaluation_commit,
-            generated_at=generated_at,
+            **source,
             default_horizon=self.config.primary_horizon,
         )
 
@@ -388,6 +393,7 @@ def evaluate_qsearch_expression_wide(
     date_col: str = "trade_date",
     symbol_col: str = "stock_code",
     strict_causal: bool = True,
+    extra_fields: object | None = None,
 ) -> pd.DataFrame:
     """Evaluate a QSearch expression string on ``long_df`` and return wide (date x stock)."""
     from qsearch.lib.expression import parse_expression
@@ -401,7 +407,7 @@ def evaluate_qsearch_expression_wide(
         .reset_index(drop=True)
     )
 
-    fn = parse_expression(expression, strict_causal=strict_causal)
+    fn = parse_expression(expression, strict_causal=strict_causal, extra_fields=extra_fields)
     values = fn(df)
     if isinstance(values, pd.DataFrame):
         if values.shape[1] != 1:
@@ -431,153 +437,156 @@ def audit_expression_causality(
     atol: float = 1e-10,
     seed: int = 20261220,
 ) -> tuple[CausalAuditResult, pd.DataFrame | None]:
-    """Verify strict causality via future-row perturbation on ``t > cutoff_date``.
+    """Audit a user callable against both perturbed and truncated market history."""
+    return _audit(
+        factor_name, compute_fn, long_df, date_col, symbol_col,
+        cutoff_ratio, atol, seed, replay_all=True,
+    )
 
-    Returns ``(CausalAuditResult, original_wide_factor_or_None)``.
-    """
-    if not (0.2 <= cutoff_ratio <= 0.95):
-        raise ValueError(f"cutoff_ratio must be in [0.2, 0.95], got {cutoff_ratio}")
+
+def _audit(
+    name: str,
+    compute: Callable[[pd.DataFrame], pd.DataFrame],
+    long_df: pd.DataFrame,
+    date_col: str,
+    symbol_col: str,
+    cutoff_ratio: float,
+    atol: float,
+    seed: int,
+    *,
+    replay_all: bool,
+) -> tuple[CausalAuditResult, pd.DataFrame | None]:
+    if not 0.2 <= cutoff_ratio <= 0.95 or not math.isfinite(atol) or atol < 0:
+        raise ValueError("Invalid Gate 0 cutoff ratio or tolerance")
 
     df = long_df.copy()
     df[date_col] = pd.to_datetime(df[date_col])
-    unique_dates = pd.DatetimeIndex(sorted(df[date_col].dropna().unique()))
-    if len(unique_dates) < 10:
-        return (
-            CausalAuditResult(
-                factor_name=factor_name,
-                passed=False,
-                cutoff_date=None,
-                n_checked_cells=0,
-                n_changed_cells=0,
-                max_abs_diff=float("nan"),
-                detail=f"Insufficient dates ({len(unique_dates)} < 10) for causality audit",
-                status="COMPUTE_ERROR",
-            ),
-            None,
-        )
+    dates = pd.DatetimeIndex(sorted(df[date_col].dropna().unique()))
+    checked = changed = 0
+    max_diff = 0.0
+    cutoff = None
 
-    cutoff_idx = max(2, min(len(unique_dates) - 3, int(len(unique_dates) * cutoff_ratio)))
-    cutoff_date = unique_dates[cutoff_idx]
+    def fail(detail: str, *, leak: bool = False) -> tuple[CausalAuditResult, None]:
+        status: CausalAuditStatus = "CAUSALITY_VIOLATION" if leak else "COMPUTE_ERROR"
+        return CausalAuditResult(
+            name, False, cutoff, checked, changed, max_diff, f"{status}: {detail}", status
+        ), None
 
+    if len(dates) < 10 or df[date_col].isna().any():
+        return fail("Gate 0 needs at least 10 dates and no missing timestamps")
+    idx = max(2, min(len(dates) - 3, int(len(dates) * cutoff_ratio)))
+    cut = dates[idx]
+    cutoff = str(cut.date())
     try:
-        orig_wide = compute_fn(df)
+        original = compute(df.copy())
+        if not original.index.is_unique or not original.columns.is_unique or not original.index.isin(dates).all():
+            return fail("Invalid or duplicate factor axes")
+        history = original.loc[original.index <= cut]
+        if not np.isfinite(history.to_numpy(dtype=float)).any():
+            return fail("No finite historical observations to audit")
+        future = df[date_col] > cut
+        perturbed = df.copy()
+        rng = np.random.default_rng(seed)
+        for col in df.columns:
+            if col in (date_col, symbol_col):
+                continue
+            if pd.api.types.is_bool_dtype(df[col]):
+                perturbed.loc[future, col] = ~df.loc[future, col]
+            elif pd.api.types.is_numeric_dtype(df[col]):
+                perturbed[col] = df[col].astype(float)
+                values = perturbed.loc[future, col].to_numpy(copy=True)
+                perturbed.loc[future, col] = (
+                    values * rng.uniform(0.35, 2.75, size=len(values))
+                    + rng.normal(0, 0.25, size=len(values))
+                )
+
+        def compare(expected: pd.DataFrame, actual: pd.DataFrame) -> bool:
+            nonlocal checked, changed, max_diff
+            # A prefix can lack symbols that only list later. A one-sided
+            # missing value (including a newly disappearing date) is a leak.
+            a, b = expected.align(actual, join="outer")
+            x, y = a.to_numpy(dtype=float), b.to_numpy(dtype=float)
+            finite = np.isfinite(x) & np.isfinite(y)
+            if finite.any():
+                max_diff = max(max_diff, float(np.abs(x[finite] - y[finite]).max()))
+            checked += int(finite.sum())
+            changed += int((~np.isclose(x, y, rtol=0.0, atol=atol, equal_nan=True)).sum())
+            return changed == 0
+
+        shock = compute(perturbed)
+        if not compare(history, shock.loc[shock.index <= cut]):
+            return fail(f"{changed} historical cells changed after future perturbation", leak=True)
+
+        # Arbitrary code can depend on a single gap or a non-numeric feature.
+        # Replay the value at each as-of date. The strict DSL also blocks
+        # negative shifts statically and checks three independent prefixes.
+        indices = range(len(dates) - 1) if replay_all else sorted({idx, len(dates) // 2, len(dates) - 2})
+        for i in indices:
+            asof = dates[i]
+            cutoff = str(asof.date())
+            prefix = compute(df.loc[df[date_col] <= asof].copy())
+            if (prefix.index > asof).any():
+                return fail("Factor computation returned rows beyond available history", leak=True)
+            if not compare(original.loc[original.index == asof], prefix.loc[prefix.index == asof]):
+                return fail(f"Factor at {cutoff} depends on future rows", leak=True)
     except Exception as exc:
-        if isinstance(exc, ValueError) and "lookahead" in str(exc).lower():
-            return (
-                CausalAuditResult(
-                    factor_name=factor_name,
-                    passed=False,
-                    cutoff_date=str(cutoff_date.date()),
-                    n_checked_cells=0,
-                    n_changed_cells=0,
-                    max_abs_diff=float("nan"),
-                    detail=f"CAUSALITY_VIOLATION (static strict_causal block): {exc}",
-                    status="CAUSALITY_VIOLATION",
-                ),
-                None,
+        return fail(f"{type(exc).__name__}: {exc}", leak="lookahead" in str(exc).lower())
+
+    return CausalAuditResult(
+        name, True, str(cut.date()), checked, 0, max_diff,
+        f"PASS: {checked} finite cells compared, {len(indices)} historical prefixes",
+    ), original
+
+
+def _screen_candidates(
+    expressions: dict[str, str] | None,
+    callables: dict[str, Callable[[pd.DataFrame], pd.DataFrame]] | None,
+    cached: dict[str, pd.DataFrame] | None,
+    long_df: pd.DataFrame | None,
+    date_col: str,
+    symbol_col: str,
+    cfg: FEAdmissionConfig,
+    extra_fields: object | None,
+) -> tuple[dict[str, pd.DataFrame], dict[str, CausalAuditResult], list[str], list[str]]:
+    """Precomputed panels can cross-check a replay but cannot substitute for one."""
+    expressions = expressions or {}
+    callables = callables or {}
+    cached = cached or {}
+    if expressions.keys() & callables.keys():
+        raise ValueError("Duplicate candidate name across expressions and callables")
+    missing = cached.keys() - expressions.keys() - callables.keys()
+    if missing:
+        raise ValueError(f"Gate 0 requires a replay expression or callable for precomputed factors: {sorted(missing)}")
+    verified: dict[str, pd.DataFrame] = {}
+    audits: dict[str, CausalAuditResult] = {}
+    violations: list[str] = []
+    errors: list[str] = []
+    for name in (*expressions, *callables):
+        if long_df is None:
+            raise ValueError("long_df is required to replay candidates for Gate 0")
+
+        def evaluate(frame: pd.DataFrame, key: str = name) -> pd.DataFrame:
+            return evaluate_qsearch_expression_wide(
+                expressions[key], frame, date_col=date_col, symbol_col=symbol_col, extra_fields=extra_fields,
             )
-        return (
-            CausalAuditResult(
-                factor_name=factor_name,
-                passed=False,
-                cutoff_date=str(cutoff_date.date()),
-                n_checked_cells=0,
-                n_changed_cells=0,
-                max_abs_diff=float("nan"),
-                detail=f"Compute error on original panel: {type(exc).__name__}: {exc}",
-                status="COMPUTE_ERROR",
-            ),
-            None,
-        )
 
-    # Perturb every numeric feature strictly AFTER cutoff_date
-    pert_df = df.copy()
-    future_mask = pert_df[date_col] > cutoff_date
-    rng = np.random.default_rng(seed)
-    protected_cols = {date_col, symbol_col}
-    for col in pert_df.columns:
-        if col in protected_cols:
+        audit, wide = _audit(
+            name, callables.get(name, evaluate), long_df, date_col, symbol_col,
+            cfg.causality_cutoff_ratio, cfg.causality_atol, cfg.causality_seed, replay_all=name in callables,
+        )
+        audits[name] = audit
+        if not audit.passed or wide is None:
+            (errors if audit.status == "COMPUTE_ERROR" else violations).append(name)
             continue
-        if pd.api.types.is_bool_dtype(pert_df[col]):
-            continue
-        if pd.api.types.is_numeric_dtype(pert_df[col]):
-            n_fut = int(future_mask.sum())
-            # Cast column to float64 before float assignment (prevents int64 LossySetitem FutureWarning)
-            if not pd.api.types.is_float_dtype(pert_df[col]):
-                pert_df[col] = pert_df[col].astype(np.float64)
-            vals = pert_df.loc[future_mask, col].to_numpy(dtype=np.float64, copy=True)
-            shocks = rng.uniform(0.35, 2.75, size=n_fut)
-            # Keep strictly positive columns positive while applying large multiplicative shock
-            pert_df.loc[future_mask, col] = vals * shocks + rng.normal(0.0, 0.25, size=n_fut)
-
-    try:
-        pert_wide = compute_fn(pert_df)
-    except Exception as exc:
-        return (
-            CausalAuditResult(
-                factor_name=factor_name,
-                passed=False,
-                cutoff_date=str(cutoff_date.date()),
-                n_checked_cells=0,
-                n_changed_cells=0,
-                max_abs_diff=float("nan"),
-                detail=f"Compute error on perturbed panel: {type(exc).__name__}: {exc}",
-                status="COMPUTE_ERROR",
-            ),
-            None,
-        )
-
-    orig_hist = orig_wide.loc[orig_wide.index <= cutoff_date]
-    pert_hist = pert_wide.reindex_like(orig_hist)
-
-    a = orig_hist.to_numpy(dtype=np.float64)
-    b = pert_hist.to_numpy(dtype=np.float64)
-    a_nan = np.isnan(a)
-    b_nan = np.isnan(b)
-    nan_mismatch = a_nan ^ b_nan
-    inf_mismatch = (np.isposinf(a) ^ np.isposinf(b)) | (np.isneginf(a) ^ np.isneginf(b))
-    both_finite = np.isfinite(a) & np.isfinite(b)
-    abs_diff = np.zeros_like(a, dtype=np.float64)
-    abs_diff[both_finite] = np.abs(a[both_finite] - b[both_finite])
-    val_mismatch = both_finite & (abs_diff > atol)
-    changed = nan_mismatch | inf_mismatch | val_mismatch
-
-    n_changed = int(changed.sum())
-    n_checked = int(a.size)
-    max_diff = float(np.max(abs_diff[both_finite])) if bool(both_finite.any()) else 0.0
-
-    if n_changed > 0:
-        return (
-            CausalAuditResult(
-                factor_name=factor_name,
-                passed=False,
-                cutoff_date=str(cutoff_date.date()),
-                n_checked_cells=n_checked,
-                n_changed_cells=n_changed,
-                max_abs_diff=max_diff,
-                detail=(
-                    f"CAUSALITY_VIOLATION: {n_changed}/{n_checked} historical cells "
-                    f"(<= {cutoff_date.date()}) changed after future perturbation "
-                    f"(max_abs_diff={max_diff:.3e})"
-                ),
-                status="CAUSALITY_VIOLATION",
-            ),
-            None,
-        )
-
-    return (
-        CausalAuditResult(
-            factor_name=factor_name,
-            passed=True,
-            cutoff_date=str(cutoff_date.date()),
-            n_checked_cells=n_checked,
-            n_changed_cells=0,
-            max_abs_diff=max_diff,
-            detail=f"PASS: 0/{n_checked} historical cells changed (<= {cutoff_date.date()})",
-            status="PASS",
-        ),
-        orig_wide,
-    )
+        if name in cached:
+            cache = cached[name]
+            if (
+                not cache.index.equals(wide.index) or not cache.columns.equals(wide.columns)
+                or not np.allclose(cache, wide, rtol=0.0, atol=cfg.causality_atol, equal_nan=True)
+            ):
+                raise ValueError(f"Precomputed factor {name!r} differs from Gate 0 replay")
+        verified[name] = wide
+    return verified, audits, violations, errors
 
 
 def run_fe_batch_admission(
@@ -589,6 +598,7 @@ def run_fe_batch_admission(
     long_df: pd.DataFrame | None = None,
     date_col: str = "trade_date",
     symbol_col: str = "stock_code",
+    extra_fields: object | None = None,
     existing_library: dict[str, pd.DataFrame] | None = None,
     directions: dict[str, Literal[1, -1]] | None = None,
     config: FEAdmissionConfig | None = None,
@@ -598,128 +608,16 @@ def run_fe_batch_admission(
     Supports three candidate input styles (which can be combined):
     - ``candidate_expressions``: QSearch expression strings (evaluated & causality-audited on ``long_df``).
     - ``candidate_callables``: custom callables ``fn(long_df) -> wide_df`` (causality-audited on ``long_df``).
-    - ``candidate_factors``: pre-computed wide ``(date x stock)`` DataFrames.
+    - ``candidate_factors``: optional cached panels requiring same-name replay evidence.
     """
     fe = _import_factor_evaluation()
     cfg = config or FEAdmissionConfig()
 
-    causality_audits: dict[str, CausalAuditResult] = {}
-    causality_violations: list[str] = []
-    compute_errors: list[str] = []
-    verified_factors: dict[str, pd.DataFrame] = {}
-    expressions_map: dict[str, str] = {}
+    verified_factors, causality_audits, causality_violations, compute_errors = _screen_candidates(
+        candidate_expressions, candidate_callables, candidate_factors, long_df, date_col, symbol_col, cfg, extra_fields,
+    )
+    expressions_map = dict(candidate_expressions or {})
 
-    if (candidate_expressions or candidate_callables) and long_df is None:
-        raise ValueError(
-            "long_df is required when candidate_expressions or candidate_callables are provided."
-        )
-
-    def _seen_name(n: str) -> bool:
-        return n in verified_factors or n in causality_violations or n in compute_errors
-
-    def _record_gate0_failure(n: str, c_res: CausalAuditResult) -> None:
-        causality_audits[n] = c_res
-        if c_res.status == "COMPUTE_ERROR":
-            compute_errors.append(n)
-        else:
-            causality_violations.append(n)
-
-    # 1. Evaluate & causality-audit QSearch expression strings
-    if candidate_expressions:
-        assert long_df is not None
-        for name, expr in candidate_expressions.items():
-            expressions_map[name] = expr
-
-            def _eval_expr(
-                df_in: pd.DataFrame,
-                _expr: str = expr,
-            ) -> pd.DataFrame:
-                return evaluate_qsearch_expression_wide(
-                    _expr, df_in, date_col=date_col, symbol_col=symbol_col
-                )
-
-            if cfg.run_causality_audit:
-                c_res, wide = audit_expression_causality(
-                    name,
-                    _eval_expr,
-                    long_df,
-                    date_col=date_col,
-                    symbol_col=symbol_col,
-                    cutoff_ratio=cfg.causality_cutoff_ratio,
-                    atol=cfg.causality_atol,
-                    seed=cfg.causality_seed,
-                )
-                if not c_res.passed or wide is None:
-                    _record_gate0_failure(name, c_res)
-                    continue
-                causality_audits[name] = c_res
-                verified_factors[name] = wide
-            else:
-                try:
-                    verified_factors[name] = _eval_expr(long_df)
-                except Exception as exc:
-                    _record_gate0_failure(
-                        name,
-                        CausalAuditResult(
-                            factor_name=name,
-                            passed=False,
-                            cutoff_date=None,
-                            n_checked_cells=0,
-                            n_changed_cells=0,
-                            max_abs_diff=float("nan"),
-                            detail=f"Compute error: {type(exc).__name__}: {exc}",
-                            status="COMPUTE_ERROR",
-                        ),
-                    )
-
-    # 2. Evaluate & causality-audit custom callables
-    if candidate_callables:
-        assert long_df is not None
-        for name, fn in candidate_callables.items():
-            if _seen_name(name):
-                raise ValueError(f"Duplicate candidate name: {name!r}")
-            if cfg.run_causality_audit:
-                c_res, wide = audit_expression_causality(
-                    name,
-                    fn,
-                    long_df,
-                    date_col=date_col,
-                    symbol_col=symbol_col,
-                    cutoff_ratio=cfg.causality_cutoff_ratio,
-                    atol=cfg.causality_atol,
-                    seed=cfg.causality_seed,
-                )
-                if not c_res.passed or wide is None:
-                    _record_gate0_failure(name, c_res)
-                    continue
-                causality_audits[name] = c_res
-                verified_factors[name] = wide
-            else:
-                try:
-                    verified_factors[name] = fn(long_df)
-                except Exception as exc:
-                    _record_gate0_failure(
-                        name,
-                        CausalAuditResult(
-                            factor_name=name,
-                            passed=False,
-                            cutoff_date=None,
-                            n_checked_cells=0,
-                            n_changed_cells=0,
-                            max_abs_diff=float("nan"),
-                            detail=f"Compute error: {type(exc).__name__}: {exc}",
-                            status="COMPUTE_ERROR",
-                        ),
-                    )
-
-    # 3. Add pre-computed wide factors
-    if candidate_factors:
-        for name, f_df in candidate_factors.items():
-            if _seen_name(name):
-                raise ValueError(f"Duplicate candidate name: {name!r}")
-            verified_factors[name] = f_df
-
-    # 4. Run hardened factor-evaluation batch admission on all causal candidates
     certificates: dict[str, dict[str, Any]] = {}
     for bad_name in causality_violations:
         c_audit = causality_audits[bad_name]
@@ -825,9 +723,8 @@ def run_fe_batch_admission(
 
     for name, res in batch_res.results.items():
         cert = res.to_dict()
-        cert["causality_passed"] = True
-        if name in causality_audits:
-            cert["causality_audit"] = causality_audits[name].to_dict()
+        cert["causality_passed"] = causality_audits[name].passed
+        cert["causality_audit"] = causality_audits[name].to_dict()
         if name in expressions_map:
             cert["qsearch_expression"] = expressions_map[name]
         certificates[name] = cert
@@ -842,6 +739,7 @@ def run_fe_batch_admission(
         main_pool=tuple(batch_res.main_pool),
         gate_only=tuple(batch_res.gate_only),
         entry_overlay=tuple(batch_res.entry_overlay),
+        regime_scoped=tuple(getattr(batch_res, "regime_scoped", ())),
         rejected=all_rejected,
         certificates=certificates,
         summary=batch_res.summary,
@@ -1000,6 +898,7 @@ def run_conditional_admission(
     target_regimes_map: dict[str, tuple[str, ...] | list[str]],
     candidate_expressions: dict[str, str] | None = None,
     candidate_factors: dict[str, pd.DataFrame] | None = None,
+    candidate_callables: dict[str, Callable[[pd.DataFrame], pd.DataFrame]] | None = None,
     long_df: pd.DataFrame | None = None,
     date_col: str = "trade_date",
     symbol_col: str = "stock_code",
@@ -1016,76 +915,10 @@ def run_conditional_admission(
     )
 
     cfg = config or FEAdmissionConfig(primary_horizon=horizon, horizons=(horizon,))
-    causality_audits: dict[str, CausalAuditResult] = {}
-    causality_violations: list[str] = []
-    compute_errors: list[str] = []
-    verified_factors: dict[str, pd.DataFrame] = {}
-    expressions_map: dict[str, str] = {}
-
-    if candidate_expressions:
-        if long_df is None:
-            raise ValueError("long_df is required when candidate_expressions are provided.")
-        for name, expr in candidate_expressions.items():
-            expressions_map[name] = expr
-
-            def _eval_expr(df_in: pd.DataFrame, _expr: str = expr) -> pd.DataFrame:
-                from qsearch.lib.expression import parse_expression
-
-                df = df_in.copy()
-                df[date_col] = pd.to_datetime(df[date_col])
-                df[symbol_col] = df[symbol_col].astype(str)
-                df = (
-                    df.sort_values([date_col, symbol_col])
-                    .drop_duplicates(subset=[date_col, symbol_col], keep="last")
-                    .reset_index(drop=True)
-                )
-                fn = parse_expression(_expr, strict_causal=True, extra_fields=extra_fields)
-                vals = fn(df)
-                ser = pd.Series(np.asarray(vals, dtype=np.float64), index=df.index)
-                wide = pd.DataFrame(
-                    {date_col: df[date_col], symbol_col: df[symbol_col], "_val": ser}
-                ).pivot(index=date_col, columns=symbol_col, values="_val")
-                wide.index = pd.DatetimeIndex(wide.index)
-                return wide.sort_index().sort_index(axis=1).astype(np.float64)
-
-            if cfg.run_causality_audit:
-                c_res, wide = audit_expression_causality(
-                    name,
-                    _eval_expr,
-                    long_df,
-                    date_col=date_col,
-                    symbol_col=symbol_col,
-                    cutoff_ratio=cfg.causality_cutoff_ratio,
-                    atol=cfg.causality_atol,
-                    seed=cfg.causality_seed,
-                )
-                causality_audits[name] = c_res
-                if not c_res.passed or wide is None:
-                    if c_res.status == "COMPUTE_ERROR":
-                        compute_errors.append(name)
-                    else:
-                        causality_violations.append(name)
-                    continue
-                verified_factors[name] = wide
-            else:
-                try:
-                    verified_factors[name] = _eval_expr(long_df)
-                except Exception as exc:
-                    compute_errors.append(name)
-                    causality_audits[name] = CausalAuditResult(
-                        factor_name=name,
-                        passed=False,
-                        cutoff_date=None,
-                        n_checked_cells=0,
-                        n_changed_cells=0,
-                        max_abs_diff=float("nan"),
-                        detail=f"Compute error: {type(exc).__name__}: {exc}",
-                        status="COMPUTE_ERROR",
-                    )
-
-    if candidate_factors:
-        for name, f_df in candidate_factors.items():
-            verified_factors[name] = f_df
+    verified_factors, causality_audits, causality_violations, compute_errors = _screen_candidates(
+        candidate_expressions, candidate_callables, candidate_factors, long_df, date_col, symbol_col, cfg, extra_fields,
+    )
+    expressions_map = dict(candidate_expressions or {})
 
     certificates: dict[str, dict[str, Any]] = {}
     for bad_name in causality_violations + compute_errors:
@@ -1135,9 +968,8 @@ def run_conditional_admission(
     summary_rows: list[dict[str, Any]] = []
 
     for name, cert in cond_certs.items():
-        cert["causality_passed"] = True
-        if name in causality_audits:
-            cert["causality_audit"] = causality_audits[name].to_dict()
+        cert["causality_passed"] = causality_audits[name].passed
+        cert["causality_audit"] = causality_audits[name].to_dict()
         if name in expressions_map:
             cert["qsearch_expression"] = expressions_map[name]
         certificates[name] = cert
@@ -1173,6 +1005,70 @@ def run_conditional_admission(
     )
 
 
+def _check_certificates(report: QSearchAdmissionReport) -> dict[str, str]:
+    """Tie each emitted route to its own passed Gate 0 and admission evidence."""
+    routes: dict[str, str] = {}
+    for route in ("MAIN_POOL", "GATE_ONLY", "ENTRY_OVERLAY", "REGIME_SCOPED", "CONDITIONAL_REGIME"):
+        for name in getattr(report, route.lower()):
+            if name in routes or name in report.rejected + report.causality_violations + report.compute_errors:
+                raise ValueError(f"Conflicting admission decisions for {name!r}")
+            cert = report.certificates.get(name)
+            audit = report.causality_audits.get(name)
+            if (
+                not cert or cert.get("factor_name") != name or cert.get("route") != route
+                or cert.get("admitted") is not True or cert.get("causality_passed") is not True
+                or not audit or audit.factor_name != name or audit.passed is not True or audit.status != "PASS"
+                or audit.n_checked_cells <= 0 or audit.n_changed_cells != 0
+                or cert.get("causality_audit") != audit.to_dict()
+                or cert.get("qsearch_expression") != report.expressions.get(name)
+            ):
+                raise ValueError(f"Missing or inconsistent admission certificate or Gate 0 for {name!r}")
+            if route == "CONDITIONAL_REGIME":
+                gates = cert.get("gates", [])
+                expected = {f"C{i}" for i in range(1, 7)}
+                if (
+                    len(gates) != 6 or {g["name"].split("_")[0] for g in gates} != expected
+                    or any(g.get("passed") is not True for g in gates) or cert.get("gate6_pass") is not True
+                    or not cert.get("target_regimes")
+                ):
+                    raise ValueError(f"Incomplete conditional C1-C6 evidence for {name!r}")
+            routes[name] = route
+    unconditional = set(routes) - set(report.conditional_regime)
+    results = report.batch_result.results if report.batch_result is not None else {}
+    if {name for name, result in results.items() if result.admitted} != unconditional:
+        raise ValueError("Inconsistent or missing factor-evaluation batch evidence")
+    for name in unconditional:
+        if any(report.certificates[name].get(k) != v for k, v in results[name].to_dict().items()):
+            raise ValueError(f"Certificate differs from factor-evaluation for {name!r}")
+    return routes
+
+
+def admitted_entries(
+    report: QSearchAdmissionReport, source: dict[str, str] | None,
+) -> dict[str, dict[str, Any]]:
+    """Use FE's own gate/horizon semantics. A preview never creates a releasable entry."""
+    routes = _check_certificates(report)
+    if source is None:
+        return {name: {"route": route, "qsearch_expression": report.expressions.get(name, "")}
+                for name, route in routes.items()}
+
+    entries = {}
+    if report.batch_result is not None:
+        entries = report.export_factor_manifest(**source)["factors"]
+    for name in report.conditional_regime:
+        cert = report.certificates[name]
+        entries[name] = {
+            key: cert[key] for key in (
+                "route", "direction", "best_horizon", "gate6_pass", "regime_affinity", "target_regimes",
+                "valid_regime", "conditional_icir_by_regime", "off_regime_floor_ic", "conditional_audit_meta",
+            ) if cert.get(key) is not None
+        }
+    for name, entry in entries.items():
+        entry["qsearch_expression"] = report.expressions.get(name, "")
+        entry["qsearch_gate0"] = report.causality_audits[name].to_dict()
+    return entries
+
+
 def export_factor_manifest_v1_1(
     *reports: QSearchAdmissionReport,
     output_path: str | Path | None = None,
@@ -1180,67 +1076,15 @@ def export_factor_manifest_v1_1(
     factor_evaluation_commit: str = "",
     generated_at: str | None = None,
 ) -> dict[str, Any]:
-    """Export admitted factors across unconditional & conditional reports as ``factor_manifest/1.1``.
-
-    The emitted payload is directly validated by ``alpha_governor.contracts.load_factor_metas_from_manifest``.
-    """
-    from datetime import datetime, timezone
-
-    factors_out: dict[str, dict[str, Any]] = {}
-    for rep in reports:
-        admitted = (
-            list(rep.main_pool)
-            + list(rep.gate_only)
-            + list(rep.entry_overlay)
-            + list(rep.regime_scoped)
-            + list(rep.conditional_regime)
-        )
-        for name in admitted:
-            cert = rep.certificates.get(name, {})
-            route = str(cert.get("route", "MAIN_POOL"))
-            direction = int(cert.get("effective_direction", cert.get("direction", 1)) or 1)
-            if direction not in (-1, 1):
-                direction = 1
-            best_horizon = int(cert.get("best_horizon", rep.config.primary_horizon) or rep.config.primary_horizon)
-            entry: dict[str, Any] = {
-                "route": route,
-                "direction": direction,
-                "best_horizon": max(1, best_horizon),
-                "gate6_pass": bool(cert.get("gate6_pass", cert.get("admitted", True))),
-                "qsearch_expression": rep.expressions.get(name, cert.get("qsearch_expression", "")),
-            }
-            if cert.get("regime_affinity") in (-1, 0, 1):
-                entry["regime_affinity"] = int(cert["regime_affinity"])
-            if cert.get("target_regimes"):
-                entry["target_regimes"] = [str(r).strip().upper() for r in cert["target_regimes"]]
-            if cert.get("valid_regime"):
-                entry["valid_regime"] = str(cert["valid_regime"])
-            if isinstance(cert.get("conditional_icir_by_regime"), dict):
-                cleaned = {
-                    str(k).strip().upper(): float(v)
-                    for k, v in cert["conditional_icir_by_regime"].items()
-                    if v is not None and math.isfinite(float(v))
-                }
-                if cleaned:
-                    entry["conditional_icir_by_regime"] = cleaned
-            off_floor = cert.get("off_regime_floor_ic")
-            if off_floor is not None and not isinstance(off_floor, bool) and math.isfinite(float(off_floor)):
-                entry["off_regime_floor_ic"] = float(off_floor)
-            factors_out[name] = entry
-
-    payload: dict[str, Any] = {
-        "schema_version": "factor_manifest/1.1",
-        "factor_compute_commit": str(factor_compute_commit),
-        "factor_evaluation_commit": str(factor_evaluation_commit),
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
-        "factors": factors_out,
-    }
-    if output_path is not None:
-        target = Path(output_path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-            encoding="utf-8",
-        )
-    return payload
-
+    """Merge verified FE and conditional reports into a digested factor_manifest/1.1."""
+    source = release_source(factor_compute_commit, factor_evaluation_commit, generated_at)
+    factors: dict[str, Any] = {}
+    seen: set[str] = set()
+    for report in reports:
+        entries = admitted_entries(report, source)
+        names = entries.keys() | set(report.rejected)
+        if seen & names:
+            raise ValueError(f"Duplicate factor IDs across reports: {sorted(seen & names)}")
+        seen.update(names)
+        factors.update(entries)
+    return publish(factors, source, output_path)

@@ -102,10 +102,12 @@ class _FallbackCausalClassifier:
         concentration_z: float,
         vol_ts_z: float,
     ) -> tuple[RegimeLabel, float, float]:
-        bz = float(np.clip(breadth_z if np.isfinite(breadth_z) else 0.0, -3.0, 3.0))
-        sz = float(np.clip(size_spread_z if np.isfinite(size_spread_z) else 0.0, -3.0, 3.0))
-        cz = float(np.clip(concentration_z if np.isfinite(concentration_z) else 0.0, -3.0, 3.0))
-        vz = float(np.clip(vol_ts_z if np.isfinite(vol_ts_z) else 0.0, -3.0, 3.0))
+        if not np.isfinite((breadth_z, size_spread_z, concentration_z, vol_ts_z)).all():
+            raise ValueError("All four regime axes must be finite")
+        bz = float(np.clip(breadth_z, -3.0, 3.0))
+        sz = float(np.clip(size_spread_z, -3.0, 3.0))
+        cz = float(np.clip(concentration_z, -3.0, 3.0))
+        vz = float(np.clip(vol_ts_z, -3.0, 3.0))
 
         stress_score = 0.55 * max(0.0, vz) + 0.30 * max(0.0, cz) + 0.35 * max(0.0, -bz)
         risk_on_score = 0.45 * bz + 0.25 * sz - 0.15 * max(0.0, cz) - 0.35 * vz
@@ -169,13 +171,13 @@ class _FallbackCausalClassifier:
 
 
 def _trailing_zscore(series: pd.Series, window: int, min_periods: int) -> pd.Series:
-    """Strictly causal trailing z-score clipped to [-3, 3] with 0.0 warmup."""
+    """Strictly causal trailing z-score clipped to [-3, 3] with missing values during warmup."""
     s = series.astype(np.float64)
     mean = s.rolling(window=window, min_periods=min_periods).mean()
     std = s.rolling(window=window, min_periods=min_periods).std(ddof=1)
     with np.errstate(divide="ignore", invalid="ignore"):
         z = (s - mean) / std.replace(0.0, np.nan)
-    return z.replace([np.inf, -np.inf], np.nan).clip(-3.0, 3.0).fillna(0.0)
+    return z.replace([np.inf, -np.inf], np.nan).clip(-3.0, 3.0)
 
 
 def compute_causal_regime_axes(
@@ -241,7 +243,7 @@ def compute_causal_regime_axes(
     large_mask = size_ranks >= 0.70
     small_ret = trailing_ret.where(small_mask).mean(axis=1)
     large_ret = trailing_ret.where(large_mask).mean(axis=1)
-    spread_raw = (small_ret - large_ret).fillna(0.0)
+    spread_raw = small_ret - large_ret
     size_spread_z = _trailing_zscore(spread_raw, cfg.z_window, cfg.min_periods)
 
     # 3. Concentration: top-10% dollar-amount share of total market amount
@@ -253,15 +255,15 @@ def compute_causal_regime_axes(
         conc_raw = (top10_amt / total_amt).replace([np.inf, -np.inf], np.nan)
         concentration_z = _trailing_zscore(conc_raw, cfg.z_window, cfg.min_periods)
     else:
-        concentration_z = pd.Series(0.0, index=close_wide.index, dtype=np.float64)
+        concentration_z = pd.Series(np.nan, index=close_wide.index, dtype=np.float64)
 
     # 4. Volatility term structure: ratio of short-window to long-window equal-weight market vol
-    mkt_ret = rets_wide.mean(axis=1).fillna(0.0)
+    mkt_ret = rets_wide.mean(axis=1)
     vol_s = mkt_ret.rolling(cfg.vol_short, min_periods=max(5, cfg.vol_short // 2)).std(ddof=1)
     vol_l = mkt_ret.rolling(cfg.vol_long, min_periods=max(10, cfg.vol_long // 2)).std(ddof=1)
     with np.errstate(divide="ignore", invalid="ignore"):
         vol_ratio = (vol_s / vol_l.replace(0.0, np.nan)).replace([np.inf, -np.inf], np.nan)
-    vol_ts_z = _trailing_zscore(vol_ratio, cfg.z_window, cfg.min_periods)
+    vol_ts_z = _trailing_zscore(vol_ratio.where(mkt_ret.notna()), cfg.z_window, cfg.min_periods)
 
     out = pd.DataFrame(
         {
@@ -325,11 +327,22 @@ def compute_causal_regime_series(
         ag_clf = None
 
     fallback_clf = _FallbackCausalClassifier(c_cfg) if ag_clf is None else None
-    labels: list[str] = []
+    labels: list[str | None] = []
     gross_tilts: list[float] = []
     size_tilts: list[float] = []
 
     for row in axes.itertuples(index=False):
+        # Unknown market state must never activate a NEUTRAL specialist or
+        # satisfy confirmation days through a hole in the time series.
+        if not np.isfinite(row).all():
+            labels.append(None)
+            gross_tilts.append(np.nan)
+            size_tilts.append(np.nan)
+            if ag_clf is not None:
+                ag_clf.reset()
+            else:
+                fallback_clf = _FallbackCausalClassifier(c_cfg)
+            continue
         if ag_clf is not None:
             state = ag_clf.update(
                 breadth_z=float(row.breadth_z),

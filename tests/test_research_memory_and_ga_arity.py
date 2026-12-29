@@ -170,8 +170,9 @@ def test_mining_routine_accumulates_across_consecutive_runs(tmp_path: Path) -> N
         dry_run=True,
     )
     res1 = MiningRoutine(cfg).run()
-    assert mem_path.exists()
-    assert cum_path.exists()
+    assert not mem_path.exists() and not cum_path.exists()
+    assert Path(res1.summary["memory_path"]).exists()
+    assert Path(res1.summary["cumulative_manifest_path"]).exists()
     assert res1.summary["iterations_run"] == 2
     assert len(res1.summary["directions_explored"]) == 2
     assert res1.summary["memory_stats"]["runs_recorded"] == 1
@@ -181,11 +182,11 @@ def test_mining_routine_accumulates_across_consecutive_runs(tmp_path: Path) -> N
     assert res2.summary["skipped_duplicate_expressions"] >= 1
 
 
-def test_repo_seeded_cumulative_manifest_validates_with_alpha_governor() -> None:
+def test_repo_seeded_cumulative_manifest_is_archived_not_promoted(tmp_path: Path) -> None:
     ag_contracts = pytest.importorskip("alpha_governor.contracts")
     repo_root = Path(__file__).resolve().parents[1]
     mem_path = repo_root / "state" / "research_memory.json"
-    man_path = repo_root / "state" / "cumulative_factor_manifest.json"
+    man_path = repo_root / "state" / "legacy" / "cumulative_factor_manifest.json"
     assert mem_path.exists()
     assert man_path.exists()
 
@@ -195,8 +196,18 @@ def test_repo_seeded_cumulative_manifest_validates_with_alpha_governor() -> None
     assert stats["directions_by_status"]["exhausted"] >= 2
     assert stats["directions_by_status"]["unexplored"] >= 4
 
-    metas = ag_contracts.load_factor_metas_from_manifest(man_path, require_gate6_pass=True)
-    assert len(metas) == stats["cumulative_admitted_total"]
+    from qsearch.routine.promotion import load_promoted_specs
+
+    with pytest.raises(ValueError):
+        ag_contracts.load_factor_metas_from_manifest(man_path, require_gate6_pass=True)
+    assert load_promoted_specs(man_path) == ()
+    # A new pair of revisions cannot re-certify historical research records.
+    legacy = ResearchMemory(admitted_factors=mem.admitted_factors)
+    artifact = legacy.export_cumulative_manifest(
+        tmp_path / "cum.json", factor_compute_commit="1" * 40, factor_evaluation_commit="2" * 40,
+    )
+    assert artifact["factors"] == {}
+    assert len(legacy.admitted_factors) >= 7
 
 
 def test_research_memory_saturates_promising_direction_and_expands_unexplored() -> None:

@@ -454,7 +454,7 @@ class ExpressionParser:
 
         def _wcorr(x, y):
             n = len(x)
-            if n < 2:
+            if n < 2 or not np.isfinite(x).all() or not np.isfinite(y).all():
                 return np.nan
             ww = weights[-n:]
             ww = ww / ww.sum()

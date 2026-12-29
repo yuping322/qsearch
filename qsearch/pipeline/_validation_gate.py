@@ -585,21 +585,14 @@ class ValidationGate:
 
         name = getattr(entry, "name", None) or getattr(entry, "expression", "candidate")
         expr = getattr(entry, "expression", "")
-        if factor_wide is not None:
-            report = run_fe_batch_admission(
-                panel=panel,
-                candidate_factors={name: factor_wide},
-                existing_library=existing_library,
-                config=config,
-            )
-        else:
-            report = run_fe_batch_admission(
-                panel=panel,
-                candidate_expressions={name: expr},
-                long_df=long_df,
-                existing_library=existing_library,
-                config=config,
-            )
+        report = run_fe_batch_admission(
+            panel=panel,
+            candidate_expressions={name: expr},
+            candidate_factors={name: factor_wide} if factor_wide is not None else None,
+            long_df=long_df,
+            existing_library=existing_library,
+            config=config,
+        )
         cert = report.certificates[name]
         metrics = getattr(entry, "metrics", None)
         if isinstance(metrics, dict):

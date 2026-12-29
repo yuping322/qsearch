@@ -15,13 +15,15 @@ import json
 import math
 import os
 import re
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from qsearch.engine.manifest import check_release, publish, release_source
+
 RESEARCH_MEMORY_SCHEMA = "qsearch_research_memory/1.0"
-MANIFEST_SCHEMA_V1_1 = "factor_manifest/1.1"
 VALID_DIRECTION_STATUSES = ("unexplored", "promising", "active", "saturated", "exhausted", "retired")
 
 
@@ -256,6 +258,7 @@ class ResearchMemory:
         tried_expressions: dict[str, TriedExpressionRecord] | None = None,
         admitted_factors: dict[str, dict[str, Any]] | None = None,
         runs: list[dict[str, Any]] | None = None,
+        release_manifests: list[dict[str, Any]] | None = None,
         schema_version: str = RESEARCH_MEMORY_SCHEMA,
     ) -> None:
         self.schema_version = schema_version
@@ -265,6 +268,8 @@ class ResearchMemory:
         self.tried_expressions: dict[str, TriedExpressionRecord] = dict(tried_expressions or {})
         self.admitted_factors: dict[str, dict[str, Any]] = dict(admitted_factors or {})
         self.runs: list[dict[str, Any]] = list(runs or [])
+        # Store each nonempty release with its original digest, independent of the 100-run summary cap.
+        self.release_manifests = list(release_manifests or [])
 
     @classmethod
     def load(cls, path: str | Path) -> ResearchMemory:
@@ -285,6 +290,7 @@ class ResearchMemory:
             tried_expressions=tried,
             admitted_factors=admitted,
             runs=runs,
+            release_manifests=raw.get("release_manifests"),
             schema_version=str(raw.get("schema_version") or RESEARCH_MEMORY_SCHEMA),
         )
 
@@ -296,6 +302,7 @@ class ResearchMemory:
             "tried_expressions": {k: v.to_dict() for k, v in sorted(self.tried_expressions.items())},
             "admitted_factors": dict(sorted(self.admitted_factors.items())),
             "runs": self.runs[-100:],
+            "release_manifests": self.release_manifests,
         }
 
     def save(self, path: str | Path) -> Path:
@@ -621,28 +628,32 @@ class ResearchMemory:
             )
         return "\n".join(lines)
 
+    def record_release(self, manifest: dict[str, Any]) -> None:
+        """Keep original admitted batches. Legacy entries alone never authorize release."""
+        check_release(manifest)
+        if manifest["factors"] and manifest not in self.release_manifests:
+            self.release_manifests.append(deepcopy(manifest))
+
     def export_cumulative_manifest(
         self,
         output_path: str | Path,
         *,
-        factor_compute_commit: str = "unknown",
-        factor_evaluation_commit: str = "unknown",
+        factor_compute_commit: str = "",
+        factor_evaluation_commit: str = "",
         generated_at: str | None = None,
     ) -> dict[str, Any]:
-        """Atomically export a ``factor_manifest/1.1`` containing all admitted factors."""
-        payload: dict[str, Any] = {
-            "schema_version": MANIFEST_SCHEMA_V1_1,
-            "factor_compute_commit": factor_compute_commit,
-            "factor_evaluation_commit": factor_evaluation_commit,
-            "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
-            "factors": dict(sorted(self.admitted_factors.items())),
-        }
-        p = Path(output_path)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_suffix(p.suffix + ".tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, p)
-        return payload
+        """Publish only verified batches admitted under the selected revision pair."""
+        source = release_source(factor_compute_commit, factor_evaluation_commit, generated_at)
+        factors: dict[str, Any] = {}
+        for original in self.release_manifests:
+            check_release(original)
+            if any(original[key] != source[key] for key in ("factor_compute_commit", "factor_evaluation_commit")):
+                continue
+            for name, entry in original["factors"].items():
+                if name in factors and factors[name] != entry:
+                    raise ValueError(f"Conflicting releases for {name!r}")
+                factors[name] = deepcopy(entry)
+        return publish(factors, source, output_path)
 
     def summary_stats(self) -> dict[str, Any]:
         by_status: dict[str, int] = {s: 0 for s in VALID_DIRECTION_STATUSES}

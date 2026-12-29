@@ -12,8 +12,11 @@ from qsearch.cli.__main__ import main as cli_main
 from qsearch.routine import MiningRoutine, MiningRoutineConfig
 
 
-def test_mining_routine_dry_run_both_modes_and_manifest_v1_1(tmp_path) -> None:
+def test_mining_routine_dry_run_isolated_preview(tmp_path, monkeypatch) -> None:
     ag_contracts = pytest.importorskip("alpha_governor.contracts")
+    monkeypatch.setenv("QDATA_ROOT", str(tmp_path / "must-not-open"))
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "unused")
+    assert MiningRoutine(MiningRoutineConfig(dry_run=True, llm_provider="deepseek"))._build_llm_client() is None
 
     cfg = MiningRoutineConfig(
         modes=("unconditional", "conditional_regime"),
@@ -35,9 +38,10 @@ def test_mining_routine_dry_run_both_modes_and_manifest_v1_1(tmp_path) -> None:
     assert res.report_path.exists()
 
     payload = json.loads(res.manifest_path.read_text(encoding="utf-8"))
-    assert payload["schema_version"] == "factor_manifest/1.1"
-    # Validate structural contract strictly with alpha_governor
-    ag_contracts.load_factor_metas_from_manifest(res.manifest_path)
+    assert payload["schema_version"] == "qsearch_research_preview/1.0"
+    with pytest.raises(ValueError):
+        ag_contracts.load_factor_metas_from_manifest(res.manifest_path)
+    assert res.summary["release_status"] == "preview"
 
     summary = json.loads(res.summary_path.read_text(encoding="utf-8"))
     assert summary["unconditional_candidates"] >= 1
@@ -47,7 +51,7 @@ def test_mining_routine_dry_run_both_modes_and_manifest_v1_1(tmp_path) -> None:
 
     report_md = res.report_path.read_text(encoding="utf-8")
     assert "QSearch Routine Mining Report" in report_md
-    assert "factor_manifest/1.1" in report_md
+    assert "qsearch_research_preview/1.0" in report_md
 
 
 def test_mining_routine_fails_closed_without_qdata_root(monkeypatch, tmp_path) -> None:

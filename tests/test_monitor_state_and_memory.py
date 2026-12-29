@@ -44,6 +44,19 @@ def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path) -> None:
         },
     }
     path = tmp_path / "cum.json"
+    from factor_evaluation.admission import compute_manifest_sha256
+
+    manifest.update(factor_compute_commit="1"*40, factor_evaluation_commit="2"*40,
+                    generated_at="2026-12-29T00:00:00Z")
+    for name, entry in manifest["factors"].items():
+        entry.setdefault("best_horizon", 5)
+        entry["route"] = "CONDITIONAL_REGIME" if "target_regimes" in entry else "MAIN_POOL"
+        entry["gate6_pass"] = True
+        entry["qsearch_gate0"] = {
+            "factor_name": name, "status": "PASS", "passed": True,
+            "n_checked_cells": 30, "n_changed_cells": 0,
+        }
+    manifest["manifest_sha256"] = compute_manifest_sha256(manifest)
     path.write_text(json.dumps(manifest), encoding="utf-8")
 
     specs = load_promoted_specs(path)
@@ -52,6 +65,9 @@ def test_load_promoted_specs_from_cumulative_manifest(tmp_path: Path) -> None:
     assert specs[0].horizon == 5
     assert specs[1].role == "conditional" and specs[1].target_regimes == ("RISK_OFF", "STRESS")
     assert len(load_promoted_specs(path, max_factors=1)) == 1
+    manifest["factors"]["f_cond"]["direction"] = -1
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert load_promoted_specs(path) == ()
     assert load_promoted_specs(None) == ()
     assert load_promoted_specs(tmp_path / "missing.json") == ()
     (tmp_path / "bad.json").write_text("{not json", encoding="utf-8")

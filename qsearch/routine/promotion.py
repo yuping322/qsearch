@@ -18,6 +18,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from qsearch.engine.manifest import check_release
+
 logger = logging.getLogger(__name__)
 
 
@@ -33,14 +35,19 @@ def load_promoted_specs(path: str | Path | None, *, max_factors: int = 40) -> tu
         return ()
     try:
         payload = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        logger.warning("[promotion] unreadable manifest %s", p)
+        if not isinstance(payload, dict):
+            raise ValueError("Manifest root must be an object")
+        check_release(payload)
+    except (OSError, TypeError, ValueError) as exc:
+        logger.warning("[promotion] rejecting manifest %s: %s", p, exc)
         return ()
     factors = payload.get("factors", {}) if isinstance(payload, dict) else {}
     specs: list[Any] = []
     for name, entry in factors.items():
         if len(specs) >= max_factors:
             break
+        if entry["route"] not in ("MAIN_POOL", "CONDITIONAL_REGIME") or not entry["gate6_pass"]:
+            continue
         expr = str(entry.get("qsearch_expression") or "").strip()
         if not expr:
             continue
