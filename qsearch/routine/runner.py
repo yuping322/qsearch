@@ -53,7 +53,7 @@ from qsearch.engine.llm.client import DeepSeekClient
 from qsearch.engine.manifest import PREVIEW_SCHEMA, release_source, write_json_atomically
 from qsearch.routine.config import MiningRoutineConfig
 from qsearch.routine.memory import DirectionRecord, ResearchMemory
-from qsearch.routine.trials import record_batch, split_windows
+from qsearch.routine.trials import attempt_event, record_batch, split_windows
 
 logger = logging.getLogger(__name__)
 
@@ -498,6 +498,14 @@ class MiningRoutine:
                     direction=direction,
                     seed_offset=(iteration - 1) * 100 + p_idx * 17,
                 )
+                # Persist before the referee can fail. Never export dry runs as real searches.
+                event = attempt_event(run_id, len(batches) + 1, batch)
+                batch["unique_expressions"] = batch["total_trials"]
+                batch["total_trials"] = event["attempts"]
+                batch["event_id"] = event["event_id"]
+                filename = "research-events.preview.jsonl" if self.cfg.dry_run or used_synthetic else "research-events.jsonl"
+                with (run_dir / filename).open("a", encoding="utf-8") as out:
+                    out.write(json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n")
                 batches.append(batch)
                 batch["iteration"] = iteration
                 batch["status"] = "no_candidates"
@@ -573,7 +581,7 @@ class MiningRoutine:
                 break
 
         trial_summary = dict(windows=windows, synthetic=used_synthetic, prior_memory_runs=prior_runs,
-                             scope="current_run_sum_of_batch_unique", total_trials=sum(b["total_trials"] for b in batches),
+                             scope="current_run_batch_attempts", total_trials=sum(b["total_trials"] for b in batches),
                              submitted=sum(len(b["submitted"]) for b in batches))
         (run_dir/"trial_ledger.json").write_text(json.dumps(dict(**trial_summary, batches=batches), ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8")
         reports = all_uncond_rep + all_cond_rep

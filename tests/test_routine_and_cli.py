@@ -120,6 +120,10 @@ def test_trial_ledger_counts_rejected_and_holdout(tmp_path, monkeypatch):
     )
     result = MiningRoutine(config).run()
     evidence = json.loads((result.run_dir / "trial_ledger.json").read_text(encoding="utf-8"))
+    event = json.loads((result.run_dir / "research-events.preview.jsonl").read_text(encoding="utf-8"))
+    assert not (result.run_dir / "research-events.jsonl").exists()
+    assert event["attempts"] == evidence["total_trials"]
+    assert event["event_id"] == evidence["batches"][0]["event_id"]
     w = evidence["windows"]
     assert w["search"]["last"] < w["evaluation"]["first"]
     assert w["gap_sessions"] == config.horizon + 1
@@ -134,3 +138,14 @@ def test_trial_ledger_counts_rejected_and_holdout(tmp_path, monkeypatch):
 def test_holdout_prevents_reusing_validation_feedback():
     with pytest.raises(ValueError, match="one profile"):
         MiningRoutineConfig(modes=("unconditional",), max_iterations=2, holdout_sessions=90)
+
+
+def test_interchange_counts_duplicates_not_pipeline_copies(tmp_path):
+    from qsearch.routine.trials import attempt_event, record_batch
+
+    batch = record_batch("profile", "direction", ["a", "b", "b"], ["b", "c"], {"winner": "a"}, 42)
+    event = attempt_event("run", 1, batch)
+    assert event["attempts"] == 4
+    assert event == attempt_event("run", 1, {**batch, "status": "evaluated"})
+    assert "attempted" not in event and "generated" not in event
+    assert attempt_event("run", 2, batch)["event_id"] != event["event_id"]

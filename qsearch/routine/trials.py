@@ -51,3 +51,26 @@ def record_batch(profile, direction, attempts, generated, selected, seed):
         submitted=selected,
         discarded=sorted(expressions - set(selected.values())),
     )
+
+
+def attempt_event(run_id: str, index: int, batch: dict) -> dict:
+    """Count repeated searches, not the same expression copied between pipeline stages."""
+    import hashlib
+    import json
+    from collections import Counter
+
+    def fingerprint(value):
+        raw = json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":"))
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    counts = Counter(batch.get("attempted", [])) | Counter(batch.get("generated", [])) | Counter(batch["submitted"].values())
+    evidence = {k: batch.get(k) for k in ("profile", "direction", "seed", "attempted", "generated", "submitted")}
+    body = {
+        "schema": "research-event/v2",
+        "source": "qsearch",
+        "round_id": run_id,
+        "trial_id": f"batch-{index:04d}",
+        "attempts": max(1, batch["total_trials"], sum(counts.values())),
+        "evidence_sha256": fingerprint(evidence),
+    }
+    return {**body, "event_id": fingerprint(body)}
