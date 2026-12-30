@@ -1,4 +1,4 @@
-name: Routine Factor Mining (DeepSeek)
+name: Routine Factor Mining (GA + optional DeepSeek)
 
 on:
   schedule:
@@ -51,15 +51,20 @@ on:
         default: false
         type: boolean
 
+concurrency:
+  group: routine-mining
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   mine:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 240
     env:
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
       QDATA_ROOT: ${{ vars.QDATA_ROOT || '' }}
     steps:
       - name: Checkout qsearch
@@ -77,26 +82,49 @@ jobs:
           python -m pip check
           python scripts/verify_research_install.py >> "$GITHUB_ENV"
 
+      - name: Stage verified FullA snapshot
+        if: env.DRY_RUN != 'true' && env.QDATA_ROOT == ''
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          GDRIVE_LAKE_PATH: ${{ vars.GDRIVE_LAKE_PATH || 'gdrive:Shared_Quant_Market_Data_FullA' }}
+        run: |
+          set -euo pipefail
+          : "${RCLONE_CONF:?Set RCLONE_CONF or supply a mounted QDATA_ROOT}"
+          sudo apt-get -o Acquire::Retries=4 update -qq
+          sudo apt-get -o Acquire::Retries=4 install -y -qq rclone
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/mining.conf"
+          trap 'unlink "$RCLONE_CONFIG"' EXIT
+          printf '%s\n' "$RCLONE_CONF" > "$RCLONE_CONFIG"
+          unset RCLONE_CONF
+          python scripts/prepare_mining_snapshot.py
+
       - name: Health check
         run: python -m qsearch doctor
 
       - name: Run MiningRoutine
         id: run_routine
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'all' }}
+          REGIMES: ${{ github.event.inputs.target_regimes || 'RISK_ON;RISK_OFF,STRESS' }}
+          BUDGET: ${{ github.event.inputs.llm_budget || '12' }}
+          GENS: ${{ github.event.inputs.ga_generations || '5' }}
+          ITERS: ${{ github.event.inputs.iterations || '2' }}
+          ALT_CFG: ${{ github.event.inputs.alt_config }}
+          PERSIST: ${{ github.event.inputs.persist_state || 'true' }}
         run: |
-          MODE="${{ github.event.inputs.mode || 'all' }}"
-          REGIMES="${{ github.event.inputs.target_regimes || 'RISK_ON;RISK_OFF,STRESS' }}"
-          BUDGET="${{ github.event.inputs.llm_budget || '12' }}"
-          GENS="${{ github.event.inputs.ga_generations || '5' }}"
-          ITERS="${{ github.event.inputs.iterations || '2' }}"
-          ALT_CFG="${{ github.event.inputs.alt_config || '' }}"
-          DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
-          PERSIST="${{ github.event.inputs.persist_state || 'true' }}"
-
+          set -euo pipefail
+          LLM=deepseek
+          if [[ "$DRY_RUN" != true && ( -z "$DEEPSEEK_API_KEY" || "$BUDGET" == 0 ) ]]; then
+            LLM=none
+            echo "::notice::Running GA on published data without DeepSeek."
+          fi
           ARGS=(
             routine
             --mode "$MODE"
             --target-regimes "$REGIMES"
-            --llm deepseek
+            --llm "$LLM"
             --llm-budget "$BUDGET"
             --ga-generations "$GENS"
             --iterations "$ITERS"
@@ -107,17 +135,27 @@ jobs:
           if [ -n "$ALT_CFG" ]; then
             ARGS+=(--alt-config "$ALT_CFG")
           fi
-          IS_DRY="false"
-          if [ "$DRY_RUN" = "true" ] || [ -z "$QDATA_ROOT" ]; then
-            IS_DRY="true"
-            echo "Running in dry-run mode (explicit dry_run=$DRY_RUN or QDATA_ROOT unset); state/ will NOT be modified."
+          if [[ "$DRY_RUN" == true ]]; then
             ARGS+=(--dry-run --no-persist-memory)
-          elif [ "$PERSIST" != "true" ]; then
-            ARGS+=(--no-persist-memory)
+          else
+            test -s "$QDATA_ROOT/snapshots/CURRENT"
+            if [[ -f "$RUNNER_TEMP/mining.json" ]]; then
+              ARGS+=(--config "$RUNNER_TEMP/mining.json")
+            fi
+            if [[ "$PERSIST" != true ]]; then ARGS+=(--no-persist-memory); fi
           fi
-          echo "is_dry=$IS_DRY" >> "$GITHUB_OUTPUT"
-          echo "should_commit=$([ "$IS_DRY" = "false" ] && [ "$PERSIST" = "true" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           python -m qsearch "${ARGS[@]}"
+          if [[ "$DRY_RUN" != true ]]; then
+            jq -e '.dry_run == false and .used_synthetic_data == false and
+              .n_symbols > 0 and .n_dates > 0 and .trials.total_trials > 0 and
+              (.release_status == "released" or .release_status == "no_admissions")' \
+              artifacts/routine/*/routine_summary.json
+            if [[ "$PERSIST" == true ]]; then
+              test -s state/research_memory.json
+              test -s state/cumulative_factor_manifest.json
+              echo "should_commit=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
 
       - name: Commit accumulated research state
         if: steps.run_routine.outputs.should_commit == 'true'
@@ -140,6 +178,7 @@ jobs:
       - name: Publish Step Summary
         if: always()
         run: |
+          mkdir -p artifacts/routine
           REPORT=$(find artifacts/routine -name "routine_report.md" | sort | tail -n 1)
           if [ -n "$REPORT" ] && [ -f "$REPORT" ]; then
             cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"

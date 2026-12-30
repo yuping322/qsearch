@@ -50,7 +50,8 @@ python -m qsearch screen-alt --config examples/alt_data_screen_config.example.js
 
 - `.github/workflows/ci.yml`：推送/PR 到 `main` 时执行 AST import 审计、`ruff check` 与 `pytest`。
 - `.github/workflows/routine-mining.yml`：每周六 09:00（UTC+8）自动运行并支持手动触发，输出 `routine_report.md` 至 Step Summary 并上传 `factor_manifest.json` 产物。
-  - 需在仓库 Settings 中配置 Secret `DEEPSEEK_API_KEY`；如需正式连接数据湖，再配置 Variable `QDATA_ROOT`（未配置时自动降级为 `--dry-run` 冒烟）。
+  - 使用挂载的 `QDATA_ROOT`，或使用 Secret `RCLONE_CONF` 从 `GDRIVE_LAKE_PATH` 同步 FullA 已提交快照。托管执行机校验分区摘要，保留完整复权锚点，挖掘最近 730 个自然日的全 A 股行情。
+  - 已配置 `DEEPSEEK_API_KEY` 且预算为正时使用 DeepSeek 辅助生成候选，否则仅运行遗传算法。缺少数据或没有实际试验时任务失败。挖掘与监控仅在手动指定 `dry_run=true` 时使用模拟数据。
 
 ## 历史归档
 

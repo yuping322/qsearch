@@ -95,8 +95,8 @@ jobs:
             echo "Using pre-configured local lake path."; exit 0
           fi
           if [ -z "$RCLONE_CONF" ]; then
-            echo "::warning::Secret RCLONE_CONF is not configured; falling back to --dry-run."
-            echo "use_dry_run=true" >> "$GITHUB_OUTPUT"; exit 0
+            echo "::error::Set RCLONE_CONF or a mounted lake path for real monitoring."
+            exit 1
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq rclone
           mkdir -p "$HOME/.config/rclone"
@@ -202,6 +202,7 @@ jobs:
       - name: Publish Step Summary
         if: always()
         run: |
+          mkdir -p artifacts/factor_monitor
           REPORT=$(find artifacts/factor_monitor -name "factor_monitor_report.md" | sort | tail -n 1)
           if [ -n "$REPORT" ] && [ -f "$REPORT" ]; then
             cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
